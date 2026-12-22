@@ -188,7 +188,9 @@ def archive(companies, prior):
         check(before["reviewDate"] <= c["reviewDate"] and c["currency"] == before["currency"])
         revision = {k: before[k] for k in sorted(REVIEW | CONTEXT)}
         revision["date"] = before["reviewDate"]
-        entries = c["history"] + before["history"]
+        # A repeated input can include an older revision from the same day.
+        # Preserve the last published order for ties. Prepend a new revision once.
+        entries = before["history"] + c["history"]
         if c["reviewDate"] != before["reviewDate"] or any(before[k] != c[k] for k in REVIEW | CONTEXT):
             entries = [revision] + entries
         c["history"] = []

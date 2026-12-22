@@ -63,6 +63,20 @@ class Publication(unittest.TestCase):
         for k in p.CONTEXT:
             self.assertEqual(snapshot[k], before["companies"][0][k])
 
+    def test_same_day_revisions_keep_published_order_on_replay(self):
+        row = self.rows[0]
+        first = {key: row[key] for key in p.REVIEW}
+        first.update(date=row["reviewDate"], headline="Earlier assessment")
+        row["history"] = [first]
+        before = self.first()
+        row["trigger"] = "Check the disclosed annual operating margin."
+        amended = p.edition(copy.deepcopy(self.rows), before, self.next)
+        repeated = p.edition(copy.deepcopy(self.rows), amended, self.next)
+        expected = amended["companies"][0]["history"]
+        self.assertEqual(len(expected), 2)
+        self.assertEqual(expected[0]["trigger"], before["companies"][0]["trigger"])
+        self.assertEqual(repeated["companies"][0]["history"], expected)
+
     def test_hosted_history_and_urls(self):
         previous = self.first()
         p.validate(p.load_json("data.json", json.dumps(previous).encode()), self.now)

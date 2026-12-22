@@ -1,5 +1,6 @@
 """Offline publishing and audit trail regressions."""
 import copy
+import hashlib
 from datetime import datetime, timezone, timedelta
 import json
 from pathlib import Path
@@ -108,6 +109,10 @@ class Publication(unittest.TestCase):
             with patch.object(p, "edition", return_value=self.first()):
                 p.build(out, {})
             self.assertEqual(guard.scan(out, "site"), 4)
+            page = (out / "index.html").read_text()
+            for asset in ("app.js", "styles.css"):
+                version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
+                self.assertIn(f'"./{asset}?v={version}"', page)
             with self.assertRaises(ValueError):
                 p.build(out, {})
 

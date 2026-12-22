@@ -1,5 +1,6 @@
 """Assemble a self-contained, read-only daily research edition."""
 import argparse
+import hashlib
 from datetime import date, datetime, timezone
 import json
 import math
@@ -187,6 +188,19 @@ def edition(companies, prior, now, run_url=None):
     return doc
 
 
+def stage_web(stage):
+    # A fresh page must never pair new markup with old cached controls.
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    for name in ("app.js", "styles.css"):
+        target = stage / name
+        shutil.copyfile(ROOT / "web" / name, target)
+        revision = hashlib.sha256(target.read_bytes()).hexdigest()[:12]
+        original = f'"./{name}"'
+        check(html.count(original) == 1)
+        html = html.replace(original, f'"./{name}?v={revision}"')
+    (stage / "index.html").write_text(html, encoding="utf-8")
+
+
 def build(out, prior, run_url=None):
     out = out.resolve()
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
@@ -198,8 +212,7 @@ def build(out, prior, run_url=None):
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         stage = Path(temp) / "site"
         stage.mkdir()
-        for name in guard.WEB:
-            shutil.copyfile(ROOT / "web" / name, stage / name)
+        stage_web(stage)
         (stage / "data.json").write_bytes(payload)
         guard.scan(stage, "site")
         stage.rename(out)

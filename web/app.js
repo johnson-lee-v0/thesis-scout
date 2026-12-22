@@ -11,6 +11,7 @@
   });
   const states = ['All', 'Buy', 'Watch', 'Skip'];
   const size = 8;
+  let updatesOnly = false;
   let data, publishers, selected = 'All', visible = size;
   const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value);
   function stamp(value) {
@@ -73,6 +74,14 @@
       ' · First seen ' + stamp(event.firstSeen));
     if (!event.published) provenance.append(' · Publication time unknown');
     node.append(meta, title, provenance);
+    if (event.source === 'pulse' && event.pulseReview) {
+      const insight = make('p', 'pulse-reading', event.pulseReview.implication);
+      const credit = make('span', 'meta');
+      credit.append(external('Pulse AI Market', 'https://johnson-lee-v0.github.io/ai-news/'),
+        ' · Reviewed ' + stamp(event.pulseReview.at));
+      insight.append(credit);
+      node.append(insight);
+    }
     if (tags && event.tickers.length) {
       const links = make('div', 'tickers');
       for (const symbol of event.tickers) {
@@ -150,7 +159,7 @@
     const body = make('div', 'dossier');
     if (updates.length) {
       const later = make('div', 'later');
-      later.append(make('h4', '', 'New since this review'), make('p', 'meta', 'Unreviewed signals. The published decision predates these items.'));
+      later.append(make('h4', '', 'New since this review'), make('p', 'meta', 'The Scout decision predates these items. They are pending a new company review.'));
       const stream = make('ol', 'substream');
       for (const event of updates.slice(0, 4)) stream.append(signalLine(event, false));
       later.append(stream);
@@ -204,6 +213,7 @@
     renderMatches();
   }
   function clear() {
+    updatesOnly = false;
     el('search').value = '';
     el('theme-filter').value = '';
     el('source-filter').value = '';
@@ -220,7 +230,9 @@
     const eligible = data.companies.filter(c => (!theme || c.theme === theme) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
+    const later = updatesOnly ? new Set(eligible.flatMap(c => recent(c).map(e => e.id))) : null;
     const events = data.events.filter(e => {
+      if (later && !later.has(e.id)) return false;
       if (source && source !== e.source) return false;
       if (restrict && !e.tickers.some(t => symbols.has(t))) return false;
       return !filter || e.title.toLowerCase().includes(filter) || e.tickers.some(t => matching.has(t)) ||
@@ -240,7 +252,13 @@
   function renderMatches() {
     const theme = el('theme-filter').value;
     const filter = query();
-    const found = data.companies.filter(c => (!theme || c.theme === theme) && matches(c, filter));
+    const affected = data.companies.filter(c => recent(c).length);
+    const toggle = el('changes');
+    if (!affected.length) updatesOnly = false;
+    toggle.hidden = !affected.length;
+    toggle.setAttribute('aria-pressed', String(updatesOnly));
+    toggle.textContent = updatesOnly ? 'Show all companies' : 'Show ' + affected.length + ' affected ' + (affected.length === 1 ? 'company' : 'companies');
+    const found = (updatesOnly ? affected : data.companies).filter(c => (!theme || c.theme === theme) && matches(c, filter));
     const displayed = found.filter(c => selected === 'All' || c.decision === selected);
     for (const button of el('decisions').children) {
       const value = button.value;
@@ -329,7 +347,7 @@
       : '') + 'New headlines do not automatically change a decision.';
     const previous = new Set(data.companies.flatMap(c => recent(c).map(e => e.id))).size;
     el('overview').textContent = previous
-      ? previous + (previous === 1 ? ' signal has' : ' signals have') + ' arrived since the related company reviews. Check the flagged names first.'
+      ? previous + (previous === 1 ? ' signal has' : ' signals have') + ' appeared since the related reviews.'
       : 'Daily signals and dated investment decisions. Select a company for the evidence behind its call.';
     renderSources();
     renderMatches();
@@ -395,6 +413,12 @@
     button.addEventListener('click', () => choose(value));
     el('decisions').append(button);
   }
+  el('changes').addEventListener('click', () => {
+    const show = !updatesOnly;
+    clear();
+    updatesOnly = show;
+    renderMatches();
+  });
   el('search').addEventListener('input', () => { visible = size; renderMatches(); });
   el('theme-filter').addEventListener('change', () => { visible = size; renderMatches(); });
   el('source-filter').addEventListener('change', () => { visible = size; renderStream(); });

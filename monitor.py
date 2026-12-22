@@ -6,9 +6,17 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import hashlib
 import html
+from http.client import IncompleteRead
 import json
+import os
 import re
+import socket
+import ssl
+import subprocess
+import sys
+import time
 import unicodedata
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
@@ -106,9 +114,60 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _fetch(url):
-    if url not in _ALLOWED_REQUESTS:
+def _category(error):
+    """Fixed labels only. Neither server data nor exception text belongs in logs."""
+    if isinstance(error, HTTPError):
+        return {401: "unauthorized", 403: "forbidden", 404: "missing", 408: "timeout",
+                429: "rate-limited", 500: "server-error", 502: "bad-gateway",
+                503: "unavailable", 504: "gateway-timeout"}.get(
+                    error.code, "redirect" if 300 <= error.code < 400 else "http-error")
+    reason = error.reason if isinstance(error, URLError) else error
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return "certificate"
+    if isinstance(reason, (TimeoutError, socket.timeout, subprocess.TimeoutExpired)):
+        return "timeout"
+    if isinstance(reason, (ConnectionResetError, IncompleteRead)):
+        return "interrupted"
+    if isinstance(reason, socket.gaierror):
+        return "dns"
+    if isinstance(reason, (ValueError, ET.ParseError, KeyError, IndexError)):
+        return "invalid-feed"
+    return "network" if isinstance(error, OSError) else "processing"
+
+
+def _mac_ecb():
+    """Only this fixed public feed may use Apple's normal certificate verification."""
+    if sys.platform != "darwin":
         raise ValueError
+    url = SOURCES["ecb"]["url"]
+    # Preserve system HTTPS routing only for a bare proxy host and optional port.
+    routing = {}
+    for key in ("https_proxy", "HTTPS_PROXY"):
+        value = os.environ.get(key, "")
+        if re.fullmatch(r"https?[:]//[a-zA-Z0-9.-]+(?::\d{1,5})?/?", value):
+            routing[key] = value
+    response = subprocess.run([
+        "/usr/bin/curl", "-q", "--silent", "--globoff", "--proto", "=https",
+        "--max-redirs", "0", "--max-time", "22", "--max-filesize", str(MAX_BYTES),
+        "--user-agent", "ThesisScout/1.0", "--write-out", "\n%{response_code}",
+        "--url", url], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=routing, timeout=25)
+    if response.returncode == 60:
+        raise ssl.SSLCertVerificationError
+    if response.returncode == 28:
+        raise TimeoutError
+    if response.returncode:
+        raise OSError
+    body, delimiter, status = response.stdout.rpartition(b"\n")
+    if not delimiter or len(status) != 3 or not status.isdigit():
+        raise ValueError
+    if status != b"200":
+        raise HTTPError(url, int(status), "", {}, None)
+    if not 0 < len(body) <= MAX_BYTES:
+        raise ValueError
+    return body
+
+
+def _fetch_once(url):
     request = Request(url, headers={
         "Accept": "application/rss+xml, application/xml, application/json, text/xml, */*;q=0.1",
         "User-Agent": "ThesisScout/1.0 (+https://github.com/johnson-lee-v0)",
@@ -120,6 +179,24 @@ def _fetch(url):
         if not body or len(body) > MAX_BYTES:
             raise ValueError
         return body
+
+
+def _fetch(url):
+    if url not in _ALLOWED_REQUESTS:
+        raise ValueError
+    # At most two requests per endpoint, including any Apple trust fallback.
+    try:
+        return _fetch_once(url)
+    except (OSError, IncompleteRead) as error:
+        reason = _category(error)
+        if isinstance(error, HTTPError) and error.fp is not None:
+            error.close()
+        if reason == "certificate" and sys.platform == "darwin" and url == SOURCES["ecb"]["url"]:
+            return _mac_ecb()
+        if reason not in {"timeout", "interrupted", "bad-gateway", "unavailable", "gateway-timeout"}:
+            raise
+    time.sleep(1)
+    return _fetch_once(url)
 
 
 # Only public issuer names go into search requests, never free-form review text.
@@ -213,7 +290,9 @@ def _pulse(body, now):
                 or _time(row["reviewed_at"]) > now):
             yield None, None, None
             continue
-        yield row["title"], row["url"], row["published_at"]
+        # The implication is part of the exact public content checked above.
+        reading = {"at": _stamp(_time(row["reviewed_at"])), "implication": row.get("implication")}
+        yield row["title"], row["url"], row["published_at"], reading
 
 
 NAMES = {
@@ -238,7 +317,7 @@ def _tickers(key, title, companies):
     return sorted(set(found))
 
 
-def _event(key, title, url, published, seen, companies, now):
+def _event(key, title, url, published, seen, companies, now, reading=None):
     date = _time(published)
     if date < now - WINDOW:
         return None
@@ -264,6 +343,15 @@ def _event(key, title, url, published, seen, companies, now):
     digest = hashlib.sha256((key + "|" + url).encode()).hexdigest()[:24]
     row = dict(id=digest, source=key, title=title, url=url, published=_stamp(date),
                tickers=tickers, firstSeen=_stamp(seen))
+    if key == "pulse" and reading and reading.get("implication"):
+        implication = reading["implication"]
+        if not isinstance(implication, str) or not 3 <= len(implication) <= 360:
+            raise ValueError
+        implication = " ".join(unicodedata.normalize("NFKC", html.unescape(implication)).split())
+        checked = _time(reading["at"])
+        if checked > now or re.search(r"[<>@\\]|://|www\.", implication, re.I):
+            raise ValueError
+        row["pulseReview"] = {"at": _stamp(checked), "implication": implication}
     guard.inspect("data.json", json.dumps(row, ensure_ascii=False).encode())
     return row
 
@@ -285,7 +373,8 @@ def _read(key, url, companies, now):
             rejects += 1
             break
         try:
-            row = _event(key, *values, now, companies, now)
+            row = _event(key, *values[:3], now, companies, now,
+                         values[3] if key == "pulse" and len(values) == 4 else None)
             if row:
                 good.append(row)
         except (ValueError, TypeError, OverflowError, IndexError):
@@ -312,7 +401,7 @@ def collect(companies, previous, now=None):
             key = record["source"]
             seen = _time(record["firstSeen"])
             row = _event(key, record["title"], record["url"], record["published"],
-                         seen, companies, now)
+                         seen, companies, now, record.get("pulseReview"))
             if row:
                 events[key][row["id"]] = row
         except (TypeError, ValueError, KeyError, OverflowError, IndexError):
@@ -320,14 +409,40 @@ def collect(companies, previous, now=None):
 
     accepted = {key: {} for key in SOURCES}
     failures, successes = set(), set()
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        jobs = {pool.submit(_read, key, url, companies, now): key for key, url in _requests()}
+    # Send one news query at a time. Respect an explicit limit for the rest of the check.
+    stopped = False
+    started = False
+
+    def search(url):
+        nonlocal stopped, started
+        if stopped:
+            return None
+        if started:
+            time.sleep(1.5)
+        started = True
+        try:
+            return _read("news", url, companies, now)
+        except HTTPError as exc:
+            if exc.code in (401, 403, 429):
+                stopped = True
+            raise
+
+    with ThreadPoolExecutor(max_workers=5) as pool, ThreadPoolExecutor(max_workers=1) as news:
+        jobs = {}
+        for key, url in _requests():
+            op = (news.submit(search, url) if key == "news"
+                  else pool.submit(_read, key, url, companies, now))
+            jobs[op] = key
         for job in as_completed(jobs):
             key = jobs[job]
             try:
-                rows, partial = job.result()
-            except Exception:
+                result = job.result()
+                if result is None:
+                    continue
+                rows, partial = result
+            except Exception as error:
                 # Never publish upstream errors, response bodies or request details.
+                print(key, _category(error))
                 failures.add(key)
                 continue
             successes.add(key)
@@ -362,5 +477,5 @@ def collect(companies, previous, now=None):
         count = sum(item["id"] in accepted[key] for item in selected)
         status = "failed" if key not in successes else "partial" if key in failures else "ok"
         sources.append(dict(source, id=key, status=status, count=count,
-                            lastSuccess=_stamp(now) if key in successes else last.get(key)))
+                            lastSuccess=_stamp(now) if status == "ok" else last.get(key)))
     return {"events": sorted(history, key=order, reverse=True), "sources": sources}

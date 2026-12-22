@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import guard
@@ -97,7 +97,14 @@ def validate(document, now):
         check(text(s["name"]) and text(s["kind"]) and s["url"].startswith("https://"))
     ids = set()
     for e in document["events"]:
-        check(set(e) == set("id source title url published tickers firstSeen".split()))
+        fields = set("id source title url published tickers firstSeen".split())
+        if "pulseReview" in e:
+            fields.add("pulseReview")
+            reading = e["pulseReview"]
+            check(e["source"] == "pulse" and set(reading) == {"implication", "at"})
+            check(text(reading["implication"]) and len(reading["implication"]) <= 360)
+            check(iso(reading["at"]) <= stamp)
+        check(set(e) == fields)
         check(e["id"] not in ids and re.fullmatch("[0-9a-f]{24}", e["id"]))
         ids.add(e["id"])
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
@@ -125,15 +132,18 @@ class NoRedirect(HTTPRedirectHandler):
 
 def hosted_previous():
     request = Request(PREVIOUS, headers={"Cache-Control": "no-cache"})
-    try:
-        with build_opener(NoRedirect).open(request, timeout=25) as response:
-            check(response.status == 200 and response.geturl() == PREVIOUS)
-            return load_json("data.json", response.read(guard.LIMIT + 1))
-    except HTTPError as exc:
-        # A temporary missing page must never reset an existing history.
-        if exc.code == 404 and os.environ.get("GITHUB_RUN_NUMBER") == "1":
-            return {}
-        raise
+    for attempt in range(2):
+        try:
+            with build_opener(NoRedirect).open(request, timeout=25) as response:
+                check(response.status == 200 and response.geturl() == PREVIOUS)
+                return load_json("data.json", response.read(guard.LIMIT + 1))
+        except HTTPError as exc:
+            exc.close()
+            if attempt or exc.code not in (502, 503, 504):
+                raise
+        except (URLError, TimeoutError):
+            if attempt:
+                raise
 
 
 def archive(companies, prior):

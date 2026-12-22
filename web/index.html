@@ -41,7 +41,7 @@
         <div>
           <p class="eyebrow">Public equity research</p>
           <h1 id="brief-title">Daily brief</h1>
-          <p id="overview"></p>
+          <p><span id="overview"></span> <button id="changes" class="text-button" type="button" aria-pressed="false" hidden>Show affected companies</button></p>
         </div>
         <div class="stamp">
           <a id="health" href="#sources"></a>
@@ -100,15 +100,15 @@
       <ol class="steps">
         <li><h2>Collect</h2><p>The daily job checks public research, issuer releases, company news and central banks. It records each link, publication time and when Scout first saw it.</p></li>
         <li><h2>Match</h2><p>Rules remove repeat links within each source and match mentions to tickers. Flags identify headlines published after a company’s review date.</p></li>
-        <li><h2>Investigate</h2><p>In a separate research update, agents examine the business, filings and risks to its competitive edge. A blind check tests the numbers without the company name when data permits.</p></li>
-        <li><h2>Publish</h2><p>The reviewer weighs disagreements, explains the call and records what would change it. Each company links back to the original idea, evidence and review history.</p></li>
+        <li><h2>Investigate</h2><p>In a separate research update, agents examine the business, filings and risks to its competitive edge. A second agent checks valuation without the name. If it recognizes the company or the data is insufficient, the blind estimate stays blank.</p></li>
+        <li><h2>Publish</h2><p>A final reviewer investigates disagreements and records what would change the call. Each company links back to the original idea, evidence and review history.</p></li>
       </ol>
       <section id="sources" aria-labelledby="sources-title">
         <div class="section-top">
           <h2 id="sources-title">Monitored sources</h2>
           <span id="source-total" class="meta"></span>
         </div>
-        <p class="subline">Counts show items retained from the last check, including repeats. Earlier items can remain for up to 30 days after publication. Review citations may include sources outside these daily checks.</p>
+        <p class="subline">PulseAI items link to the original publication and show the date and interpretation from Pulse AI Market when available. Their reading review is separate from Scout’s company decision. Counts include repeat items from the last check. Earlier items can remain for up to 30 days after publication. Review citations may include sources outside these daily checks.</p>
         <div id="source-list"></div>
       </section>
       <div class="method-grid">
@@ -124,6 +124,7 @@
         <section aria-labelledby="run-title">
           <h2 id="run-title">Check history</h2>
           <div id="runs"></div>
+          <p class="subline audit-links"><a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/reviews.json" target="_blank" rel="noopener noreferrer">Review revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/actions/workflows/daily.yml" target="_blank" rel="noopener noreferrer">All runs and failures ↗</a></p>
         </section>
       </div>
     </section>

@@ -28,12 +28,80 @@ def simulate(articles, previous=None, now=NOW):
             if url.split("?")[0] == source["url"] and key in articles:
                 return articles[key]
         raise OSError("simulated connection failure")
-    with patch.object(m, "_fetch", side_effect=request):
+    with patch.object(m, "_fetch", side_effect=request), patch("builtins.print"), patch.object(m.time, "sleep"):
         snapshot = m.collect(COMPANIES, previous or {}, now=now)
     return snapshot, {s["id"]: s for s in snapshot["sources"]}
 
 
 class MonitorTests(unittest.TestCase):
+    @patch.object(m.time, "sleep")
+    def test_retry_once_on_temporary_failure(self, sleep):
+        url = m.SOURCES["grid"]["url"]
+        for error in (m.URLError(m.socket.timeout()), TimeoutError(), ConnectionResetError(),
+                      *(m.HTTPError(url, code, "", {}, None) for code in (408, 502, 503, 504))):
+            with patch.object(m, "_fetch_once", side_effect=[error, b"ok"]) as attempt:
+                self.assertEqual(m._fetch(url), b"ok")
+                self.assertEqual(attempt.call_count, 2)
+        with patch.object(m, "_fetch_once", side_effect=TimeoutError()) as attempt:
+            with self.assertRaises(TimeoutError):
+                m._fetch(url)
+            self.assertEqual(attempt.call_count, 2)
+
+    @patch.object(m.sys, "platform", "darwin")
+    @patch.object(m.subprocess, "run")
+    def test_no_retry_for_permission_or_redirect(self, run):
+        url = m.SOURCES["ecb"]["url"]
+        for code in (301, 401, 403, 404, 429):
+            with patch.object(m, "_fetch_once", side_effect=m.HTTPError(url, code, "", {}, None)) as attempt:
+                with self.assertRaises(m.HTTPError):
+                    m._fetch(url)
+                attempt.assert_called_once()
+        run.assert_not_called()
+
+    @patch.dict(m.os.environ, {"HTTPS_PROXY": SITE + "path", "OTHER": "ignored"}, clear=True)
+    @patch.object(m.subprocess, "run")
+    @patch.object(m, "_fetch_once", side_effect=m.URLError(m.ssl.SSLCertVerificationError()))
+    def test_mac_trust_fallback_is_ecb_only(self, attempt, run):
+        ecb = m.SOURCES["ecb"]["url"]
+        with patch.object(m.sys, "platform", "linux"), self.assertRaises(m.URLError):
+            m._fetch(ecb)
+        with patch.object(m.sys, "platform", "darwin"):
+            with self.assertRaises(m.URLError):
+                m._fetch(m.SOURCES["rds"]["url"])
+            run.assert_not_called()
+            run.return_value = m.subprocess.CompletedProcess([], 0, b"body\n200")
+            self.assertEqual(m._fetch(ecb), b"body")
+            args = run.call_args.args[0]
+            self.assertEqual(args[:2], ["/usr/bin/curl", "-q"])
+            self.assertEqual(args[-2:], ["--url", ecb])
+            self.assertEqual(run.call_args.kwargs["env"], {})
+            self.assertFalse(set(args) & {"--location", "-L", "-k", "--insecure"})
+            run.return_value.stdout = b"body\n302"
+            with self.assertRaises(m.HTTPError):
+                m._fetch(ecb)
+            run.return_value.returncode = 60
+            with self.assertRaises(m.ssl.SSLCertVerificationError):
+                m._fetch(ecb)
+
+    def test_safe_failure_logs(self):
+        url = m.SOURCES["rds"]["url"]
+        error = m.HTTPError(url, 403, "sensitive message", {}, None)
+        with patch.object(m, "_requests", return_value=[("rds", url)]), \
+                patch.object(m, "_fetch", side_effect=error), patch("builtins.print") as output:
+            m.collect(COMPANIES, {}, NOW)
+        output.assert_called_once_with("rds", "forbidden")
+
+    def test_news_pauses_after_rate_limit(self):
+        queries = [q for q in m._requests() if q[0] == "news"]
+        limited = m.HTTPError(queries[1][1], 429, "", {}, None)
+        with patch.object(m, "_requests", return_value=queries), patch("builtins.print"),              patch.object(m.time, "sleep") as pause, patch.object(m, "_read", side_effect=[([], False), limited]) as read:
+            data = m.collect(COMPANIES, {}, NOW)
+        self.assertEqual(read.call_count, 2)
+        pause.assert_called_once_with(1.5)
+        news = next(row for row in data["sources"] if row["id"] == "news")
+        self.assertEqual(news["status"], "partial")
+        self.assertIsNone(news["lastSuccess"])
+
     def test_sources_allowlist(self):
         self.assertTrue(all(m.valid_url(s["url"]) for s in m.SOURCES.values()))
         self.assertTrue(m.valid_event_url("compounders", SITE + "earnings"))
@@ -120,6 +188,7 @@ class MonitorTests(unittest.TestCase):
     def test_pulse_review_and_publication_validation(self):
         reviewed = "2026-12-22T17:45:00Z"
         row = {"title": "Copart reports", "published_at": "2026-12-21",
+               "implication": "A review from the publisher.",
                "url": "https://www.sec.gov/Archives/edgar/data/123/report.htm",
                "reviewed_at": reviewed}
         row["reading_review"] = {"reviewed_at": reviewed, "content_hash": m._review_hash(row)}
@@ -130,7 +199,14 @@ class MonitorTests(unittest.TestCase):
             data = {"publication": publication, "articles": [row]}
             return simulate({"pulse": json.dumps(data).encode()})[0]["events"]
 
-        self.assertEqual(run()[0]["tickers"], ["CPRT"])
+        accepted = run()
+        self.assertEqual(accepted[0]["tickers"], ["CPRT"])
+        self.assertEqual(accepted[0]["pulseReview"], {"at": reviewed, "implication": row["implication"]})
+        retained = simulate({}, {"events": accepted}, NOW + timedelta(days=1))[0]["events"]
+        self.assertEqual(retained, accepted)
+        row["implication"] = "Updated without a matching review"
+        self.assertFalse(run())
+        row["implication"] = "A review from the publisher."
         publication["draft"] = True
         self.assertFalse(run())
         publication.update(draft=False, reviewed_at="2026-12-01")

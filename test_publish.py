@@ -68,6 +68,19 @@ class Publication(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.edition(self.rows, {}, self.now, self.url + "/redirect")
 
+    def test_non_pulse_cannot_claim_a_pulse_review(self):
+        doc = self.first()
+        doc["events"][0]["pulseReview"] = {"at": doc["asOf"], "implication": "Another source"}
+        with self.assertRaises(ValueError):
+            p.validate(doc, self.now)
+
+    def test_hosted_never_resets_on_missing_page(self):
+        with patch.object(p, "build_opener") as fetch:
+            fetch.return_value.open.side_effect = p.HTTPError(p.PREVIOUS, 404, "", {}, None)
+            with self.assertRaises(p.HTTPError):
+                p.hosted_previous()
+            self.assertEqual(fetch.return_value.open.call_count, 1)
+
     def test_invalid_price_or_source(self):
         for edit in (dict(price=float("nan")), dict(target=-1), dict(evidence=[]),
                      dict(decision="Trade"), dict(priceDate="2026-12-25"), dict(extra=True)):

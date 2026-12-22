@@ -34,21 +34,27 @@ class CompanyValue(unittest.TestCase):
                          ["Energy", "Chips", "Infrastructure", "Models", "Applications"])
         self.assertIn("Fibre optics", ai["children"][2]["children"])
         symbols = set(self.directory["queries"])
-        v.validate_directory(self.directory, symbols, date(2026, 12, 22))
+        v.validate_directory(self.directory)
         for bad in [groups[1:], groups+[groups[0]], [dict(name="Extra",children=["Unknown"])]+groups]:
             with self.assertRaises(ValueError):
-                v.validate_directory(dict(self.directory,navigation=bad),symbols)
+                v.validate_directory(dict(self.directory,navigation=bad))
 
-    def test_external_targets_are_dated_and_attributed(self):
-        symbols = set(self.directory["queries"])
-        example = self.directory["citations"][0]
-        for update in [dict(day="2026-12-24"),dict(pt=-1),dict(kind="firm"),dict(author="Wrong"),
-                       dict(url="https://example.org/story"),dict(ticker="UNKNOWN"),dict(unknown=1)]:
+    def test_dated_checks_and_watch_reasons(self):
+        cases, watch = v.load("cases.json"), v.load("watch.json")
+        asof = date(2026, 12, 23)
+        v.validate_checks(self.rows, watch, cases, asof)
+        self.assertNotIn("IRDM", self.directory["queries"])
+        self.assertNotIn("citations", self.directory)
+        for invalid in [dict(watch, IRDM=watch["UBER"]), {}, dict(watch, UBER=dict(reason="fast", why="x"))]:
             with self.assertRaises(ValueError):
-                v.validate_directory(dict(self.directory,citations=[dict(example,**update)]),
-                                     symbols,date(2026,12,22))
+                v.validate_checks(self.rows, invalid, cases, asof)
+        for patch in [dict(verdict="Confirmed"), dict(baseline="2026-12-29"), dict(reviewed="2026-12-25"),
+                      dict(lead=dict(cases[0]["lead"], firstSeen="2026-12-12T10:20:00Z")),
+                      dict(follow="IRDM"), dict(decision="Retired"), dict(target=-1)]:
+            with self.assertRaises(ValueError):
+                v.validate_checks(self.rows, watch, [dict(cases[0], **patch)], asof)
         with self.assertRaises(ValueError):
-            v.validate_directory(dict(self.directory,citations=[example,example]),symbols)
+            v.validate_checks(self.rows, watch, cases + cases, asof)
 
     def test_unrated_issuers_keep_a_source_and_theme(self):
         names = {t["name"] for t in self.directory["themes"]}

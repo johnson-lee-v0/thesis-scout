@@ -100,8 +100,7 @@
         "PL",
         "RKLB",
         "SPCX",
-        "ASTS",
-        "IRDM"
+        "ASTS"
       ],
       "thesis": "Launch and communications capacity are capital intensive. Recurring service revenue must cover replacement and expansion.",
       "watch": "Launch cadence, operating satellites, paid subscribers, cash runway and new share issuance."
@@ -622,7 +621,6 @@
     "IA": "Innovative Aerosystems",
     "IBM": "IBM",
     "ICE": "Intercontinental Exchange",
-    "IRDM": "Iridium Communications",
     "ISRG": "Intuitive Surgical",
     "KLAC": "KLA Corp",
     "KR": "Kroger",
@@ -1000,64 +998,6 @@
         "Drug makers",
         "Healthcare costs"
       ]
-    }
-  ],
-  "citations": [
-    {
-      "ticker": "NVDA",
-      "day": "2026-12-10",
-      "pt": 226.03,
-      "kind": "average",
-      "author": "Moomoo",
-      "url": "https://www.moomoo.com/ja/community/feed/nvidia-s-form-10-q-filing-strong-earnings-but-serious-117759901302790"
-    },
-    {
-      "ticker": "ANT",
-      "day": "2026-12-15",
-      "pt": 154.06,
-      "kind": "average",
-      "author": "Moomoo",
-      "url": "https://www.moomoo.com/hans/community/feed/anthropic-beats-nvidia-despite-heavy-short-volume-as-ai-trade-117790933385221"
-    },
-    {
-      "ticker": "MSFT",
-      "day": "2026-12-17",
-      "pt": 625,
-      "kind": "firm",
-      "author": "JPMorgan",
-      "url": "https://www.moomoo.com/community/feed/microsoft-and-meta-rally-as-80m-in-options-bets-signal-117803337711622"
-    },
-    {
-      "ticker": "META",
-      "day": "2026-12-17",
-      "pt": 775,
-      "kind": "firm",
-      "author": "JPMorgan",
-      "url": "https://www.moomoo.com/community/feed/microsoft-and-meta-rally-as-80m-in-options-bets-signal-117803337711622"
-    },
-    {
-      "ticker": "CRM",
-      "day": "2026-12-16",
-      "pt": 145,
-      "kind": "firm",
-      "author": "KeyBanc",
-      "url": "https://www.moomoo.com/community/feed/crm-broken-wing-call-117795698376710"
-    },
-    {
-      "ticker": "GOOGL",
-      "day": "2026-12-01",
-      "pt": 400,
-      "kind": "firm",
-      "author": "Jefferies",
-      "url": "https://www.moomoo.com/community/discussion/google-extends-its-rally-as-gemini-gains-ground-time-to-2313158673"
-    },
-    {
-      "ticker": "CIEN",
-      "day": "2026-12-10",
-      "pt": 485,
-      "kind": "median",
-      "author": "LSEG",
-      "url": "https://www.moomoo.com/community/feed/u-s-market-outlook-rising-inflation-fuels-rate-hike-expectations-117762504916998"
     }
   ]
 }

@@ -1,5 +1,6 @@
 """Reprice dated company inputs. A screen cannot write a research decision."""
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 import json
 import math
 import re
@@ -32,7 +33,7 @@ def load(name):
     return json.loads(raw)
 
 
-def validate_directory(directory, usd, asof=None):
+def validate_directory(directory):
     leaves = {t["name"] for t in directory["themes"]}
     used, parents = set(), set()
 
@@ -53,27 +54,56 @@ def validate_directory(directory, usd, asof=None):
     for root in directory["navigation"]:
         branch(root, 0)
     require(used == leaves)
+
+
+def validate_checks(rows, watch, cases, asof):
+    active = {r["ticker"]: r for r in rows}
+    require(set(watch) == {k for k, r in active.items() if r["decision"] == "Watch"})
+    for reason in watch.values():
+        require(set(reason) == {"reason", "why"} and reason["reason"] in {"Price", "Proof", "Both"})
+        require(isinstance(reason["why"], str) and reason["why"].strip())
+    require(isinstance(cases, list) and cases)
     seen = set()
-    for c in directory["citations"]:
-        require(set(c) == {"ticker", "day", "pt", "kind", "author", "url"})
-        require(c["ticker"] in usd and c["ticker"] not in seen)
-        seen.add(c["ticker"])
-        require(positive(c["pt"]) and c["kind"] in ("average", "median", "firm"))
-        require(re.fullmatch(r"[A-Za-z][\w .'&-]{1,39}", c["author"]))
-        require((c["author"] == "Moomoo") == (c["kind"] == "average"))
-        require(re.fullmatch(re.escape("https://www.moomoo.com/") + r"(?:ja/|hans/)?community/(?:feed|discussion)/[a-z0-9-]+-\d{6,20}", c["url"]))
-        day = date.fromisoformat(c["day"])
-        require(day.isoformat() == c["day"] and (asof is None or day <= asof))
+    for c in cases:
+        require(set(c) == set(("ticker company record follow baseline prior priorTarget test lead eventDate source "
+                               "observed verdict impact outcome next reviewed decision target model blind currency").split()))
+        require(all(isinstance(c[k], str) and c[k].strip() for k in
+                    "ticker company test observed impact outcome next".split()))
+        require(c["verdict"] in {"Supports", "Challenges", "Context", "Resolved"})
+        require(c["prior"] in {"Buy", "Watch", "Skip"} and c["decision"] in {"Buy", "Watch", "Skip", "Retired"})
+        require(c["currency"] in {"CAD", "TWD", "USD"})
+        require(all(c[k] is None or positive(c[k]) for k in ("target", "priorTarget", "blind")))
+        require(c["follow"] in active)
+        if c["decision"] == "Retired":
+            require(c["ticker"] not in active and c["target"] is None and c["verdict"] == "Resolved")
+        else:
+            require(c["ticker"] == c["follow"] and c["model"])
+            r = active[c["ticker"]]
+            require(c["currency"] == r["currency"])
+            if c["reviewed"] == r["reviewDate"]:
+                require(all(c[k] == r[k] for k in ("decision", "target", "blind")))
+                require(c["model"] == r["valuation"])
+        require(re.fullmatch(r"https[:]//github[.]com/johnson-lee-v0/thesis-scout/blob/[0-9a-f]{12}/reviews[.]json#L[0-9]+", c["record"]))
+        start, event, checked = (date.fromisoformat(c[k]) for k in ("baseline", "eventDate", "reviewed"))
+        require(start <= event <= checked <= asof)
+        require(set(c["source"]) == {"label", "url"} and c["source"]["label"])
+        require(re.fullmatch(r"https[:]//[a-z0-9.-]+/[^<>\s?#]+", c["source"]["url"]))
+        lead = c["lead"]
+        require(set(lead) == {"id", "title", "published", "firstSeen"} and lead["title"])
+        require(re.fullmatch("[0-9a-f]{24}", lead["id"]) and lead["id"] not in seen)
+        seen.add(lead["id"])
+        published, received = (datetime.strptime(lead[k], "%Y-%m-%dT%H:%M:%SZ")
+                               for k in ("published", "firstSeen"))
+        require(published <= received and received.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/Toronto")).date() <= checked)
 
 
 def validate_inputs(rows, themes, facts, assumptions):
     symbols = {r["ticker"] for r in rows}
-    require(set(themes) == {"themes", "queries", "peers", "prospects", "navigation", "citations"})
+    require(set(themes) == {"themes", "queries", "peers", "prospects", "navigation"})
     leads = themes["prospects"]
     extra = {row["ticker"] for row in leads}
     require(not extra & symbols and len(extra)==len(leads))
-    validate_directory(themes, {r["ticker"] for r in rows if r["currency"] == "USD"} |
-                       {s for s in extra if "." not in s})
+    validate_directory(themes)
     require(symbols == set(facts) == set(assumptions))
     require(set(themes["queries"]) == symbols | extra)
     for lead in leads:
@@ -219,6 +249,8 @@ def build(rows, quotes, now):
     directory = load("themes.json")
     facts, models = load("fundamentals.json"), load("assumptions.json")
     validate_inputs(rows, directory, facts, models)
+    watch, cases = load("watch.json"), load("cases.json")
+    validate_checks(rows, watch, cases, now.date())
     reviews = load("checks.json")
     require(set(reviews) == set(facts))
     for c in rows:
@@ -235,8 +267,7 @@ def build(rows, quotes, now):
         k = company["ticker"]
         f, a, price = facts[k], models[k], prices[k]
         comparison = relative(k, f, prices, directory["peers"])
-        output[k] = dict(audit=reviews[k], price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=bridge(a, price),
+        output[k] = dict(audit=reviews[k], watch=watch.get(k), price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=bridge(a, price),
                          screen=screen(company, f, price, comparison, now.date()))
-    citations = [c for c in directory["citations"] if 0 <= (now.date()-date.fromisoformat(c["day"])).days <= 30]
     return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
-                navigation=directory["navigation"], citations=citations)
+                navigation=directory["navigation"], cases=cases)

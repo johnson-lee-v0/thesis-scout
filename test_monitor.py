@@ -153,14 +153,29 @@ class MonitorTests(unittest.TestCase):
             "Target prices improve for memory suppliers": [],
             "Supermicro's newest server ships": [],
             "Housing market update - Microsoft": [],
+            "How Bacteria Hijack Apple Trees’ Natural Defenses - University of New Hampshire": [],
+            "Kathleen Ann Deere Obituary (2026) - Tecumseh, OK - Legacy": [],
+            "Mr. and Mrs. Potato Head statues moving to Hasbro Children’s Hospital - WPRI.com": [],
+            "Belpre comes out on top in double OT thriller against Trimble - WTAP": [],
+            "Team owned by Walmart heir - News": [],
+            "Local Uber driver shot by passenger - News": [],
+            "Uber driver shot as Uber faces new lawsuit - News": ["UBER"],
+            "New litigation against Trimble - News": ["TRMB"],
+            "Hasbro announces a grant to Hasbro Children’s Hospital - News": ["HAS"],
+            "TSMC and Apple announce a chip supply agreement - News": ["AAPL", "TSM"],
         }
         for title, expected in cases.items():
             self.assertEqual(m._tickers("news", title, stocks), expected, title)
 
+    def test_stale_syndicated_target_and_retired_company(self):
+        headline = "Copart reports a new broker target - Moomoo"
+        self.assertIsNone(m._event("news", headline, NEWS+"A"*18, DATE, NOW, COMPANIES, NOW))
+        self.assertEqual(m._tickers("news", "Iridium Communications acquisition", [{"ticker":"RKLB"}]), ["RKLB"])
+
     def test_per_name_news_retention_above_shared_cap_and_outage(self):
         book = [{"ticker":s} for s in m.NEWS_TERMS]
         def request(url):
-            return rss(*(item(m.NEWS_TERMS[t] + " results", NEWS + "A"*16 + str(index) + str(i))
+            return rss(*(item(m.NEWS_TERMS[t] + " results " + str(i), NEWS + "A"*16 + str(index) + str(i))
                          for index, t in enumerate(m.NEWS_TERMS) if t in m.NEWS_BATCHES[url]
                          for i in range(5)))
         with patch.object(m, "_requests", side_effect=lambda: [("news", url) for url in m.NEWS_BATCHES]), \
@@ -184,6 +199,13 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(outage["missedTickers"], sorted(m.NEWS_TERMS))
         self.assertEqual(outage["lastSuccess"], news["lastSuccess"])
         self.assertFalse(expired["events"])
+
+    def test_rocket_lab_subsidiary_matching(self):
+        stocks = [{"ticker":"RKLB"}]
+        for title in ["Iridium Communications wins a contract", "Iridium acquisition closes",
+                      "Rocket Lab completes Iridium Communications acquisition"]:
+            self.assertEqual(m._tickers("news", title, stocks), ["RKLB"])
+        self.assertEqual(m._tickers("news", "Iridium metal prices rebound", stocks), [])
 
     def test_news_pauses_after_rate_limit(self):
         queries = [q for q in m._requests() if q[0] == "news"]
@@ -274,7 +296,7 @@ class MonitorTests(unittest.TestCase):
         self.assertFalse(simulate({}, snapshot)[0]["events"])
 
     def test_news_targets_and_caps(self):
-        rows = [item("Copart releases results", NEWS + "A" * 17 + str(i) + "?oc=5")
+        rows = [item("Copart releases results " + str(i), NEWS + "A" * 17 + str(i) + "?oc=5")
                 for i in range(6)]
         rows += [item("IA state vote", NEWS + "B" * 18),
                  item("Innovative Aerosystems results", NEWS + "C" * 18)]
@@ -282,6 +304,47 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(records["news"]["count"], m.NEWS_PER_COMPANY + 1)
         self.assertTrue(all(r["tickers"] and "?" not in r["url"] for r in result["events"]))
         self.assertEqual(sum("IA" in r["tickers"] for r in result["events"]), 1)
+
+    def test_reference_pages_do_not_consume_news_slots_or_degrade_health(self):
+        junk = [
+            "Copart, Inc. Market Cap – FWB:CO6 - TradingView",
+            "Copart (CPRT) Stock Price, News, Quote &amp; History - Yahoo! Finance",
+            "Copart (CPRT) Options Chain - Yahoo Finance - Yahoo! Finance Canada",
+            "Q1 2021 Copart Earnings Call Transcript - GuruFocus",
+        ]
+        fresh = ["Copart sees record market cap - News", "Q4 2026 Copart Earnings Call Transcript - News",
+                 "Unusual activity in Copart options chain - News"]
+        rows = [item(s, NEWS + "D"*16 + str(i)) for i,s in enumerate(junk + fresh)]
+        result, sources = simulate({"news": rss(*rows)})
+        self.assertEqual({r["title"] for r in result["events"]}, set(fresh))
+        self.assertEqual(sources["news"]["status"], "ok")
+        self.assertEqual(sources["news"]["count"], 3)
+
+    def test_syndicated_articles_keep_identity_and_first_seen(self):
+        original = item("Copart’s quarterly update - News", NEWS + "A"*18)
+        first,_ = simulate({"news":rss(original)})
+        copy = item("COPART'S quarterly update - Agency", NEWS + "B"*18, "2026-12-23T02:00:00Z")
+        second,sources = simulate({"news":rss(copy)},first,NOW+timedelta(days=1))
+        self.assertEqual(second["events"], first["events"])
+        self.assertEqual(sources["news"]["count"], 1)
+        outage,health = simulate({},second,NOW+timedelta(days=2))
+        self.assertEqual(outage["events"], first["events"])
+        self.assertEqual(health["news"]["count"], 0)
+        later = item("Copart’s quarterly update - News", NEWS + "C"*18, "2026-12-25T02:00:00Z")
+        third,_ = simulate({"news":rss(later)},second,NOW+timedelta(days=3))
+        self.assertEqual(len(third["events"]), 2)
+        delay = item("Copart’s quarterly update - Late", NEWS + "D"*18, "2026-12-22T02:00:00Z")
+        fourth,_ = simulate({"news":rss(delay)},third,NOW+timedelta(days=4))
+        self.assertEqual(fourth["events"], third["events"])
+
+    def test_syndication_before_quota_preserves_distinct_figures(self):
+        rows = [item("Copart’s new CFO - " + str(i), NEWS+"A"*17+str(i)) for i in range(4)]
+        rows.extend(item("Copart moves " + sign + "2% - News", NEWS + key*18,
+                         "2026-12-21T14:00:00Z") for sign,key in [("+","B"),("-","C")])
+        snapshot, health = simulate({"news":rss(*rows)})
+        self.assertEqual(health["news"]["count"],3)
+        self.assertEqual({r["title"].split(" - ")[0] for r in snapshot["events"]},
+                         {"Copart’s new CFO","Copart moves +2%","Copart moves -2%"})
 
     def test_pulse_review_and_publication_validation(self):
         reviewed = "2026-12-22T17:45:00Z"

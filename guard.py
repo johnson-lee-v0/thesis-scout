@@ -16,10 +16,10 @@ import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
-WEB = {"index.html", "styles.css", "app.js", "consensus.js"}
+WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
-    "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
+    "watch.json", "cases.json", "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
     "fundamentals.json", "valuation.py", "test_valuation.py",
     "reviews.json", "monitor.py", "publish.py", "guard.py", "test_publish.py",
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
@@ -118,7 +118,7 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
-    www.moomoo.com blogs.nvidia.com www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
+    www.fda.gov www.moomoo.com blogs.nvidia.com www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
     morfit.com investor.hasbro.com investor.salesforce.com
     huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
     abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com
@@ -234,7 +234,11 @@ def scan(root, mode):
                     st = os.fstat(fd)
                     require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "unsafe file type")
                     try:
-                        inspect(path, stream.read(LIMIT+1))
+                        body = stream.read(LIMIT+1)
+                        inspect(path, body)
+                        if mode == "site":
+                            require(b"moomoo" not in body.lower() and b"privateConsensus" not in body,
+                                    "unsupported public comparison")
                     except Blocked as exc:
                         raise Blocked(path + " (" + str(exc) + ")") from None
                     seen.add(path)

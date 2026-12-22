@@ -1331,18 +1331,6 @@
     "from": "Skip",
     "reviewMethod": "Anonymous ratio screen, separate recognition check, issuer forecast and independent challenge."
   },
-  "IRDM": {
-    "alert": null,
-    "alertNote": "No price alert until the valuation inputs can be verified.",
-    "independent": "Watch",
-    "challenge": "The transaction makes the exchange ratio, collar and acquirer price more important than a standalone earnings multiple.",
-    "material": false,
-    "gap": null,
-    "investigation": "",
-    "change": "",
-    "from": "Skip",
-    "reviewMethod": "Anonymous ratio screen, separate recognition check, issuer forecast and independent challenge."
-  },
   "RKLB": {
     "alert": 11.83,
     "alertNote": "Research alert at the target divided by 1.25. The 25% allowance reflects uncertainty in the estimate.",

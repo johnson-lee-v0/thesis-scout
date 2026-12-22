@@ -356,7 +356,7 @@
     "basisLabel": "2027E sales/share",
     "exit": 5.52,
     "netDebtPerShare": 0,
-    "reason": "The model includes Iridium service sales and deal shares if the transaction closes. The premium also requires narrower launch losses and successful integration. Sales are a proxy for discounted mature cash flow, with execution and funding risk.",
+    "reason": "The model includes Iridium service sales and deal shares following the December 17 closing. The premium also requires narrower launch losses and successful integration. Sales are a proxy for discounted mature cash flow, with execution and funding risk.",
     "method": "16% mature free cash flow margin × 28× cash flow, discounted four years at 12% with 18% annual sales growth per share."
   },
   "SPCX": {
@@ -835,15 +835,6 @@
     "netDebtPerShare": 0,
     "reason": "Recurring insurance subscriptions and roughly 6% organic growth support 24× free cash flow. Higher interest costs could reduce the trailing 34.64% margin.",
     "method": "Estimated sales per share of US$26.4464 × 34% free cash flow margin gives US$8.9918 per share."
-  },
-  "IRDM": {
-    "metric": null,
-    "basis": null,
-    "basisLabel": "No forecast",
-    "exit": null,
-    "netDebtPerShare": 0,
-    "reason": "Recurring service revenue supports the business, but the value investors receive now depends on deal completion and Rocket Lab’s share price. A separate exit multiple would miss that exposure.",
-    "method": "Pending exchange into Rocket Lab shares."
   },
   "ASTS": {
     "metric": "P/S",

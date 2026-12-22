@@ -60,12 +60,132 @@
     block.append(make('h4', '', heading), make('p', '', value));
     return block;
   }
+  const watchNames={Price:'Price',Proof:'Business evidence',Both:'Price and evidence'};
+  const whyWait=v=>v?.watch?.reason==='Proof' && v.screen.upside<0 ? 'Both' : v?.watch?.reason;
+  const watchMatches=c=>selected!=='Watch'||!el('watch-filter').value||whyWait(factsFor(c))===el('watch-filter').value;
+  const publication=e=>e.source==='pulse' && e.published?.endsWith('T00:00:00Z') ? e.published.slice(0,10) : e.published;
+  const reportDay=e=>isDay(publication(e))?publication(e):isoDay.format(new Date(publication(e)));
+  const timing=(c,e)=>!e.published?'Undated':reportDay(e)===c.reviewDate?'Review day':reportDay(e)>c.reviewDate?'After review':'Before review';
+  const anchor=(label,hash)=>{
+    const a=make('a','case-link',label);
+    a.href=hash;
+    return a;
+  };
+  const caseHash=c=>'#case-'+c.ticker+'-'+c.lead.id;
+  function thesisCheck(c){
+    const box=make('article','evidence');
+    box.append(make('p','meta',c.ticker+' · '+stamp(c.eventDate)+' · Checked '+stamp(c.reviewed)),
+      make('h3','',c.observed),make('p','',c.verdict+' · '+c.outcome),
+      external(c.source.label,c.source.url),anchor('Review the evidence →',caseHash(c)));
+    return box;
+  }
+  function openTest(c){
+    const v=factsFor(c), item=make('details','open-test');
+    const after=v.price.date>c.reviewDate;
+    const level=v.audit.alert, reports=recent(c).length;
+    const cue=!level?'No numeric alert':!after?'Awaiting later close':v.screen.stale?'Verify dated close':
+      alertReached(c,v)?'Review price reached':'Outside alert';
+    item.append(make('summary','',c.ticker+' · '+cue+' · '+reports+' '+(reports===1?'report':'reports')),
+      make('p','meta',c.decision+' · '+stamp(c.reviewDate)),make('p','',c.trigger));
+    if(level)item.append(make('p','','Close '+money(v.price.price,c.currency)+' on '+stamp(v.price.date)+
+      '. Review '+(c.decision==='Buy'?'above ':'at or below ')+money(level,c.currency)+'.'));
+    item.append(make('p','meta','Business outcome pending verification. A closing price only tests the price condition.'),
+      anchor('See '+c.ticker+' evidence →','#review-'+c.ticker));
+    return item;
+  }
+  function explainReport(event,node,tags) {
+    const linked=data.cases.find(c=>c.lead.id===event.id && c.lead.title===event.title &&
+      c.lead.published===event.published && event.tickers.includes(c.follow));
+    if(linked)node.append(anchor(linked.ticker+' · '+linked.verdict+' · See thesis check →',caseHash(linked)));
+    const targets=event.tickers.map(t=>data.companies.find(c=>c.ticker===t))
+      .filter(c=>c && c.ticker!==linked?.ticker);
+    if(targets.length){
+      const details=make('details','report-test');
+      details.append(make('summary','',tags?'What to check · Unassessed':'Compare with the test'));
+      for(const c of targets){
+        details.append(make('p','meta',c.ticker+' · '+timing(c,event)+' · '+stamp(c.reviewDate)),make('p','',c.trigger));
+      }
+      node.append(details);
+    }
+  }
+  let step=0, opinion='';
+  const pick=()=>data.cases.find(c=>caseHash(c)===el('case-choice').value)||data.cases[0];
+  function caseMenu() {
+    const select=el('case-choice'), last=select.value;
+    select.replaceChildren();
+    for(const c of data.cases)select.add(new Option(c.ticker+' · '+c.company+' · '+compactDay(c.eventDate),caseHash(c)));
+    if(data.cases.some(c=>caseHash(c)===last))select.value=last;
+    showStep(step);
+  }
+  function showStep(index,focus=false){
+    step=index;
+    const c=pick(), body=el('case-content');
+    if(!c)return;
+    const controls=[...el('case-steps').children];
+    controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===step)));
+    const short=(d,t)=>d+(t?' · '+money(t,c.currency)+' target':'');
+    const headline=make('h3'), left=make('div'), right=make('div','case-side'), foot=make('div','case-actions');
+    const main=make('div','case-main');
+    const action=(label,handler,cls='')=>{
+      const b=make('button',cls,label);
+      b.type='button';b.addEventListener('click',handler);return b;
+    };
+    left.append(headline);
+    main.append(left,right);
+    if(step===0){
+      headline.textContent=c.company+' · '+short(c.prior,c.priorTarget);
+      left.append(make('p','',c.test),external('Original review · '+stamp(c.baseline),c.record));
+      right.append(make('h4','','Start with the original condition'),
+        make('p','','Decide what evidence would change the call before looking at the headline. A price alert asks for a fresh review.'));
+      if(c.baseline===c.eventDate)right.append(make('p','meta','The review and event share a date. This example cannot establish that the review came first.'));
+    }else if(step===1){
+      headline.textContent=c.lead.title;
+      left.append(make('p','',c.observed), external(c.source.label,c.source.url));
+      for(const [label,date] of [['Event',c.eventDate],['Reported',c.lead.published],['First seen',c.lead.firstSeen]]){
+        right.append(make('strong','',label),make('p','',stamp(date)));
+      }
+      right.append(make('p','meta','Times shown in Toronto'));
+    }else if(step===2){
+      headline.textContent='What does the evidence tell you?';
+      left.append(make('p','',c.observed),make('p','meta',c.test));
+      const group=make('div','answers');
+      const feedback=make('div','reading');
+      feedback.setAttribute('aria-live','polite');
+      function answer(value){
+        opinion=value;
+        for(const b of group.children)b.setAttribute('aria-pressed',String(value===b.textContent));
+        feedback.replaceChildren();
+        if(value)feedback.append(make('strong','','Scout’s reading · '+c.verdict),make('p','',c.outcome));
+      }
+      for(const value of ['Supports','Challenges','Context','Resolved'])group.append(action(value,()=>answer(value)));
+      left.append(group,feedback);
+      answer(opinion);
+      right.append(make('h4','','How it could affect the price'), make('p','',c.impact),
+        make('p','meta','Choose a reading to compare it with Scout’s. Your choice stays on this page.'));
+    }else{
+      headline.textContent=c.prior+' → '+short(c.decision,c.target);
+      left.append(make('p','meta','Reviewed '+stamp(c.reviewed)+' · '+c.verdict),
+        make('p','',c.outcome));
+      if(c.model)left.append(make('p','',c.model),
+        make('p','meta','Blind estimate · '+(c.blind?money(c.blind,c.currency):'Withheld at review')));
+      left.append(external(c.source.label,c.source.url));
+      right.append(make('h4','','What to check next'),make('p','',c.next),
+        anchor('Open '+c.follow+' review →','#review-'+c.follow));
+    }
+    if(step>0)foot.append(action('Back',()=>showStep(step-1,true)));
+    foot.append(action(['See the report →','Assess the evidence →','See the decision →','Start again'][step],()=>{
+      if(step===3)opinion='';
+      showStep((step+1)%4,true);
+    },'advance'));
+    body.replaceChildren(main,foot);
+    if(focus){headline.tabIndex=-1;headline.focus({preventScroll:true});if(el('case-steps').getBoundingClientRect().top<0)el('case-steps').scrollIntoView();}
+  }
   function signalLine(event, tags) {
     const node = make('li', 'event');
     const source = publishers.get(event.source);
     const meta = make('div', 'event-meta');
     meta.append(make('span', 'signal-kind', source?.kind || 'Publication'),
-      make('span', 'meta', stamp(event.published || event.firstSeen)));
+      make('span', 'meta', stamp(publication(event) || event.firstSeen)));
     const title = external(event.title, event.url);
     title.classList.add('event-link');
     const host = title.hostname?.replace(/^www\./, '');
@@ -82,6 +202,7 @@
       insight.append(credit);
       node.append(insight);
     }
+    explainReport(event,node,tags);
     if (tags && event.tickers.length) {
       const links = make('div', 'tickers');
       for (const symbol of event.tickers) {
@@ -98,10 +219,7 @@
     if(!c.reviewDate)return [];
     return data.events.filter(e => {
       if (!e.tickers.includes(c.ticker) || !e.published) return false;
-      const date = new Date(e.published);
-      if (!Number.isFinite(date.getTime())) return false;
-      const key = isDay(e.published) ? e.published : isoDay.format(date);
-      return key > c.reviewDate;
+      return reportDay(e)>=c.reviewDate;
     });
   }
   function history(c) {
@@ -110,7 +228,7 @@
     const dates = new Set();
     for (const h of records) {
       const date = h.date || h.reviewDate;
-      const key = [date, h.headline, h.decision, h.target].join('|');
+      const key = [date, h.headline, h.decision, h.target, h.trigger, h.risk, h.valuation].join('|');
       if (dates.has(key)) continue;
       dates.add(key);
       const row = make('li');
@@ -118,6 +236,7 @@
       const signal = make('p', 'revision');
       signal.append(badge(h.decision), h.headline);
       row.append(signal, make('p', 'meta', '12-month target ' + money(h.target, c.currency)));
+      if (h !== c && h.trigger)row.append(note('Then watching',h.trigger),note('Risk at review',h.risk),note('Valuation at review',h.valuation));
       if (h !== c) row.append(listLinks([h.origin, ...(h.evidence || [])].filter(Boolean)));
       revisions.append(row);
     }
@@ -320,7 +439,16 @@
     if (market.currency==='CAD')close.append(' · ',external('TMX Money',market.url));
     close.append(' · Financials '+(f.end?'through '+f.end:'as reviewed '+c.reviewDate)+'.');
     body.append(close);
-    const institutional=window.ScoutConsensus.detail(c.ticker,c.currency,c.target);
+    const related=data.cases.filter(check=>check.follow===c.ticker).sort((a,b)=>b.reviewed.localeCompare(a.reviewed));
+    for(const check of related)body.append(thesisCheck(check));
+    for(const type of ['After review','Review day']){
+      const reports=updates.filter(e=>timing(c,e)===type);
+      if(!reports.length)continue;
+      const stream=make('ol','substream');
+      for(const item of reports)stream.append(signalLine(item,false));
+      body.append(panel(type+' · '+reports.length+' '+(reports.length===1?'report':'reports'),stream));
+    }
+    const institutional=window.privateQuotes?.detail(c.ticker,c.currency,c.target);
     if(institutional)body.append(institutional);
     body.append(multiples(v));
     if(a.metric){
@@ -355,11 +483,6 @@
         note('Independent challenge · '+v.audit.independent,v.audit.challenge),
         note('Final assessment',v.audit.investigation||c.review)),
       history(c));
-    if(updates.length){
-      const stream=make('ol','substream');
-      for(const event of updates)stream.append(signalLine(event,false));
-      body.append(panel('News since review ('+updates.length+')',stream));
-    }
     const all=make('div','links');
     namesFor(c).forEach(g=>{const a=make('a','ticker-link',g.name);a.href='#theme-'+encodeURIComponent(g.name);all.append(a);});
     const anchor=make('a','permalink','Link to '+c.ticker+' review');
@@ -379,7 +502,7 @@
     const names=make('span','names'), updates=recent(c);
     names.append(make('strong','symbol',c.ticker));
     if(c.company!==c.ticker)names.append(make('span','company',c.company));
-    if(updates.length)names.append(make('span','flag',updates.length+' new'));
+    if(updates.length)names.append(make('span','flag',updates.length+(updates.length===1?' report':' reports')));
     names.append(badge(c.decision));
     const stats=make('span','main-metrics');
     const reached=alertReached(c,v);
@@ -416,10 +539,16 @@
     footer.append(link);
     const arrow=make('span','chevron');arrow.setAttribute('aria-hidden','true');
     summary.append(names,stats);
-    const consensus=window.ScoutConsensus.summary(c.ticker,c.currency,c.target);
+    const consensus=window.privateQuotes?.summary(c.ticker,c.currency,c.target);
     if(consensus)summary.append(consensus);
     summary.append(footer);
     summary.append(line,arrow);
+    if(v.watch){
+      const reason=make('span','why watch-reason');
+      reason.append(make('strong','','Watch · '+watchNames[whyWait(v)]+'  '),v.watch.why);
+      if(v.watch.reason==='Proof' && whyWait(v)==='Both')reason.append(' The displayed close also exceeds Scout’s target.');
+      summary.append(reason);
+    }
     if(c.decision==='Buy'){
       const next=make('span','why');
       next.append(make('strong','','Risk check  '),c.trigger);
@@ -458,7 +587,7 @@
     const all={name:'',tickers:universe};
     el('shortcuts').replaceChildren(...[all,...groups].map(g=>themeButton(g,g.name||'All themes')));
     el('branches').replaceChildren();
-    window.ScoutConsensus.references(data.citations, data.privateConsensus);
+    window.privateQuotes?.load(data);
   }
   function themeButton(g,label){
     const b=make('button','',label);
@@ -539,18 +668,18 @@
   function setTheme(name,write=true){
     active=byTheme.get(name)||null;
     updatesOnly=false;focusFilter='';selected='All';visible=size;
-    el('search').value='';el('source-filter').value='';
+    el('search').value='';el('source-filter').value='';el('watch-filter').value='';mode='all';
     if(write && location.hash!==themeHash(name))window.history.pushState(null,'',themeHash(name));
     renderMatches();
   }
   function coverage(){
     const rows=data.companies, news=publishers.get('news');
     const verified=rows.filter(c=>data.market[c.ticker].status==='ok').length;
-    const newer=rows.filter(c=>factsFor(c).price.date>c.priceDate).length;
+    const newer=rows.filter(c=>factsFor(c).price.date>c.reviewDate).length;
     const checked=news?.checkedTickers?.length||0, total=universe.length;
     el('overview').textContent=total+' companies across '+groups.length+' themes';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
-    el('coverage').textContent=verified+' delayed quotes verified, including '+newer+' closes newer than the reviews. Other rows show dated review or older prices. '+checked+' of '+total+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
+    el('coverage').textContent=verified+' delayed quotes verified. '+newer+' closes are from after the review day. Other prices may predate the review. '+checked+' of '+total+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
     const missing=make('p','meta');
     missing.textContent='Review prices or older quotes · '+rows.filter(c=>data.market[c.ticker].status!=='ok').map(c=>c.ticker).join(', ');
     el('price-gaps').replaceChildren(missing);
@@ -570,6 +699,7 @@
     return el('search').value.trim().toLowerCase().replace(/^\$/, '');
   }
   function choose(value) {
+    if(value!=='Watch')el('watch-filter').value='';
     selected = value;
     visible = size;
     renderMatches();
@@ -585,15 +715,39 @@
   function inScope(c){
     return (!active || active.tickers.includes(c.ticker)) && (!focusFilter || isDiscount(c));
   }
+  let mode='all';
   function renderStream() {
+    const macro=mode==='macro';
+    for(const b of el('signal-mode').children)b.setAttribute('aria-pressed',String(mode===b.value));
+    el('source-label').hidden=mode!=='all';
     const source = el('source-filter').value;
     const filter = query();
     const restrict = selected !== 'All' || active || focusFilter || updatesOnly;
-    const eligible = universe.filter(c => inScope(c) && (selected === 'All' || selected === c.decision));
+    const eligible = universe.filter(c => inScope(c) && watchMatches(c) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
     const later = updatesOnly ? new Set(eligible.flatMap(c => recent(c).map(e => e.id))) : null;
+    if(mode==='checks'){
+      const checks=data.cases.filter(c=>symbols.has(c.follow) &&
+        (!filter||matching.has(c.follow)||[c.ticker,c.company,c.lead.title,c.observed].some(x=>x.toLowerCase().includes(filter)))&&
+        (!updatesOnly||reportDay(c.lead)>=universe.find(row=>row.ticker===c.follow).reviewDate));
+      const pending=eligible.filter(c=>covered(c)&&matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
+      pending.sort((a,b)=>Number(alertReached(b,factsFor(b)))-Number(alertReached(a,factsFor(a)))||a.ticker.localeCompare(b.ticker));
+      el('signals-summary').textContent=checks.length+' reviewed '+(checks.length===1?'event':'events')+' · '+pending.length+' current '+(pending.length===1?'test':'tests');
+      el('stream').replaceChildren(...checks.map(thesisCheck));
+      if(!checks.length)el('stream').append(make('p','meta','No published event assessment matches this selection.'));
+      if(pending.length){
+        const tests=make('details','test-list');
+        tests.open=pending.length<=5;
+        tests.append(make('summary','','Current tests ('+pending.length+')'),make('p','meta','Select a ticker to compare the dated close with its alert and inspect the operating test.'));
+        for(const c of pending)tests.append(openTest(c));
+        el('stream').append(tests);
+      }
+      el('more').hidden=true;
+      return;
+    }
     const events = data.events.filter(e => {
+      if(macro)return publishers.get(e.source)?.kind==='Macro';
       if (later && !later.has(e.id)) return false;
       if (source && source !== e.source) return false;
       if (restrict && !e.tickers.some(t => symbols.has(t))) return false;
@@ -604,6 +758,8 @@
     const filtered=restrict||source||filter;
     el('signals-summary').textContent = (filtered ? events.length+' matching '+(events.length===1?'signal':'signals')+'. ' :
       (latest?latest.newCount+(latest.newCount===1?' new item':' new items')+' in the last check.':''));
+    if(macro)el('signals-summary').textContent='Across all companies and filters · Check how rates, currencies and demand could change margins or financing costs.';
+    else el('signals-summary').textContent+=' Matches need verification.';
     const list = make('ol', 'stream');
     for (const event of events.slice(0, visible)) list.append(signalLine(event, true));
     el('stream').replaceChildren(list);
@@ -623,7 +779,7 @@
     names.append(make('strong','symbol',c.ticker),make('span','company',c.company),
       make('span','badge tracked-label','Unrated'));
     summary.append(names,make('span','why',c.reason));
-    const reference=window.ScoutConsensus.summary(c.ticker,c.currency,null);
+    const reference=window.privateQuotes?.summary(c.ticker,c.currency,null);
     if(reference)summary.append(reference);
     const signals=data.events.filter(e=>e.tickers.includes(c.ticker));
     const footer=make('span','quick');
@@ -639,7 +795,7 @@
       a.href=themeHash(c.theme);
       source.append(a,external(c.fund+' holdings · '+stamp(c.asOf),c.url));
       body.append(source);
-      const view=window.ScoutConsensus.detail(c.ticker,c.currency,null);
+      const view=window.privateQuotes?.detail(c.ticker,c.currency,null);
       if(view)body.append(view);
       if(signals.length){
         const stream=make('ol','substream');
@@ -661,10 +817,11 @@
     if (!affected.length) updatesOnly = false;
     toggle.hidden = !affected.length;
     toggle.setAttribute('aria-pressed', String(updatesOnly));
-    toggle.textContent = 'Later news '+affected.length;
+    toggle.textContent = 'Review-day & later · '+affected.length;
     el('discount-filter').setAttribute('aria-pressed',String(focusFilter==='discount'));
     const found=updatesOnly?affected:eligible;
-    const displayed=found.filter(c=>selected==='All'||c.decision===selected);
+    el('watch-filter').hidden=selected!=='Watch';
+    const displayed=found.filter(c=>watchMatches(c)&&(selected==='All'||c.decision===selected));
     function rank(c){
       const v=factsFor(c),u=v?.screen.upside??-200;
       if(el('sort').value==='upside')return u;
@@ -751,16 +908,24 @@
     directory();
     coverage();
     renderSources();
+    caseMenu();
     renderMatches();
   }
   function route() {
     const hash = location.hash;
-    const how = hash === '#how' || hash === '#how-it-works' || hash === '#sources';
+    const example=data.cases.find(c=>hash===caseHash(c)||hash==='#case-'+c.ticker||(c.decision==='Retired'&&hash==='#review-'+c.ticker));
+    const how = !!example || hash === '#how' || hash === '#how-it-works' || hash === '#sources';
     el('how').hidden = !how;
     el('brief').hidden = how;
     el(how ? 'how-tab' : 'brief-tab').setAttribute('aria-current', 'page');
     el(how ? 'brief-tab' : 'how-tab').removeAttribute('aria-current');
     document.title = (how ? 'How it works' : 'Daily brief') + ' · Thesis Scout';
+    if(example){
+      el('case-choice').value=caseHash(example);
+      opinion='';showStep(hash==='#review-'+example.ticker?3:1);
+      el('lab').scrollIntoView({block:'start'});
+      return;
+    }
     if(hash.startsWith('#theme-')){
       const group=[...byTheme.keys()].find(name=>themeHash(name)===hash);
       if(group)setTheme(group,false);
@@ -775,6 +940,9 @@
         el(id).scrollIntoView({block:'start'});
         return;
       }
+    }
+    if(hash==='#checks'){
+      mode='checks';renderStream();el('signals').scrollIntoView({block:'start'});return;
     }
     if (hash === '#sources' || hash === '#signals' || hash === '#content') {
       el(hash.slice(1)).scrollIntoView({block:'start'});
@@ -794,7 +962,7 @@
       });
       if (!response.ok) throw new Error();
       const next = await response.json();
-      if (![next.companies, next.sources, next.events, next.runs].every(Array.isArray)) throw new Error();
+      if (![next.companies, next.sources, next.events, next.runs, next.cases].every(Array.isArray)) throw new Error();
       const first = !data;
       data = next;
       data.events.sort((a, b) => Date.parse(b.published || b.firstSeen) - Date.parse(a.published || a.firstSeen));
@@ -818,6 +986,13 @@
     button.addEventListener('click', () => choose(value));
     el('decisions').append(button);
   }
+  el('case-choice').addEventListener('change',()=>{
+    opinion='';showStep(0);
+    window.history.replaceState(null,'',caseHash(pick()));
+  });
+  [...el('case-steps').children].forEach((b,i)=>b.addEventListener('click',()=>showStep(i)));
+  for(const b of el('signal-mode').children)b.addEventListener('click',()=>{mode=b.value;visible=size;renderStream();});
+  el('watch-filter').addEventListener('change',()=>{visible=size;renderMatches();});
   el('changes').addEventListener('click',()=>{ updatesOnly=!updatesOnly; selected='All';visible=size; renderMatches(); });
   for(const view of ['discount']) el(view+'-filter').addEventListener('click',()=>{
     focusFilter=focusFilter===view?'':view;
@@ -832,7 +1007,6 @@
     renderStream();
     el('stream').querySelectorAll('.event-link')[first]?.focus({preventScroll: true});
   });
-  window.ScoutConsensus.init(()=>{if(data)renderMatches()},()=>universe.map(c=>c.ticker));
   el('refresh').addEventListener('click', load);
   window.addEventListener('hashchange', () => { if (data) route(); });
   setInterval(()=>{if(!document.hidden)load();}, 15*60*1000);

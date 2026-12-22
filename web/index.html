@@ -9,7 +9,6 @@
   <meta name="description" content="Daily public signals alongside dated company reviews, evidence and valuation checks from Thesis Scout.">
   <title>Daily brief · Thesis Scout</title>
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./consensus.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -67,9 +66,11 @@
       <section id="theme-view" hidden></section>
       <div class="lenses">
         <button id="discount-filter" type="button" aria-pressed="false">Discount to both</button>
-        <button id="changes" type="button" aria-pressed="false">Later news</button>
+        <button id="changes" type="button" aria-pressed="false">Review-day &amp; later</button>
+        <select id="watch-filter" hidden aria-label="Why Watch"><option value="">All Watch reasons</option><option value="Price">Price</option><option value="Proof">Business evidence</option><option value="Both">Price and evidence</option></select>
         <details id="explanation"><summary id="why-label">How decisions work</summary>
           <p id="buy-explainer"></p>
+          <p><b>Watch</b> means wait. Price means the business case looks attractive at a better valuation. Business evidence means a specific result is missing. Both means a lower price alone would leave a key risk unresolved.</p>
           <p>Each price alert is a reason to refresh the research. For a Buy, review the thesis again above the displayed ceiling. For other calls, review at or below the displayed price, or sooner when the business changes. The expanded view explains the level.</p>
           <p><b>Discount to both</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
         </details>
@@ -90,9 +91,14 @@
             <a href="#sources" class="meta">Source log</a>
           </div>
           <div class="signal-panel">
+            <div id="signal-mode" role="group" aria-label="Signal view">
+              <button type="button" value="all" aria-pressed="true">Reports</button>
+              <button type="button" value="checks" aria-pressed="false">Thesis checks</button>
+              <button type="button" value="macro" aria-pressed="false">Macro</button>
+            </div>
             <div class="signal-intro">
               <p id="signals-summary"></p>
-              <label>
+              <label id="source-label">
                 <span class="visually-hidden">Filter signals by source</span>
                 <select id="source-filter"></select>
               </label>
@@ -113,13 +119,35 @@
         </div>
         <div class="stamp" id="method-stamp"></div>
       </div>
+      <section id="lab" aria-labelledby="lab-title">
+        <div class="lab-head">
+          <div><p class="eyebrow">Interactive example</p><h2 id="lab-title">Would this change the call?</h2></div>
+          <select id="case-choice" aria-label="Choose a real company"></select>
+        </div>
+        <div id="case-steps" role="group" aria-label="Review steps">
+          <button type="button">1 · Original test</button><button type="button">2 · Evidence</button>
+          <button type="button">3 · Assess</button><button type="button">4 · Decision</button>
+        </div>
+        <div id="case-content" aria-live="polite"></div>
+      </section>
+      <div class="watch-guide">
+        <h2>Why Watch?</h2>
+        <p><strong>Price</strong>The business looks attractive. The price leaves too little room for error.</p>
+        <p><strong>Business evidence</strong>A specific result is missing. A falling price cannot supply it.</p>
+        <p><strong>Both</strong>Wait for a better valuation and operating evidence. This includes evidence cases priced above Scout’s target at the displayed close.</p>
+      </div>
       <ol class="steps">
         <li><h2>Collect</h2><p>The daily job checks public research, issuer releases, company news and central banks. It records each link, publication time and when Scout first saw it.</p></li>
-        <li><h2>Match</h2><p>Rules remove repeat links within each source and match mentions to tickers. Flags identify headlines published after a company’s review date.</p></li>
+        <li><h2>Match</h2><p>Scout groups related coverage and matches headlines to tickers. Review-day reports appear separately from later news. Order within the review day is unknown.</p></li>
         <li><h2>Investigate</h2><p>In a separate research update, agents examine the business, filings and risks to its competitive edge. A second agent checks valuation without the name. If it recognizes the company or the data is insufficient, the blind estimate stays blank.</p></li>
-        <li><h2>Publish</h2><p>A final reviewer investigates disagreements and records what would change the call. Each company links back to the original idea, evidence and review history.</p></li>
+        <li><h2>Publish</h2><p>A reviewer reconciles disagreements and sets a target and a test. A price alert prompts another look. A published review can change the decision.</p></li>
       </ol>
-      <section class="guide"><h2>Tracking the themes</h2>
+      <section class="guide">
+        <h2>Did the thesis play out?</h2>
+        <p>Open <a href="#signals">Signals</a> to see the latest reports and the tests they might affect. Headline matches can be wrong. Macro shows central bank releases across all themes. Consider how borrowing costs, exchange rates and demand could affect profits or the multiple.</p>
+        <p><a href="#checks">Thesis checks</a> show the operating condition for every reviewed company. The daily close comparison waits for a quote dated after the review. Research reviewers compare selected events with a dated test and link to the evidence. Support or a challenge can be partial. Context leaves the test unanswered. A resolved condition can end a case. Checks remain available after the 30-day feed rolls off.</p>
+        <p>Check the event date against the original test. A new article may describe an older event. A later share price alone cannot prove why the business changed. These checks assess the business case and do not measure portfolio returns.</p>
+        <h2>Tracking the themes</h2>
         <p id="coverage"></p>
         <p>One company can belong to several themes. The search runs for every name. A completed search can return no matches. A partial news check means some results were rejected or a search failed.</p>
         <p>US closes use <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates" target="_blank" rel="noopener noreferrer">AYUSHKHAIRE’s daily dataset</a>. Taiwan uses <a href="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" target="_blank" rel="noopener noreferrer">TWSE</a>. Canadian listings retain the reviewed price with a TMX link. When daily data falls behind, Scout keeps the newer dated close.</p>
@@ -129,9 +157,6 @@
         <p>Exit means the multiple applied to forecast earnings, cash flow, EBITDA or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
         <p>Historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
         <p>The 3.75% USD reference is shown as the difference between target price return and cash, before dividends, tax, fees or currency effects. Cash, peer discounts, the blind estimate and the cash-flow model inform the decision. No single one can rule out a Buy.</p>
-        <h2>Analyst targets</h2>
-        <p>A Moomoo average combines analysts’ estimates. A firm name identifies one institution’s view. The dates on article links show when Moomoo reported the figure. Scout removes these comparisons after 30 days. Personal analyst data stays in this tab.</p>
-        <div id="consensus-tools"></div>
         <h2>Research method</h2>
         <p>The anonymous valuation holds per-share fundamentals flat and allows a partial return to historical multiples. The company review forecasts operating results and chooses an exit multiple. The reviewer checks material disagreements against the evidence. The model version for the December 22 reviews is unverified.</p>
         <p>The five AI layers follow <a href="https://blogs.nvidia.com/blog/ai-5-layer-cake/" target="_blank" rel="noopener noreferrer">Jensen Huang’s framework</a>. Scout assigns companies to their areas of exposure.</p>
@@ -149,7 +174,7 @@
           <h2>Reading a review</h2>
           <dl class="legend">
             <dt><span class="badge buy">Buy</span></dt><dd>Evidence and price supported investment when reviewed.</dd>
-            <dt><span class="badge watch">Watch</span></dt><dd>A price change or a specific operating result could improve the case.</dd>
+            <dt><span class="badge watch">Watch</span></dt><dd>Wait for price, business evidence or both. Each Watch card names the missing condition.</dd>
             <dt><span class="badge skip">Skip</span></dt><dd>Expected returns or confidence in the thesis fell short at review.</dd>
           </dl>
           <p class="subline">Prices are dated closes. Target returns exclude dividends, taxes, trading costs and currency movements. A dash marks unavailable or inapplicable data. A recent headline may invalidate an earlier opinion.</p>

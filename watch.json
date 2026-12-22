@@ -1,0 +1,222 @@
+{
+  "XPEL": {
+    "reason": "Proof",
+    "why": "The Texas plant must lift gross margin above 46% and leave cash after equipment spending for two quarters."
+  },
+  "CPRT": {
+    "reason": "Proof",
+    "why": "Look for two quarters of growth in US insurance vehicle volumes alongside improving operating margins."
+  },
+  "GRID.TO": {
+    "reason": "Proof",
+    "why": "Utility pilots need to turn into repeat orders, double-digit recurring revenue growth and positive operating cash flow."
+  },
+  "IA": {
+    "reason": "Both",
+    "why": "The earnings premium assumes avionics orders turn into shipments, cash flow improves and net leverage falls below 2×."
+  },
+  "CLS": {
+    "reason": "Both",
+    "why": "The price leaves little room for order delays. Check that AI rack sales generate cash after factory spending."
+  },
+  "FN": {
+    "reason": "Both",
+    "why": "The earnings premium is hard to justify while optical manufacturing consumes cash. Look for a 6% free cash flow margin."
+  },
+  "QCOM": {
+    "reason": "Both",
+    "why": "The price assumes a recovery. Automotive and industrial chips must offset handset losses and restore cash generation."
+  },
+  "ORCL": {
+    "reason": "Both",
+    "why": "Look for a lower valuation and evidence that data center contracts cover construction, borrowing and replacement costs."
+  },
+  "KR": {
+    "reason": "Price",
+    "why": "Grocery demand is durable, but the valuation leaves little protection against higher wages and store spending."
+  },
+  "LOW": {
+    "reason": "Both",
+    "why": "The valuation needs a housing recovery. Look for two quarters of comparable sales growth and stronger operating margins."
+  },
+  "TGT": {
+    "reason": "Proof",
+    "why": "Check for steadier store traffic, two quarters of operating margins above 6% and a trailing free cash flow margin above 4%."
+  },
+  "GD": {
+    "reason": "Both",
+    "why": "The price assumes dependable cash from defense contracts. Check that free cash flow exceeds 8% of sales despite shipyard costs."
+  },
+  "LHX": {
+    "reason": "Proof",
+    "why": "Check that the company can sustain free cash flow above $3.6 billion and lift operating margin above 12%."
+  },
+  "LMT": {
+    "reason": "Price",
+    "why": "Long contracts support earnings, but the current multiple leaves little room for overruns on fixed-price programs."
+  },
+  "NTES": {
+    "reason": "Proof",
+    "why": "More players need to translate into sales. Look for two quarters of at least 5% games growth with cash flow above profit."
+  },
+  "BMY": {
+    "reason": "Both",
+    "why": "The cash yield only partly offsets patent losses. New drug launches must restore sales and cash growth."
+  },
+  "CVX": {
+    "reason": "Both",
+    "why": "The premium to past sales multiples needs evidence that Chevron can replace reserves and fund dividends at lower oil prices."
+  },
+  "EOG": {
+    "reason": "Proof",
+    "why": "Check that low-cost wells keep operating margins above 30% through weaker oil prices without a surge in drilling costs."
+  },
+  "XOM": {
+    "reason": "Proof",
+    "why": "Check whether higher production improves cash per barrel after investment when oil prices are comparable."
+  },
+  "CRM": {
+    "reason": "Proof",
+    "why": "Buybacks can lift earnings per share. Look for recurring sales growth and cash gains from AI and cost savings."
+  },
+  "CTSH": {
+    "reason": "Proof",
+    "why": "Look for two quarters of rising bookings and at least 3% sales growth excluding acquisitions and currency changes."
+  },
+  "NOW": {
+    "reason": "Proof",
+    "why": "Subscription growth needs to lift earnings after stock awards and operating costs. Track renewals and operating margin."
+  },
+  "BKNG": {
+    "reason": "Price",
+    "why": "Direct bookings support cash flow, but the price leaves little room for higher advertising costs or new AI intermediaries."
+  },
+  "UBER": {
+    "reason": "Proof",
+    "why": "Check whether cash margins after insurance reserves exceed 15% and net debt after the deal stays below 2× adjusted EBITDA."
+  },
+  "ETN": {
+    "reason": "Both",
+    "why": "The low cash yield assumes new factories fill quickly. Verify that electrical orders translate into cash as projects finish."
+  },
+  "VRT": {
+    "reason": "Proof",
+    "why": "Orders have surged. Look for over $700 million in quarterly cash after capital spending as customers complete installations."
+  },
+  "UNH": {
+    "reason": "Both",
+    "why": "The valuation leaves little room for rising claims. Verify two quarters of operating margins of at least 6%."
+  },
+  "FDS": {
+    "reason": "Price",
+    "why": "Subscription growth supports the business. With guidance unchanged, a rebound in staff costs could erase the upside."
+  },
+  "VRSK": {
+    "reason": "Proof",
+    "why": "Check that insurers keep renewing subscriptions as cheaper image analysis competes for routine claims work."
+  },
+  "NXPI": {
+    "reason": "Proof",
+    "why": "Check that chip shipments reflect vehicle demand. Look for distributor inventories of ten weeks or less."
+  },
+  "MU": {
+    "reason": "Both",
+    "why": "The earnings multiple looks low near peak profits. Check that DRAM prices hold and inventories stay in line with shipments."
+  },
+  "SNDK": {
+    "reason": "Both",
+    "why": "A 72% operating margin makes earnings look cheap. Check that NAND prices and cash margins hold as supply grows."
+  },
+  "CMI": {
+    "reason": "Proof",
+    "why": "Verify that generator orders and parts sales cover warranty costs and lift free cash flow above $4.5 billion."
+  },
+  "AEP": {
+    "reason": "Proof",
+    "why": "Check that approved grid returns pay for construction financing and lift earnings per share despite dilution."
+  },
+  "DUK": {
+    "reason": "Proof",
+    "why": "Look for rate increases to lift operating cash flow enough to cover at least 80% of capital spending."
+  },
+  "CGNX": {
+    "reason": "Both",
+    "why": "The premium depends on repeat orders and sustained margins as robot makers bundle their own cameras and software."
+  },
+  "ISRG": {
+    "reason": "Price",
+    "why": "Recurring instrument sales support earnings. The low cash yield leaves little room for slower procedure growth."
+  },
+  "LRCX": {
+    "reason": "Price",
+    "why": "Advanced memory needs more etching, but the premium leaves little protection if chipmakers postpone new capacity."
+  },
+  "ICE": {
+    "reason": "Price",
+    "why": "Recurring clearing and data fees are resilient. The current price offers limited upside after financing costs."
+  },
+  "NVO": {
+    "reason": "Proof",
+    "why": "Check that obesity drug growth offsets weaker diabetes sales and lower prices as generics reach the market."
+  },
+  "AMZN": {
+    "reason": "Proof",
+    "why": "Cloud demand must generate enough cash to cover new servers and leases. Look for two quarters above an 8% free cash margin."
+  },
+  "COST": {
+    "reason": "Price",
+    "why": "Membership renewals are strong, but the earnings premium looks demanding given just 2.7% cash flow growth."
+  },
+  "DG": {
+    "reason": "Both",
+    "why": "The price assumes better store economics. Check whether more customer visits can offset wages and inventory losses."
+  },
+  "NOC": {
+    "reason": "Both",
+    "why": "The valuation needs better cash generation from fixed-price work. Look for two quarters above an 8% free cash flow margin."
+  },
+  "MSFT": {
+    "reason": "Both",
+    "why": "Look for a discount to updated value and two quarters above a 25% free cash flow margin as AI capacity fills."
+  },
+  "GOOGL": {
+    "reason": "Both",
+    "why": "The low earnings multiple hides heavy AI spending. Check that revenue starts growing faster than capital spending."
+  },
+  "META": {
+    "reason": "Both",
+    "why": "The premium depends on advertising gains restoring free cash flow margins above 18% despite higher AI spending."
+  },
+  "PWR": {
+    "reason": "Both",
+    "why": "Specialist crews support a premium. Check that new contracts and cash margins hold as project spending catches up."
+  },
+  "MCO": {
+    "reason": "Both",
+    "why": "The cash yield leaves little room for weaker debt issuance. Look for ratings revenue to stabilize as subscriptions grow."
+  },
+  "TRU": {
+    "reason": "Both",
+    "why": "The price leaves little upside. Check whether organic lending volumes improve as free cash flow rises and leverage falls."
+  },
+  "AMAT": {
+    "reason": "Price",
+    "why": "Service contracts cushion equipment cycles. A lower price would help cover export restrictions and delayed factory orders."
+  },
+  "KLAC": {
+    "reason": "Both",
+    "why": "The earnings premium assumes busy chip factories. Verify that sales grow above 10% and free cash flow margin exceeds 27%."
+  },
+  "TER": {
+    "reason": "Both",
+    "why": "The earnings multiple requires stronger chip testing demand and operating margins above 25%."
+  },
+  "GNRC": {
+    "reason": "Both",
+    "why": "The premium assumes industrial orders can sustain a 12% operating margin without relying on storm-related demand."
+  },
+  "LLY": {
+    "reason": "Price",
+    "why": "Demand for metabolic drugs is strong, but the earnings premium leaves little protection against rebates and falling net prices."
+  }
+}

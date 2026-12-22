@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent
 PREVIOUS = "https://johnson-lee-v0.github.io/thesis-scout/data.json"
 ACTIONS = "https://github.com/johnson-lee-v0/thesis-scout/actions/runs/"
 REVIEW = set("decision headline target reviewer origin evidence".split())
+CONTEXT = {"trigger", "risk", "valuation"}
 FIELDS = REVIEW | set(("ticker company theme price currency priceDate reviewDate blind thesis "
                        "review risk trigger valuation blindNote history").split())
 
@@ -73,7 +74,8 @@ def validate_companies(rows, asof):
         validate_review(row)
         check(isinstance(row["history"], list))
         for old in row["history"]:
-            check(set(old) == REVIEW | {"date"} and day(old["date"]) <= day(row["reviewDate"]))
+            check(set(old) in (REVIEW | {"date"}, REVIEW | CONTEXT | {"date"}) and day(old["date"]) <= day(row["reviewDate"]))
+            check(all(text(old[k]) for k in CONTEXT if k in old))
             validate_review(old)
 
 
@@ -87,7 +89,7 @@ def validate(document, now):
     # quote records and filtered events are retained. All views are rebuilt.
     version1 = base | {"market", "valuations", "themes"}
     version2 = version1 | {"prospects"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"})
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version2 | {"navigation", "cases"})
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -104,8 +106,12 @@ def validate(document, now):
         check(all(day(v["asOf"]) <= stamp.date() for v in document["prospects"]))
         symbols |= lead_ids
         if "navigation" in document:
-            usd = {c["ticker"] for c in document["companies"] if c["currency"] == "USD"}
-            valuation.validate_directory(document, usd | {s for s in lead_ids if "." not in s}, stamp.date())
+            valuation.validate_directory(document)
+        if "cases" in document:
+            watch = {k: v["watch"] for k, v in document["valuations"].items() if v.get("watch")}
+            valuation.validate_checks(document["companies"], watch, document["cases"], stamp.date())
+            check(all(iso(c["lead"]["firstSeen"]) <= stamp for c in document["cases"]))
+            check(all(c["ticker"] not in lead_ids for c in document["cases"] if c["decision"] == "Retired"))
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -180,10 +186,10 @@ def archive(companies, prior):
         if not before:
             continue
         check(before["reviewDate"] <= c["reviewDate"] and c["currency"] == before["currency"])
-        revision = {k: before[k] for k in sorted(REVIEW)}
+        revision = {k: before[k] for k in sorted(REVIEW | CONTEXT)}
         revision["date"] = before["reviewDate"]
         entries = c["history"] + before["history"]
-        if c["reviewDate"] != before["reviewDate"] or any(before[k] != c[k] for k in REVIEW):
+        if c["reviewDate"] != before["reviewDate"] or any(before[k] != c[k] for k in REVIEW | CONTEXT):
             entries = [revision] + entries
         c["history"] = []
         for row in sorted(entries, key=lambda r: r["date"], reverse=True):
@@ -224,7 +230,7 @@ def edition(companies, prior, now, run_url=None, *, research=False):
 def stage_web(stage):
     # A fresh page must never pair new markup with old cached controls.
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "styles.css", "consensus.js"):
+    for name in ("app.js", "styles.css"):
         target = stage / name
         shutil.copyfile(ROOT / "web" / name, target)
         revision = hashlib.sha256(target.read_bytes()).hexdigest()[:12]

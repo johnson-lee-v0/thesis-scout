@@ -4,7 +4,7 @@
 [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how) ·
 [Check runs](https://github.com/johnson-lee-v0/thesis-scout/actions)
 
-The public research notebook follows 138 companies across six broad themes. Prices are delayed closes or dated review prices. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
+The public research notebook follows 137 companies across six broad themes. Prices are delayed closes or dated review prices. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
 
 ## What runs automatically
 
@@ -16,7 +16,7 @@ Searches cover all tickers in batches. The job retains up to 30 days of headline
 
 ## How to read a company
 
-The compact card leads with the dated close, price target, reconsideration price, blind estimate and current and exit multiples. Expand it for the forecast calculation, the business case behind the exit, comparable companies, historical charts, risk, primary links and prior decisions. The 12-month target period starts at the review date. Today's close is compared with that fixed target.
+The compact card leads with the dated close, price target, reconsideration price, blind estimate and current and exit multiples. Expand it for the forecast calculation, the business case behind the exit, comparable companies, historical charts, risk, primary links and prior decisions. The 12-month target period starts at the review date. The latest available dated close is compared with that fixed target.
 
 Daily US closes come from [AYUSHKHAIRE’s dataset](https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates) and Taiwan closes from [TWSE](https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL). Canadian listings retain the dated review price and provide a link to TMX. The site shows the actual price date. A stale quote or failed check never advances that date.
 
@@ -24,7 +24,11 @@ P/E uses earnings per share, with the supporting method shown beside the financi
 
 The return comparison subtracts 3.75% from USD target price upside, before dividends. It informs judgment and cannot veto a rating. A separate filter highlights discounts of at least 15% to both historical and peer medians. Historical and peer standard deviations use separate samples. The history chart identifies sparse observations and the peer calculation excludes the subject. Estimates, rating changes, challenge findings and price alerts are reconciled in checks.json. Price alerts prompt a fresh review when crossed.
 
-P/FCF uses trailing free cash flow. Earnings, cash flow, enterprise value and sales forecasts each require a documented exit thesis. Moomoo article citations name the originating firm or statistic and expire after 30 days. The date is the publication date. A private Moomoo consensus file can optionally be read in the current tab. The site never uploads its contents or uses it to set the Scout target.
+P/FCF uses trailing free cash flow. Earnings, cash flow, enterprise value and sales forecasts each require a documented exit thesis.
+
+Watch requires a price, operating evidence or both. Maintain the reason and specific missing test in watch.json alongside each review. When the displayed close exceeds the research target, an evidence-only Watch is displayed under both conditions. A price alert requests a new review. It never changes a decision automatically.
+
+The signals panel separates candidate headlines from reviewed thesis checks. Record the prior test, report, independent evidence, mechanism, open question and dated assessment in cases.json. Append checks with distinct report IDs. Preserve earlier dates and decisions even after the rolling feed drops the item. A same-day comparison cannot establish the sequence of a forecast and an event. Check corporate actions before retaining an active listing. Remove acquired issuers from coverage, preserve the closing evidence and route ongoing coverage to the surviving company.
 
 The navigation tree in themes.json covers every detailed theme. Each level combines companies and news across its children. Each company appears once per view even when it belongs to multiple subthemes. Unrated companies remain searchable with links to evidence. The AI framework follows [Jensen Huang’s five layers](https://blogs.nvidia.com/blog/ai-5-layer-cake/).
 
@@ -44,4 +48,4 @@ python3 -B guard.py site ../edition
 python3 -B publish.py ../next-edition --previous ../edition/data.json
 ~~~
 
-The preflight checks exact file lists, public URL hosts, private information, credential patterns and unsafe file types. Only index.html, styles.css, app.js, consensus.js and data.json go to Pages. The build can read repository contents. A separate job deploys the checked artifact. This repository is public too. Review all changes and scan the commit before pushing. Never import private workspace files or runtime settings.
+The preflight checks exact file lists, public URL hosts, private information, credential patterns and unsafe file types. Only index.html, styles.css, app.js and data.json go to Pages. The build can read repository contents. A separate job deploys the checked artifact. This repository is public too. Review all changes and scan the commit before pushing. Never import private workspace files or runtime settings.

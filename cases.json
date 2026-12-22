@@ -1,0 +1,130 @@
+[
+  {
+    "ticker": "NVO",
+    "company": "Novo Nordisk",
+    "follow": "NVO",
+    "baseline": "2026-12-16",
+    "prior": "Watch",
+    "priorTarget": 38.46,
+    "test": "Revisit below $32 if adjusted sales grow at least 3% at constant exchange rates for two consecutive quarters and annual free cash flow reaches DKK 65B.",
+    "lead": {
+      "id": "90c39f17f31124623f128f09",
+      "title": "Novo Nordisk wins FDA approval for new weight loss drug Glemway - NJBIZ",
+      "published": "2026-12-22T03:54:51Z",
+      "firstSeen": "2026-12-22T21:38:57Z"
+    },
+    "eventDate": "2026-12-17",
+    "source": {
+      "label": "FDA · Glemway approval",
+      "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-fixed-dose-combination-therapy-weight-reduction-and-long-term-maintenance"
+    },
+    "observed": "The FDA approved Glemway for weight management. The story appeared in the feed five days after the approval.",
+    "verdict": "Supports",
+    "impact": "A new treatment could bring in more patients. Discounts and patients switching from existing drugs could offset that growth.",
+    "outcome": "Approval clears a regulatory hurdle. It leaves the sales and cash flow tests open.",
+    "next": "Look for two consecutive quarters with at least 3% adjusted sales growth at constant exchange rates and DKK 65 billion in annual free cash flow.",
+    "reviewed": "2026-12-22",
+    "decision": "Watch",
+    "target": 38.46,
+    "model": "Normalized FCF/share of 2.1366 × 18× P/FCF gives 38.46 USD per share.",
+    "blind": null,
+    "currency": "USD",
+    "record": "https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bdff/reviews.json#L4119"
+  },
+  {
+    "ticker": "UBER",
+    "company": "Uber",
+    "follow": "UBER",
+    "baseline": "2026-12-16",
+    "prior": "Watch",
+    "priorTarget": 75.14,
+    "test": "Revisit below $55 if trailing cash margin excluding insurance reserve increases exceeds 15% and post-deal net debt stays below twice annual adjusted EBITDA.",
+    "lead": {
+      "id": "e5f7f58f2451dd57c108fd58",
+      "title": "Uber and WeRide expand self-driving vehicle partnership to London - TechCrunch",
+      "published": "2026-12-22T17:21:13Z",
+      "firstSeen": "2026-12-22T21:38:57Z"
+    },
+    "eventDate": "2026-12-22",
+    "source": {
+      "label": "TechCrunch · London expansion",
+      "url": "https://techcrunch.com/2026/12/22/uber-and-weride-expand-self-driving-vehicle-partnership-to-london/"
+    },
+    "observed": "Uber and WeRide announced plans for mapping and testing autonomous vehicles in London.",
+    "verdict": "Context",
+    "impact": "A larger network could lower costs per trip. Testing tells us little about paid rides or how partners will split the revenue.",
+    "outcome": "The announcement supplies no evidence on cash margins after insurance reserves or debt after the Delivery Hero deal.",
+    "next": "The estimated adjusted margin was already near 15.2%. Check that it stays above 15% and post-deal net debt stays below 2× adjusted EBITDA. A $55 quote also prompts a fresh review.",
+    "reviewed": "2026-12-22",
+    "decision": "Watch",
+    "target": 75.14,
+    "model": "Normalized FCF/share of 4.6964 × 16× P/FCF gives 75.14 USD per share.",
+    "blind": 63.5,
+    "currency": "USD",
+    "record": "https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bdff/reviews.json#L2628"
+  },
+  {
+    "ticker": "NVDA",
+    "company": "Nvidia",
+    "follow": "NVDA",
+    "baseline": "2026-12-22",
+    "prior": "Watch",
+    "priorTarget": 148.16,
+    "test": "Reassess at $75 or below with forecasts intact, or when trailing free cash flow margin reaches 44%.",
+    "lead": {
+      "id": "2e72c61d1e9ee5be34d23e14",
+      "title": "S&P downgrades Nvidia by one notch amid governance concerns, export scrutiny - Reuters",
+      "published": "2026-12-22T21:15:11Z",
+      "firstSeen": "2026-12-22T22:04:07Z"
+    },
+    "eventDate": "2026-12-22",
+    "source": {
+      "label": "Reuters · S&P credit review",
+      "url": "https://www.reuters.com/technology/sp-downgrades-nvidia-rating-aa--2026-12-22/"
+    },
+    "observed": "S&P lowered Nvidia’s credit rating from AA to AA−, citing governance concerns and export scrutiny.",
+    "verdict": "Challenges",
+    "impact": "Export restrictions could reduce the customer base. Greater uncertainty can lower the multiple investors will pay for future cash flow.",
+    "outcome": "Neither original condition was met at the $141.44 close and 41.1% cash margin. Scout changed the valuation method. The downgrade adds risk and does not justify the upgrade.",
+    "next": "The same $18.52 sales per share went from 8× sales to 22× cash flow at a 40% margin, equivalent to 8.8× sales. The 10% higher target depends entirely on that premium. Recheck below a 38% cash margin or if export limits widen.",
+    "reviewed": "2026-12-22",
+    "decision": "Buy",
+    "target": 162.98,
+    "model": "2027E FCF/share of 7.4080 × 22× P/FCF gives 162.98 USD per share.",
+    "blind": null,
+    "currency": "USD",
+    "record": "https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bdff/reviews.json#L1349"
+  },
+  {
+    "ticker": "IRDM",
+    "company": "Iridium Communications",
+    "follow": "RKLB",
+    "baseline": "2026-12-17",
+    "prior": "Skip",
+    "priorTarget": null,
+    "test": "Reopen an independent study only after a terminated deal, a renewed military contract and net leverage below 3.5 times operating EBITDA. Retire the separate case upon closing. If the deal fails, keep at Skip above 4 times net leverage.",
+    "lead": {
+      "id": "30b7853b7304fa3918d75a21",
+      "title": "Rocket Lab completes Iridium Communications acquisition - SatellitePro ME",
+      "published": "2026-12-18T01:30:18Z",
+      "firstSeen": "2026-12-22T21:38:57Z"
+    },
+    "eventDate": "2026-12-17",
+    "source": {
+      "label": "Iridium · SEC Form 8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/dp258758_8k.htm"
+    },
+    "observed": "Rocket Lab completed the purchase of Iridium. Eligible shares converted into $27 in cash and 0.4 Rocket Lab shares each.",
+    "verdict": "Resolved",
+    "impact": "The cash amount is fixed. The value of the stock portion depends on Rocket Lab. A standalone Iridium target no longer applies.",
+    "outcome": "The closing condition was met. Scout still showed Watch on December 22 before this correction. The original review and closing share a date, so this is a correction, not a prediction.",
+    "next": "Follow Rocket Lab for integration costs, dilution and cash flow after equipment purchases.",
+    "reviewed": "2026-12-22",
+    "decision": "Retired",
+    "target": null,
+    "model": "",
+    "blind": null,
+    "currency": "USD",
+    "record": "https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bdff/reviews.json#L6954"
+  }
+]

@@ -360,12 +360,13 @@ NAMES = {
     "PRCT": r"PROCEPT", "RCAT": r"Red Cat (?:stock|shares|reports|earnings|drones)",
     "RTX": r"RTX|Raytheon|Pratt & Whitney",
     "STX": r"Seagate", "TGT": r"Target (?:Corp|Corporation|stores|shares|earnings)",
+    "TSM": r"TSMC",
     "UNH": r"UnitedHealthcare|United Health Group", "XOM": r"Exxon(?: Mobil)?",
 }
 # Some market tickers also appear without exchange names in headline lists.
 UNAMBIGUOUS = frozenset("""
 AAOI ABBV AGLT AMAT AMZN ANET APLD ASTS AVAV AVGO BKNG CGNX CIEN COHR
-CPRT CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE IRDM
+CPRT CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE
 ISRG KLAC KTOS LHX LITE LLY LMND LMT LRCX MRVL MSFT MTSI NOC NOVT
 NTAP NTES NVDA NXPI ORCL PANW PRCT PWR QCOM RCAT RKLB SMWB SNDK SPCX
 STX TRU UNH VRSK VRT WDC WMT XOM
@@ -392,18 +393,50 @@ def _patterns(ticker, name):
 _MATCH = {ticker: _patterns(ticker, phrase) for ticker, phrase in NEWS_TERMS.items()}
 
 
+def _news_title(title):
+    # Google appends the publisher after the last separator.
+    return title.rsplit(" - ", 1)[0].translate(str.maketrans("’‘“”–—‑", "''\"\"---"))
+
+
+_UNRELATED = re.compile(
+    r"\b(?:apple (?:trees?|orchards?|cultivars?)|hasbro children's hospital|"
+    r"walmart heirs?|dollar general theft|uber driver (?:shot|hospitalized after passenger)|"
+    r"deere obituary|(?:ot|overtime) thriller against trimble|trimble high school)\b", re.I)
+_REFERENCE_PAGE = re.compile(
+    r"(?:\bmarket cap - [A-Z0-9]+:[\w.-]+|stock price, news, quote (?:and|&) history|"
+    r"stock historical prices & data|seasonal returns chart|\) options chain|"
+    r"insider ownership & holdings|stock price and data)(?: - Yahoo Finance)?$", re.I)
+
+
+def _reference_only(title, published):
+    # Search indexes can assign today's date to a static stock profile or a
+    # years-old transcript. Exclude them before they consume an issuer's slots.
+    text = _news_title(title)
+    if _REFERENCE_PAGE.search(text):
+        return True
+    old = re.match(r"Q[1-4] (20\d\d)\b.+earnings call transcript$", text, re.I)
+    return bool(old and int(old[1]) < published.year - 1)
+
+
 def _tickers(key, title, companies):
     # Drop Google's source suffix before comparing. An article published by a
     # tracked firm does not by itself establish that the story concerns it.
     match_title = title.translate(str.maketrans("’–—‑", "'---"))
     if key == "news":
-        match_title = match_title.rsplit(" - ", 1)[0]
+        # Remove the unrelated phrase only, so a separate explicit stock
+        # mention elsewhere in the headline remains eligible.
+        match_title = _UNRELATED.sub(" ", _news_title(title))
     found = set()
     for company in companies:
         ticker = company["ticker"]
         if (ISSUERS.get(key) == ticker or
                 any(pattern.search(match_title) for pattern in _MATCH.get(ticker, ()))):
             found.add(ticker)
+    # Route subsidiary coverage to the parent once the standalone ticker
+    # leaves the monitored universe. Iridium by itself is also a metal.
+    if "IRDM" not in found and re.search(r"\bIridium (?:Communications|acquisition)\b", match_title, re.I):
+        if any(c["ticker"] == "RKLB" for c in companies):
+            found.add("RKLB")
     return sorted(found)
 
 
@@ -427,6 +460,8 @@ def _event(key, title, url, published, seen, companies, now, reading=None):
         url = url.split("?")[0]
     if not valid_event_url(key, url):
         raise ValueError
+    if key == "news" and _reference_only(title, date):
+        return None
     if key in WIRE and urlsplit(url).netloc == "www.newsfilecorp.com":
         # TMX release IDs are stable across headline and URL slug edits.
         url = "/".join(url.split("/")[:5])
@@ -445,6 +480,9 @@ def _event(key, title, url, published, seen, companies, now, reading=None):
         if checked > now or re.search(r"[<>@\\]|://|www\.", implication, re.I):
             raise ValueError
         row["pulseReview"] = {"at": _stamp(checked), "implication": implication}
+    # Syndicated target headlines can reintroduce single-firm and expired estimates.
+    if "moomoo" in json.dumps(row, ensure_ascii=False).casefold():
+        return None
     guard.inspect("data.json", json.dumps(row, ensure_ascii=False).encode())
     return row
 
@@ -477,6 +515,30 @@ def _read(key, url, companies, now):
     if rejects and not good:
         raise ValueError
     return good, bool(rejects)
+
+
+def _syndication(events, accepted):
+    """Preserve a story's first observed URL/ID across copies and outages.
+
+    Limit matches to the same issuers and normalized headline within two days.
+    Numbers, signs and punctuation remain significant, and a later occurrence
+    of a recurring headline can qualify as a fresh story.
+    """
+    retained, observed, stories = {}, set(), {}
+    for row in sorted(events.values(), key=lambda r: (r["firstSeen"], r["published"], r["id"])):
+        key = (tuple(row["tickers"]), _news_title(row["title"]).casefold())
+        # Older copies may be indexed after a newer occurrence.
+        published = _time(row["published"])
+        matches = stories.setdefault(key, [])
+        prior = next((event_id for date, event_id in matches
+                      if abs(published - date) <= timedelta(days=2)), None)
+        if prior is None:
+            prior = row["id"]
+            matches.append((published, prior))
+            retained[prior] = row
+        if row["id"] in accepted:
+            observed.add(prior)
+    return retained, observed
 
 
 def collect(companies, previous, now=None):
@@ -566,6 +628,9 @@ def collect(companies, previous, now=None):
     sources, history = [], []
     for key, source in SOURCES.items():
         events[key].update(accepted[key])
+        observed = set(accepted[key])
+        if key == "news":
+            events[key], observed = _syndication(events[key], observed)
         # Prevent a high-volume ticker from crowding out smaller issuers.
         selected = []
         by_ticker = {}
@@ -580,7 +645,7 @@ def collect(companies, previous, now=None):
             if len(selected) >= limit:
                 break
         history.extend(selected)
-        count = sum(item["id"] in accepted[key] for item in selected)
+        count = sum(item["id"] in observed for item in selected)
         status = "failed" if key not in successes else "partial" if key in failures else "ok"
         coverage = {}
         if key == "news":

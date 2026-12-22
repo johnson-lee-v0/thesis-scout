@@ -55,6 +55,14 @@ class Publication(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.edition(before["companies"], revised, self.next)
 
+    def test_a_changed_test_preserves_original_threshold(self):
+        before = self.first()
+        self.rows[0]["trigger"] = "Compare the latest margin with the prior period."
+        revised = p.edition(self.rows, before, self.next)
+        snapshot = revised["companies"][0]["history"][0]
+        for k in p.CONTEXT:
+            self.assertEqual(snapshot[k], before["companies"][0][k])
+
     def test_hosted_history_and_urls(self):
         previous = self.first()
         p.validate(p.load_json("data.json", json.dumps(previous).encode()), self.now)
@@ -110,7 +118,7 @@ class Publication(unittest.TestCase):
                 p.build(out, {})
             self.assertEqual(guard.scan(out, "site"), len(guard.SITE))
             page = (out / "index.html").read_text()
-            for asset in ("app.js", "styles.css", "consensus.js"):
+            for asset in ("app.js", "styles.css"):
                 version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
                 self.assertIn(f'"./{asset}?v={version}"', page)
             with self.assertRaises(ValueError):

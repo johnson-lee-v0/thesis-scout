@@ -1927,7 +1927,7 @@
     "thesis": "Routers, switches, cybersecurity tools and software for communication and network monitoring. Cisco sells switches, routers, subscriptions and support to businesses and cloud operators. Larger computing clusters could increase networking demand. The packet lacks optical shipment, qualification and pricing evidence needed to establish direct exposure.",
     "review": "Recurring software helps, but a 35× earnings valuation is hard to defend without evidence that AI networking materially accelerates consolidated growth.",
     "risk": "Sustained sales growth above 15% and free cash flow margins above 25% for two quarters would challenge the assumed slowdown and lower exit multiple.",
-    "trigger": "Check whether two consecutive quarters with trailing free cash flow above $20B and operating margin above 26%.",
+    "trigger": "Look for two consecutive quarters with trailing free cash flow above $20B and operating margin above 26%.",
     "valuation": "2027E FCF/share of 3.6180 × 21× P/FCF gives 75.98 USD per share.",
     "blindNote": "Skip using flat per-share fundamentals and 33.09× P/E versus an anonymous starting value of 35.07×. P/S is 82.5% above its prior median. Partial repricing alone implies more than 5% downside.",
     "origin": {
@@ -2622,7 +2622,7 @@
     "thesis": "Apparel, home goods, beauty products, groceries and everyday essentials in stores and online. Target sells apparel, groceries and household goods to consumers and charges brands for Roundel advertising. Its earnings depend on shopper demand and merchandise margins.",
     "review": "A near 15× earnings valuation is reasonable if traffic stabilizes. An operating margin below 5% would leave too little cash for reinvestment.",
     "risk": "A return to operating margins below 5% and free cash margins below 3% would undermine the recovery case.",
-    "trigger": "Check whether two consecutive quarters with operating margins above 6% and trailing free cash margins above 4%.",
+    "trigger": "Look for two consecutive quarters with operating margins above 6% and trailing free cash margins above 4%.",
     "valuation": "2027E EPS of 10.1856 × 14× P/E gives 142.60 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 14.65× P/E versus an anonymous starting value of 14.79×. P/S is 8.2% above its prior median. No second historical comparison confirms the premium.",
     "origin": {
@@ -3147,7 +3147,7 @@
     "thesis": "Players buy virtual items in NetEase games. Revenue can accrue over the playing period. One Nasdaq ADS represents five ordinary shares.",
     "review": "Games produced 82% of sales and shrank even as usage rose. Net cash provides protection while monetization and regulatory risk remain unresolved.",
     "risk": "NetEase flags regulatory scrutiny of randomized rewards and Chinese limits on minors’ play. A 5% fall in the dollar value of the renminbi would lower the target roughly 5% at fixed local earnings and multiple.",
-    "trigger": "Check whether two quarters of at least 5% games growth with operating cash flow above attributable profit in both.",
+    "trigger": "Look for two quarters of at least 5% games growth with operating cash flow above attributable profit in both.",
     "valuation": "2027E EPS of 7.2175 × 14× P/E gives 101.05 USD per share.",
     "blindNote": "No reliable anonymous valuation. P/E of 14.64x alone provides no exit benchmark.",
     "origin": {
@@ -3252,7 +3252,7 @@
     "thesis": "Prescription medicines for cancer, heart disease and immune disorders, including Opdivo and Eliquis. Bristol Myers sells prescription medicines to wholesalers, hospitals and pharmacies and shares some treatment revenue with partners.",
     "review": "An 8% cash yield compensates for some patent risk, but replacement drug sales must arrest falling cash generation.",
     "risk": "Two consecutive quarters of declining sales or a trailing free cash flow margin below 18% would undermine the recovery case.",
-    "trigger": "Reassess at a trailing free cash flow margin of 22% with quarterly sales growth above 3%, or below $33 if cash flow holds.",
+    "trigger": "Reassess at a trailing free cash flow margin of 22% with quarterly sales growth above 3%.",
     "valuation": "2027E FCF/share of 4.2109 × 11× P/FCF gives 46.32 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 12.55× P/E versus an anonymous starting value of 12.36×. P/S is 10.9% below its prior median. No second historical comparison confirms the discount.",
     "origin": {
@@ -3488,7 +3488,7 @@
     "thesis": "Crude oil, condensate, natural gas and liquids separated from natural gas. EOG sells oil and gas from its wells to refiners and wholesale buyers and earns gathering and processing revenue. The evidence establishes no direct exposure to supplying on-site generation equipment for data centers.",
     "review": "At roughly 5× enterprise value to EBITDA the hurdle looks low. Watch drilling expenditure and whether operating margin stays above 30% through a weaker price cycle.",
     "risk": "Operating margin below 30% or annual drilling and other capital spending above $6.7 billion would undermine modeled cash generation.",
-    "trigger": "Check whether trailing operating cash above $13.5 billion and verified annual capex below $6.7 billion.",
+    "trigger": "Look for trailing operating cash above $13.5 billion and verified annual capex below $6.7 billion.",
     "valuation": "2027E EBITDA/share of 27.1680 × 5× EV/EBITDA less 4.19 in net claims gives 131.65 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 9.53× P/E versus an anonymous starting value of 9.27×. P/S and EV/EBITDA are both below prior medians. Cash backing is unknown.",
     "origin": {
@@ -3594,7 +3594,7 @@
     "thesis": "Oil, natural gas and natural gas liquids, plus services that move and process these products. Occidental sells oil and gas to refiners and marketers and earns transport and processing fees.",
     "review": "High trailing cash yield is appealing. Preferred claims, debt service and reserve replacement reduce the cash available to common shares.",
     "risk": "A trailing free cash flow margin below 19% alongside rising debt would undermine the recovery and reduce cash available to common shareholders.",
-    "trigger": "Check whether two consecutive quarters with trailing free cash flow above $6B and debt below $11B.",
+    "trigger": "Look for two consecutive quarters with trailing free cash flow above $6B and debt below $11B.",
     "valuation": "2027E FCF/share of 3.9168 × 10× P/FCF gives 39.17 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 6.74× P/E versus an anonymous starting value of 6.87×. P/S is 17.9% above its prior median. No second historical comparison confirms the premium.",
     "origin": {
@@ -3936,7 +3936,7 @@
     "thesis": "Software that routes requests and approvals, from IT support tickets to employee onboarding. Businesses and public agencies subscribe to ServiceNow software to manage requests and approvals and pay separately for implementation.",
     "review": "Sales grew 20.5% but quarterly earnings fell 44%. Recurring contracts support recovery if stock awards and operating costs stop absorbing the growth.",
     "risk": "Two consecutive quarters with operating margins below 9% and falling subscription renewal rates would undermine the recovery case.",
-    "trigger": "Sales grew 20.5% but quarterly earnings fell 44%. Recurring contracts support recovery if stock awards and operating costs stop absorbing the growth.",
+    "trigger": "Track subscription renewals and whether operating margin holds above 9% over the next two quarters.",
     "valuation": "2027E FCF/share of 3.8525 × 23× P/FCF gives 88.61 USD per share.",
     "blindNote": "An independent recognition check identified the issuer. The result is excluded.",
     "origin": {
@@ -4233,7 +4233,7 @@
     "thesis": "Utilities and data center operators buy Eaton’s electrical distribution equipment, preassembled power enclosures and thermal systems. Eaton also supplies aerospace and vehicle customers.",
     "review": "Electrical orders ran at 1.2× revenue. The investment depends on capacity filling as customer projects complete, given the low current cash yield.",
     "risk": "If customers delay sites, new factories may operate below capacity. A delayed separation would also change the sales base and the share of lower-margin Mobility earnings.",
-    "trigger": "Check whether electrical orders at least 1.1× sales and trailing free cash margin above 12%. Recalculate if the Mobility separation slips beyond March 2027.",
+    "trigger": "Look for electrical orders at least 1.1× sales and trailing free cash margin above 12%. Recalculate if the Mobility separation slips beyond March 2027.",
     "valuation": "2027E FCF/share of 11.0215 × 30× P/FCF gives 330.65 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 34.70× P/FCF versus an anonymous starting value of 34.29×. P/S is 8.7% below its prior median. No second historical comparison confirms the discount.",
     "origin": {
@@ -4570,7 +4570,7 @@
     "thesis": "Brands, agencies and investors subscribe to Similarweb’s estimates of web and app use. It combines direct measurements from site owners with de-identified activity from its own and partners’ users. Most web metrics arrive two to three days after the event.",
     "review": "Traffic estimates are only as good as the underlying panels. Weak cash conversion offers little protection if consent or partner access deteriorates.",
     "risk": "Panel opt-outs or restrictions on partner data could bias the traffic estimates. If AI assistants complete purchases without visiting a tracked site, new products must replace that lost visibility. The company does not disclose separate investor-data revenue.",
-    "trigger": "Check whether at least 104% net retention and an 8% trailing free cash flow margin before management’s add-backs. Move to Skip if overall net retention falls below 100% for two quarters or customers above $100,000 fall below 450.",
+    "trigger": "Look for at least 104% net retention and an 8% trailing free cash flow margin before management’s add-backs. Move to Skip if overall net retention falls below 100% for two quarters or customers above $100,000 fall below 450.",
     "valuation": "2027E FCF/share of 0.2999 × 26× P/FCF gives 7.80 USD per share.",
     "blindNote": "No reliable anonymous valuation. No historical pricing benchmark supports an exit multiple.",
     "origin": {
@@ -4789,7 +4789,7 @@
     "thesis": "Memory chips that processors use while working and flash storage that keeps data when power is off. Micron sells memory chips, modules and storage drives to cloud operators and equipment makers. AI workloads require faster memory. Q1 FY27 Cloud Memory sales reached $20.91B. Additional rival capacity could depress prices even as shipments grow.",
     "review": "The low trailing multiple assumes extraordinary memory profits persist. A simultaneous inventory build and DRAM price decline would reduce earnings and cash sharply.",
     "risk": "Move to Skip if realized DRAM prices fall while inventory grows faster than shipments for two consecutive quarters, signaling excess supply.",
-    "trigger": "Check Q2 FY27 sales above $63.61B and stable realized DRAM prices. Reconsider Buy at $404 or below if cash forecasts hold.",
+    "trigger": "Check Q2 FY27 sales above $63.61B and stable realized DRAM prices.",
     "valuation": "2027E EBITDA/share of 121.2000 × 6× EV/EBITDA plus 51.08 net cash gives 778.28 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 7.21× P/E versus an anonymous starting value of 7.21×. P/S and EV/EBITDA give no common direction. Flat fundamentals and unchanged pricing imply no upside.",
     "origin": {
@@ -4883,7 +4883,7 @@
     "thesis": "Flash storage, including solid-state drives for servers and PCs, memory cards and USB drives. Sandisk sells NAND storage devices and embedded memory to cloud operators and device manufacturers. AI workloads could increase storage demand and sustain pricing. October-quarter sales rose 378% year over year, although the contribution from AI remains unknown.",
     "review": "A 72% operating margin is a demanding base for a cyclical NAND supplier. At half of trailing earnings its effective P/E would double to nearly 12×.",
     "risk": "Falling NAND prices alongside inventory growth exceeding shipment growth, or gross margins trailing Micron for two recovery quarters, would undermine the case.",
-    "trigger": "Check whether forecasts intact or after two consecutive quarters above 40% free cash flow margin with stable realized NAND prices.",
+    "trigger": "Check that forecasts still hold. Look for two consecutive quarters above a 40% free cash flow margin with stable realized NAND prices.",
     "valuation": "2027E EBITDA/share of 12.2500 × 5× EV/EBITDA plus 4.51 net cash gives 65.76 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 6.43× P/E versus an anonymous starting value of 5.85×. P/S is 65.6% below its prior median. No second historical comparison confirms the discount.",
     "origin": {
@@ -5808,7 +5808,7 @@
     "thesis": "Equipment builders use HIWIN rails to guide motion and ball screws to turn rotation into precise linear travel. In Q3 2026 rails accounted for 61% of sales, ball screws 20% and the entire robotics line 12%.",
     "review": "At over 46× trailing earnings, factory utilization must rise quickly. Shorter lead times alongside weak monthly sales would undermine that assumption.",
     "risk": "Shorter lead times alongside weaker monthly sales would threaten factory utilization. At the same NT$34.1bn sales assumption, a return to Q2’s 11.3% attributable margin cuts modeled EPS to about NT$10.89.",
-    "trigger": "Check whether two quarters at or above 13% attributable margin and a repeat order for miniature rails.",
+    "trigger": "Look for two quarters at or above 13% attributable margin and a repeat order for miniature rails.",
     "valuation": "2027E EPS of 12.5386 × 21× P/E gives 263.31 TWD per share.",
     "blindNote": "No reliable anonymous valuation. P/E of 46.55x alone provides no exit benchmark.",
     "origin": {
@@ -6275,7 +6275,7 @@
     "thesis": "Governments and businesses pay for satellite monitoring, imagery and satellite services. Recurring contracts represented 98% of annual contract value in October 2026. Cheaper analysis could turn routine observations into paid alerts. November’s €450 million European defense contract expansion also increases dependence on successful delivery to one large customer.",
     "review": "A historical image archive is difficult to recreate. New image sales need to cover satellite replacement before high mature cash margins are credible.",
     "risk": "Automated factories could make fresh coverage cheaper for rivals. They cannot photograph the past, so customers needing long comparisons could keep paying for the archive beyond five years. Existing archive downloads contribute little on their own. Reconsider if the recurring share of annual contract value drops below 90% at two consecutive quarter ends.",
-    "trigger": "Check whether two quarters of positive free cash flow after software and a gross margin of at least 58%. Require the separate cash flow valuation.",
+    "trigger": "Look for two quarters of positive free cash flow after software and a gross margin of at least 58%. Require the separate cash flow valuation.",
     "valuation": "2027E sales/share of 1.3349 × 6.76× P/S gives 9.02 USD per share.",
     "blindNote": "No reliable anonymous valuation. FCF margin is -11.47% with no P/E. Sales history alone cannot support an exit.",
     "origin": {
@@ -7037,7 +7037,7 @@
     "headline": "Strong renewals protect membership income, but cash flow grew just 2.7% against 26% quarterly EPS growth.",
     "thesis": "Groceries and general merchandise, often in bulk, plus fuel and pharmacy services. Households and businesses pay annual fees and buy groceries and merchandise through Costco’s warehouses and website. Membership revenue grew 6% and worldwide renewals reached 90%.",
     "review": "Strong renewals protect membership income, but cash flow grew just 2.7% against 26% quarterly EPS growth. A 47× earnings multiple needs both to compound.",
-    "risk": "Free cash flow growth exceeding 15% in both FY2027 and FY2028 alongside worldwide renewals above 90% would challenge the Skip case.",
+    "risk": "Free cash flow growth exceeding 15% in both FY2027 and FY2028 alongside worldwide renewals above 90% would strengthen the case.",
     "trigger": "Check whether trailing free cash flow margin exceeds 2.85% and worldwide renewals remain at least 90%.",
     "valuation": "2027E EPS of 23.4980 × 40× P/E gives 939.92 USD per share.",
     "blindNote": "An independent recognition check identified the issuer. The result is excluded.",
@@ -7144,7 +7144,7 @@
     "thesis": "Low-priced groceries, cleaning supplies, personal care items, home goods and seasonal merchandise. Dollar General earns revenue from households buying groceries and everyday goods, often in rural communities. Convenient locations may protect repeat purchases against Walmart.",
     "review": "Low-ticket essentials help defend traffic. The discount model is vulnerable if labor costs rise while customer visits fall.",
     "risk": "Two consecutive quarters of declining customer traffic alongside rising labor costs and inventory losses as a share of sales would undermine the recovery case.",
-    "trigger": "Low-ticket essentials help defend traffic. The discount model is vulnerable if labor costs rise while customer visits fall.",
+    "trigger": "Compare store traffic with wages and inventory losses as a share of sales over the next two quarters.",
     "valuation": "2027E EPS of 7.6220 × 16× P/E gives 121.95 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 17.76× P/E versus an anonymous starting value of 17.57×. P/S and EV/EBITDA are both below prior medians. A 5% fall in per-share fundamentals eliminates the upside.",
     "origin": {
@@ -8660,7 +8660,7 @@
     "headline": "Enterprise integration protects distribution.",
     "thesis": "Microsoft 365 work apps, Azure cloud computing, Windows and Xbox games. Businesses pay for Azure computing usage and Microsoft 365 subscriptions. Hybrid deployment helps Azure retain workloads. September company sales grew 18.8%. Additional capacity creates value when customer receipts cover construction, financing and replacement costs.",
     "review": "Enterprise integration protects distribution. Capital spending doubled in September while free cash flow fell, so paid usage must improve returns on capacity.",
-    "risk": "Sales growth above 15% and trailing free cash flow margins above 30% for two consecutive quarters would challenge the Skip decision.",
+    "risk": "Sales growth above 15% and trailing free cash flow margins above 30% for two consecutive quarters would strengthen the case.",
     "trigger": "Reconsider if trailing free cash flow margin exceeds 25% for two consecutive quarters and the price falls below updated intrinsic value.",
     "valuation": "2027E EPS of 19.3140 × 26× P/E gives 502.16 USD per share.",
     "blindNote": "Skip using flat per-share fundamentals and 23.96× P/E versus an anonymous starting value of 23.96×. P/S and EV/EBITDA are both below prior medians. FCF covers less than half of implied earnings.",
@@ -8904,7 +8904,7 @@
     "headline": "Advertising benefits from scale and more effective recommendations.",
     "thesis": "Facebook, Instagram, WhatsApp and other social apps, plus virtual reality headsets and smart glasses. Advertisers pay Meta to reach Facebook and Instagram users. Computing investments could improve targeting, but the filings establish no material revenue from selling computing capacity, optical components, memory or generation equipment.",
     "review": "Advertising benefits from scale and more effective recommendations. Cash generation needs to recover as infrastructure investment rises.",
-    "risk": "Four consecutive quarters of sales growth above 15% and free cash flow margins above 25% would challenge the Skip decision.",
+    "risk": "Four consecutive quarters of sales growth above 15% and free cash flow margins above 25% would strengthen the case.",
     "trigger": "Check whether trailing free cash flow margin exceeds 18% and operating margin exceeds 35% for two consecutive quarters.",
     "valuation": "2027E EPS of 29.8526 × 23× P/E gives 686.61 USD per share.",
     "blindNote": "No reliable anonymous valuation. No historical pricing benchmark supports an exit multiple.",
@@ -9141,7 +9141,7 @@
     "thesis": "Utilities and industrial customers pay Quanta teams to engineer, fabricate and build infrastructure including substations. Faster design could help teams complete more of the $38.4 billion twelve-month backlog as computing sites need grid connections.",
     "review": "Utility labor scarcity and crew scale support pricing. Collections can flatter cash conversion ahead of new project spending.",
     "risk": "Automated fabrication and construction may cut billable hours. Utility relationships and the ability to coordinate site work should matter for several years until robots handle varied sites. Total backlog below $50 billion for two quarters would suggest a sustained fall in future work.",
-    "trigger": "Check whether more than $28B of contracted work due within a year and annual free cash margin of at least 6.5%.",
+    "trigger": "Look for more than $28B of contracted work due within a year and annual free cash margin of at least 6.5%.",
     "valuation": "2027E FCF/share of 19.4300 × 30× P/FCF gives 582.90 USD per share.",
     "blindNote": "Skip using flat per-share fundamentals and 29.70× P/FCF versus an anonymous starting value of 31.44×. P/S and EV/EBITDA are both above prior medians. Partial repricing alone implies more than 5% downside.",
     "origin": {
@@ -9230,7 +9230,7 @@
     "thesis": "Moody’s charges issuers for credit ratings and sells data and risk tools to banks, insurers and other organizations. Its Orbis database links private and public businesses to their parents and subsidiaries.",
     "review": "Ratings are deeply embedded in capital markets, but lower issuance can offset subscription growth at a cash yield below 4%.",
     "risk": "Lower issuance can offset subscription gains. AI users may demand cheaper access to individual records while Moody’s still has to pay third-party data royalties. Trailing free cash flow also benefited from lower incentive payments.",
-    "trigger": "Move to Watch below $385 if Analytics annualized recurring revenue grows at least 8% and ratings transaction revenue stops falling year over year. Keep on Skip if Analytics recurring revenue growth falls below 5% for two quarters or ratings transaction revenue declines 10%.",
+    "trigger": "Check for at least 8% growth in Analytics annualized recurring revenue and an end to the year-over-year decline in ratings transaction revenue. Two quarters below 5% recurring revenue growth or a 10% drop in transaction revenue would weaken the case.",
     "valuation": "2027E FCF/share of 17.5215 × 26× P/FCF gives 455.56 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 28.54× P/FCF versus an anonymous starting value of 27.30×. P/S and EV/EBITDA are both below prior medians. A 5% fall in per-share fundamentals eliminates the upside.",
     "origin": {
@@ -9619,7 +9619,7 @@
     "headline": "More complex chips require testing, yet a roughly 28× earnings multiple needs stronger test demand and higher operating leverage.",
     "thesis": "Automated machines for testing chips and electronics, plus robots for factory and warehouse tasks. Teradyne sells automated testers, robots, parts and services to chip designers, testing contractors and manufacturers.",
     "review": "More complex chips require testing, yet a roughly 28× earnings multiple needs stronger test demand and higher operating leverage.",
-    "risk": "Revisit Skip if sales grow more than 20% year over year and free cash flow margins exceed 22% for four consecutive quarters.",
+    "risk": "The case improves if sales grow more than 20% year over year and free cash flow margins exceed 22% for four consecutive quarters.",
     "trigger": "Check whether trailing free cash flow exceeds $1 billion and operating margin stays above 25%.",
     "valuation": "2027E EPS of 8.7200 × 24× P/E gives 209.28 USD per share.",
     "blindNote": "Watch using flat per-share fundamentals and 27.45× P/E versus an anonymous starting value of 28.08×. P/S is 21.9% above its prior median. No second historical comparison confirms the premium.",
@@ -10716,71 +10716,6 @@
     ]
   },
   {
-    "ticker": "IRDM",
-    "company": "Iridium Communications",
-    "theme": "Space and satellites",
-    "price": 48.46,
-    "currency": "USD",
-    "priceDate": "2026-12-16",
-    "reviewDate": "2026-12-22",
-    "decision": "Watch",
-    "target": null,
-    "blind": null,
-    "reviewer": "Thesis Scout · December 22 multi-agent review",
-    "headline": "The transaction makes the exchange ratio, collar and acquirer price more important than a standalone earnings multiple.",
-    "thesis": "Iridium sells satellite voice and data services to businesses and the US government. Its connected devices, navigation services and Aireon aircraft surveillance business use a global satellite network.",
-    "review": "The transaction makes the exchange ratio, collar and acquirer price more important than a standalone earnings multiple.",
-    "risk": "At the lower collar, a $5 fall in Rocket Lab would cut the stock leg by $2 per Iridium share. A failed closing would leave a leveraged company with a newly acquired surveillance business.",
-    "trigger": "Reopen an independent study only after a terminated deal, a renewed military contract and net leverage below 3.5 times operating EBITDA. Retire the separate case upon closing. If the deal fails, keep at Skip above 4 times net leverage.",
-    "valuation": "Recurring service revenue supports the business, but the value investors receive now depends on deal completion and Rocket Lab’s share price. A separate exit multiple would miss that exposure.",
-    "blindNote": "No reliable anonymous valuation. No usable valuation inputs.",
-    "origin": {
-      "label": "Scout · Space and satellites · Iridium Q3 2026 Form 10-Q · 2026-10-20",
-      "url": "https://www.sec.gov/Archives/edgar/data/1418819/000141881926000052/irdm-20260930.htm"
-    },
-    "evidence": [
-      {
-        "label": "Iridium Q3 2026 earnings release · 2026-10-20",
-        "url": "https://investor.iridium.com/2026-10-20-Iridium-Announces-Third-Quarter-2026-Results"
-      },
-      {
-        "label": "Rocket Lab receives final regulatory approval to acquire Iridium · 2026-12-15",
-        "url": "https://www.sec.gov/Archives/edgar/data/1819994/000175392626002424/g086076_ex99-1.htm"
-      },
-      {
-        "label": "Iridium 2025 Form 10-K · 2026-02-12",
-        "url": "https://www.sec.gov/Archives/edgar/data/1418819/000141881926000009/irdm-20251231.htm"
-      }
-    ],
-    "history": [
-      {
-        "date": "2026-12-17",
-        "decision": "Skip",
-        "headline": "A pending share exchange limits standalone valuation",
-        "target": null,
-        "reviewer": "Thesis Scout · thematic review",
-        "origin": {
-          "label": "Scout · Space and satellites · Iridium Q3 2026 Form 10-Q · 2026-10-20",
-          "url": "https://www.sec.gov/Archives/edgar/data/1418819/000141881926000052/irdm-20260930.htm"
-        },
-        "evidence": [
-          {
-            "label": "Iridium Q3 2026 earnings release · 2026-10-20",
-            "url": "https://investor.iridium.com/2026-10-20-Iridium-Announces-Third-Quarter-2026-Results"
-          },
-          {
-            "label": "Rocket Lab receives final regulatory approval to acquire Iridium · 2026-12-15",
-            "url": "https://www.sec.gov/Archives/edgar/data/1819994/000175392626002424/g086076_ex99-1.htm"
-          },
-          {
-            "label": "Iridium 2025 Form 10-K · 2026-02-12",
-            "url": "https://www.sec.gov/Archives/edgar/data/1418819/000141881926000009/irdm-20251231.htm"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "ticker": "RKLB",
     "company": "Rocket Lab",
     "theme": "Space and satellites",
@@ -10795,8 +10730,8 @@
     "headline": "Launch and satellite integration can improve utilization, but acquisition dilution and negative free cash flow raise execution risk.",
     "thesis": "Government and commercial customers order launches and spacecraft systems. September backlog included $1.85 billion for launches and $1.72 billion for space systems. Faster design reviews could reduce rework on booked spacecraft and launches. The manufacturing issue delaying Neutron shows why better designs alone may leave delivery dates unchanged.",
     "review": "Launch and satellite integration can improve utilization, but acquisition dilution and negative free cash flow raise execution risk.",
-    "risk": "Robotic factories could narrow cost differences within a few years as rivals prove reliable. Iridium’s spectrum and global network could extend that advantage if the acquisition closes. Regulatory approvals were complete, with closing still conditional as of December 15. Reassess if launch backlog falls below $1 billion while quarterly revenue stays under $268 million.",
-    "trigger": "Check whether a successful Neutron flight and two combined quarters of positive cash flow after equipment purchases.",
+    "risk": "Robotic factories could narrow cost differences within a few years as rivals prove reliable. Iridium’s spectrum and global network could extend that advantage. The deal closed on December 17. Integration costs and dilution could outweigh the benefits. Reassess if launch backlog falls below $1 billion while quarterly revenue stays under $268 million.",
+    "trigger": "Look for a successful Neutron flight and two quarters of positive cash flow after equipment purchases for the combined company.",
     "valuation": "2027E sales/share of 2.6794 × 5.52× P/S gives 14.79 USD per share.",
     "blindNote": "No reliable anonymous valuation. FCF margin is -36.92% with no P/E. Sales history alone cannot support an exit.",
     "origin": {
@@ -10804,6 +10739,10 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1819994/000181999426000074/rklb-20260930.htm"
     },
     "evidence": [
+      {
+        "label": "Iridium · merger completion · December 17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/dp258758_8k.htm"
+      },
       {
         "label": "Rocket Lab Q3 results and Q4 outlook · 2026-11-09",
         "url": "https://www.sec.gov/Archives/edgar/data/1819994/000181999426000073/rklb-11092026ex991.htm"
@@ -10901,7 +10840,7 @@
     "thesis": "SpaceX sells launches, Starlink internet and AI services including Grok and Cursor. Consumer Starlink monthly revenue per subscriber was $66 in Q2 and $69 in Q3. More coding and research by machines could drive subscriptions and computing demand. Cursor contributed $608 million after acquisition in August, but cheaper competing models could reduce what customers pay.",
     "review": "The network has scale advantages, but financing and replacement costs must fall before rapid subscriber growth justifies the valuation.",
     "risk": "Automated factories could copy satellites and cheapen computing. Reproducing global coverage and the launch capacity to replenish it could still take over five years. Lower priced plans contributed to the annual drop in consumer revenue per user. Reconsider if connectivity operating income drops more than 20% year over year for two consecutive quarters.",
-    "trigger": "Check whether two quarters in which operating cash exceeds capital spending and finance lease principal payments, with connectivity operating margin above 40%.",
+    "trigger": "Look for two quarters in which operating cash exceeds capital spending and finance lease principal payments, with connectivity operating margin above 40%.",
     "valuation": "2027E sales/share of 4.1676 × 11.04× P/S gives 46.01 USD per share.",
     "blindNote": "No reliable anonymous valuation. No earnings multiple, positive cash flow or sales benchmark.",
     "origin": {

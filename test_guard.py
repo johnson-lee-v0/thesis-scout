@@ -26,7 +26,7 @@ class PublicationTest(unittest.TestCase):
 
     def test_expected_manifest(self):
         (self.source / ".git").mkdir()
-        self.assertEqual(guard.scan(self.site, "site"), 4)
+        self.assertEqual(guard.scan(self.site, "site"), len(guard.SITE))
         self.assertEqual(guard.scan(self.source, "source"), len(guard.SOURCE))
         with self.assertRaises(guard.Blocked):
             guard.scan(self.source, "site")

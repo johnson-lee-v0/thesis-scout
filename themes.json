@@ -1,686 +1,918 @@
 {
- "themes": [
-  {
-   "name": "Fibre optics",
-   "tickers": [
-    "CLS",
-    "GLW",
-    "CIEN",
-    "FN",
-    "LITE",
-    "COHR",
-    "AAOI",
-    "AVGO",
-    "MRVL",
-    "ANET",
-    "CSCO",
-    "MTSI"
-   ],
-   "thesis": "Bigger AI clusters move more data between chips, racks and sites. Component suppliers need to keep pricing power as capacity grows.",
-   "watch": "Optical orders, utilization, gross margin and cash left after factory expansion."
+  "themes": [
+    {
+      "name": "Fibre optics",
+      "tickers": [
+        "CLS",
+        "GLW",
+        "CIEN",
+        "FN",
+        "LITE",
+        "COHR",
+        "AAOI",
+        "AVGO",
+        "MRVL",
+        "ANET",
+        "CSCO",
+        "MTSI"
+      ],
+      "thesis": "Bigger AI clusters move more data between chips, racks and sites. Component suppliers need to keep pricing power as capacity grows.",
+      "watch": "Optical orders, utilization, gross margin and cash left after factory expansion."
+    },
+    {
+      "name": "AI racks · TPU & GPU",
+      "tickers": [
+        "CLS",
+        "NVDA",
+        "AMD",
+        "GOOGL",
+        "AVGO",
+        "MRVL",
+        "ANET",
+        "VRT",
+        "HPE"
+      ],
+      "thesis": "Google designs TPUs. Nvidia and AMD sell GPUs. Celestica integrates hardware, while switches and cooling connect the racks.",
+      "watch": "Custom chips can shift profit away from GPUs. Track systems revenue, margins, inventory funding and customer concentration."
+    },
+    {
+      "name": "Robotics",
+      "tickers": [
+        "ISRG",
+        "CGNX",
+        "PRCT",
+        "2049.TW",
+        "NOVT",
+        "SYM",
+        "AGLT",
+        "TER"
+      ],
+      "thesis": "Automation creates value when the owner spends less per procedure or order. Suppliers earn more if usage drives repeat purchases.",
+      "watch": "Installed units, utilization, parts and service revenue, and signed deployments that turn into cash."
+    },
+    {
+      "name": "Drones",
+      "tickers": [
+        "AVAV",
+        "KTOS",
+        "RCAT",
+        "LHX"
+      ],
+      "thesis": "Demand for unmanned systems can move from prototypes to repeat production or stall in procurement.",
+      "watch": "Funded orders, deliveries, production margin and dilution before cash break-even."
+    },
+    {
+      "name": "Cybersecurity",
+      "tickers": [
+        "FTNT",
+        "CRWD",
+        "PANW"
+      ],
+      "thesis": "More connected devices and AI workloads widen the attack surface. Platform consolidation can favor incumbents or squeeze pricing.",
+      "watch": "Recurring revenue growth, renewals and cash flow after stock compensation."
+    },
+    {
+      "name": "Everyday technology",
+      "tickers": [
+        "META",
+        "GOOGL",
+        "UBER",
+        "BKNG",
+        "AMZN"
+      ],
+      "thesis": "Consumer platforms earn from attention, bookings and transactions. AI assistants can change who controls discovery.",
+      "watch": "Repeat usage, take rates, traffic acquisition costs and the cash return on AI infrastructure."
+    },
+    {
+      "name": "Dopamine rush · collectibles & games",
+      "tickers": [
+        "HAS",
+        "NTES",
+        "FNKO",
+        "BBW"
+      ],
+      "thesis": "Collectibles, games and experiences can turn a popular franchise into repeat spending. A hit can also leave excess inventory.",
+      "watch": "Player retention, licensing costs, inventory markdowns and repeat purchases."
+    },
+    {
+      "name": "Space & satellites",
+      "tickers": [
+        "PL",
+        "RKLB",
+        "SPCX",
+        "ASTS",
+        "IRDM"
+      ],
+      "thesis": "Launch and communications capacity are capital intensive. Recurring service revenue must cover replacement and expansion.",
+      "watch": "Launch cadence, operating satellites, paid subscribers, cash runway and new share issuance."
+    },
+    {
+      "name": "Intelligence · alternative data",
+      "tickers": [
+        "SMWB",
+        "FDS",
+        "VRSK",
+        "TRU",
+        "MCO",
+        "PL",
+        "ICE"
+      ],
+      "thesis": "Proprietary data and distribution retain value if customers need reliable records even when AI makes analysis cheaper.",
+      "watch": "Data rights, organic subscriptions, retention and price increases after licensing costs."
+    },
+    {
+      "name": "Frontier AI labs",
+      "tickers": [
+        "ANT",
+        "GOOGL",
+        "META",
+        "SPCX",
+        "MSFT",
+        "AMZN"
+      ],
+      "thesis": "Model adoption only creates durable profit if usage revenue outgrows inference and training costs.",
+      "watch": "Paid usage versus infrastructure commitments, competitive pricing and dependence on financing."
+    },
+    {
+      "name": "Compute capacity",
+      "tickers": [
+        "CRWV",
+        "APLD",
+        "ORCL",
+        "NVDA",
+        "AMD",
+        "MSFT",
+        "AMZN"
+      ],
+      "thesis": "Capacity owners must collect enough cash from contracts to finance replacement chips and repay lenders.",
+      "watch": "Customer concentration, utilization, funding costs, contract terms and free cash flow."
+    },
+    {
+      "name": "Power & grid",
+      "tickers": [
+        "VST",
+        "GEV",
+        "VRT",
+        "CEG",
+        "PWR",
+        "ETN",
+        "GRID.TO",
+        "AEP",
+        "DUK",
+        "NRG",
+        "BE",
+        "CMI",
+        "GNRC",
+        "CAT"
+      ],
+      "thesis": "New data centers need power, cooling and grid connections. Delays shift both the timing and the beneficiary of spending.",
+      "watch": "Signed load commitments, backlog conversion, connection dates and contract returns on new capital."
+    },
+    {
+      "name": "Memory",
+      "tickers": [
+        "MU",
+        "SNDK",
+        "STX",
+        "WDC",
+        "NTAP"
+      ],
+      "thesis": "AI memory and storage demand can lift selling prices before capacity additions reverse a shortage.",
+      "watch": "Price per bit, inventory, capacity commitments and through-cycle margins."
+    },
+    {
+      "name": "Manufacturing equipment",
+      "tickers": [
+        "AMAT",
+        "LRCX",
+        "KLAC",
+        "TER",
+        "ONTO",
+        "NXPI"
+      ],
+      "thesis": "Increasing chip complexity supports equipment and testing demand. Customer budgets and export limits can interrupt it.",
+      "watch": "Order growth, utilization, China exposure and recurring service revenue."
+    },
+    {
+      "name": "Unique assets & rights",
+      "tickers": [
+        "ICE",
+        "PL",
+        "LHX",
+        "FDS",
+        "VRSK",
+        "MCO"
+      ],
+      "thesis": "Irreplaceable rights and licensed networks may defend pricing when software replication becomes inexpensive.",
+      "watch": "Contract renewals, loss of exclusivity, rights costs and substitutes."
+    },
+    {
+      "name": "Metabolic health",
+      "tickers": [
+        "NVO",
+        "LLY"
+      ],
+      "thesis": "More eligible patients can expand treatment demand, but reimbursement and realized pricing determine the profit.",
+      "watch": "Net price, prescription growth, production capacity and clinical comparisons."
+    },
+    {
+      "name": "Vehicle ownership",
+      "tickers": [
+        "XPEL",
+        "CPRT"
+      ],
+      "thesis": "Owners buy vehicle protection while insurers send total losses to auction. Vehicle age, repair costs and claims affect each business differently.",
+      "watch": "Film margins, installer adoption, auction volume and insurer assignments."
+    },
+    {
+      "name": "Gold development",
+      "tickers": [
+        "CBR.V",
+        "RDS.V"
+      ],
+      "thesis": "A discovery only creates equity value after recovery rates, financing and processing costs are accounted for.",
+      "watch": "Construction funding, recoveries, permits and cash generated per ounce."
+    },
+    {
+      "name": "Road salt",
+      "tickers": [
+        "SALT.V",
+        "VUL.V"
+      ],
+      "thesis": "Mine economics depend on financing and transport costs. A holding company adds a second layer of valuation risk.",
+      "watch": "Committed capital, dilution, offtake terms and the value of the underlying stake."
+    },
+    {
+      "name": "Insurance technology",
+      "tickers": [
+        "LMND"
+      ],
+      "thesis": "Automation can lower servicing cost, but underwriting and reinsurance determine whether growth creates capital.",
+      "watch": "Loss ratios, reserves, retained risk and capital needs."
+    },
+    {
+      "name": "Aerospace electronics",
+      "tickers": [
+        "IA",
+        "LHX",
+        "RTX"
+      ],
+      "thesis": "Qualified avionics can generate long-lived replacement sales. Acquisitions and debt can absorb the cash.",
+      "watch": "Organic orders, certification, post-acquisition margins and leverage."
+    },
+    {
+      "name": "Enterprise AI & services",
+      "tickers": [
+        "CTSH",
+        "CRM",
+        "NOW",
+        "IBM",
+        "MSFT",
+        "ORCL"
+      ],
+      "thesis": "Lower implementation cost can increase adoption while reducing billable work and per-seat pricing.",
+      "watch": "Subscription renewals, revenue per employee, seat growth and consulting margins."
+    },
+    {
+      "name": "Consumer spending",
+      "tickers": [
+        "LOW",
+        "WMT",
+        "COST",
+        "TGT",
+        "KR",
+        "DG"
+      ],
+      "thesis": "Household budgets shift between discretionary purchases and essentials. Distribution density and inventory discipline influence returns.",
+      "watch": "Comparable sales, ticket sizes, unit volumes and inventory turns."
+    },
+    {
+      "name": "Healthcare costs",
+      "tickers": [
+        "UNH"
+      ],
+      "thesis": "Insurance margins depend on whether premiums keep pace with medical utilization.",
+      "watch": "Medical cost ratio, plan pricing, regulatory changes and reserve adequacy."
+    },
+    {
+      "name": "Network equipment",
+      "tickers": [
+        "CIEN",
+        "CSCO",
+        "ANET",
+        "CALX",
+        "HPE"
+      ],
+      "thesis": "Networks expand with compute demand, but cloud and broadband budgets have different cycles.",
+      "watch": "Backlog, client spending, product mix and order cancellations."
+    },
+    {
+      "name": "Chip design",
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "MRVL",
+        "QCOM"
+      ],
+      "thesis": "Chip designers monetize architecture, software and licensing. Custom silicon changes pricing power.",
+      "watch": "Compute revenue, gross margin, design wins and customer concentration."
+    },
+    {
+      "name": "Defense and aerospace",
+      "tickers": [
+        "RTX",
+        "LMT",
+        "NOC",
+        "GD",
+        "LHX"
+      ],
+      "thesis": "Long-term defense and aircraft contracts can support volume, but overruns can erase the margin.",
+      "watch": "Funded backlog, delivery timing and charges on fixed-price contracts."
+    },
+    {
+      "name": "Energy producers",
+      "tickers": [
+        "XOM",
+        "CVX",
+        "COP",
+        "EOG",
+        "OXY"
+      ],
+      "thesis": "Commodity prices and production costs determine the cash available after sustaining capital.",
+      "watch": "Realized prices, unit costs, balance sheets and production discipline."
+    },
+    {
+      "name": "Drug makers",
+      "tickers": [
+        "PFE",
+        "LLY",
+        "MRK",
+        "ABBV",
+        "BMY"
+      ],
+      "thesis": "New therapies must replace revenue lost when patents expire.",
+      "watch": "Clinical outcomes, market share, drug pricing and patent expiries."
+    }
+  ],
+  "peers": [
+    {
+      "name": "Enterprise software and cloud",
+      "tickers": [
+        "MSFT",
+        "CRM",
+        "IBM",
+        "NOW",
+        "ORCL"
+      ],
+      "caveat": "Compare recurring software with infrastructure and consulting separately."
+    },
+    {
+      "name": "Memory and storage",
+      "tickers": [
+        "MU",
+        "SNDK",
+        "WDC",
+        "STX",
+        "NTAP"
+      ],
+      "caveat": "Drives and storage systems are imperfect comparables for memory chips. SanDisk separated from Western Digital in 2025."
+    },
+    {
+      "name": "Optical components",
+      "tickers": [
+        "LITE",
+        "COHR",
+        "AAOI",
+        "FN",
+        "MTSI"
+      ],
+      "caveat": "Assembly, optical components and design have different cost structures."
+    },
+    {
+      "name": "Network equipment",
+      "tickers": [
+        "CIEN",
+        "CSCO",
+        "ANET",
+        "CALX",
+        "HPE"
+      ],
+      "caveat": "Switching, optical transport and broadband are different product cycles."
+    },
+    {
+      "name": "Power equipment",
+      "tickers": [
+        "BE",
+        "GEV",
+        "GNRC",
+        "CMI",
+        "CAT"
+      ],
+      "caveat": "Demand for power overlaps, but fuel cells, turbines and engines have different service economics."
+    },
+    {
+      "name": "Chip design",
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "MRVL",
+        "QCOM"
+      ],
+      "caveat": "Data center exposure and the mix of custom silicon, licensing, software and handset revenue differ."
+    },
+    {
+      "name": "Semiconductor equipment",
+      "tickers": [
+        "AMAT",
+        "LRCX",
+        "KLAC",
+        "TER",
+        "ONTO"
+      ],
+      "caveat": "Test and process control have different order cycles from fabrication tools."
+    },
+    {
+      "name": "Power generation",
+      "tickers": [
+        "CEG",
+        "VST",
+        "NRG",
+        "AEP",
+        "DUK"
+      ],
+      "caveat": "Separate regulated returns, merchant electricity exposure and grid reinvestment."
+    },
+    {
+      "name": "Defense and aerospace",
+      "tickers": [
+        "RTX",
+        "LMT",
+        "NOC",
+        "GD",
+        "LHX"
+      ],
+      "caveat": "Check exposure to fixed-price defense contracts, commercial aviation and the funding cycle."
+    },
+    {
+      "name": "Energy producers",
+      "tickers": [
+        "XOM",
+        "CVX",
+        "COP",
+        "EOG",
+        "OXY"
+      ],
+      "caveat": "Upstream sensitivity differs from downstream and refining exposure."
+    },
+    {
+      "name": "Drug makers",
+      "tickers": [
+        "PFE",
+        "LLY",
+        "MRK",
+        "ABBV",
+        "BMY"
+      ],
+      "caveat": "Adjust for major patent expirations, acquired pipelines and clinical outcomes."
+    },
+    {
+      "name": "Consumer demand",
+      "tickers": [
+        "WMT",
+        "COST",
+        "TGT",
+        "KR",
+        "DG"
+      ],
+      "caveat": "Compare membership, food and discretionary exposure separately."
+    },
+    {
+      "name": "Cloud platforms",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "META",
+        "CRWV",
+        "APLD"
+      ],
+      "caveat": "Advertising, retail and leased infrastructure are different business models. Sector context only."
+    },
+    {
+      "name": "Surgical systems",
+      "tickers": [
+        "ISRG",
+        "PRCT"
+      ],
+      "caveat": "Procedure mix and profitability differ."
+    },
+    {
+      "name": "Cybersecurity",
+      "tickers": [
+        "FTNT",
+        "CRWD",
+        "PANW"
+      ],
+      "caveat": "Hardware mix and stock compensation vary."
+    },
+    {
+      "name": "Drones",
+      "tickers": [
+        "KTOS",
+        "AVAV",
+        "RCAT"
+      ],
+      "caveat": "Manufacturing maturity and contract sizes differ."
+    },
+    {
+      "name": "Industrial automation",
+      "tickers": [
+        "TER",
+        "CGNX",
+        "NOVT",
+        "SYM",
+        "2049.TW"
+      ],
+      "caveat": "Component and system economics differ."
+    },
+    {
+      "name": "Financial data",
+      "tickers": [
+        "MCO",
+        "VRSK",
+        "FDS",
+        "TRU",
+        "ICE"
+      ],
+      "caveat": "Financial products, leverage and licensing differ."
+    },
+    {
+      "name": "Power infrastructure",
+      "tickers": [
+        "VRT",
+        "ETN",
+        "PWR"
+      ],
+      "caveat": "Hardware and installation economics differ."
+    },
+    {
+      "name": "Consumer collectibles",
+      "tickers": [
+        "HAS",
+        "FNKO",
+        "BBW"
+      ],
+      "caveat": "Distribution, licensing and store footprints differ."
+    }
+  ],
+  "queries": {
+    "2049.TW": "HIWIN Technologies",
+    "AAOI": "Applied Optoelectronics",
+    "ABBV": "AbbVie",
+    "AEP": "American Electric Power",
+    "AGLT": "Agility Robotics",
+    "AMAT": "Applied Materials",
+    "AMD": "Advanced Micro Devices",
+    "AMZN": "Amazon stock",
+    "ANET": "Arista Networks",
+    "ANT": "Anthropic",
+    "APLD": "Applied Digital",
+    "ASTS": "AST SpaceMobile",
+    "AVAV": "AeroVironment",
+    "AVGO": "Broadcom",
+    "BBW": "Build-A-Bear",
+    "BE": "Bloom Energy",
+    "BKNG": "Booking Holdings",
+    "BMY": "Bristol Myers Squibb",
+    "CALX": "Calix stock",
+    "CAT": "Caterpillar stock",
+    "CBR.V": "Cabral Gold",
+    "CEG": "Constellation Energy",
+    "CGNX": "Cognex",
+    "CIEN": "Ciena",
+    "CLS": "Celestica",
+    "CMI": "Cummins stock",
+    "COHR": "Coherent Corp",
+    "COP": "ConocoPhillips",
+    "COST": "Costco",
+    "CPRT": "Copart",
+    "CRM": "Salesforce",
+    "CRWD": "CrowdStrike",
+    "CRWV": "CoreWeave",
+    "CSCO": "Cisco Systems",
+    "CTSH": "Cognizant",
+    "CVX": "Chevron",
+    "DG": "Dollar General",
+    "DUK": "Duke Energy",
+    "EOG": "EOG Resources",
+    "ETN": "Eaton Corp",
+    "FDS": "FactSet",
+    "FN": "Fabrinet",
+    "FNKO": "Funko",
+    "FTNT": "Fortinet",
+    "GD": "General Dynamics",
+    "GEV": "GE Vernova",
+    "GLW": "Corning stock",
+    "GNRC": "Generac",
+    "GOOGL": "Alphabet stock",
+    "GRID.TO": "Tantalus Systems",
+    "HAS": "Hasbro",
+    "HPE": "Hewlett Packard Enterprise",
+    "IA": "Innovative Aerosystems",
+    "IBM": "IBM",
+    "ICE": "Intercontinental Exchange",
+    "IRDM": "Iridium Communications",
+    "ISRG": "Intuitive Surgical",
+    "KLAC": "KLA Corp",
+    "KR": "Kroger",
+    "KTOS": "Kratos Defense",
+    "LHX": "L3Harris",
+    "LITE": "Lumentum",
+    "LLY": "Eli Lilly",
+    "LMND": "Lemonade stock",
+    "LMT": "Lockheed Martin",
+    "LOW": "Lowe's stock",
+    "LRCX": "Lam Research",
+    "MCO": "Moody's Corp",
+    "META": "Meta Platforms",
+    "MRK": "Merck stock",
+    "MRVL": "Marvell Technology",
+    "MSFT": "Microsoft",
+    "MTSI": "MACOM Technology",
+    "MU": "Micron Technology",
+    "NOC": "Northrop Grumman",
+    "NOVT": "Novanta",
+    "NOW": "ServiceNow",
+    "NRG": "NRG Energy",
+    "NTAP": "NetApp",
+    "NTES": "NetEase",
+    "NVDA": "Nvidia",
+    "NVO": "Novo Nordisk",
+    "NXPI": "NXP Semiconductors",
+    "ONTO": "Onto Innovation",
+    "ORCL": "Oracle stock",
+    "OXY": "Occidental Petroleum",
+    "PANW": "Palo Alto Networks",
+    "PFE": "Pfizer",
+    "PL": "Planet Labs",
+    "PRCT": "PROCEPT BioRobotics",
+    "PWR": "Quanta Services",
+    "QCOM": "Qualcomm",
+    "RCAT": "Red Cat Holdings",
+    "RDS.V": "Radisson Mining",
+    "RKLB": "Rocket Lab",
+    "RTX": "RTX Corp",
+    "SALT.V": "Atlas Salt",
+    "SMWB": "Similarweb",
+    "SNDK": "Sandisk",
+    "SPCX": "SpaceX",
+    "STX": "Seagate Technology",
+    "SYM": "Symbotic",
+    "TER": "Teradyne",
+    "TGT": "Target stock",
+    "TRU": "TransUnion",
+    "UBER": "Uber",
+    "UNH": "UnitedHealth",
+    "VRSK": "Verisk",
+    "VRT": "Vertiv",
+    "VST": "Vistra",
+    "VUL.V": "Vulcan Minerals",
+    "WDC": "Western Digital",
+    "WMT": "Walmart",
+    "XOM": "ExxonMobil",
+    "XPEL": "XPEL",
+    "TSM": "Taiwan Semiconductor",
+    "ASML": "ASML",
+    "SKHY": "SK hynix",
+    "SNPS": "Synopsys",
+    "CDNS": "Cadence Design Systems",
+    "MPWR": "Monolithic Power Systems",
+    "ARM": "Arm Holdings",
+    "TXN": "Texas Instruments",
+    "ADI": "Analog Devices",
+    "AAPL": "Apple",
+    "NET": "Cloudflare",
+    "ZS": "Zscaler",
+    "OKTA": "Okta",
+    "NTSK": "Netskope",
+    "SAIL": "SailPoint",
+    "TSLA": "Tesla",
+    "EMR": "Emerson Electric",
+    "DE": "Deere",
+    "MDA.TO": "MDA Space",
+    "VSAT": "Viasat",
+    "TRMB": "Trimble",
+    "GRMN": "Garmin",
+    "ONDS": "Ondas"
   },
-  {
-   "name": "AI racks · TPU & GPU",
-   "tickers": [
-    "CLS",
-    "NVDA",
-    "AMD",
-    "GOOGL",
-    "AVGO",
-    "MRVL",
-    "ANET",
-    "VRT",
-    "HPE"
-   ],
-   "thesis": "Google designs TPUs. Nvidia and AMD sell GPUs. Celestica integrates hardware, while switches and cooling connect the racks.",
-   "watch": "Custom chips can shift profit away from GPUs. Track systems revenue, margins, inventory funding and customer concentration."
-  },
-  {
-   "name": "Robotics",
-   "tickers": [
-    "ISRG",
-    "CGNX",
-    "PRCT",
-    "2049.TW",
-    "NOVT",
-    "SYM",
-    "AGLT",
-    "TER"
-   ],
-   "thesis": "Automation creates value when the owner spends less per procedure or order. Suppliers earn more if usage drives repeat purchases.",
-   "watch": "Installed units, utilization, parts and service revenue, and signed deployments that turn into cash."
-  },
-  {
-   "name": "Drones",
-   "tickers": [
-    "AVAV",
-    "KTOS",
-    "RCAT",
-    "LHX"
-   ],
-   "thesis": "Demand for unmanned systems can move from prototypes to repeat production or stall in procurement.",
-   "watch": "Funded orders, deliveries, production margin and dilution before cash break-even."
-  },
-  {
-   "name": "Cybersecurity",
-   "tickers": [
-    "FTNT",
-    "CRWD",
-    "PANW"
-   ],
-   "thesis": "More connected devices and AI workloads widen the attack surface. Platform consolidation can favor incumbents or squeeze pricing.",
-   "watch": "Recurring revenue growth, renewals and cash flow after stock compensation."
-  },
-  {
-   "name": "Everyday technology",
-   "tickers": [
-    "META",
-    "GOOGL",
-    "UBER",
-    "BKNG",
-    "AMZN"
-   ],
-   "thesis": "Consumer platforms earn from attention, bookings and transactions. AI assistants can change who controls discovery.",
-   "watch": "Repeat usage, take rates, traffic acquisition costs and the cash return on AI infrastructure."
-  },
-  {
-   "name": "Dopamine rush · collectibles & games",
-   "tickers": [
-    "HAS",
-    "NTES",
-    "FNKO",
-    "BBW"
-   ],
-   "thesis": "Collectibles, games and experiences can turn a popular franchise into repeat spending. A hit can also leave excess inventory.",
-   "watch": "Player retention, licensing costs, inventory markdowns and repeat purchases."
-  },
-  {
-   "name": "Space & satellites",
-   "tickers": [
-    "PL",
-    "RKLB",
-    "SPCX",
-    "ASTS",
-    "IRDM"
-   ],
-   "thesis": "Launch and communications capacity are capital intensive. Recurring service revenue must cover replacement and expansion.",
-   "watch": "Launch cadence, operating satellites, paid subscribers, cash runway and new share issuance."
-  },
-  {
-   "name": "Intelligence · alternative data",
-   "tickers": [
-    "SMWB",
-    "FDS",
-    "VRSK",
-    "TRU",
-    "MCO",
-    "PL",
-    "ICE"
-   ],
-   "thesis": "Proprietary data and distribution retain value if customers need reliable records even when AI makes analysis cheaper.",
-   "watch": "Data rights, organic subscriptions, retention and price increases after licensing costs."
-  },
-  {
-   "name": "Frontier AI labs",
-   "tickers": [
-    "ANT",
-    "GOOGL",
-    "META",
-    "SPCX",
-    "MSFT",
-    "AMZN"
-   ],
-   "thesis": "Model adoption only creates durable profit if usage revenue outgrows inference and training costs.",
-   "watch": "Paid usage versus infrastructure commitments, competitive pricing and dependence on financing."
-  },
-  {
-   "name": "Compute capacity",
-   "tickers": [
-    "CRWV",
-    "APLD",
-    "ORCL",
-    "NVDA",
-    "AMD",
-    "MSFT",
-    "AMZN"
-   ],
-   "thesis": "Capacity owners must collect enough cash from contracts to finance replacement chips and repay lenders.",
-   "watch": "Customer concentration, utilization, funding costs, contract terms and free cash flow."
-  },
-  {
-   "name": "Power & grid",
-   "tickers": [
-    "VST",
-    "GEV",
-    "VRT",
-    "CEG",
-    "PWR",
-    "ETN",
-    "GRID.TO",
-    "AEP",
-    "DUK",
-    "NRG",
-    "BE",
-    "CMI",
-    "GNRC",
-    "CAT"
-   ],
-   "thesis": "New data centers need power, cooling and grid connections. Delays shift both the timing and the beneficiary of spending.",
-   "watch": "Signed load commitments, backlog conversion, connection dates and contract returns on new capital."
-  },
-  {
-   "name": "Memory",
-   "tickers": [
-    "MU",
-    "SNDK",
-    "STX",
-    "WDC",
-    "NTAP"
-   ],
-   "thesis": "AI memory and storage demand can lift selling prices before capacity additions reverse a shortage.",
-   "watch": "Price per bit, inventory, capacity commitments and through-cycle margins."
-  },
-  {
-   "name": "Manufacturing equipment",
-   "tickers": [
-    "AMAT",
-    "LRCX",
-    "KLAC",
-    "TER",
-    "ONTO",
-    "NXPI"
-   ],
-   "thesis": "Increasing chip complexity supports equipment and testing demand. Customer budgets and export limits can interrupt it.",
-   "watch": "Order growth, utilization, China exposure and recurring service revenue."
-  },
-  {
-   "name": "Unique assets & rights",
-   "tickers": [
-    "ICE",
-    "PL",
-    "LHX",
-    "FDS",
-    "VRSK",
-    "MCO"
-   ],
-   "thesis": "Irreplaceable rights and licensed networks may defend pricing when software replication becomes inexpensive.",
-   "watch": "Contract renewals, loss of exclusivity, rights costs and substitutes."
-  },
-  {
-   "name": "Metabolic health",
-   "tickers": [
-    "NVO",
-    "LLY"
-   ],
-   "thesis": "More eligible patients can expand treatment demand, but reimbursement and realized pricing determine the profit.",
-   "watch": "Net price, prescription growth, production capacity and clinical comparisons."
-  },
-  {
-   "name": "Vehicle ownership",
-   "tickers": [
-    "XPEL",
-    "CPRT"
-   ],
-   "thesis": "Owners buy vehicle protection while insurers send total losses to auction. Vehicle age, repair costs and claims affect each business differently.",
-   "watch": "Film margins, installer adoption, auction volume and insurer assignments."
-  },
-  {
-   "name": "Gold development",
-   "tickers": [
-    "CBR.V",
-    "RDS.V"
-   ],
-   "thesis": "A discovery only creates equity value after recovery rates, financing and processing costs are accounted for.",
-   "watch": "Construction funding, recoveries, permits and cash generated per ounce."
-  },
-  {
-   "name": "Road salt",
-   "tickers": [
-    "SALT.V",
-    "VUL.V"
-   ],
-   "thesis": "Mine economics depend on financing and transport costs. A holding company adds a second layer of valuation risk.",
-   "watch": "Committed capital, dilution, offtake terms and the value of the underlying stake."
-  },
-  {
-   "name": "Insurance technology",
-   "tickers": [
-    "LMND"
-   ],
-   "thesis": "Automation can lower servicing cost, but underwriting and reinsurance determine whether growth creates capital.",
-   "watch": "Loss ratios, reserves, retained risk and capital needs."
-  },
-  {
-   "name": "Aerospace electronics",
-   "tickers": [
-    "IA",
-    "LHX",
-    "RTX"
-   ],
-   "thesis": "Qualified avionics can generate long-lived replacement sales. Acquisitions and debt can absorb the cash.",
-   "watch": "Organic orders, certification, post-acquisition margins and leverage."
-  },
-  {
-   "name": "Enterprise AI & services",
-   "tickers": [
-    "CTSH",
-    "CRM",
-    "NOW",
-    "IBM",
-    "MSFT",
-    "ORCL"
-   ],
-   "thesis": "Lower implementation cost can increase adoption while reducing billable work and per-seat pricing.",
-   "watch": "Subscription renewals, revenue per employee, seat growth and consulting margins."
-  },
-  {
-   "name": "Consumer spending",
-   "tickers": [
-    "LOW",
-    "WMT",
-    "COST",
-    "TGT",
-    "KR",
-    "DG"
-   ],
-   "thesis": "Household budgets shift between discretionary purchases and essentials. Distribution density and inventory discipline influence returns.",
-   "watch": "Comparable sales, ticket sizes, unit volumes and inventory turns."
-  },
-  {
-   "name": "Healthcare costs",
-   "tickers": [
-    "UNH"
-   ],
-   "thesis": "Insurance margins depend on whether premiums keep pace with medical utilization.",
-   "watch": "Medical cost ratio, plan pricing, regulatory changes and reserve adequacy."
-  },
-  {
-   "name": "Network equipment",
-   "tickers": [
-    "CIEN",
-    "CSCO",
-    "ANET",
-    "CALX",
-    "HPE"
-   ],
-   "thesis": "Networks expand with compute demand, but cloud and broadband budgets have different cycles.",
-   "watch": "Backlog, client spending, product mix and order cancellations."
-  },
-  {
-   "name": "Chip design",
-   "tickers": [
-    "NVDA",
-    "AMD",
-    "AVGO",
-    "MRVL",
-    "QCOM"
-   ],
-   "thesis": "Chip designers monetize architecture, software and licensing. Custom silicon changes pricing power.",
-   "watch": "Compute revenue, gross margin, design wins and customer concentration."
-  },
-  {
-   "name": "Defense and aerospace",
-   "tickers": [
-    "RTX",
-    "LMT",
-    "NOC",
-    "GD",
-    "LHX"
-   ],
-   "thesis": "Long-term defense and aircraft contracts can support volume, but overruns can erase the margin.",
-   "watch": "Funded backlog, delivery timing and charges on fixed-price contracts."
-  },
-  {
-   "name": "Energy producers",
-   "tickers": [
-    "XOM",
-    "CVX",
-    "COP",
-    "EOG",
-    "OXY"
-   ],
-   "thesis": "Commodity prices and production costs determine the cash available after sustaining capital.",
-   "watch": "Realized prices, unit costs, balance sheets and production discipline."
-  },
-  {
-   "name": "Drug makers",
-   "tickers": [
-    "PFE",
-    "LLY",
-    "MRK",
-    "ABBV",
-    "BMY"
-   ],
-   "thesis": "New therapies must replace revenue lost when patents expire.",
-   "watch": "Clinical outcomes, market share, drug pricing and patent expiries."
-  }
- ],
- "peers": [
-  {
-   "name": "Enterprise software and cloud",
-   "tickers": [
-    "MSFT",
-    "CRM",
-    "IBM",
-    "NOW",
-    "ORCL"
-   ],
-   "caveat": "Compare recurring software with infrastructure and consulting separately."
-  },
-  {
-   "name": "Memory and storage",
-   "tickers": [
-    "MU",
-    "SNDK",
-    "WDC",
-    "STX",
-    "NTAP"
-   ],
-   "caveat": "Drives and storage systems are imperfect comparables for memory chips. SanDisk separated from Western Digital in 2025."
-  },
-  {
-   "name": "Optical components",
-   "tickers": [
-    "LITE",
-    "COHR",
-    "AAOI",
-    "FN",
-    "MTSI"
-   ],
-   "caveat": "Assembly, optical components and design have different cost structures."
-  },
-  {
-   "name": "Network equipment",
-   "tickers": [
-    "CIEN",
-    "CSCO",
-    "ANET",
-    "CALX",
-    "HPE"
-   ],
-   "caveat": "Switching, optical transport and broadband are different product cycles."
-  },
-  {
-   "name": "Power equipment",
-   "tickers": [
-    "BE",
-    "GEV",
-    "GNRC",
-    "CMI",
-    "CAT"
-   ],
-   "caveat": "Demand for power overlaps, but fuel cells, turbines and engines have different service economics."
-  },
-  {
-   "name": "Chip design",
-   "tickers": [
-    "NVDA",
-    "AMD",
-    "AVGO",
-    "MRVL",
-    "QCOM"
-   ],
-   "caveat": "Data center exposure and the mix of custom silicon, licensing, software and handset revenue differ."
-  },
-  {
-   "name": "Semiconductor equipment",
-   "tickers": [
-    "AMAT",
-    "LRCX",
-    "KLAC",
-    "TER",
-    "ONTO"
-   ],
-   "caveat": "Test and process control have different order cycles from fabrication tools."
-  },
-  {
-   "name": "Power generation",
-   "tickers": [
-    "CEG",
-    "VST",
-    "NRG",
-    "AEP",
-    "DUK"
-   ],
-   "caveat": "Separate regulated returns, merchant electricity exposure and grid reinvestment."
-  },
-  {
-   "name": "Defense and aerospace",
-   "tickers": [
-    "RTX",
-    "LMT",
-    "NOC",
-    "GD",
-    "LHX"
-   ],
-   "caveat": "Check exposure to fixed-price defense contracts, commercial aviation and the funding cycle."
-  },
-  {
-   "name": "Energy producers",
-   "tickers": [
-    "XOM",
-    "CVX",
-    "COP",
-    "EOG",
-    "OXY"
-   ],
-   "caveat": "Upstream sensitivity differs from downstream and refining exposure."
-  },
-  {
-   "name": "Drug makers",
-   "tickers": [
-    "PFE",
-    "LLY",
-    "MRK",
-    "ABBV",
-    "BMY"
-   ],
-   "caveat": "Adjust for major patent expirations, acquired pipelines and clinical outcomes."
-  },
-  {
-   "name": "Consumer demand",
-   "tickers": [
-    "WMT",
-    "COST",
-    "TGT",
-    "KR",
-    "DG"
-   ],
-   "caveat": "Compare membership, food and discretionary exposure separately."
-  },
-  {
-   "name": "Cloud platforms",
-   "tickers": [
-    "AMZN",
-    "GOOGL",
-    "META",
-    "CRWV",
-    "APLD"
-   ],
-   "caveat": "Advertising, retail and leased infrastructure are different business models. Sector context only."
-  },
-  {
-   "name": "Surgical systems",
-   "tickers": [
-    "ISRG",
-    "PRCT"
-   ],
-   "caveat": "Procedure mix and profitability differ."
-  },
-  {
-   "name": "Cybersecurity",
-   "tickers": [
-    "FTNT",
-    "CRWD",
-    "PANW"
-   ],
-   "caveat": "Hardware mix and stock compensation vary."
-  },
-  {
-   "name": "Drones",
-   "tickers": [
-    "KTOS",
-    "AVAV",
-    "RCAT"
-   ],
-   "caveat": "Manufacturing maturity and contract sizes differ."
-  },
-  {
-   "name": "Industrial automation",
-   "tickers": [
-    "TER",
-    "CGNX",
-    "NOVT",
-    "SYM",
-    "2049.TW"
-   ],
-   "caveat": "Component and system economics differ."
-  },
-  {
-   "name": "Financial data",
-   "tickers": [
-    "MCO",
-    "VRSK",
-    "FDS",
-    "TRU",
-    "ICE"
-   ],
-   "caveat": "Financial products, leverage and licensing differ."
-  },
-  {
-   "name": "Power infrastructure",
-   "tickers": [
-    "VRT",
-    "ETN",
-    "PWR"
-   ],
-   "caveat": "Hardware and installation economics differ."
-  },
-  {
-   "name": "Consumer collectibles",
-   "tickers": [
-    "HAS",
-    "FNKO",
-    "BBW"
-   ],
-   "caveat": "Distribution, licensing and store footprints differ."
-  }
- ],
- "queries": {
-  "2049.TW": "HIWIN Technologies",
-  "AAOI": "Applied Optoelectronics",
-  "ABBV": "AbbVie",
-  "AEP": "American Electric Power",
-  "AGLT": "Agility Robotics",
-  "AMAT": "Applied Materials",
-  "AMD": "Advanced Micro Devices",
-  "AMZN": "Amazon stock",
-  "ANET": "Arista Networks",
-  "ANT": "Anthropic",
-  "APLD": "Applied Digital",
-  "ASTS": "AST SpaceMobile",
-  "AVAV": "AeroVironment",
-  "AVGO": "Broadcom",
-  "BBW": "Build-A-Bear",
-  "BE": "Bloom Energy",
-  "BKNG": "Booking Holdings",
-  "BMY": "Bristol Myers Squibb",
-  "CALX": "Calix stock",
-  "CAT": "Caterpillar stock",
-  "CBR.V": "Cabral Gold",
-  "CEG": "Constellation Energy",
-  "CGNX": "Cognex",
-  "CIEN": "Ciena",
-  "CLS": "Celestica",
-  "CMI": "Cummins stock",
-  "COHR": "Coherent Corp",
-  "COP": "ConocoPhillips",
-  "COST": "Costco",
-  "CPRT": "Copart",
-  "CRM": "Salesforce",
-  "CRWD": "CrowdStrike",
-  "CRWV": "CoreWeave",
-  "CSCO": "Cisco Systems",
-  "CTSH": "Cognizant",
-  "CVX": "Chevron",
-  "DG": "Dollar General",
-  "DUK": "Duke Energy",
-  "EOG": "EOG Resources",
-  "ETN": "Eaton Corp",
-  "FDS": "FactSet",
-  "FN": "Fabrinet",
-  "FNKO": "Funko",
-  "FTNT": "Fortinet",
-  "GD": "General Dynamics",
-  "GEV": "GE Vernova",
-  "GLW": "Corning stock",
-  "GNRC": "Generac",
-  "GOOGL": "Alphabet stock",
-  "GRID.TO": "Tantalus Systems",
-  "HAS": "Hasbro",
-  "HPE": "Hewlett Packard Enterprise",
-  "IA": "Innovative Aerosystems",
-  "IBM": "IBM",
-  "ICE": "Intercontinental Exchange",
-  "IRDM": "Iridium Communications",
-  "ISRG": "Intuitive Surgical",
-  "KLAC": "KLA Corp",
-  "KR": "Kroger",
-  "KTOS": "Kratos Defense",
-  "LHX": "L3Harris",
-  "LITE": "Lumentum",
-  "LLY": "Eli Lilly",
-  "LMND": "Lemonade stock",
-  "LMT": "Lockheed Martin",
-  "LOW": "Lowe's stock",
-  "LRCX": "Lam Research",
-  "MCO": "Moody's Corp",
-  "META": "Meta Platforms",
-  "MRK": "Merck stock",
-  "MRVL": "Marvell Technology",
-  "MSFT": "Microsoft",
-  "MTSI": "MACOM Technology",
-  "MU": "Micron Technology",
-  "NOC": "Northrop Grumman",
-  "NOVT": "Novanta",
-  "NOW": "ServiceNow",
-  "NRG": "NRG Energy",
-  "NTAP": "NetApp",
-  "NTES": "NetEase",
-  "NVDA": "Nvidia",
-  "NVO": "Novo Nordisk",
-  "NXPI": "NXP Semiconductors",
-  "ONTO": "Onto Innovation",
-  "ORCL": "Oracle stock",
-  "OXY": "Occidental Petroleum",
-  "PANW": "Palo Alto Networks",
-  "PFE": "Pfizer",
-  "PL": "Planet Labs",
-  "PRCT": "PROCEPT BioRobotics",
-  "PWR": "Quanta Services",
-  "QCOM": "Qualcomm",
-  "RCAT": "Red Cat Holdings",
-  "RDS.V": "Radisson Mining",
-  "RKLB": "Rocket Lab",
-  "RTX": "RTX Corp",
-  "SALT.V": "Atlas Salt",
-  "SMWB": "Similarweb",
-  "SNDK": "Sandisk",
-  "SPCX": "SpaceX",
-  "STX": "Seagate Technology",
-  "SYM": "Symbotic",
-  "TER": "Teradyne",
-  "TGT": "Target stock",
-  "TRU": "TransUnion",
-  "UBER": "Uber",
-  "UNH": "UnitedHealth",
-  "VRSK": "Verisk",
-  "VRT": "Vertiv",
-  "VST": "Vistra",
-  "VUL.V": "Vulcan Minerals",
-  "WDC": "Western Digital",
-  "WMT": "Walmart",
-  "XOM": "ExxonMobil",
-  "XPEL": "XPEL"
- }
+  "prospects": [
+    {
+      "ticker": "TSM",
+      "company": "Taiwan Semiconductor",
+      "theme": "Manufacturing equipment",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Foundry capacity and advanced packaging. Track leading-node utilization and gross margin."
+    },
+    {
+      "ticker": "ASML",
+      "company": "ASML",
+      "theme": "Manufacturing equipment",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Lithography equipment. Watch EUV backlog conversion and export licensing."
+    },
+    {
+      "ticker": "SKHY",
+      "company": "SK hynix",
+      "theme": "Memory",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "High-bandwidth memory supply. Compare the US line with its underlying shares before valuing it."
+    },
+    {
+      "ticker": "SNPS",
+      "company": "Synopsys",
+      "theme": "Chip design",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Chip design tools and IP. Watch license renewals and integration costs."
+    },
+    {
+      "ticker": "CDNS",
+      "company": "Cadence Design Systems",
+      "theme": "Chip design",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Design verification tools. Track recurring revenue and new AI-assisted design seats."
+    },
+    {
+      "ticker": "MPWR",
+      "company": "Monolithic Power Systems",
+      "theme": "Power & grid",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Power conversion next to the accelerator. Monitor server content per rack and margins."
+    },
+    {
+      "ticker": "ARM",
+      "company": "Arm Holdings",
+      "theme": "Chip design",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Processor designs. Watch data center royalties and license concentration."
+    },
+    {
+      "ticker": "TXN",
+      "company": "Texas Instruments",
+      "theme": "Chip design",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Analog chips. Track utilization of new factories and cash after equipment purchases."
+    },
+    {
+      "ticker": "ADI",
+      "company": "Analog Devices",
+      "theme": "Chip design",
+      "fund": "SMH",
+      "asOf": "2026-12-21",
+      "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
+      "reason": "Industrial analog chips. Watch distributor inventory and order recovery."
+    },
+    {
+      "ticker": "AAPL",
+      "company": "Apple",
+      "theme": "Everyday technology",
+      "fund": "SPY",
+      "asOf": "2026-12-15",
+      "url": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-etf-trust-spy",
+      "reason": "Device distribution and services. Monitor upgrades and changes to app-store economics."
+    },
+    {
+      "ticker": "NET",
+      "company": "Cloudflare",
+      "theme": "Cybersecurity",
+      "fund": "BUG",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/bug",
+      "reason": "Edge security. Test whether higher usage translates into cash per share."
+    },
+    {
+      "ticker": "ZS",
+      "company": "Zscaler",
+      "theme": "Cybersecurity",
+      "fund": "BUG",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/bug",
+      "reason": "Cloud access controls. Compare billings and large enterprise wins with platform competitors."
+    },
+    {
+      "ticker": "OKTA",
+      "company": "Okta",
+      "theme": "Cybersecurity",
+      "fund": "BUG",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/bug",
+      "reason": "Identity management. Watch renewals and operating leverage."
+    },
+    {
+      "ticker": "NTSK",
+      "company": "Netskope",
+      "theme": "Cybersecurity",
+      "fund": "BUG",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/bug",
+      "reason": "Cloud and network security. Check competitive wins and dilution."
+    },
+    {
+      "ticker": "SAIL",
+      "company": "SailPoint",
+      "theme": "Cybersecurity",
+      "fund": "BUG",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/bug",
+      "reason": "Identity governance. Look for profitable migration to hosted subscriptions."
+    },
+    {
+      "ticker": "TSLA",
+      "company": "Tesla",
+      "theme": "Robotics",
+      "fund": "BOTZ",
+      "asOf": "2026-12-21",
+      "url": "https://www.globalxetfs.com/funds/botz",
+      "reason": "Separate humanoid progress from auto profits. Track paid external deployments."
+    },
+    {
+      "ticker": "EMR",
+      "company": "Emerson Electric",
+      "theme": "Robotics",
+      "fund": "PAVE",
+      "asOf": "2026-12-18",
+      "url": "https://www.globalxetfs.com/funds/pave",
+      "reason": "Industrial controls. Compare automation order growth with factory spending."
+    },
+    {
+      "ticker": "DE",
+      "company": "Deere",
+      "theme": "Robotics",
+      "fund": "PAVE",
+      "asOf": "2026-12-18",
+      "url": "https://www.globalxetfs.com/funds/pave",
+      "reason": "Autonomous machinery. Track repeat software sales and equipment demand."
+    },
+    {
+      "ticker": "MDA.TO",
+      "company": "MDA Space",
+      "theme": "Space & satellites",
+      "fund": "UFO",
+      "asOf": "2026-12-22",
+      "url": "https://procureetfs.com/ufo/",
+      "reason": "Satellite hardware and space robotics. Test backlog conversion against contract cost overruns."
+    },
+    {
+      "ticker": "VSAT",
+      "company": "Viasat",
+      "theme": "Space & satellites",
+      "fund": "UFO",
+      "asOf": "2026-12-22",
+      "url": "https://procureetfs.com/ufo/",
+      "reason": "Satellite broadband. Compare service margins with replacement and launch costs."
+    },
+    {
+      "ticker": "TRMB",
+      "company": "Trimble",
+      "theme": "Space & satellites",
+      "fund": "UFO",
+      "asOf": "2026-12-22",
+      "url": "https://procureetfs.com/ufo/",
+      "reason": "Positioning software. Watch recurring revenue from construction and surveying customers."
+    },
+    {
+      "ticker": "GRMN",
+      "company": "Garmin",
+      "theme": "Everyday technology",
+      "fund": "UFO",
+      "asOf": "2026-12-22",
+      "url": "https://procureetfs.com/ufo/",
+      "reason": "Navigation and wearables. Track device margins and reliance on satellite services."
+    },
+    {
+      "ticker": "ONDS",
+      "company": "Ondas",
+      "theme": "Drones",
+      "fund": "DRNZ",
+      "asOf": "2026-12-01",
+      "url": "https://www.rexshares.com/new-drnz/",
+      "reason": "Autonomous systems. Check deliveries and cash collection against financing needs."
+    }
+  ]
 }

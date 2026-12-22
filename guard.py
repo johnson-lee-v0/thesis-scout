@@ -16,10 +16,10 @@ import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
-WEB = {"index.html", "styles.css", "app.js"}
+WEB = {"index.html", "styles.css", "app.js", "consensus.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
-    "market.py", "test_market.py", "assumptions.json", "themes.json",
+    "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
     "fundamentals.json", "valuation.py", "test_valuation.py",
     "reviews.json", "monitor.py", "publish.py", "guard.py", "test_publish.py",
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
@@ -118,6 +118,8 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
+    morfit.com investor.hasbro.com investor.salesforce.com
     huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
     abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com
     investor.anthropic.com investor.atmeta.com investor.avinc.com investor.bloomenergy.com investor.cognex.com

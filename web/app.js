@@ -85,7 +85,11 @@
     if (tags && event.tickers.length) {
       const links = make('div', 'tickers');
       for (const symbol of event.tickers) {
-        if (!data.companies.some(c => c.ticker === symbol)) continue;
+        if (!data.companies.some(c => c.ticker === symbol)){
+          const lead=data.prospects.find(c=>c.ticker===symbol);
+          if(lead)links.append(leadButton(lead));
+          continue;
+        }
         const a = make('a', 'ticker-link', symbol);
         a.href = '#review-' + encodeURIComponent(symbol);
         links.append(a);
@@ -126,7 +130,7 @@
   }
   const namesFor = c => data.themes.filter(g => g.tickers.includes(c.ticker));
   const factsFor = c => data.valuations[c.ticker];
-  const ratioNames = {ps:'P/S', pe:'P/E', ev:'EV/EBITDA', pb:'P/B'};
+  const ratioNames = {ps:'P/S', pe:'P/E', pfcf:'P/FCF', ev:'EV/EBITDA', pb:'P/B'};
   const mul = n => Number.isFinite(n) ? n.toFixed(2) + '×' : '—';
   const pct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + (100*n).toFixed(1) + '%' : '—';
   const compactDay = s => new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',timeZone:tz}).format(new Date(s+'T12:00:00Z'));
@@ -142,59 +146,163 @@
     return node;
   }
   function chart(v,key) {
-    const points = v.inputs.history.filter(o => Number.isFinite(o[key]) && o[key] > 0).map(o => [o.day,o[key]]);
-    if (points.length < 3 || !v.price.ratios[key]) return null;
-    points.push([v.price.date,v.price.ratios[key]]);
-    const ns = document.querySelector('svg').namespaceURI;
-    const svg = (tag,props) => {
-      const el = document.createElementNS(ns,tag);
-      for (const [k,n] of Object.entries(props)) el.setAttribute(k,String(n));
-      return el;
-    };
-    const graph = svg('svg',{viewBox:'0 0 294 55',role:'img','aria-label':ratioNames[key]+' history, '+points.map(a=>a[0]+' '+mul(a[1])).join(', ')});
-    const lo = Math.min(...points.map(p=>p[1])), hi = Math.max(...points.map(p=>p[1]));
-    const coords = points.map(([d,n],i)=>[5+i*284/(points.length-1),49-42*(n-lo)/(hi-lo || 1)]);
-    graph.append(svg('polyline',{points:coords.map(x=>x.join(',')).join(' '),fill:'none',stroke:'#007164','stroke-width':2.25}));
-    coords.forEach(([cx,cy],i)=>{
-      const dot = svg('circle',{cx,cy,r:i===points.length-1?4:2.4,fill:i===points.length-1?'#ab641a':'#007164'});
-      const title = svg('title',{});
-      title.textContent = points[i][0]+' · '+mul(points[i][1]);
-      dot.append(title);
+    const stats = v.dispersion[key], {own,peer}=stats;
+    const now = v.price.ratios[key], date = v.price.date;
+    const points = v.inputs.history
+      .filter(o=>o.day>=stats.fromDate && o.day<date && Number.isFinite(o[key]) && o[key]>0)
+      .map(o=>[o.day,o[key]]);
+    if (!points.length || !now) return null;
+    points.push([date,now]);
+    const name=ratioNames[key];
+    const holder=make('div','ratio-figure');
+    const legend=make('div','ratio-legend');
+    legend.append(make('strong','own-key','● '+name+' '+mul(now)));
+    if (own.sd!=null) legend.append(make('span','own-key','┄ Own mean '+mul(own.mean)+' ±1σ'));
+    if (peer.median) legend.append(make('span','peer-key','◆ Peer median '+mul(peer.median)));
+    const ns=document.querySelector('svg').namespaceURI;
+    function svg(tag,props,text){
+      const node=document.createElementNS(ns,tag);
+      for (const [k,n] of Object.entries(props)) node.setAttribute(k,String(n));
+      if(text!=null)node.textContent=text;
+      return node;
+    }
+    const graph=svg('svg',{viewBox:'0 0 490 176',role:'img',
+      'aria-label':name+' history from '+stats.fromDate+' to '+date+'. '+
+        points.map(([d,x])=>d+' '+mul(x)).join(', ')+(peer.median?'. Same-date peer median '+mul(peer.median):'')});
+    const start=Date.parse(stats.fromDate), finish=Date.parse(date);
+    const x=d=>68+(Date.parse(d)-start)/(finish-start)*395;
+    const extent=points.map(p=>p[1]);
+    if(peer.median)extent.push(peer.median);
+    if(own.sd!=null)extent.push(Math.max(0,own.mean-own.sd),own.mean+own.sd);
+    const low=Math.min(...extent), high=Math.max(...extent);
+    const stepGuess=(high-low || high*0.4)/4;
+    const factor=10**Math.floor(Math.log10(stepGuess));
+    const step=[1,2,2.5,5,10].find(m=>m*factor>=stepGuess)*factor;
+    const floor=Math.max(0,Math.floor(low/step)-(low===high?2:0));
+    const ceil=Math.ceil(high/step)+(low===high?2:0);
+    const y=value=>144-(value/step-floor)/(ceil-floor)*128;
+    if(own.sd>0){
+      const top=y(own.mean+own.sd);
+      graph.append(svg('rect',{x:x(own.start),width:x(own.end)-x(own.start),y:top,
+        height:y(Math.max(0,own.mean-own.sd))-top,fill:'#dcf0e8'}));
+    }
+    for(let i=floor;i<=ceil;i++){
+      const pos=y(i*step);
+      const value=i*step;
+      const label=value>=10000?+(value/1000).toFixed(1)+'k':String(+value.toPrecision(5));
+      graph.append(svg('line',{x1:63,x2:472,y1:pos,y2:pos,stroke:'#ccd9d4'}),
+        svg('text',{x:57,y:pos+4,'text-anchor':'end'},label+'×'));
+    }
+    graph.append(svg('path',{d:'M68 16V144H472',stroke:'#6b817b',fill:'none'}));
+    const year=d=>new Date(d).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+    graph.append(svg('text',{x:68,y:168},year(start)),
+      svg('text',{x:266,y:168,'text-anchor':'middle'},year((start+finish)/2)),
+      svg('text',{x:472,y:168,'text-anchor':'end'},year(finish)));
+    if(own.sd!=null) graph.append(svg('line',{x1:x(own.start),x2:x(own.end),y1:y(own.mean),y2:y(own.mean),
+      'stroke-dasharray':'6 4',stroke:'#46867c','stroke-width':1.8}));
+    for(let i=1;i<points.length;i++){
+      const [d,a]=points[i-1], [e,b]=points[i];
+      const gap=(Date.parse(e)-Date.parse(d))/86400000>186;
+      graph.append(svg('line',{x1:x(d),y1:y(a),x2:x(e),y2:y(b),stroke:'#00665e','stroke-width':2.6,
+        'stroke-dasharray':gap?'3 5':'none'}));
+    }
+    if(peer.median){
+      const marker=svg('path',{d:'M0 -6L6 0L0 6L-6 0Z',fill:'#643f91',transform:'translate(478 '+y(peer.median)+')'});
+      marker.append(svg('title',{},'Peer median on '+date+' · '+mul(peer.median)));
+      graph.append(marker);
+    }
+    points.forEach(([d,n],i)=>{
+      const dot=svg('circle',{cx:x(d),cy:y(n),r:i===points.length-1?5:3.3,
+        fill:'#00665e',stroke:'#fff','stroke-width':1});
+      dot.append(svg('title',{},d+' · '+mul(n)));
       graph.append(dot);
     });
-    const holder = make('div','spark');
-    holder.append(make('strong','',ratioNames[key]+' · '+mul(points.at(-1)[1])),graph,
-      make('span','meta',points[0][0]+' to '+v.price.date+' · '+mul(lo)+' – '+mul(hi)));
+    holder.append(legend,graph);
     return holder;
   }
   function multiples(v) {
-    const table=make('table','marks');
-    const head=table.createTHead().insertRow();
-    ['Multiple','Now','Exit','Own median','Peer median'].forEach(label=>head.append(make('th','',label)));
-    const body=table.createTBody();
-    const charts=make('div','charts');
-    const notes=[];
-    for(const [k,name] of Object.entries(ratioNames)){
-      const r=v.relative.metrics[k], mark=v.price.ratios[k];
-      const active=v.model.metric===name;
-      const tr=body.insertRow();
-      if(active) tr.className='used';
-      function metric(n,compare){
-        const td=tr.insertCell();
-        td.append(mul(n));
-        if(n&&compare&&mark) td.append(make('small','',pct(mark/n-1)));
-      }
-      tr.append(make('th','',name));
-      metric(mark); metric(active?v.model.exit:null); metric(r.history,true); metric(r.peer,true);
-      const visual=chart(v,k);
-      if(visual)charts.append(visual);
-      if(r.peer)notes.push(name+' · '+Object.keys(r.members).join(', '));
-    }
     const block=make('div','compares');
-    block.append(table,make('p','meta','Percentages compare the current multiple with the median. A dash means unavailable, not meaningful or unused.'));
-    if (v.inputs.ev && !v.price.ratios.ev) block.append(make('p','meta','Last EV/EBITDA was '+mul(v.inputs.ev)+' on '+v.inputs.asOf+'. Debt and share data are insufficient to reprice it.'));
-    if(charts.children.length)block.append(charts);
-    if(notes.length) block.append(make('p','meta',v.relative.basket+' · '+v.relative.caveat+' '+notes.join(' · ')));
+    const table=make('table','marks dispersion');
+    table.setAttribute('aria-label','Valuation multiples, historical and peer comparisons');
+    const head=table.createTHead().insertRow();
+    ['Multiple','Now','Exit','Own · 5Y','Peers'].forEach((label,i)=>{
+      const th=make('th',i===3?'own-key':i===4?'peer-key':'',label);
+      th.scope='col';head.append(th);
+    });
+    const body=table.createTBody(), picker=make('div','ratio-picker'), plot=make('div','ratio-plot');
+    const samples=make('div','ratio-samples');
+    picker.setAttribute('role','group');picker.setAttribute('aria-label','Choose a multiple to chart');
+    plot.setAttribute('aria-live','polite');
+    const metrics=Object.entries(ratioNames).filter(([k])=>v.dispersion[k]);
+    metrics.sort((a,b)=>Number(b[1]===v.model.metric)-Number(a[1]===v.model.metric));
+    const zText=z=>Number.isFinite(z)?(z>0?'+':'')+z.toFixed(2)+'σ':'—';
+    let sparse=false,small=false;
+    function showChart(k){
+      for (const button of picker.children)button.setAttribute('aria-pressed',String(button.value===k));
+      plot.replaceChildren(chart(v,k));
+    }
+    for(const [k,name] of metrics){
+      const active=v.model.metric===name;
+      const mark=v.price.ratios[k], {own,peer}=v.dispersion[k];
+      if(!mark&&!active&&!own.n&&!peer.n) continue;
+      const tr=body.insertRow();
+      if(active)tr.className='used';
+      const th=make('th','',name);
+      th.scope='row';tr.append(th);
+      tr.insertCell().append(mul(mark));
+      tr.insertCell().append(mul(active?v.model.exit:null));
+      function comparison(stats,type,caution){
+        const td=tr.insertCell();
+        td.className=type+'-key';
+        const valid=Number.isFinite(stats.z);
+        const hint=caution && valid?'*':'';
+        const delta=mark && stats.median?pct(mark/stats.median-1):'';
+        const title=type==='own'?'Own history':'Same-date peers';
+        const sample=type==='own' && stats.n?' · '+stats.start+' to '+stats.end:'';
+        td.append(make('strong','',zText(stats.z)+hint));
+        td.append(make('small','',stats.median?mul(stats.median):'n = '+stats.n));
+        if(delta)td.append(make('small','',delta));
+        td.title=title+' · n = '+stats.n+sample+' · Mean '+mul(stats.mean)+' · Standard deviation '+mul(stats.sd)+
+          ' · Median '+mul(stats.median)+(valid?' · '+zText(stats.z):'');
+      }
+      comparison(own,'own',own.sparse);
+      comparison(peer,'peer',peer.n<4);
+      sparse ||= own.sparse && Number.isFinite(own.z);
+      small ||= peer.n<4 && Number.isFinite(peer.z);
+      const record=make('div','sample-record');
+      const peers=Object.entries(v.relative.metrics[k]?.members||{}).map(([s,m])=>s+' '+mul(m));
+      const dates=v.inputs.history.filter(o=>o.day>=v.dispersion[k].fromDate&&o.day<v.price.date&&o[k]>0)
+        .map(o=>o.day+' '+mul(o[k]));
+      record.append(make('strong','',name),
+        make('div','own-key','Own · '+own.n+' observations · Mean '+mul(own.mean)+' · SD '+mul(own.sd)),
+        make('div','meta',dates.join(' · ')||'No positive historical multiples in this window.'),
+        make('div','peer-key','Peers · '+peer.n+' on '+v.price.date+' · Mean '+mul(peer.mean)+' · SD '+mul(peer.sd)),
+        make('div','meta',peers.join(' · ')||'No matching peer multiples.'));
+      samples.append(record);
+      if(mark&&own.n){
+        const button=make('button','',name);
+        button.type='button';button.value=k;
+        button.addEventListener('click',()=>showChart(k));
+        picker.append(button);
+      }
+    }
+    if(body.rows.length){
+      block.append(table,make('p','meta','σ shows how many standard deviations the current multiple sits above (+) or below (−) the mean. Each cell also shows the median and the percentage difference from it.'));
+      if(sparse||small)block.append(make('p','sample-alert','* '+[sparse?'Sparse or partial five-year history':'',small?'Small peer group':''].filter(Boolean).join(' · ')+'. Treat these comparisons cautiously.'));
+    } else block.append(make('p','meta','No comparable positive trailing multiples are available.'));
+    if(v.inputs.ev && !v.price.ratios.ev) block.append(make('p','meta','Last EV/EBITDA was '+mul(v.inputs.ev)+' on '+v.inputs.asOf+'. Debt and share data are insufficient to reprice it.'));
+    if(picker.children.length){
+      const figure=make('div','ratio-frame');
+      if(picker.children.length>1)figure.append(picker);
+      figure.append(plot);
+      showChart(picker.firstElementChild.value);
+      block.append(figure);
+    }
+    if(body.rows.length){
+      const info=make('p','meta','Each multiple uses positive trailing values only. Own history excludes the current close and needs three earlier dates. Peers exclude the company and need two other names at the same close. σ uses the sample standard deviation. A dash indicates an unused or unavailable value, too few observations or zero variation. The shaded band spans one standard deviation either side of the historical mean. Dotted segments bridge gaps longer than six months.');
+      const group=make('p','meta',v.relative.basket?v.relative.basket+' · '+v.relative.caveat:'No defined peer group.');
+      block.append(panel('Dates, peer companies and calculation',info,group,samples));
+    }
     if(v.inputs.url)block.append(external('Source for financial inputs',v.inputs.url));
     if(v.inputs.earnings){
       const line=make('p','meta',v.inputs.earnings.method+' ');
@@ -209,43 +317,46 @@
     const close=make('div','source-line meta');
     const market=data.market[c.ticker];
     close.append('Close '+p.date+' · '+(p.source==='review'?'Dated review':p.source==='stale'?'Older quote':'Delayed quote'));
-    if (p.source!=='review') close.append(' · ',external(market.provider,market.url));
-    if(market.reason)close.append(' · '+market.reason);
+    if (p.source!=='review' && !market.privateMark) close.append(' · ',external(market.provider,market.url));
+    if(market.privateMark)close.append(' · Private consolidated close');
+    if(market.reason)close.append(' · '+(market.reason.startsWith('No completed')?'Daily feed has no newer verified close':market.reason));
     if (market.currency==='CAD')close.append(' · ',external('TMX Money',market.url));
     close.append(' · Financials '+(f.end?'through '+f.end:'as reviewed '+c.reviewDate)+'.');
-    body.append(close,multiples(v));
+    body.append(close);
+    const institutional=window.ScoutConsensus.detail(c.ticker,c.currency,c.target);
+    if(institutional)body.append(institutional);
+    body.append(multiples(v));
     if(a.metric){
       const line=make('div','math');
-      const label=a.basisLabel+' · '+cash(a.basis)+' × '+mul(a.exit)+(a.netDebtPerShare?' less '+cash(a.netDebtPerShare)+' net debt per share':'')+' ≈ '+cash(c.target);
+      const label=a.basisLabel+' · '+cash(a.basis)+' × '+mul(a.exit)+(a.netDebtPerShare?(a.netDebtPerShare>0?' less ':' plus ')+cash(Math.abs(a.netDebtPerShare))+(a.netDebtPerShare>0?' net claims/share':' net cash/share'):'')+' ≈ '+cash(c.target);
       line.append(make('h4','',label),make('p','',a.method));
-      const metric=a.metric==='P/S'?'Sales per share':'Earnings per share';
+      const metric=({'P/E':'Earnings','P/FCF':'Free cash flow','P/S':'Sales','EV/EBITDA':'EBITDA'}[a.metric]||'Adjusted EBITDA')+' per share';
       if(b.today)line.append(make('p','',metric+' '+pct(b.growth)+' and '+a.metric+' '+pct(b.shift)+' imply '+pct(s.upside)+' price return. The current price is '+mul(b.implied)+' on the forecast.'));
       else line.append(make('p','','The comparison uses the same forecast at both prices. The current price implies '+mul(b.implied)+'.'));
-      line.append(make('p','meta','12-month target set '+c.reviewDate+' · Original close '+cash(c.price)+' on '+c.priceDate+'. Figures are rounded.'));
+      line.append(make('p','meta','12-month target set '+c.reviewDate+' · Values use the displayed close. Figures are rounded.'));
       body.append(line);
     } else body.append(note('Why there is no target',a.reason));
     if(f.context)body.append(make('p','context',f.context));
     const test=make('div','assessment');
-    test.append(make('h4','',c.decision+(s.passes&&c.decision!=='Buy'?' · Why wait?':' · What would change the call')));
-    if(!s.passes || c.decision==='Buy') test.append(make('p','',c.trigger));
-    else test.append(make('p','',c.headline));
-    if(f.intrinsic || s.entry){
-      const levels=make('div','levels');
-      if(s.entry)levels.append(cell('Cash break-even',cash(s.entry),'Lower target ÷ 1.0375'));
-      if(f.intrinsic)levels.append(cell('Intrinsic value',cash(f.intrinsic),'Dated cash-flow model'));
-      if(s.conservative!=null)levels.append(cell('Strict entry test',cash(s.conservative),'Lower of stress or 75% of value'));
-      test.append(levels);
-    }
-    test.append(make('p','meta',s.reason || 'Both targets beat 3.75% USD cash at this close and trailing free cash flow is positive. Confirm the operating trigger and risk before a new decision.'));
+    test.append(make('h4','',c.decision+' · What would change the call'),make('p','',c.trigger));
+    const levels=make('div','levels');
+    if(v.audit.alert)levels.append(cell(c.decision==='Buy'?'Review above':'Review below',cash(v.audit.alert),'Research alert'));
+    if(f.intrinsic)levels.append(cell('Intrinsic value',cash(f.intrinsic),'Dated cash-flow model'));
+    if(s.cashSpread!=null) levels.append(cell('vs USD cash',(s.cashSpread>0?'+':'')+(s.cashSpread*100).toFixed(1)+' pp','Target return less 3.75%'));
+    test.append(levels,make('p','meta',v.audit.alertNote));
+    if(s.reason)test.append(make('p','meta',s.reason));
     if(f.fcfMargin!=null)test.append(make('p','meta','Trailing free cash flow margin '+f.fcfMargin.toFixed(1)+'%.'));
-    body.append(test,note('Main risk',c.risk));
+    body.append(test,note('Decision rationale',c.review),note('Main risk',c.risk));
+    if(v.audit.change)body.append(note('What changed',v.audit.change));
     const source=note('Business and investment thesis',c.thesis);
     source.append(listLinks([c.origin]));
-    const evidence=note('What the evidence shows',c.review);
+    const evidence=note('Dated evidence','Open the issuer reports and original sources.');
     evidence.append(listLinks(c.evidence));
     body.append(panel('Business, evidence and sources',source,evidence),
-      panel('Valuation and independent check',note('Original target assumptions',c.valuation),
-        note('Blind estimate · '+(c.blind?cash(c.blind):'Withheld'),c.blindNote)),
+      panel('Independent checks'+(v.audit.material?' · disagreement reviewed':''),note('Target calculation',c.valuation),
+        note('Blind estimate · '+(c.blind?cash(c.blind):'Withheld'),c.blindNote),
+        note('Independent challenge · '+v.audit.independent,v.audit.challenge),
+        note('Final assessment',v.audit.investigation||c.review)),
       history(c));
     if(updates.length){
       const stream=make('ol','substream');
@@ -273,7 +384,7 @@
     const dateLabel=(p.source==='review'?'Review close':p.source==='stale'?'Older close':'Close')+' · '+compactDay(p.date);
     stats.append(cell(dateLabel,money(p.price,c.currency),null),
       cell('12m target',money(c.target,c.currency),pct(s.upside),s.upside>0?'gain':''),
-      cell('Blind estimate',money(c.blind,c.currency),null));
+      cell(c.decision==='Buy'?'Review above':'Reconsider at',money(v.audit.alert,c.currency),v.audit.alert?(c.decision==='Buy'?'Buy ceiling':'Price alert'):'Needs evidence','review-price'));
     if(a.metric){
       stats.append(cell((b.today?'Current ':'Implied ')+a.metric,mul(b.today||b.implied),b.today?'Trailing':'On forecast'),
         cell('Exit '+a.metric,mul(a.exit),b.direction+' '+pct(b.shift),'exit'));
@@ -288,17 +399,23 @@
     const relevant=Object.entries(ratioNames).filter(([key,name])=>p.ratios[key] && name!==a.metric);
     relevant.forEach(([key,name])=>footer.append(make('span','',name+' '+mul(p.ratios[key]))));
     if(!relevant.length&&!a.metric)footer.append(make('span','',v.inputs.context||c.headline));
-    if(s.passes)footer.append(make('span','signal-kind','Clears cash'));
+    if(c.blind)footer.append(make('span','','Blind '+money(c.blind,c.currency)));
+    const benchmark=v.dispersion[Object.keys(ratioNames).find(k=>ratioNames[k]===a.metric)];
+    function std(x){return (x>0?'+':'')+x.toFixed(2)+'σ';}
+    if(Number.isFinite(benchmark?.own.z))footer.append(make('span','history-z',(benchmark.own.sparse?'Partial history ':'Own 5y ')+std(benchmark.own.z)));
+    if(Number.isFinite(benchmark?.peer.z))footer.append(make('span','peer-z','Peers '+std(benchmark.peer.z)));
     if(s.discount.length)footer.append(make('span','signal-kind','Discount · '+s.discount.map(k=>ratioNames[k]).join(', ')));
     const link=make('span','expander','Evidence & risks');
     footer.append(link);
     const arrow=make('span','chevron');arrow.setAttribute('aria-hidden','true');
     summary.append(names,stats);
+    const consensus=window.ScoutConsensus.summary(c.ticker,c.currency,c.target);
+    if(consensus)summary.append(consensus);
     summary.append(footer);
     summary.append(line,arrow);
-    if(s.passes && c.decision!=='Buy'){
+    if(c.decision==='Buy'){
       const next=make('span','why');
-      next.append(make('strong','','To reconsider  '),c.trigger);
+      next.append(make('strong','','Risk check  '),c.trigger);
       summary.append(next);
     }
     box.append(summary);
@@ -314,7 +431,7 @@
   function qualifies(c) {
     const theme=selectedTheme(), s=factsFor(c).screen;
     return (!theme||theme.tickers.includes(c.ticker)) && (!updatesOnly||recent(c).length) &&
-      (!focusFilter || (focusFilter==='cash'?s.passes:s.discount.length>0));
+      (!focusFilter || s.discount.length>0);
   }
   function themeView(){
     const theme=selectedTheme(), box=el('theme-view');
@@ -341,17 +458,14 @@
   }
   function coverage(){
     const rows=data.companies, n=rows.length, news=publishers.get('news');
-    const shares=rows.filter(c=>factsFor(c).screen.passes);
-    const cases=rows.filter(c=>factsFor(c).screen.conservative!=null);
-    const reached=cases.filter(c=>factsFor(c).screen.passesCashValue);
     const verified=rows.filter(c=>data.market[c.ticker].status==='ok').length;
     const newer=rows.filter(c=>factsFor(c).price.date>c.priceDate).length;
     const checked=news?.checkedTickers?.length||0;
-    el('overview').textContent=data.themes.length+' themes · '+n+' companies · '+checked+' included in completed news searches.';
-    const text=rows.some(c=>c.decision==='Buy')?'How decisions work':'Why no Buys?';
-    el('why-label').textContent=text;
-    el('buy-explainer').textContent='Across all themes, '+shares.length+' companies clear the cash screen. '+reached.length+' of '+cases.length+' with cash-flow models pass the stricter price test. Some original studies only allowed Watch or Skip. A new Buy needs a separate review of the business, risk and entry price. The screen can flag candidates even when they trade above intrinsic value.';
-    el('coverage').textContent=verified+' delayed quotes verified, including '+newer+' closes newer than the reviews. Other rows show dated review or older prices. '+checked+' of '+n+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
+    const total=n+data.prospects.length;
+    el('overview').textContent=data.themes.length+' themes · '+n+' reviewed · '+data.prospects.length+' ETF additions · '+checked+' news checks';
+    el('why-label').textContent='How decisions work';
+    el('buy-explainer').textContent='All three decisions are available. We weigh business quality, the price, downside, evidence and prospective returns. Cash at 3.75% is one comparison, never a cutoff.';
+    el('coverage').textContent=verified+' delayed quotes verified, including '+newer+' closes newer than the reviews. Other rows show dated review or older prices. '+checked+' of '+total+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
     const missing=make('p','meta');
     missing.textContent='Review prices or older quotes · '+rows.filter(c=>data.market[c.ticker].status!=='ok').map(c=>c.ticker).join(', ');
     el('price-gaps').replaceChildren(missing);
@@ -405,6 +519,11 @@
     const eligible = data.companies.filter(c => qualifies(c) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
+    if(selected==='All'&&!updatesOnly&&!focusFilter)for(const lead of data.prospects){
+      if(theme && theme!==lead.theme)continue;
+      symbols.add(lead.ticker);
+      if(leadMatches(lead,filter))matching.add(lead.ticker);
+    }
     const later = updatesOnly ? new Set(eligible.flatMap(c => recent(c).map(e => e.id))) : null;
     const events = data.events.filter(e => {
       if (later && !later.has(e.id)) return false;
@@ -429,13 +548,41 @@
     el('more').hidden = visible >= events.length;
     el('more').textContent = 'Show more signals (' + Math.max(0, events.length - visible) + ')';
   }
+  function leadMatches(lead,filter) {
+    return [lead.ticker,lead.company,lead.theme,lead.fund].some(x=>x.toLowerCase().includes(filter));
+  }
+  function leadButton(lead) {
+    const b=make('button','ticker-link',lead.ticker);
+    b.type='button';
+    b.addEventListener('click',()=>{
+      setTheme(lead.theme);el('search').value=lead.ticker;renderMatches();
+      el('lead-list').scrollIntoView({block:'start'});
+    });
+    return b;
+  }
+  function leads(group,filter){
+    const host=el('lead-list');
+    const rows=data.prospects.filter(l=>(!group||l.theme===group.name) && leadMatches(l,filter));
+    host.hidden=selected!=='All'||updatesOnly||!!focusFilter||!rows.length;
+    host.replaceChildren();
+    if(host.hidden)return;
+    const wrap=make('details','leads');
+    wrap.open=!!filter||!!group;
+    wrap.append(make('summary','',rows.length+' ETF '+(rows.length===1?'addition':'additions')+' · Daily news, awaiting company review'));
+    const grid=make('div','leads-grid');
+    for(const l of rows){
+      const row=make('div','lead');
+      row.append(leadButton(l),make('strong','',l.company),make('p','',l.reason),external(l.fund+' · '+l.asOf,l.url));
+      grid.append(row);
+    }
+    wrap.append(grid);host.append(wrap);
+  }
   function renderMatches() {
     const filter = query();
     themeView();
     const group=selectedTheme();
     const scope=data.companies.filter(c=>(!group||group.tickers.includes(c.ticker)) && matches(c,filter));
-    const eligible=scope.filter(c=>!focusFilter || (focusFilter==='cash'?factsFor(c).screen.passes:factsFor(c).screen.discount.length));
-    el('cash-filter').textContent='Clears cash '+scope.filter(c=>factsFor(c).screen.passes).length;
+    const eligible=scope.filter(c=>!focusFilter || factsFor(c).screen.discount.length);
     el('discount-filter').textContent='Discount to both '+scope.filter(c=>factsFor(c).screen.discount.length).length;
     const affected = eligible.filter(c => recent(c).length);
     const toggle = el('changes');
@@ -443,7 +590,6 @@
     toggle.hidden = !affected.length;
     toggle.setAttribute('aria-pressed', String(updatesOnly));
     toggle.textContent = 'Later news '+affected.length;
-    el('cash-filter').setAttribute('aria-pressed',String(focusFilter==='cash'));
     el('discount-filter').setAttribute('aria-pressed',String(focusFilter==='discount'));
     const found=updatesOnly?affected:eligible;
     const displayed=found.filter(c=>selected==='All'||c.decision===selected);
@@ -451,8 +597,9 @@
       const v=factsFor(c),u=v.screen.upside??-200;
       if(el('sort').value==='upside')return u;
       if(el('sort').value==='news')return recent(c).length;
-      return (c.decision==='Buy'?1000:0)+(v.screen.passes?300:0)+
-        (v.screen.passes&&v.screen.discount.length?100:0)+(c.decision==='Watch'?50:0)+Math.max(-45,Math.min(45,u));
+      const alert=v.audit.alert && v.price.price<=v.audit.alert;
+      return (c.decision==='Buy'?1000:c.decision==='Watch'?500:0)+(alert?4:0)+
+        (v.screen.discount.length?2:0)+Math.max(-100,Math.min(100,100*u));
     }
     displayed.sort((a,b)=>el('sort').value==='ticker'?a.ticker.localeCompare(b.ticker):rank(b)-rank(a));
     for (const button of el('decisions').children) {
@@ -462,6 +609,7 @@
       button.replaceChildren(value, make('span', '', count));
     }
     el('matched').textContent = displayed.length + ' of ' + (group?group.tickers.length:data.companies.length);
+    leads(group,filter);
     const cards = el('cards');
     const expanded = new Set(Array.from(cards.children).filter(n => n.open).map(n => n.id));
     const items = displayed.map(c => {
@@ -473,7 +621,7 @@
     if (!items.length) {
       const text = !data.companies.length ? 'No published reviews yet.' :
         query() || el('theme-filter').value ? 'No company reviews match these filters.' : 'No ' + selected + ' decisions in this edition.';
-      cards.append(empty(selected==='Buy'?'No reviewed Buy in this selection. Use Clears cash to inspect the names above the return hurdle, then check the conditions for an upgrade.':text, data.companies.length > 0));
+      cards.append(empty(selected==='Buy'?'No current Buy in this selection. Clear the filters to see all decisions.':text, data.companies.length > 0));
     }
     renderStream();
   }
@@ -600,7 +748,7 @@
     el('decisions').append(button);
   }
   el('changes').addEventListener('click',()=>{ updatesOnly=!updatesOnly; selected='All';visible=size; renderMatches(); });
-  for(const view of ['cash','discount']) el(view+'-filter').addEventListener('click',()=>{
+  for(const view of ['discount']) el(view+'-filter').addEventListener('click',()=>{
     focusFilter=focusFilter===view?'':view;
     selected='All';updatesOnly=false;visible=size;renderMatches();
   });
@@ -614,6 +762,7 @@
     renderStream();
     el('stream').querySelectorAll('.event-link')[first]?.focus({preventScroll: true});
   });
+  window.ScoutConsensus.init(()=>{if(data)renderMatches()},()=>data?.companies.map(c=>c.ticker));
   el('refresh').addEventListener('click', load);
   window.addEventListener('hashchange', () => { if (data) route(); });
   setInterval(()=>{if(!document.hidden)load();}, 15*60*1000);

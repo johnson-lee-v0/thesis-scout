@@ -85,7 +85,7 @@ def validate(document, now):
     base = {"asOf", "runUrl", "companies", "events", "sources", "runs"}
     # Prior editions may predate the valuation layer. Only history, validated
     # quote records and filtered events are retained. All views are rebuilt.
-    rich = set(document) == base | {"market", "valuations", "themes"}
+    rich = set(document) in [base | {"market", "valuations", "themes"}, base | {"market","valuations","themes","prospects"}]
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -96,6 +96,11 @@ def validate(document, now):
         market.validate(document["market"], document["companies"], stamp)
         check(set(document["valuations"]) == symbols)
         check({k for g in document["themes"] for k in g["tickers"]} == symbols)
+    if "prospects" in document:
+        lead_ids = {v["ticker"] for v in document["prospects"]}
+        check(not (lead_ids & symbols) and len(lead_ids) == len(document["prospects"]))
+        check(all(day(v["asOf"]) <= stamp.date() for v in document["prospects"]))
+        symbols |= lead_ids
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -191,7 +196,7 @@ def edition(companies, prior, now, run_url=None, *, research=False):
     if research:
         with ThreadPoolExecutor(max_workers=1) as pool:
             job = pool.submit(market.collect, companies, prior, now)
-            result = monitor.collect(companies, prior, now)
+            result = monitor.collect(companies + valuation.load("themes.json")["prospects"], prior, now)
             extra = valuation.build(companies, job.result(), now)
     else:
         result = monitor.collect(companies, prior, now)
@@ -214,7 +219,7 @@ def edition(companies, prior, now, run_url=None, *, research=False):
 def stage_web(stage):
     # A fresh page must never pair new markup with old cached controls.
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "styles.css"):
+    for name in ("app.js", "styles.css", "consensus.js"):
         target = stage / name
         shutil.copyfile(ROOT / "web" / name, target)
         revision = hashlib.sha256(target.read_bytes()).hexdigest()[:12]

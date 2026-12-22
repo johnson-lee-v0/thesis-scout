@@ -108,9 +108,9 @@ class Publication(unittest.TestCase):
             out = Path(d) / "site"
             with patch.object(p, "edition", return_value=self.first()):
                 p.build(out, {})
-            self.assertEqual(guard.scan(out, "site"), 4)
+            self.assertEqual(guard.scan(out, "site"), len(guard.SITE))
             page = (out / "index.html").read_text()
-            for asset in ("app.js", "styles.css"):
+            for asset in ("app.js", "styles.css", "consensus.js"):
                 version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
                 self.assertIn(f'"./{asset}?v={version}"', page)
             with self.assertRaises(ValueError):

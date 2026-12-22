@@ -9,6 +9,7 @@
   <meta name="description" content="Daily public signals alongside dated company reviews, evidence and valuation checks from Thesis Scout.">
   <title>Daily brief · Thesis Scout</title>
   <link rel="stylesheet" href="./styles.css">
+  <script defer src="./consensus.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -62,15 +63,16 @@
       </div>
       <section id="theme-view" hidden></section>
       <div class="lenses">
-        <button id="cash-filter" type="button" aria-pressed="false">Clears cash</button>
+        <div id="consensus-tools"></div>
         <button id="discount-filter" type="button" aria-pressed="false">Discount to both</button>
         <button id="changes" type="button" aria-pressed="false">Later news</button>
         <details id="explanation"><summary id="why-label">How decisions work</summary>
           <p id="buy-explainer"></p>
-          <p><b>Clears cash</b> means both the final and blind targets imply more than 3.75% in USD and trailing free cash flow is positive. The stricter entry test uses the lower of the stressed cash-flow value and 75% of base intrinsic value.</p>
+          <p>Each price alert is a reason to refresh the research. For a Buy, review the thesis again above the displayed ceiling. For other calls, review at or below the displayed price, or sooner when the business changes. The expanded view explains the level.</p>
           <p><b>Discount to both</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
         </details>
       </div>
+      <div id="lead-list"></div>
       <div class="columns">
         <section class="reviews" aria-labelledby="review-title">
           <div class="section-top">
@@ -122,10 +124,13 @@
         <p>US closes use <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates" target="_blank" rel="noopener noreferrer">AYUSHKHAIRE’s daily dataset</a>. Taiwan uses <a href="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" target="_blank" rel="noopener noreferrer">TWSE</a>. Canadian listings retain the reviewed price with a TMX link. When daily data falls behind, Scout keeps the newer dated close.</p>
         <details class="revisions"><summary>Price coverage by ticker</summary><div id="price-gaps"></div></details>
         <h2>How to read a multiple</h2>
-        <p>Current P/S, P/E and P/B use the displayed close with the latest financial inputs in the dated review. EV/EBITDA also adjusts enterprise value for the price change when the share and EBITDA data are available. Each new quote refreshes the calculation. Financial statements refresh with research updates.</p>
-        <p>Exit means the multiple applied to forecast earnings or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
+        <p>Current P/S, P/E, P/FCF and P/B use the displayed close with the latest financial inputs in the dated review. EV/EBITDA also adjusts enterprise value for the price change when the share and EBITDA data are available. Each new quote refreshes the calculation. Financial statements refresh with research updates.</p>
+        <p>Exit means the multiple applied to forecast earnings, cash flow, EBITDA or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
         <p>Historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
-        <p>Clears cash requires two targets beating 3.75% USD and positive free cash flow. Prices over five days old, stale quotes and reviews over 45 days old are excluded from this screen. Relative discounts can still highlight a premium business for review. Neither screen changes the recorded decision.</p>
+        <p>The 3.75% USD reference is shown as the difference between target price return and cash, before dividends, tax, fees or currency effects. Cash, peer discounts, the blind estimate and the cash-flow model inform the decision. No single one can rule out a Buy.</p>
+        <h2>December 22 review</h2>
+        <p>Separate reviewers ran the anonymous valuation, recognition check and issuer challenge. The anonymous model assumes flat per-share results and allows limited movement toward historical valuations. A correct identification excludes the result. The named review uses operating forecasts and an explicit exit rationale. The final review weighs the risks and explains differences. The standalone model client was unavailable, so these are agent-assisted judgments without an independently verified model version.</p>
+        <p>ETF holdings are dated discovery sources. The additional names receive daily news searches, but have no recommendation until an issuer review is complete. Moomoo analyst targets are optional local imports. They stay in this tab and do not affect Scout’s decision.</p>
       </section>
       <section id="sources" aria-labelledby="sources-title">
         <div class="section-top">

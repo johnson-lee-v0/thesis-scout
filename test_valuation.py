@@ -24,7 +24,7 @@ class CompanyValue(unittest.TestCase):
         v.validate_inputs(self.rows, self.directory, self.facts, self.models)
         joined = {row["name"] for row in self.directory["themes"] if "CLS" in row["tickers"]}
         self.assertTrue({"Fibre optics", "AI racks · TPU & GPU"} <= joined)
-        self.assertEqual(set(monitor.NEWS_TERMS), set(self.companies))
+        self.assertEqual(set(monitor.NEWS_TERMS), set(self.companies) | {p["ticker"] for p in self.directory["prospects"]})
 
     def test_bad_model_fails_closed(self):
         bad = {**self.models, "CRM": dict(self.models["CRM"], exit=100)}
@@ -74,21 +74,31 @@ class CompanyValue(unittest.TestCase):
         self.assertEqual(b["implied"],23)
         self.assertEqual(b["comparison"],"forecast")
 
-    def test_cash_screen_does_not_set_the_call(self):
-        comp = dict(target=135,blind=125,decision="Watch",reviewDate="2026-12-21",currency="USD")
-        f = dict(intrinsic=145, stress=102, fcfMargin=8)
-        q = dict(price=100,date="2026-12-21",source="ok")
-        def result():
-            return v.screen(comp,f,q,dict(metrics={}),date(2026,12,22))
-        self.assertTrue(result()["passes"] and result()["passesCashValue"])
-        self.assertEqual(comp["decision"],"Watch")
-        for field, val in (("blind",None),("target",None),("currency","CAD")):
-            with patch.dict(comp,{field:val}):
-                self.assertFalse(result()["passes"])
-        q["source"]="stale"
-        self.assertFalse(result()["passes"])
-        q.update(source="ok",date="2026-11-01")
-        self.assertFalse(result()["passes"])
+    def test_cash_and_dcf_are_comparisons_only(self):
+        comp = dict(target=102,blind=None,decision="Buy",reviewDate="2026-12-21",currency="USD")
+        facts = dict(intrinsic=79,stress=41,fcfMargin=-2)
+        mark = dict(price=100,date="2026-12-21",source="ok")
+        for rating in ("Buy","Watch","Skip"):
+            comp["decision"]=rating
+            result=v.screen(comp,facts,mark,dict(metrics={}),date(2026,12,22))
+            self.assertAlmostEqual(result["cashSpread"],-.0175)
+            self.assertNotIn("passes",result)
+            self.assertEqual(comp["decision"],rating)
+        comp.update(currency="CAD")
+        self.assertIsNone(v.screen(comp,facts,mark,dict(metrics={}),date(2026,12,22))["cashSpread"])
+
+    def test_enterprise_cash_and_equity_bases(self):
+        a=dict(metric="EV/EBITDA",basis=10,exit=15,netDebtPerShare=20)
+        b=v.bridge(a,{"price":100,"ratios":{"ev":15}})
+        self.assertAlmostEqual(b["growth"],.25)
+        self.assertAlmostEqual(b["implied"],12)
+        self.assertEqual(b["direction"],"Stable")
+        c = {"price":50,"priceDate":"2026-12-21"}
+        f=dict(ps=2,pb=4,pe=15,ev=12,fcfMargin=10,basePrice=50)
+        q = dict(price=50,date="2026-12-21",status="ok")
+        self.assertEqual(v.mark(c,q,f)["ratios"]["pfcf"],20)
+        f["fcfMargin"]=-1
+        self.assertIsNone(v.mark(c,q,f)["ratios"]["pfcf"])
 
     def test_offline_full_edition(self):
         now = datetime(2026,12,23,tzinfo=timezone.utc)

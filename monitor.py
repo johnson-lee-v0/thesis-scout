@@ -230,7 +230,7 @@ NEWS_TERMS = _public_queries(Path(__file__).with_name("themes.json").read_bytes(
 
 
 def _news_requests():
-    # Interleave the sorted symbols so all 115 issuers fit into 20 balanced
+    # Interleave the sorted symbols so the monitored names fit into balanced
     # batches. Keep the precise server-side phrases quoted and URL encoded.
     tickers = sorted(NEWS_TERMS)
     count = (len(tickers) + 5) // 6

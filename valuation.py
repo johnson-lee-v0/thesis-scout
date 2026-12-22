@@ -6,11 +6,12 @@ from pathlib import Path
 from statistics import median
 
 import guard
+import dispersion
 import market
 
 ROOT = Path(__file__).resolve().parent
 RATIOS = ("ps", "pe", "ev", "pb")
-MODELS = {"P/S": "ps", "P/E": "pe", "EV/adj. EBITDA": None, None: None}
+MODELS = {"EV/EBITDA": "ev", "P/FCF": "pfcf", "P/S": "ps", "P/E": "pe", "EV/adj. EBITDA": None, None: None}
 CASH = .0375
 STABLE = .05
 
@@ -32,8 +33,17 @@ def load(name):
 
 def validate_inputs(rows, themes, facts, assumptions):
     symbols = {r["ticker"] for r in rows}
-    require(set(themes) == {"themes", "queries", "peers"})
-    require(symbols == set(facts) == set(assumptions) == set(themes["queries"]))
+    require(set(themes) == {"themes", "queries", "peers", "prospects"})
+    leads = themes["prospects"]
+    extra = {row["ticker"] for row in leads}
+    require(not extra & symbols and len(extra)==len(leads))
+    require(symbols == set(facts) == set(assumptions))
+    require(set(themes["queries"]) == symbols | extra)
+    for lead in leads:
+        require(set(lead)==set("ticker company fund theme reason url asOf".split()))
+        require(lead["theme"] in {g["name"] for g in themes["themes"]})
+        require(lead["company"] == themes["queries"][lead["ticker"]] and lead["reason"] and lead["fund"])
+        require(lead["url"].startswith("https://") and date.fromisoformat(lead["asOf"]))
     for group in ("themes", "peers"):
         seen = set()
         for block in themes[group]:
@@ -50,7 +60,7 @@ def validate_inputs(rows, themes, facts, assumptions):
         require(set(a) == {"metric", "basis", "basisLabel", "exit", "netDebtPerShare", "reason", "method"})
         require(a["metric"] in MODELS and all(isinstance(a[k], str) and a[k].strip()
                                              for k in ("reason", "method", "basisLabel")))
-        require(a["netDebtPerShare"] == 0 or a["metric"] == "EV/adj. EBITDA")
+        require(a["netDebtPerShare"] == 0 or a["metric"] in ("EV/adj. EBITDA","EV/EBITDA"))
         if r["target"] is not None:
             require(a["metric"] and positive(a["basis"]) and positive(a["exit"]))
             require(abs(a["basis"] * a["exit"] - a["netDebtPerShare"] - r["target"]) <= .0051)
@@ -78,7 +88,8 @@ def validate_inputs(rows, themes, facts, assumptions):
         prev = ""
         for obs in f["history"]:
             require(all(obs[k] is None or (type(obs[k]) in (int, float) and math.isfinite(obs[k])) for k in RATIOS))
-            require(set(obs) == set(RATIOS) | {"day"})
+            require(set(obs) == set(RATIOS) | {"day","pfcf"})
+            require(obs["pfcf"] is None or positive(obs["pfcf"]))
             require(prev < obs["day"] < f["asOf"] and date.fromisoformat(obs["day"]))
             prev = obs["day"]
 
@@ -91,6 +102,8 @@ def mark(company, quote, f):
     ratios = {}
     for k in ("ps", "pb", "pe"):
         ratios[k] = f[k] * price / f["basePrice"] if f[k] else None
+    ratios["pfcf"] = (100 * ratios["ps"] / f["fcfMargin"]
+                      if positive(f.get("fcfMargin")) and positive(ratios["ps"]) else None)
     ev = f["ev"]
     if ev and price != f["basePrice"]:
         # Debt, cash, minority interests and preferred stock remain fixed.
@@ -111,12 +124,14 @@ def bridge(a, mark):
     if not a["metric"]:
         return out
     price, forecast, exit_ratio = mark["price"], a["basis"], a["exit"]
-    implied = (price + a["netDebtPerShare"]) / forecast
+    market_base = price + a["netDebtPerShare"]
+    require(positive(market_base))
+    implied = market_base / forecast
     trailing = mark["ratios"].get(MODELS[a["metric"]])
     comparable = trailing or implied
     shift = exit_ratio / comparable - 1
     out.update(today=trailing, implied=implied, direction=direction(shift), shift=shift,
-               growth=(forecast * trailing / price - 1) if trailing else None,
+               growth=(forecast * trailing / market_base - 1) if trailing else None,
                comparison="trailing" if trailing else "forecast")
     return out
 
@@ -124,8 +139,9 @@ def bridge(a, mark):
 def relative(k, f, prices, peers):
     basket = next((p for p in peers if k in p["tickers"]), None)
     view = {}
-    for m in RATIOS:
-        dates = [row[m] for row in f["history"] if positive(row[m])]
+    for m in dispersion.METRICS:
+        start = dispersion.cutoff(date.fromisoformat(prices[k]["date"])).isoformat()
+        dates = [row[m] for row in f["history"] if start <= row["day"] < prices[k]["date"] and positive(row[m])]
         values = {s: prices[s]["ratios"][m] for s in (basket or {}).get("tickers", [])
                   if s != k and prices[s]["date"] == prices[k]["date"] and positive(prices[s]["ratios"][m])}
         view[m] = dict(history=median(dates) if len(dates) >= 3 else None, n=len(dates),
@@ -139,9 +155,9 @@ def screen(company, f, price, comparisons, asof):
     target, blind = company["target"], company["blind"]
     level = price["price"]
     usd = company["currency"] == "USD"
-    cash = min(target, blind)/(1 + CASH) if usd and target and blind else None
-    strict = (min(.75*f["intrinsic"], f["stress"])
-              if f["intrinsic"] and f["stress"] is not None else None)
+    # Price-only USD opportunity cost reference. Neither this nor the blind view
+    # determines the analyst decision or the research order.
+    spread = (target/level - 1 - CASH) if target and usd else None
     stale = (price["source"] == "stale" or (asof - date.fromisoformat(price["date"])).days > 5 or
              (asof - date.fromisoformat(company["reviewDate"])).days > 45)
     # A relative discount merits review even if DCF alone rejects a premium franchise.
@@ -150,25 +166,15 @@ def screen(company, f, price, comparisons, asof):
         ratio = price["ratios"][k]
         if ratio and stats["history"] and stats["peer"] and ratio <= .85 * min(stats["history"], stats["peer"]):
             cheap.append(k)
-    positive_cash = positive(f["fcfMargin"])
     if stale:
-        reason = "Refresh the quote or investment review before evaluating an entry."
-    elif not target:
-        reason = "No defensible price target. Check the missing inputs below."
+        reason = "Price or research is dated. Confirm the latest close and filings."
+    elif target is None:
+        reason = "The evidence does not support a numerical target."
     elif not usd:
-        reason = "Compare local returns with USD cash after currency effects."
-    elif not blind:
-        reason = "The independent estimate was withheld or the issuer was identified."
-    elif level >= cash:
-        reason = "The lower of the two estimates does not beat the cash hurdle."
-    elif not positive_cash:
-        reason = "Positive trailing free cash flow has not been established."
+        reason = "Local currency. A USD cash comparison needs an FX assumption."
     else:
         reason = ""
-    active = not reason
-    return dict(entry=cash, conservative=strict, reason=reason, passes=active,
-                passesCashValue=bool(strict is not None and level <= strict and not stale),
-                discount=cheap, stale=stale,
+    return dict(cashSpread=spread, reason=reason, discount=cheap, stale=stale,
                 upside=target / level - 1 if target else None)
 
 
@@ -176,12 +182,22 @@ def build(rows, quotes, now):
     directory = load("themes.json")
     facts, models = load("fundamentals.json"), load("assumptions.json")
     validate_inputs(rows, directory, facts, models)
+    reviews = load("checks.json")
+    require(set(reviews) == set(facts))
+    for c in rows:
+        audit = reviews[c["ticker"]]
+        require(set(audit) == set("alert alertNote independent challenge material gap investigation change from reviewMethod".split()))
+        require(audit["independent"] in ("Buy", "Watch", "Skip") and audit["from"] in ("Buy", "Watch", "Skip"))
+        require(positive(audit["alert"]) if c["target"] else audit["alert"] is None)
+        require(not audit["material"] or audit["investigation"])
+        require(c["decision"] != "Buy" or (positive(c["target"]) and audit["challenge"] and c["trigger"]))
     prices = {c["ticker"]: mark(c, quotes[c["ticker"]], facts[c["ticker"]]) for c in rows}
+    stats = dispersion.build(rows,prices,facts,directory["peers"],now)
     output = {}
     for company in rows:
         k = company["ticker"]
         f, a, price = facts[k], models[k], prices[k]
         comparison = relative(k, f, prices, directory["peers"])
-        output[k] = dict(price=price, inputs=f, model=a, relative=comparison, bridge=bridge(a, price),
+        output[k] = dict(audit=reviews[k], price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=bridge(a, price),
                          screen=screen(company, f, price, comparison, now.date()))
-    return dict(themes=directory["themes"], valuations=output, market=quotes)
+    return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes)

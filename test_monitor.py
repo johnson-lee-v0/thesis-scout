@@ -98,7 +98,9 @@ class MonitorTests(unittest.TestCase):
     def test_news_batches_cover_the_whole_public_book(self):
         root = Path(__file__).resolve().parent
         approved = json.loads((root / "themes.json").read_text())["queries"]
-        self.assertEqual(set(approved), {r["ticker"] for r in json.loads((root / "reviews.json").read_text())})
+        issued=json.loads((root / "reviews.json").read_text())
+        leads=json.loads((root / "themes.json").read_text())["prospects"]
+        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads})
         actual = []
         for key, url in m._requests():
             if key != "news":

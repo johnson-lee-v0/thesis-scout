@@ -19,6 +19,8 @@ from urllib.parse import unquote, urlsplit
 WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
+    "market.py", "test_market.py", "assumptions.json", "themes.json",
+    "fundamentals.json", "valuation.py", "test_valuation.py",
     "reviews.json", "monitor.py", "publish.py", "guard.py", "test_publish.py",
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
     "README.md", ".gitignore",
@@ -116,6 +118,19 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
+    abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com
+    investor.anthropic.com investor.atmeta.com investor.avinc.com investor.bloomenergy.com investor.cognex.com
+    investor.factset.com investor.funko.com investor.iridium.com investor.lilly.com investor.nvidia.com investor.oracle.com
+    investor.sandisk.com investor.uber.com investors.agilityrobotics.com investors.cognizant.com investors.constellationenergy.com
+    investors.coreweave.com investors.gxo.com investors.hpe.com investors.micron.com investors.nielseniq.com investors.nxp.com
+    investors.quantaservices.com investors.rocketlabcorp.com investors.teradyne.com investors.transunion.com investors.vertiv.com
+    ir.applieddigital.com ir.appliedmaterials.com ir.kla.com ir.kratosdefense.com ir.macom.com ir.netease.com ir.procept-biorobotics.com
+    ir.redcatholdings.com ir.similarweb.com ir.symbotic.com ir.theice.com isrg.intuitive.com magic.wizards.com news.medtronic.com
+    newsroom.ibm.com newsroom.transunion.com nvidianews.nvidia.com rocketlabcorp.com rss.globenewswire.com statementdog.com stockhouse.com
+    symbotic.gcs-web.com techcrunch.com www.apotex.com www.businesswire.com www.cms.gov www.evaluta.dk www.ftc.gov www.gevernova.com
+    www.hiwin.tw www.identityvgame.com www.l3harris.com www.marvelrivals.com www.moodys.com www.pfizer.com www.prnewswire.com
+    www.reuters.com www.similarweb.com www.taisounds.com www.unitedhealthgroup.com www.verisk.com www.wherewindsmeetgame.com
     corporate.celestica.com www.corning.com investor.corning.com investor.ciena.com
     investor.lumentum.com ir.coherent.com investor.marvell.com fred.stlouisfed.org
     presscenter.iascorp.com www.lemonade.com investor.xpel.com earningscalls.dev www.investing.com www.stockwatch.com

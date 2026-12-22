@@ -1,6 +1,10 @@
 """Offline checks. No test inputs are included in the website."""
 from datetime import datetime, timedelta, timezone
+from collections import Counter
 import json
+from pathlib import Path
+import re
+from urllib.parse import parse_qs, urlsplit
 import unittest
 from unittest.mock import patch, MagicMock
 
@@ -91,16 +95,108 @@ class MonitorTests(unittest.TestCase):
             m.collect(COMPANIES, {}, NOW)
         output.assert_called_once_with("rds", "forbidden")
 
+    def test_news_batches_cover_the_whole_public_book(self):
+        root = Path(__file__).resolve().parent
+        approved = json.loads((root / "themes.json").read_text())["queries"]
+        self.assertEqual(set(approved), {r["ticker"] for r in json.loads((root / "reviews.json").read_text())})
+        actual = []
+        for key, url in m._requests():
+            if key != "news":
+                continue
+            link = urlsplit(url)
+            self.assertEqual(link.scheme, "https")
+            self.assertEqual(link.netloc, "news.google.com")
+            self.assertIn(url, m._ALLOWED_REQUESTS)
+            request = parse_qs(link.query)
+            self.assertEqual(set(request), {"q", "hl", "gl", "ceid"})
+            query, = request["q"]
+            terms = re.findall(r'"([^"]+)"', query)
+            self.assertIn(len(terms), (5, 6))
+            self.assertEqual(query, "(" + " OR ".join(json.dumps(term) for term in terms) + ") when:7d")
+            self.assertEqual(terms, [approved[t] for t in m.NEWS_BATCHES[url]])
+            actual.extend(terms)
+        self.assertEqual(Counter(actual), Counter(approved.values()))
+
+    def test_searches_are_only_from_approved_phrases(self):
+        for term in ('A" OR "B', "A site:outside", "A\nB", "A &q=override", "A OR B", ""):
+            with self.assertRaises(ValueError):
+                m._public_queries(json.dumps({"queries": {"IA": term}}).encode())
+        other = [{"ticker":"IA", "company":"Other text", "review":"An untrusted story"}]
+        with patch.object(m, "_read", return_value=([], False)) as read, patch.object(m.time, "sleep"):
+            result = m.collect(other, {}, NOW)
+        self.assertTrue(all(call.args[1] in m._ALLOWED_REQUESTS for call in read.call_args_list))
+        self.assertTrue(all("untrusted" not in call.args[1] for call in read.call_args_list))
+        news = next(s for s in result["sources"] if s["id"] == "news")
+        self.assertEqual(news["checkedTickers"], ["IA"])
+        self.assertEqual(news["missedTickers"], [])
+        self.assertEqual(news["count"], 0)
+        self.assertEqual(m._tickers("news", "Other text", other), [])
+        with patch.object(m, "_fetch") as fetch, self.assertRaises(ValueError):
+            m.collect([{"ticker":"ZZZZ.TEST"}], {}, NOW)
+        fetch.assert_not_called()
+
+    def test_issuer_aliases_and_ambiguous_tickers(self):
+        stocks = [{"ticker":s} for s in m.NEWS_TERMS]
+        for symbol, phrase in m.NEWS_TERMS.items():
+            self.assertEqual(m._tickers("news", phrase + " reports Q4 earnings - News", stocks), [symbol])
+        cases = {
+            "Google and Nvidia invest in Anthropic": ["ANT", "GOOGL", "NVDA"],
+            "Lowe’s outlook and Home Depot results - Stock News": ["LOW"],
+            "Earnings at TSX:GRID, TWSE:2049 and TSXV:RDS": ["2049.TW", "GRID.TO", "RDS.V"],
+            "Broker raises price target on $NVDA and $META": ["META", "NVDA"],
+            "The latest HIWIN sales release": ["2049.TW"],
+            "Marvell and Cisco expand optical connectivity": ["CSCO", "MRVL"],
+            "AWS partners with AMD on AI chips": ["AMD", "AMZN"],
+            "IA vote HAS LOW COST NOW amid ICE storm - Microsoft": [],
+            "Target prices improve for memory suppliers": [],
+            "Supermicro's newest server ships": [],
+            "Housing market update - Microsoft": [],
+        }
+        for title, expected in cases.items():
+            self.assertEqual(m._tickers("news", title, stocks), expected, title)
+
+    def test_per_name_news_retention_above_shared_cap_and_outage(self):
+        book = [{"ticker":s} for s in m.NEWS_TERMS]
+        def request(url):
+            return rss(*(item(m.NEWS_TERMS[t] + " results", NEWS + "A"*16 + str(index) + str(i))
+                         for index, t in enumerate(m.NEWS_TERMS) if t in m.NEWS_BATCHES[url]
+                         for i in range(5)))
+        with patch.object(m, "_requests", side_effect=lambda: [("news", url) for url in m.NEWS_BATCHES]), \
+                patch.object(m.time, "sleep"), patch("builtins.print"), patch.object(m, "_fetch", side_effect=request):
+            data = m.collect(book, {}, NOW)
+        counts = Counter(t for e in data["events"] for t in e["tickers"])
+        self.assertEqual(counts, Counter({s:m.NEWS_PER_COMPANY for s in m.NEWS_TERMS}))
+        self.assertGreater(len(data["events"]), m.MAX_PER_SOURCE)
+        news = next(s for s in data["sources"] if s["id"] == "news")
+        self.assertEqual(news["checkedTickers"], sorted(m.NEWS_TERMS))
+        self.assertEqual(news["missedTickers"], [])
+        self.assertEqual(news["count"], len(data["events"]))
+        with patch.object(m, "_fetch", side_effect=TimeoutError()), patch.object(m.time, "sleep"), patch("builtins.print"):
+            failed = m.collect(book, data, NOW + timedelta(days=4))
+            expired = m.collect(book, data, NOW + timedelta(days=31))
+        self.assertEqual(failed["events"], data["events"])
+        outage = next(s for s in failed["sources"] if s["id"] == "news")
+        self.assertEqual(outage["status"], "failed")
+        self.assertEqual(outage["count"], 0)
+        self.assertEqual(outage["checkedTickers"], [])
+        self.assertEqual(outage["missedTickers"], sorted(m.NEWS_TERMS))
+        self.assertEqual(outage["lastSuccess"], news["lastSuccess"])
+        self.assertFalse(expired["events"])
+
     def test_news_pauses_after_rate_limit(self):
         queries = [q for q in m._requests() if q[0] == "news"]
         limited = m.HTTPError(queries[1][1], 429, "", {}, None)
-        with patch.object(m, "_requests", return_value=queries), patch("builtins.print"),              patch.object(m.time, "sleep") as pause, patch.object(m, "_read", side_effect=[([], False), limited]) as read:
-            data = m.collect(COMPANIES, {}, NOW)
+        book = [{"ticker":s} for s in m.NEWS_TERMS]
+        with patch.object(m, "_requests", return_value=queries), patch("builtins.print"), \
+                patch.object(m.time, "sleep") as pause, patch.object(m, "_read", side_effect=[([], False), limited]) as read:
+            data = m.collect(book, {}, NOW)
         self.assertEqual(read.call_count, 2)
         pause.assert_called_once_with(1.5)
         news = next(row for row in data["sources"] if row["id"] == "news")
         self.assertEqual(news["status"], "partial")
         self.assertIsNone(news["lastSuccess"])
+        self.assertEqual(news["checkedTickers"], sorted(m.NEWS_BATCHES[queries[0][1]]))
+        self.assertEqual(news["missedTickers"], sorted(set(m.NEWS_TERMS) - set(news["checkedTickers"])))
 
     def test_sources_allowlist(self):
         self.assertTrue(all(m.valid_url(s["url"]) for s in m.SOURCES.values()))

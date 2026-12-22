@@ -39,9 +39,9 @@
     <section id="brief" aria-labelledby="brief-title" hidden>
       <div class="heading">
         <div>
-          <p class="eyebrow">Public equity research</p>
-          <h1 id="brief-title">Daily brief</h1>
-          <p><span id="overview"></span> <button id="changes" class="text-button" type="button" aria-pressed="false" hidden>Show affected companies</button></p>
+          <p class="eyebrow">Thesis Scout · Public equity research</p>
+          <h1 id="brief-title">Investment themes</h1>
+          <p id="overview"></p>
         </div>
         <div class="stamp">
           <a id="health" href="#sources"></a>
@@ -49,6 +49,7 @@
         </div>
       </div>
       <div id="warning" hidden></div>
+      <div id="shortcuts" aria-label="Featured investment themes"></div>
       <div class="controls">
         <label class="search">
           <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -59,11 +60,23 @@
         <select id="theme-filter" aria-label="Filter by investment theme"></select>
         <div class="options" id="decisions" role="group" aria-label="Filter by decision"></div>
       </div>
+      <section id="theme-view" hidden></section>
+      <div class="lenses">
+        <button id="cash-filter" type="button" aria-pressed="false">Clears cash</button>
+        <button id="discount-filter" type="button" aria-pressed="false">Discount to both</button>
+        <button id="changes" type="button" aria-pressed="false">Later news</button>
+        <details id="explanation"><summary id="why-label">How decisions work</summary>
+          <p id="buy-explainer"></p>
+          <p><b>Clears cash</b> means both the final and blind targets imply more than 3.75% in USD and trailing free cash flow is positive. The stricter entry test uses the lower of the stressed cash-flow value and 75% of base intrinsic value.</p>
+          <p><b>Discount to both</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
+        </details>
+      </div>
       <div class="columns">
         <section class="reviews" aria-labelledby="review-title">
           <div class="section-top">
-            <h2 id="review-title">Company reviews</h2>
+            <h2 id="review-title">Companies</h2>
             <span id="matched" role="status" class="meta"></span>
+            <select id="sort" aria-label="Sort companies"><option value="priority">Research priority</option><option value="upside">Target upside</option><option value="news">Most news</option><option value="ticker">Ticker A–Z</option></select>
             <a class="jump" href="#signals">Latest signals ↓</a>
           </div>
           <div id="cards"></div>
@@ -103,6 +116,17 @@
         <li><h2>Investigate</h2><p>In a separate research update, agents examine the business, filings and risks to its competitive edge. A second agent checks valuation without the name. If it recognizes the company or the data is insufficient, the blind estimate stays blank.</p></li>
         <li><h2>Publish</h2><p>A final reviewer investigates disagreements and records what would change the call. Each company links back to the original idea, evidence and review history.</p></li>
       </ol>
+      <section class="guide"><h2>Tracking the themes</h2>
+        <p id="coverage"></p>
+        <p>One company can belong to several themes. The search runs for every name. A completed search can return no matches. A partial news check means some results were rejected or a search failed.</p>
+        <p>US closes use <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates" target="_blank" rel="noopener noreferrer">AYUSHKHAIRE’s daily dataset</a>. Taiwan uses <a href="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" target="_blank" rel="noopener noreferrer">TWSE</a>. Canadian listings retain the reviewed price with a TMX link. When daily data falls behind, Scout keeps the newer dated close.</p>
+        <details class="revisions"><summary>Price coverage by ticker</summary><div id="price-gaps"></div></details>
+        <h2>How to read a multiple</h2>
+        <p>Current P/S, P/E and P/B use the displayed close with the latest financial inputs in the dated review. EV/EBITDA also adjusts enterprise value for the price change when the share and EBITDA data are available. Each new quote refreshes the calculation. Financial statements refresh with research updates.</p>
+        <p>Exit means the multiple applied to forecast earnings or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
+        <p>Historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
+        <p>Clears cash requires two targets beating 3.75% USD and positive free cash flow. Prices over five days old, stale quotes and reviews over 45 days old are excluded from this screen. Relative discounts can still highlight a premium business for review. Neither screen changes the recorded decision.</p>
+      </section>
       <section id="sources" aria-labelledby="sources-title">
         <div class="section-top">
           <h2 id="sources-title">Monitored sources</h2>
@@ -119,7 +143,7 @@
             <dt><span class="badge watch">Watch</span></dt><dd>A price change or a specific operating result could improve the case.</dd>
             <dt><span class="badge skip">Skip</span></dt><dd>Expected returns or confidence in the thesis fell short at review.</dd>
           </dl>
-          <p class="subline">Prices are historical closes. Percentages compare each estimate with that close. A dash means no estimate was published. Daily checks update the feed only.</p>
+          <p class="subline">Prices are dated closes. Target returns exclude dividends, taxes, trading costs and currency movements. A dash marks unavailable or inapplicable data. A recent headline may invalidate an earlier opinion.</p>
         </section>
         <section aria-labelledby="run-title">
           <h2 id="run-title">Check history</h2>

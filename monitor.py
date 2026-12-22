@@ -9,6 +9,7 @@ import html
 from http.client import IncompleteRead
 import json
 import os
+from pathlib import Path
 import re
 import socket
 import ssl
@@ -206,29 +207,53 @@ def _fetch(url):
     return _fetch_once(url)
 
 
-# Only public issuer names go into search requests, never free-form review text.
-NEWS_GROUPS = (
-    ("XPEL", "Innovative Aerosystems", "Copart"),
-    ("Build-A-Bear", "Lemonade stock", "Lemonade insurance", "LMND"),
-    ("Atlas Salt", "Radisson Mining", "Cabral Gold", "Vulcan Minerals", "Tantalus Systems"),
-    ("Celestica", "Corning stock", "Ciena", "Fabrinet"),
-    ("Lumentum", "Coherent Corp", "Applied Optoelectronics"),
-    ("Broadcom", "Marvell Technology", "Arista Networks", "Cisco Systems"),
-)
+# Only the pre-approved query map can create network requests. Company notes,
+# reviewer text, prior snapshots and matched headlines never enter a search.
+def _public_queries(body):
+    guard.inspect("themes.json", body)
+    terms = json.loads(body)["queries"]
+    if not isinstance(terms, dict) or not terms or len(terms) > 240:
+        raise ValueError
+    for ticker, name in terms.items():
+        if (not re.fullmatch(r"[A-Z0-9]{1,8}(?:\.(?:V|TW|TO))?", ticker)
+                or not isinstance(name, str) or name != name.strip()
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 '&-]{1,59}", name)
+                or re.search(r"\b(?:OR|AND|NOT|NEAR)\b", name)
+                or "  " in name):
+            raise ValueError
+    if len({v.casefold() for v in terms.values()}) != len(terms):
+        raise ValueError
+    return terms
+
+
+NEWS_TERMS = _public_queries(Path(__file__).with_name("themes.json").read_bytes())
+
+
+def _news_requests():
+    # Interleave the sorted symbols so all 115 issuers fit into 20 balanced
+    # batches. Keep the precise server-side phrases quoted and URL encoded.
+    tickers = sorted(NEWS_TERMS)
+    count = (len(tickers) + 5) // 6
+    for offset in range(count):
+        group = tuple(tickers[offset::count])
+        phrases = " OR ".join(json.dumps(NEWS_TERMS[s]) for s in group)
+        query = urlencode({"q": f"({phrases}) when:7d", "hl": "en-US",
+                           "gl": "US", "ceid": "US:en"})
+        yield SOURCES["news"]["url"] + "?" + query, group
+
+
+NEWS_BATCHES = dict(_news_requests())
 
 
 def _requests():
     for key, row in SOURCES.items():
         if key != "news":
             yield key, row["url"]
-            continue
-        for names in NEWS_GROUPS:
-            query = "(" + " OR ".join('"' + x + '"' for x in names) + ") when:7d"
-            yield key, row["url"] + "?" + urlencode(
-                {"q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"})
+        else:
+            for url in NEWS_BATCHES:
+                yield key, url
 
 
-# Article links, redirects and review text cannot extend the network boundary.
 _ALLOWED_REQUESTS = frozenset(url for _, url in _requests())
 
 
@@ -304,26 +329,82 @@ def _pulse(body, now):
         yield row["title"], row["url"], row["published_at"], reading
 
 
+# These aliases are only for matching public titles after ingestion. Restrict
+# common words to financial or brand contexts. A bare CAT, ICE, NOW, IA, LOW,
+# PL, BE, ANT, HAS or COST would otherwise catch many unrelated stories.
 NAMES = {
-    "XPEL": r"XPEL", "IA": r"Innovative Aerosystems|Innovative Solutions (?:and|&) Support",
-    "CPRT": r"Copart|CPRT", "BBW": r"Build[- ]A[- ]Bear",
-    "GRID.TO": r"Tantalus Systems|Tantalus", "RDS.V": r"Radisson Mining",
-    "SALT.V": r"Atlas Salt", "VUL.V": r"Vulcan Minerals", "CBR.V": r"Cabral Gold",
-    "LMND": r"LMND|Lemonade(?:,? (?:Inc|stock|earnings|insurance|shares|reports))",
-    "GLW": r"GLW|Corning (?:Inc|stock|shares|earnings|reports)",
-    "COHR": r"COHR|Coherent (?:Corp|stock|shares|earnings|reports)",
+    "2049.TW": r"HIWIN|上銀科技",
+    "IA": r"Innovative Solutions (?:and|&) Support",
+    "BBW": r"Build[- ]A[- ]Bear",
+    "LMND": r"Lemonade(?:,? (?:Inc|stock|earnings|insurance|shares|reports|investors))",
+    "GLW": r"Corning(?:,? (?:Inc|glass|optical|stock|shares|earnings|reports))",
+    "COHR": r"Coherent (?:Corporation|stock|shares|earnings|reports|optics)",
+    "AMD": r"AMD", "AMZN": r"Amazon|AWS",
+    "ANET": r"Arista", "ASTS": r"AST SpaceMobile",
+    "BKNG": r"Booking\.com", "BMY": r"Bristol[- ]Myers Squibb",
+    "CALX": r"Calix (?:Inc|shares|reports|earnings)",
+    "CAT": r"Caterpillar(?:,? (?:Inc|shares|reports|earnings|equipment)|'s)",
+    "CMI": r"Cummins(?:,? (?:Inc|shares|reports|earnings)|'s)",
+    "CSCO": r"Cisco", "ETN": r"Eaton (?:Corporation|plc|stock|shares|earnings)",
+    "GOOGL": r"Alphabet(?: Inc)?|Google|YouTube|Waymo",
+    "HPE": r"HPE|Hewlett[- ]Packard Enterprise",
+    "ISRG": r"da Vinci (?:surgical|robot)", "KLAC": r"KLA (?:Corporation|stock|shares|earnings)",
+    "KR": r"Kroger", "LHX": r"L3[- ]?Harris",
+    "LLY": r"Lilly (?:stock|shares|reports|earnings|cuts|raises)|Mounjaro|Zepbound",
+    "LOW": r"Lowe's", "MCO": r"Moody's (?:Corporation|stock|earnings|shares)",
+    "META": r"Meta(?:'s| (?:AI|stock|shares|earnings|reports|investors|cuts|raises|plans|launches))|Facebook|Instagram|WhatsApp",
+    "MRK": r"Merck (?:& Co|shares|reports|earnings)|Keytruda",
+    "MRVL": r"Marvell", "MTSI": r"MACOM",
+    "MU": r"Micron(?![- ](?:thick|wide|diameter|size|layer|filter)s?\b)",
+    "NVO": r"Ozempic|Wegovy", "NXPI": r"NXP", "ORCL": r"Oracle",
+    "PRCT": r"PROCEPT", "RCAT": r"Red Cat (?:stock|shares|reports|earnings|drones)",
+    "RTX": r"RTX|Raytheon|Pratt & Whitney",
+    "STX": r"Seagate", "TGT": r"Target (?:Corp|Corporation|stores|shares|earnings)",
+    "UNH": r"UnitedHealthcare|United Health Group", "XOM": r"Exxon(?: Mobil)?",
 }
+# Some market tickers also appear without exchange names in headline lists.
+UNAMBIGUOUS = frozenset("""
+AAOI ABBV AGLT AMAT AMZN ANET APLD ASTS AVAV AVGO BKNG CGNX CIEN COHR
+CPRT CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE IRDM
+ISRG KLAC KTOS LHX LITE LLY LMND LMT LRCX MRVL MSFT MTSI NOC NOVT
+NTAP NTES NVDA NXPI ORCL PANW PRCT PWR QCOM RCAT RKLB SMWB SNDK SPCX
+STX TRU UNH VRSK VRT WDC WMT XOM
+""".split())
+
+
+def _patterns(ticker, name):
+    names = [re.escape(name)]
+    if ticker in NAMES:
+        names.append(NAMES[ticker])
+    company = re.compile(r"(?<!\w)(?:" + "|".join(names) + r")(?!\w)", re.I)
+    symbol = re.escape(ticker)
+    aliases = [r"(?:\$|\(|\b(?:NASDAQ|NYSE|AMEX|TSX|TSXV|TWSE):\s*)" + symbol]
+    if ticker in UNAMBIGUOUS:
+        aliases.append(r"\b" + symbol)
+    if ticker == "GOOGL":
+        aliases.append(r"\bGOOG")
+    if "." in ticker:
+        exchange = {"V": "TSXV", "TO": "TSX", "TW": "TWSE"}[ticker.split(".")[1]]
+        aliases.append(r"\b" + exchange + r":\s*" + ticker.split(".")[0])
+    return company, re.compile("(?:" + "|".join(aliases) + r")\b")
+
+
+_MATCH = {ticker: _patterns(ticker, phrase) for ticker, phrase in NEWS_TERMS.items()}
 
 
 def _tickers(key, title, companies):
-    found = []
+    # Drop Google's source suffix before comparing. An article published by a
+    # tracked firm does not by itself establish that the story concerns it.
+    match_title = title.translate(str.maketrans("’–—‑", "'---"))
+    if key == "news":
+        match_title = match_title.rsplit(" - ", 1)[0]
+    found = set()
     for company in companies:
         ticker = company["ticker"]
-        pattern = NAMES.get(ticker) or re.escape(company["company"])
-        if (ISSUERS.get(key) == ticker or re.search(r"\b(?:" + pattern + r")\b", title, re.I)
-                or re.search(r"(?:\$|:\s*|\()" + re.escape(ticker) + r"\b", title)):
-            found.append(ticker)
-    return sorted(set(found))
+        if (ISSUERS.get(key) == ticker or
+                any(pattern.search(match_title) for pattern in _MATCH.get(ticker, ()))):
+            found.add(ticker)
+    return sorted(found)
 
 
 def _event(key, title, url, published, seen, companies, now, reading=None):
@@ -401,6 +482,10 @@ def _read(key, url, companies, now):
 def collect(companies, previous, now=None):
     """Public snapshots only. Keep last good rows during feed failures for 30 days."""
     now = _time(now or datetime.now(UTC))
+    active = {c["ticker"] for c in companies}
+    if active - NEWS_TERMS.keys():
+        raise ValueError("A reviewed issuer needs an approved news phrase.")
+    checked = set()
     last = {}
     events = {key: {} for key in SOURCES}
     for record in previous.get("sources", []):
@@ -449,9 +534,9 @@ def collect(companies, previous, now=None):
         for key, url in _requests():
             op = (news.submit(search, url) if key == "news"
                   else pool.submit(_read, key, url, companies, now))
-            jobs[op] = key
+            jobs[op] = (key, url)
         for job in as_completed(jobs):
-            key = jobs[job]
+            key, url = jobs[job]
             try:
                 result = job.result()
                 if result is None:
@@ -463,6 +548,8 @@ def collect(companies, previous, now=None):
                 failures.add(key)
                 continue
             successes.add(key)
+            if key == "news":
+                checked.update(NEWS_BATCHES[url])
             if partial:
                 failures.add(key)
             for row in rows:
@@ -482,17 +569,24 @@ def collect(companies, previous, now=None):
         # Prevent a high-volume ticker from crowding out smaller issuers.
         selected = []
         by_ticker = {}
+        # News is capped by the coverage universe, not the shared feed cap.
+        limit = len(active) * NEWS_PER_COMPANY if key == "news" else MAX_PER_SOURCE
         for item in sorted(events[key].values(), key=order, reverse=True):
             if key == "news" and all(by_ticker.get(t, 0) >= NEWS_PER_COMPANY for t in item["tickers"]):
                 continue
             selected.append(item)
             for ticker in item["tickers"]:
                 by_ticker[ticker] = by_ticker.get(ticker, 0) + 1
-            if len(selected) >= MAX_PER_SOURCE:
+            if len(selected) >= limit:
                 break
         history.extend(selected)
         count = sum(item["id"] in accepted[key] for item in selected)
         status = "failed" if key not in successes else "partial" if key in failures else "ok"
-        sources.append(dict(source, id=key, status=status, count=count,
+        coverage = {}
+        if key == "news":
+            coverage = dict(checkedTickers=sorted(active & checked), missedTickers=sorted(active - checked))
+            if coverage["missedTickers"] and status == "ok":
+                status = "partial"
+        sources.append(dict(source, id=key, status=status, count=count, **coverage,
                             lastSuccess=_stamp(now) if status == "ok" else last.get(key)))
     return {"events": sorted(history, key=order, reverse=True), "sources": sources}

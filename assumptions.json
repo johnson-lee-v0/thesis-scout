@@ -1,0 +1,1037 @@
+{
+  "XPEL": {
+    "metric": "P/E",
+    "basis": 2.35311769,
+    "basisLabel": "2027E EPS",
+    "exit": 18,
+    "netDebtPerShare": 0,
+    "reason": "The 18× earnings multiple discounts XPEL’s past premium. Making film in Texas could lift margins, but installing the equipment takes cash before the plant earns it.",
+    "method": "2027 sales of $560.9m at an 11.6% net margin, divided by 27.65m shares."
+  },
+  "CPRT": {
+    "metric": "P/E",
+    "basis": 1.54033915,
+    "basisLabel": "Forecast EPS",
+    "exit": 23,
+    "netDebtPerShare": 0,
+    "reason": "Copart’s auction network can support 23× earnings if higher volumes restore margins. The model already assumes a recovery from 21.8% to 23% as the businesses integrate.",
+    "method": "Annualized combined Q1 sales, plus 4% growth, at a 23% net margin across 879m shares."
+  },
+  "GRID.TO": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "Contract wins support demand. Pricing, rollout timing, cash collection and dilution are too uncertain to use one quarter as a full-year forecast.",
+    "method": "Enterprise value against annualized Q3 adjusted EBITDA."
+  },
+  "VUL.V": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The stake depends on a mine that still needs funding. Taxes, a possible block-sale discount and royalty deductions prevent assigning a dependable value per share.",
+    "method": "Value of the Atlas Salt stake, less costs and liabilities."
+  },
+  "CBR.V": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "Gold production must cover operating costs and gold-linked loan payments before cash can fund expansion. The production and cost record is too short to price that surplus.",
+    "method": "Mine cash flows after debt service."
+  },
+  "IA": {
+    "metric": "EV/adj. EBITDA",
+    "basis": 2.02456059,
+    "basisLabel": "Forecast adjusted EBITDA / share",
+    "exit": 13.5,
+    "netDebtPerShare": 3.85700336,
+    "reason": "The 13.5× multiple uses last year’s reported EBITDA valuation as a rough anchor. Backlog supports growth, but adjusted EBITDA excludes costs and integration still has to pay off.",
+    "method": "Apply the multiple to $37.32m forecast adjusted EBITDA, subtract $71.1m net debt and divide by 18.434m shares."
+  },
+  "BBW": {
+    "metric": "P/E",
+    "basis": 2.57066094,
+    "basisLabel": "Normalized EPS",
+    "exit": 7,
+    "netDebtPerShare": 0,
+    "reason": "The 7× earnings multiple tracks the five-year fiscal median. A tariff refund lifted reported results once, while continuing duties weigh on future profits.",
+    "method": "$42m normalized pretax earnings, less 25% tax, across 12.254m shares."
+  },
+  "SALT.V": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The mine’s initial construction bill exceeds twice the equity value at review. Who funds it and how many shares they receive will determine what current owners keep.",
+    "method": "Project value after construction financing and dilution."
+  },
+  "RDS.V": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The older mine study assumed outside processing. Until mill access and the economics of the larger resource are established, project value cannot anchor a per-share target.",
+    "method": "Updated mine economics after processing and financing costs."
+  },
+  "LMND": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "Retaining more premiums increases exposure to claims. Stock compensation exceeds adjusted EBITDA guidance, leaving the common shareholder return unproven.",
+    "method": "Sustainable insurance earnings and returns on equity."
+  },
+  "CLS": {
+    "metric": "P/S",
+    "basis": 275.54990986,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.87,
+    "netDebtPerShare": 0,
+    "reason": "AI racks lift sales rapidly, but Celestica must finance inventory and new capacity. A 6% margin leaves little room for order delays or weaker pricing.",
+    "method": "6% normalized net margin × 14.5× earnings."
+  },
+  "GLW": {
+    "metric": "P/S",
+    "basis": 23.39746288,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.8,
+    "netDebtPerShare": 0,
+    "reason": "Optical contracts support growth, but factories must fill to earn the projected margin. At 20× earnings, the 5% earnings yield already leaves little premium over the 4.84% Treasury benchmark at review.",
+    "method": "14% net margin × 20× earnings."
+  },
+  "CIEN": {
+    "metric": "P/S",
+    "basis": 58.11,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.4,
+    "netDebtPerShare": 0,
+    "reason": "Optical growth and backlog support a premium to the 2.17× historical sales median. Inventory charges and weaker margins keep the 4.4× exit below peers at 4.84×.",
+    "method": "Management’s $8.6bn FY2027 sales midpoint across 148m diluted shares."
+  },
+  "FN": {
+    "metric": "P/S",
+    "basis": 166.67,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.9,
+    "netDebtPerShare": 0,
+    "reason": "Contract assembly retains less of each sales dollar than other optical businesses. Weak cash generation puts the 1.9× sales exit 26% below Fabrinet’s 2.55× historical median.",
+    "method": "16.8% sales growth to $6bn across 36m diluted shares."
+  },
+  "LITE": {
+    "metric": "P/S",
+    "basis": 80,
+    "basisLabel": "2027E sales/share",
+    "exit": 7,
+    "netDebtPerShare": 0,
+    "reason": "A 23.46% operating margin versus 11.44% for peers supports a premium to their 5.63× sales median. Heavy capital spending caps the exit at 7×, and merger terms would replace this model at closing.",
+    "method": "Standalone annual sales of $8.4bn across 105m diluted shares."
+  },
+  "COHR": {
+    "metric": "P/S",
+    "basis": 45,
+    "basisLabel": "2027E sales/share",
+    "exit": 5.5,
+    "netDebtPerShare": 0,
+    "reason": "Optical growth supports a premium to the 2.34× historical median. Poor cash conversion leaves the 5.5× sales exit well below peers at 9.77×.",
+    "method": "14% sales growth to $9bn across 200m diluted shares."
+  },
+  "AAOI": {
+    "metric": "P/S",
+    "basis": 10.8,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.64,
+    "netDebtPerShare": 0,
+    "reason": "The 2.64× sales exit matches the historical median. Operating losses and cash burn make the optical peer median of 11.23× difficult to justify.",
+    "method": "Annualized September sales of $1.08bn across 100m diluted shares."
+  },
+  "AVGO": {
+    "metric": "P/S",
+    "basis": 25.8,
+    "basisLabel": "2027E sales/share",
+    "exit": 14,
+    "netDebtPerShare": 0,
+    "reason": "A 42.5% free cash flow margin versus 18.65% for peers supports a premium to their 11.98× median. Customer financing uncertainty and slower growth keep the exit below Broadcom’s 15.2× history.",
+    "method": "17% sales growth to $124.6bn across 4.832bn diluted shares."
+  },
+  "MRVL": {
+    "metric": "P/S",
+    "basis": 14.25,
+    "basisLabel": "2027E sales/share",
+    "exit": 11,
+    "netDebtPerShare": 0,
+    "reason": "Improved operating profit warrants 11× sales against a 10.02× historical median. Weaker cash conversion keeps the exit below the 13.67× peer median.",
+    "method": "20% sales growth and 1% dilution."
+  },
+  "ANET": {
+    "metric": "P/S",
+    "basis": 11.65,
+    "basisLabel": "2027E sales/share",
+    "exit": 16,
+    "netDebtPerShare": 0,
+    "reason": "Arista’s 43.83% operating margin supports a substantial premium to peers at 4.19× sales. Slower growth keeps the 16× exit near Arista’s own 15.70× median.",
+    "method": "25% sales growth to $14.86bn across 1.276bn diluted shares."
+  },
+  "CSCO": {
+    "metric": "P/S",
+    "basis": 18.09,
+    "basisLabel": "2027E sales/share",
+    "exit": 5.91,
+    "netDebtPerShare": 0,
+    "reason": "Superior operating margins justify a 41% premium to the 4.19× peer sales median. Weaker cash conversion keeps that premium slightly below Cisco’s usual 43.74%.",
+    "method": "7.5% sales growth and about 1% dilution."
+  },
+  "GOOGL": {
+    "metric": "P/S",
+    "basis": 42.49,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.17,
+    "netDebtPerShare": 0,
+    "reason": "The 33.32% operating margin supports a premium to a mixed peer group at 3.80× sales. Weak cash conversion brings the exit back to Alphabet’s 6.17× historical median.",
+    "method": "12% sales growth and 1% dilution."
+  },
+  "META": {
+    "metric": "P/S",
+    "basis": 102.94,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.5,
+    "netDebtPerShare": 0,
+    "reason": "Profitable advertising supports a premium to mixed peers at 3.8× sales. Weaker cash generation puts the 6.5× exit below both Meta and Alphabet at the review date.",
+    "method": "10% sales growth and 1% dilution."
+  },
+  "CRWV": {
+    "metric": "P/S",
+    "basis": 26,
+    "basisLabel": "2027E sales/share",
+    "exit": 2,
+    "netDebtPerShare": 0,
+    "reason": "New capacity supports revenue growth, but debt, negative cash flow and share issuance absorb much of the benefit. The 2× exit reflects those risks against a 5.76× peer median.",
+    "method": "84% sales growth to $18.2bn across 700m diluted shares."
+  },
+  "ORCL": {
+    "metric": "P/S",
+    "basis": 29,
+    "basisLabel": "2027E sales/share",
+    "exit": 4,
+    "netDebtPerShare": 0,
+    "reason": "Management expects $90bn–$95bn of FY2027 capital spending before the projected cash recovery. Financing that build justifies 4× sales below both the 4.55× peer and 6.37× historical medians.",
+    "method": "About 20% sales growth to $93bn across 3.2bn diluted shares."
+  },
+  "NVDA": {
+    "metric": "P/S",
+    "basis": 18.52,
+    "basisLabel": "2027E sales/share",
+    "exit": 8,
+    "netDebtPerShare": 0,
+    "reason": "Strong profits support a growth premium, but weaker cash conversion and competition put peak margins at risk. The 8× exit discounts both the 16.27× peer median and Nvidia’s 25.45× history.",
+    "method": "24% sales growth to $449bn across 24.24bn diluted shares."
+  },
+  "APLD": {
+    "metric": "P/S",
+    "basis": 3.91,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.9,
+    "netDebtPerShare": 0,
+    "reason": "Operating losses and the need to fund new sites limit the exit to 2.9× sales, just below CoreWeave’s 3.09× at review. That still gives credit for capacity yet to generate cash.",
+    "method": "Annualized August quarterly sales of $1.37bn across 350m diluted shares."
+  },
+  "LOW": {
+    "metric": "P/S",
+    "basis": 169.23,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.32,
+    "netDebtPerShare": 0,
+    "reason": "Contractor distribution could lift sales, but each dollar of revenue still earns less than usual. The model reduces the historical sales multiple in proportion to the margin shortfall.",
+    "method": "1.445× historical sales median scaled by expected 11.4% versus historical 12.51% margins."
+  },
+  "UNH": {
+    "metric": "P/E",
+    "basis": 22.3,
+    "basisLabel": "2027E EPS",
+    "exit": 16,
+    "netDebtPerShare": 0,
+    "reason": "A recovery in claims margins supports 16× earnings. Medical costs and capital requirements at regulated subsidiaries limit the cash available for buybacks.",
+    "method": "Management’s $22.30 floor for 2027 GAAP earnings per share."
+  },
+  "LHX": {
+    "metric": "P/S",
+    "basis": 129.08,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.95,
+    "netDebtPerShare": 0,
+    "reason": "Strong cash generation supports 1.95× sales against a 1.82× peer median. Weaker operating margins keep the exit below the 2.20× historical median.",
+    "method": "4% sales growth from $23.33bn across 188m diluted shares."
+  },
+  "VRT": {
+    "metric": "P/S",
+    "basis": 46.56,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.7,
+    "netDebtPerShare": 0,
+    "reason": "Orders more than doubled and margins exceed the 12.7% historical norm, supporting a premium to the 3.99× sales median. Customer advances may reverse and acquisitions consume cash, limiting the exit to 4.7×.",
+    "method": "$18.3bn calendar 2027 sales across 393m diluted shares."
+  },
+  "VST": {
+    "metric": "P/S",
+    "basis": 62,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.93,
+    "netDebtPerShare": 0,
+    "reason": "Cash margins recovered from 7.43% to 12.66% but still trail the 14.43% annual median. That supports a return to the historical 1.93× sales multiple without an added premium.",
+    "method": "3.3% sales growth to $21.27bn across 343m diluted shares."
+  },
+  "GEV": {
+    "metric": "P/S",
+    "basis": 183,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.2,
+    "netDebtPerShare": 0,
+    "reason": "Improving turbine profit and future maintenance revenue support a 3.2× exit near peers at 3.17×. Trailing margins still lag peers and the company has limited valuation history.",
+    "method": "10% sales growth to $48.44bn across 265m diluted shares."
+  },
+  "CEG": {
+    "metric": "P/S",
+    "basis": 106.17632843,
+    "basisLabel": "2027E sales/share",
+    "exit": 2,
+    "netDebtPerShare": 0,
+    "reason": "Calpine drove most reported growth. Combined quarterly revenue grew only 1.1%, so 2× sales already requires a recovery from a 3.9% cash margin.",
+    "method": "10% free cash flow margin × 20× free cash flow."
+  },
+  "CGNX": {
+    "metric": "P/S",
+    "basis": 7.63771211,
+    "basisLabel": "2027E sales/share",
+    "exit": 5.75,
+    "netDebtPerShare": 0,
+    "reason": "Repeat factory orders support a premium and RealSense adds sales. Employee retention commitments of $56.5m limit how quickly the acquisition can lift distributable cash.",
+    "method": "23% free cash flow margin × 25× free cash flow."
+  },
+  "ISRG": {
+    "metric": "P/S",
+    "basis": 37.7089251,
+    "basisLabel": "2027E sales/share",
+    "exit": 11.02,
+    "netDebtPerShare": 0,
+    "reason": "Recurring sales made up 84% of revenue and procedure volumes rose 13%, supporting a premium. Lower instrument prices and competing systems limit the margin the installed base can earn.",
+    "method": "29% free cash flow margin × 38× free cash flow."
+  },
+  "SYM": {
+    "metric": "P/S",
+    "basis": 5.77510673,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.76,
+    "netDebtPerShare": 0,
+    "reason": "Backlog supports growth, but Walmart supplied 87% of sales. That concentration limits pricing power and makes even an 8% net margin ambitious against a recent 3.6% operating margin.",
+    "method": "8% net margin × 22× earnings."
+  },
+  "PWR": {
+    "metric": "P/S",
+    "basis": 298.92330925,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.95,
+    "netDebtPerShare": 0,
+    "reason": "The scale of Quanta’s specialist crews supports a premium. Strong collections helped recent cash flow, so the model uses a margin near guidance and still needs substantial new orders.",
+    "method": "6.5% free cash flow margin × 30× free cash flow."
+  },
+  "PL": {
+    "metric": "P/S",
+    "basis": 1.33489397,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.76,
+    "netDebtPerShare": 0,
+    "reason": "Reselling the same imagery could make repeat contracts highly profitable. The 6.76× sales exit depends on that reuse reversing $50.8m of cash burn over nine months.",
+    "method": "18% mature free cash flow margin × 28× cash flow, discounted four years at 11.5% with 20% annual sales growth per share."
+  },
+  "RKLB": {
+    "metric": "P/S",
+    "basis": 2.67935709,
+    "basisLabel": "2027E sales/share",
+    "exit": 5.52,
+    "netDebtPerShare": 0,
+    "reason": "The model includes Iridium service sales and deal shares if the transaction closes. The premium also requires narrower launch losses and successful integration.",
+    "method": "16% mature free cash flow margin × 28× cash flow, discounted four years at 12% with 18% annual sales growth per share."
+  },
+  "SPCX": {
+    "metric": "P/S",
+    "basis": 4.16762313,
+    "basisLabel": "2027E sales/share",
+    "exit": 11.04,
+    "netDebtPerShare": 0,
+    "reason": "The multiple assumes a larger network makes each added subscriber more profitable. Reaching an 18% cash margin from a 19% quarterly operating margin requires a sharp slowdown in compute spending.",
+    "method": "18% mature free cash flow margin × 35× cash flow, discounted four years at 13% with 30% annual sales growth per share."
+  },
+  "ICE": {
+    "metric": "P/S",
+    "basis": 27.55,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.8,
+    "netDebtPerShare": 0,
+    "reason": "Recurring data revenue supports a premium. Pass-through fees inflate sales while debt and software costs absorb cash, keeping the 6.8× exit below the 7.44× historical median.",
+    "method": "$14.049bn trailing gross sales grown 7%, plus $420m of acquired sales, across 561m diluted shares."
+  },
+  "FDS": {
+    "metric": "P/E",
+    "basis": 17.6,
+    "basisLabel": "2027E EPS",
+    "exit": 18,
+    "netDebtPerShare": 0,
+    "reason": "A 7% rise in organic subscription value supports 18×, close to the 17.6× fiscal guidance multiple at review. The exit is below trailing P/E because some margin gains came from lower pay and technology costs rose.",
+    "method": "Eight months at $17.25 annual EPS and four at $18.29 imply approximately $17.60 in the year to December 2027. Guidance was reaffirmed on December 17."
+  },
+  "BKNG": {
+    "metric": "P/S",
+    "basis": 40.67,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.25,
+    "netDebtPerShare": 0,
+    "reason": "Room nights rose 6.7% and direct bookings support a recovery to 4.25× sales. Travel disruption and the FTC payment keep the exit below the 5.92× historical median.",
+    "method": "$30.5bn normalized sales across 750m diluted shares."
+  },
+  "CTSH": {
+    "metric": "P/S",
+    "basis": 51.06,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.25,
+    "netDebtPerShare": 0,
+    "reason": "Insurance expertise from the acquisition supports modest growth. Slower bookings and stock awards limit cash conversion, placing the 1.25× sales exit below the 1.81× historical median.",
+    "method": "15.4% operating margin × roughly 8.1× operating income."
+  },
+  "MU": {
+    "metric": "P/S",
+    "basis": 202,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.1,
+    "netDebtPerShare": 0,
+    "reason": "The model assumes $58bn of quarterly sales versus $63.61bn in Q1 as memory prices ease. Heavy reinvestment and cyclical margins favor the 4.09× historical median over peers at 7.16×.",
+    "method": "$232bn of forecast annual sales across 1.15bn diluted shares."
+  },
+  "SNDK": {
+    "metric": "P/S",
+    "basis": 25,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.6,
+    "netDebtPerShare": 0,
+    "reason": "The model assumes weaker NAND prices offset volume growth. Volatile margins and reliance on Flash Ventures support a 3.6× exit, roughly half the 7.21× peer median.",
+    "method": "Flat $29bn annual sales across 1.16bn diluted shares after the split."
+  },
+  "AMAT": {
+    "metric": "P/S",
+    "basis": 45.93,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.3,
+    "netDebtPerShare": 0,
+    "reason": "Recurring service and strong operating margins justify more than 5.15× historical sales. A cash margin 4.76 points below peers limits the exit to 6.3× against their 8.38× median.",
+    "method": "6% sales growth and 1% dilution."
+  },
+  "KLAC": {
+    "metric": "P/S",
+    "basis": 12.235,
+    "basisLabel": "2027E sales/share",
+    "exit": 9.76,
+    "netDebtPerShare": 0,
+    "reason": "KLA’s 27.83% cash margin exceeds peers at 19.68%. That supports 9.76× sales, a 31% premium to peers and slightly below KLA’s usual 35.7% premium.",
+    "method": "About 10% sales growth and flat diluted shares."
+  },
+  "NXPI": {
+    "metric": "P/S",
+    "basis": 62.99,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.4,
+    "netDebtPerShare": 0,
+    "reason": "Margins above the 27.1% historical norm support a 4.4× exit near the 4.44× sales median. Distributor inventory and debt limit the case for a premium while excess stock clears.",
+    "method": "About $16bn forecast sales across 254m diluted shares."
+  },
+  "TER": {
+    "metric": "P/S",
+    "basis": 34.88,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.6,
+    "netDebtPerShare": 0,
+    "reason": "Cash margins above the 15.90% annual norm support a modest premium to the 6.26× historical sales median. Cyclical orders and uncertain customer retention keep the exit below peers at 8.20×.",
+    "method": "9.4% sales growth and 0.5% dilution."
+  },
+  "ANT": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The IPO and placement disclosures do not establish the final share count. Large compute commitments make an operating turnaround difficult to translate into cash per share.",
+    "method": "Fully diluted share count and sustainable cash margin required."
+  },
+  "2049.TW": {
+    "metric": "P/E",
+    "basis": 12.5386,
+    "basisLabel": "2027E EPS",
+    "exit": 21,
+    "netDebtPerShare": 0,
+    "reason": "Higher recent sales support an earnings recovery, but rail orders have yet to establish repeat volumes. Cyclical hardware demand cuts the earnings multiple to 21× from the earlier 26–27× estimates.",
+    "method": "NT$8.83 trailing EPS grown 42% at unchanged share count."
+  },
+  "ABBV": {
+    "metric": "P/S",
+    "basis": 39.02,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.5,
+    "netDebtPerShare": 0,
+    "reason": "Cash margins exceed drug peers’ but trail AbbVie’s own past performance. A 6.5× exit keeps a premium to the 5.61× historical median while allowing for slower growth.",
+    "method": "5% sales growth and 0.5% dilution."
+  },
+  "AEP": {
+    "metric": "P/S",
+    "basis": 45.96420526,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.4,
+    "netDebtPerShare": 0,
+    "reason": "Transmission investments can earn regulated returns, but funding the build costs money before rate increases arrive. Falling diluted earnings and the $3.98bn funding gap limit the multiple.",
+    "method": "15% net margin × 16× earnings."
+  },
+  "AGLT": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The newer Digit orders remain conditional and production costs exceed sales. A reliable price per share requires evidence of profitable deployments and the financing needed to scale.",
+    "method": "Paid usage, service fees and unit costs required."
+  },
+  "AMD": {
+    "metric": "P/S",
+    "basis": 32.91,
+    "basisLabel": "2027E sales/share",
+    "exit": 10.5,
+    "netDebtPerShare": 0,
+    "reason": "Higher profitability warrants a premium to AMD’s 8.58× history. Weaker cash conversion keeps the 10.5× exit below the 11.98× peer median.",
+    "method": "20% sales growth and 1% dilution."
+  },
+  "AMZN": {
+    "metric": "P/S",
+    "basis": 81.2,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.25,
+    "netDebtPerShare": 0,
+    "reason": "Improved operating margins support the 3.25× historical sales median. Negative cash flow limits the premium while Amazon invests in new capacity.",
+    "method": "12% sales growth to $893bn across 11bn diluted shares."
+  },
+  "AVAV": {
+    "metric": "P/S",
+    "basis": 45.35515093,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.24,
+    "netDebtPerShare": 0,
+    "reason": "Funded orders support sales but equipment spending consumes most near-term cash. That burden cuts the enterprise multiple from 20× to 16× before converting to equity value.",
+    "method": "16× adjusted EBITDA at a 14.6% margin, less net debt near 10% of sales."
+  },
+  "BE": {
+    "metric": "P/S",
+    "basis": 18.18,
+    "basisLabel": "2027E sales/share",
+    "exit": 6,
+    "netDebtPerShare": 0,
+    "reason": "Expected Oracle deliveries support a premium to the 3.79× sales history. Uneven cash generation limits that premium to 6× as the model also needs new orders.",
+    "method": "33% growth from guidance to $6bn sales across 330m diluted shares."
+  },
+  "BMY": {
+    "metric": "P/S",
+    "basis": 24.77,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.18,
+    "netDebtPerShare": 0,
+    "reason": "Cash margins of 18.56% trail peers at 21.89%, pulling the 2.56× historical sales median down to about 2.18×. Volatile earnings make sales the more useful benchmark.",
+    "method": "2% sales growth to $51.03bn across 2.06bn diluted shares."
+  },
+  "CALX": {
+    "metric": "P/S",
+    "basis": 19.3,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.75,
+    "netDebtPerShare": 0,
+    "reason": "Weak earnings and low cash conversion undercut the 3.07× historical sales median. Even 1.75× assumes investors will wait for a recovery.",
+    "method": "5% sales growth and 1% dilution."
+  },
+  "CAT": {
+    "metric": "P/S",
+    "basis": 178.46,
+    "basisLabel": "2027E sales/share",
+    "exit": 3,
+    "netDebtPerShare": 0,
+    "reason": "An 18.33% operating margin supports a premium to the 2.43× historical sales median. Cyclical machinery demand and financing risk keep the exit below the 3.93× peer median.",
+    "method": "5% sales growth with roughly flat share count."
+  },
+  "CMI": {
+    "metric": "P/S",
+    "basis": 272.61,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.55,
+    "netDebtPerShare": 0,
+    "reason": "Better operating margins warrant more than the 1.28× historical sales median. Cyclical engine demand and weak cash conversion limit the exit to 1.55×.",
+    "method": "5% growth from $35.83bn trailing sales across 138m diluted shares."
+  },
+  "COP": {
+    "metric": "P/S",
+    "basis": 57.3,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.1,
+    "netDebtPerShare": 0,
+    "reason": "Strong operating cash generation supports a 2.1× exit between the 2.04× peer median and 2.16× history. Uncertain reserve replacement costs limit the premium.",
+    "method": "Flat $67.75bn sales across 1.182bn shares."
+  },
+  "COST": {
+    "metric": "P/S",
+    "basis": 758,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.3,
+    "netDebtPerShare": 0,
+    "reason": "Membership renewals of 90% support a premium to the 0.67× retail median. Thin margins and rising investment put the exit near Walmart’s 1.29× sales at review.",
+    "method": "8% sales growth across roughly 444m diluted shares."
+  },
+  "CRM": {
+    "metric": "P/S",
+    "basis": 60.5,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.8,
+    "netDebtPerShare": 0,
+    "reason": "Strong cash generation supports a 2.8× sales exit near the review multiple. Debt and the risk that AI replaces some software demand limit a rebound toward the 6.38× historical median.",
+    "method": "5% growth beyond FY2027 guidance to $48.64bn across 804m diluted shares."
+  },
+  "CRWD": {
+    "metric": "P/S",
+    "basis": 6.83185856,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.63,
+    "netDebtPerShare": 0,
+    "reason": "Recurring revenue grew 27%, but cash after investment and employee awards was only 7.9% of sales. The exit assumes a substantial recovery and excludes the pending Zscaler deal.",
+    "method": "15% cash margin after awards × 35× cash flow, discounted three years at 11% with 20% annual growth per share."
+  },
+  "CVX": {
+    "metric": "P/S",
+    "basis": 118.72,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.45,
+    "netDebtPerShare": 0,
+    "reason": "The 1.45× sales exit matches Chevron’s own history. Refining exposure and uncertain cost advantages make the 2.31× peer median a weak guide through the oil cycle.",
+    "method": "Flat sales of $233.33bn and no net dilution."
+  },
+  "DG": {
+    "metric": "P/S",
+    "basis": 206,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.68,
+    "netDebtPerShare": 0,
+    "reason": "Improving operating profit supports a broadly steady multiple. Weak cash conversion keeps the 0.68× sales exit below the historical 0.72× and retail peer median of 0.98×.",
+    "method": "2.5% sales growth and 0.5% dilution."
+  },
+  "DUK": {
+    "metric": "P/S",
+    "basis": 45.09953291,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.72,
+    "netDebtPerShare": 0,
+    "reason": "Regulated earnings improved, but spending exceeded operating cash by $5.16bn. Financing costs and the time it takes to recover grid investment through rates limit the premium.",
+    "method": "16% net margin × 17× earnings."
+  },
+  "EOG": {
+    "metric": "P/S",
+    "basis": 56.6,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.34,
+    "netDebtPerShare": 0,
+    "reason": "A 35.84% trailing margin supports a 15% premium to peers at 2.04× sales. Commodity prices and uncertain reinvestment keep the exit below EOG’s 2.88× history.",
+    "method": "Flat sales of $29.73bn across 525m diluted shares."
+  },
+  "ETN": {
+    "metric": "P/S",
+    "basis": 88.17210811,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.75,
+    "netDebtPerShare": 0,
+    "reason": "Electrical orders exceeded sales by 20%, supporting a premium. Integrating Boyd and separating the Mobility business limit the cash benefit from that demand.",
+    "method": "12.5% free cash flow margin × 30× free cash flow."
+  },
+  "FNKO": {
+    "metric": "P/S",
+    "basis": 16.70563532,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.334,
+    "netDebtPerShare": 0,
+    "reason": "Removing the tariff benefit leaves adjusted EBITDA close to depreciation, amortization and interest combined. Licensing costs and debt absorb much of the upside even if sales stabilize.",
+    "method": "6× normalized adjusted EBITDA, less $154.3m net debt, divided by $967m forecast sales."
+  },
+  "FTNT": {
+    "metric": "P/S",
+    "basis": 12.39989058,
+    "basisLabel": "2027E sales/share",
+    "exit": 8.4,
+    "netDebtPerShare": 0,
+    "reason": "Services generate 63% of sales and deferred revenue grew. Lower hardware margins limit the premium on that recurring business, bringing the cash multiple down from 35×.",
+    "method": "30% normalized free cash flow margin × 28× free cash flow."
+  },
+  "GD": {
+    "metric": "P/S",
+    "basis": 216.44,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.7,
+    "netDebtPerShare": 0,
+    "reason": "A 1.7× sales exit tracks the company’s 1.67× history. Lower operating margins, contract timing and cyclical aircraft demand limit the case for peers’ 2.01× median.",
+    "method": "4% sales growth to $58.78bn across 271.6m diluted shares."
+  },
+  "GNRC": {
+    "metric": "P/S",
+    "basis": 81.41,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.5,
+    "netDebtPerShare": 0,
+    "reason": "Recovering sales support 2.5× against a 2.19× historical median. Weaker cash margins and uncertain order conversion keep the exit below the 4.18× peer median.",
+    "method": "4.5% sales growth and 0.5% dilution."
+  },
+  "HAS": {
+    "metric": "P/S",
+    "basis": 39.3772419,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.3,
+    "netDebtPerShare": 0,
+    "reason": "Repeat tabletop purchases support the multiple, with that segment supplying 40.5% of sales. Higher royalties and removal of one-time tariff proceeds limit the margin.",
+    "method": "20% free cash flow margin × 16.5× free cash flow."
+  },
+  "HPE": {
+    "metric": "P/S",
+    "basis": 35.66,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.91,
+    "netDebtPerShare": 0,
+    "reason": "Improving cash generation supports a modest premium to the 0.80× historical median. Debt and thinner margins limit the exit to 0.91× despite the latest sales rebound.",
+    "method": "3% sales growth from $46.74bn across 1.35bn diluted shares."
+  },
+  "IBM": {
+    "metric": "P/S",
+    "basis": 75.39,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.1,
+    "netDebtPerShare": 0,
+    "reason": "The cash margin rose from 17.92% to 20.98%, supporting 3.1× sales against a 2.69× historical median. Consulting and hardware reduce the relevance of peers at 5.08×.",
+    "method": "3% sales growth and 1% dilution."
+  },
+  "KTOS": {
+    "metric": "P/S",
+    "basis": 10.37225869,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.25,
+    "netDebtPerShare": 0,
+    "reason": "The equity raise added cash per share, but drone revenue fell and the segment lost money. A lower operating valuation offsets part of the added cash.",
+    "method": "16× adjusted EBITDA at a 10.9% margin, plus cash near half of forecast sales."
+  },
+  "NOVT": {
+    "metric": "P/S",
+    "basis": 30.17341242,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.76,
+    "netDebtPerShare": 0,
+    "reason": "Acquisition expenses explain part of the margin decline. Higher interest costs and a $250m deferred payment make the earlier 14% margin and 28× multiple difficult to sustain.",
+    "method": "12% free cash flow margin × 23× free cash flow."
+  },
+  "NTES": {
+    "metric": "P/E",
+    "basis": 7.21752,
+    "basisLabel": "2027E EPS",
+    "exit": 14,
+    "netDebtPerShare": 0,
+    "reason": "Games account for 82% of sales and revenue fell despite audience growth. Net cash of $26.1bn supports 14× earnings, while regulation and weaker cash generation limit the premium.",
+    "method": "Trailing EPS of $7.32 reduced by 1.4%."
+  },
+  "NVO": {
+    "metric": "P/S",
+    "basis": 10.17422063,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.78,
+    "netDebtPerShare": 0,
+    "reason": "Obesity drugs are growing while diabetes sales are shrinking. Uncertain pill adoption and price pressure limit the premium for that growth, even after normalizing for the 340B adjustment.",
+    "method": "21% free cash flow margin × 18× free cash flow."
+  },
+  "PANW": {
+    "metric": "P/S",
+    "basis": 18.01527759,
+    "basisLabel": "2027E sales/share",
+    "exit": 5.4,
+    "netDebtPerShare": 0,
+    "reason": "Recurring subscriptions support a premium. Faster collections boosted reported cash and awards cost $606m, so the margin falls well below the 35% used before employee awards.",
+    "method": "18% normalized cash margin × 30× cash flow."
+  },
+  "PRCT": {
+    "metric": "P/S",
+    "basis": 7.20945208,
+    "basisLabel": "2027E sales/share",
+    "exit": 2,
+    "netDebtPerShare": 0,
+    "reason": "Fewer cases per US robot limit recurring sales and delay break-even. The target already assumes profitable scale despite utilization falling about 9%.",
+    "method": "10% eventual free cash flow margin × 20× free cash flow."
+  },
+  "RCAT": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "The Army award did not commit to production. A 0.6% gross margin and withdrawn outlook leave insufficient evidence for a forecast after funding and dilution.",
+    "method": "Funded deliveries and positive manufacturing margins required."
+  },
+  "UBER": {
+    "metric": "P/S",
+    "basis": 31.30954818,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.4,
+    "netDebtPerShare": 0,
+    "reason": "Growing trip volume supports the multiple. Removing growth in insurance reserves leaves a 15.2% cash margin, so the target excludes that temporary boost and pending acquisition sales.",
+    "method": "15% normalized free cash flow margin × 16× free cash flow."
+  },
+  "XOM": {
+    "metric": "P/S",
+    "basis": 98.02823099,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.43,
+    "netDebtPerShare": 0,
+    "reason": "Higher realized prices lifted earnings while regional disruptions reduced output. A margin near the trailing 11.1% and a moderate cash multiple allow for another oil-price reversal.",
+    "method": "11% normalized free cash flow margin × 13× free cash flow."
+  },
+  "TRU": {
+    "metric": "P/S",
+    "basis": 28.1814376,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.55,
+    "netDebtPerShare": 0,
+    "reason": "Recent collections may reverse, and debt limits the premium. The model keeps annual cash generation close to the $910m already achieved.",
+    "method": "17% normalized free cash flow margin × 15× free cash flow."
+  },
+  "SMWB": {
+    "metric": "P/S",
+    "basis": 3.74826262,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.08,
+    "netDebtPerShare": 0,
+    "reason": "The model assumes lower legal costs lift margins from 5.19%. At the trailing margin, the same cash multiple supports only $5.06 per share.",
+    "method": "8% free cash flow margin × 26× free cash flow."
+  },
+  "MCO": {
+    "metric": "P/S",
+    "basis": 50.06140139,
+    "basisLabel": "2027E sales/share",
+    "exit": 9.1,
+    "netDebtPerShare": 0,
+    "reason": "Analytics growth supports recurring cash flow. Higher compensation and uneven debt issuance justify a modest discount to recent cash conversion and the prior 26.9× cash valuation.",
+    "method": "35% free cash flow margin × 26× free cash flow."
+  },
+  "VRSK": {
+    "metric": "P/S",
+    "basis": 26.44641326,
+    "basisLabel": "2027E sales/share",
+    "exit": 8.16,
+    "netDebtPerShare": 0,
+    "reason": "Organic growth around 6% supports a steady cash multiple. Higher interest expense leaves a small discount to the 34.64% trailing cash margin.",
+    "method": "34% free cash flow margin × 24× free cash flow."
+  },
+  "IRDM": {
+    "metric": null,
+    "basis": null,
+    "basisLabel": "No forecast",
+    "exit": null,
+    "netDebtPerShare": 0,
+    "reason": "Recurring service revenue supports the business, but the value investors receive now depends on deal completion and Rocket Lab’s share price. A separate exit multiple would miss that exposure.",
+    "method": "Pending exchange into Rocket Lab shares."
+  },
+  "ASTS": {
+    "metric": "P/S",
+    "basis": 0.45990766,
+    "basisLabel": "2027E sales/share",
+    "exit": 16.29,
+    "netDebtPerShare": 0,
+    "reason": "Carrier renewals could support a premium at scale. The exit requires extraordinary subscriber growth and a sharp drop in reinvestment once the satellite rollout matures.",
+    "method": "18% mature free cash flow margin × 25× cash flow, discounted four years at 16% with 60% annual sales growth per share."
+  },
+  "KR": {
+    "metric": "P/S",
+    "basis": 260.5,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.25,
+    "netDebtPerShare": 0,
+    "reason": "Repeat grocery demand and improving operating profits support 0.25× sales. Cash margins lag peers and there is too little company history to rely on a median.",
+    "method": "1.5% sales growth and 0.5% dilution."
+  },
+  "LLY": {
+    "metric": "P/S",
+    "basis": 113.77,
+    "basisLabel": "2027E sales/share",
+    "exit": 12,
+    "netDebtPerShare": 0,
+    "reason": "Rapid sales growth and a 40.34% operating margin support 12× sales against peers at 3.66×. Slower earnings growth and reinvestment needs limit a return to the 15.36× historical median.",
+    "method": "25% sales growth to $108.08bn across 950m diluted shares."
+  },
+  "LMT": {
+    "metric": "P/S",
+    "basis": 349.34,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.62,
+    "netDebtPerShare": 0,
+    "reason": "A cash margin of 10.59% supports the 1.62× historical sales median. Operating margins remain below their 12.38% norm and contract timing limits the case for peers’ 2.01×.",
+    "method": "2% sales growth across 231m shares."
+  },
+  "LRCX": {
+    "metric": "P/S",
+    "basis": 23,
+    "basisLabel": "2027E sales/share",
+    "exit": 7.44,
+    "netDebtPerShare": 0,
+    "reason": "Strong operating margins and aftermarket services support the 7.44× peer median above Lam’s 6.47× history. Competition and uneven cash conversion limit any further premium.",
+    "method": "10% sales growth and flat diluted shares."
+  },
+  "MRK": {
+    "metric": "P/S",
+    "basis": 28.15,
+    "basisLabel": "2027E sales/share",
+    "exit": 4.6,
+    "netDebtPerShare": 0,
+    "reason": "Declining quarterly earnings and inconsistent cash conversion justify 4.6× sales, about 8% below peers at 5.02×. Oncology competition also limits growth.",
+    "method": "3% sales growth across 2.465bn shares."
+  },
+  "MSFT": {
+    "metric": "P/S",
+    "basis": 52.2,
+    "basisLabel": "2027E sales/share",
+    "exit": 8,
+    "netDebtPerShare": 0,
+    "reason": "Integrated cloud products and strong operating margins support a premium to peers at 4.34× sales. Weaker cash conversion limits the exit to 8× against Microsoft’s 12.22× history.",
+    "method": "10% annual sales growth and 0.5% annual dilution over 15 months."
+  },
+  "MTSI": {
+    "metric": "P/S",
+    "basis": 19.69,
+    "basisLabel": "2027E sales/share",
+    "exit": 12,
+    "netDebtPerShare": 0,
+    "reason": "The 22.04% cash margin supports a 12× sales exit above the 10.22× historical median. Refinancing risk and competition for optical designs cap the premium.",
+    "method": "15% sales growth and 1% dilution."
+  },
+  "NOC": {
+    "metric": "P/S",
+    "basis": 316,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.78,
+    "netDebtPerShare": 0,
+    "reason": "The 1.78× exit matches Lockheed’s sales multiple at review. Lower cash margins than competitors justify a discount to the 1.98× peer median and 1.85× company history.",
+    "method": "4% sales growth to $45.33bn across 143.5m diluted shares."
+  },
+  "NOW": {
+    "metric": "P/S",
+    "basis": 16.75,
+    "basisLabel": "2027E sales/share",
+    "exit": 5,
+    "netDebtPerShare": 0,
+    "reason": "A 30.78% cash margin versus peers at 19.14% supports a premium to their 4.34× sales median. Weak operating profitability makes the historical 15.11× difficult to sustain.",
+    "method": "12.2% annual sales growth and 2% annual dilution over 15 months."
+  },
+  "NRG": {
+    "metric": "P/S",
+    "basis": 163,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.53,
+    "netDebtPerShare": 0,
+    "reason": "Thin cash margins and debt limit the premium that the recent sales rebound can sustain. The 0.53× exit matches NRG’s historical sales median.",
+    "method": "Flat sales of $34.96bn across 214.5m diluted shares."
+  },
+  "NTAP": {
+    "metric": "P/S",
+    "basis": 43.12,
+    "basisLabel": "2027E sales/share",
+    "exit": 4,
+    "netDebtPerShare": 0,
+    "reason": "Recurring support and a 25.38% operating margin justify 4× sales against the 3× historical median. Rising capital needs and weaker margins than peers limit that premium.",
+    "method": "8% sales growth to $8.63bn across 200m diluted shares."
+  },
+  "ONTO": {
+    "metric": "P/S",
+    "basis": 28.84,
+    "basisLabel": "2027E sales/share",
+    "exit": 6.5,
+    "netDebtPerShare": 0,
+    "reason": "The operating margin of 15.73% trails peers at 32.19%. Convertible financing adds dilution risk, keeping the 6.5× exit below the historical 6.96× and peer 8.38× medians.",
+    "method": "9% sales growth to $1.43bn across 49.58m diluted shares."
+  },
+  "OXY": {
+    "metric": "P/S",
+    "basis": 24.48,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.85,
+    "netDebtPerShare": 0,
+    "reason": "Above-average cash margins support a modest premium to the 1.73× historical median. Preferred shareholder claims and reserve replacement limit the exit to 1.85× against peers at 2.31×.",
+    "method": "Flat sales of $24.97bn across 1.02bn diluted shares."
+  },
+  "PFE": {
+    "metric": "P/S",
+    "basis": 10.35,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.28,
+    "netDebtPerShare": 0,
+    "reason": "The 2.28× exit matches Bristol Myers at review. Lower earnings guidance and weaker cash conversion than peers limit a return to Pfizer’s historical 2.48× sales median.",
+    "method": "$59.5bn of sales near management’s FY2027 midpoint across 5.75bn diluted shares."
+  },
+  "QCOM": {
+    "metric": "P/S",
+    "basis": 40,
+    "basisLabel": "2027E sales/share",
+    "exit": 3.9,
+    "netDebtPerShare": 0,
+    "reason": "Flat sales, a 20.06% cash margin and customers switching to their own chips restrain the premium. The 3.9× exit sits just below Qualcomm’s 4.16× historical sales median.",
+    "method": "About $43.12bn of sales across 1.08bn diluted shares."
+  },
+  "RTX": {
+    "metric": "P/S",
+    "basis": 73.4,
+    "basisLabel": "2027E sales/share",
+    "exit": 2.2,
+    "netDebtPerShare": 0,
+    "reason": "Recurring service and improving profitability justify a 21% premium to peers at 1.82× sales. Lower cash margins than peers limit the exit to 2.2×.",
+    "method": "4% growth from $95.99bn trailing sales across 1.36bn diluted shares."
+  },
+  "STX": {
+    "metric": "P/S",
+    "basis": 64.6,
+    "basisLabel": "2027E sales/share",
+    "exit": 6,
+    "netDebtPerShare": 0,
+    "reason": "Strong near-term cash margins support 6× sales, above the 4.90× peer median. A return to normal profitability could unwind much of the premium over Seagate’s 2.63× history.",
+    "method": "10% sales growth to $15.18bn across 235m diluted shares."
+  },
+  "TGT": {
+    "metric": "P/S",
+    "basis": 248.43,
+    "basisLabel": "2027E sales/share",
+    "exit": 0.64,
+    "netDebtPerShare": 0,
+    "reason": "Recovering margins support an exit just above the 0.61× historical median. Uncertain pricing power limits the premium to 0.64× sales against peers at 0.99×.",
+    "method": "3% sales growth to $112.79bn across roughly 454m diluted shares."
+  },
+  "WDC": {
+    "metric": "P/S",
+    "basis": 42.14,
+    "basisLabel": "2027E sales/share",
+    "exit": 6,
+    "netDebtPerShare": 0,
+    "reason": "Strong cash conversion supports 6× sales against peers at 4.90×. Cyclical storage demand makes the much higher review multiple vulnerable if recent margins normalize.",
+    "method": "10% sales growth and 1% dilution."
+  },
+  "WMT": {
+    "metric": "P/S",
+    "basis": 97.38,
+    "basisLabel": "2027E sales/share",
+    "exit": 1.03,
+    "netDebtPerShare": 0,
+    "reason": "Scale and improving operating margins support a premium to peers at 0.67× sales. Weak cash conversion places the exit roughly halfway between the 0.79× historical median and 1.29× at review.",
+    "method": "4% sales growth and 0.5% dilution."
+  }
+}

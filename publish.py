@@ -14,6 +14,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import guard
 import monitor
+import market
+import valuation
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
 PREVIOUS = "https://johnson-lee-v0.github.io/thesis-scout/data.json"
@@ -79,19 +82,32 @@ def check_run(url):
 
 
 def validate(document, now):
-    check(set(document) == {"asOf", "runUrl", "companies", "events", "sources", "runs"})
+    base = {"asOf", "runUrl", "companies", "events", "sources", "runs"}
+    # Prior editions may predate the valuation layer. Only history, validated
+    # quote records and filtered events are retained. All views are rebuilt.
+    rich = set(document) == base | {"market", "valuations", "themes"}
+    check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
     check_run(document["runUrl"])
     validate_companies(document["companies"], stamp)
     symbols = {c["ticker"] for c in document["companies"]}
+    if rich:
+        market.validate(document["market"], document["companies"], stamp)
+        check(set(document["valuations"]) == symbols)
+        check({k for g in document["themes"] for k in g["tickers"]} == symbols)
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
     known = {s["id"] for s in sources}
     check(known and len(known) == len(sources))
     for s in sources:
-        check(set(s) == set("id name kind url status count lastSuccess".split()))
+        fields = set("id name kind url status count lastSuccess".split())
+        if "checkedTickers" in s:
+            check(s["id"] == "news")
+            fields |= {"checkedTickers", "missedTickers"}
+            check(sorted(s["checkedTickers"] + s["missedTickers"]) == sorted(symbols))
+        check(set(s) == fields)
         check(s["status"] in ("ok", "partial", "failed"))
         check(type(s["count"]) is int and s["count"] >= 0)
         check(s["lastSuccess"] is None or iso(s["lastSuccess"]) <= stamp)
@@ -165,14 +181,21 @@ def archive(companies, prior):
                 c["history"].append(row)
 
 
-def edition(companies, prior, now, run_url=None):
+def edition(companies, prior, now, run_url=None, *, research=False):
     validate_companies(companies, now)
     check_run(run_url)
     if prior:
         validate(prior, now)
         archive(companies, prior)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    result = monitor.collect(companies, prior, now)
+    if research:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            job = pool.submit(market.collect, companies, prior, now)
+            result = monitor.collect(companies, prior, now)
+            extra = valuation.build(companies, job.result(), now)
+    else:
+        result = monitor.collect(companies, prior, now)
+        extra = {}
     events, sources = result["events"], result["sources"]
     check({s["id"] for s in sources} == set(monitor.SOURCES))
     for s in sources:
@@ -183,7 +206,7 @@ def edition(companies, prior, now, run_url=None):
     run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old_ids for e in events),
                ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
     runs = [run] + [r for r in prior.get("runs", []) if r["asOf"] != stamp][:29]
-    doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs)
+    doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs, **extra)
     validate(doc, now)
     return doc
 
@@ -206,7 +229,7 @@ def build(out, prior, run_url=None):
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
     guard.scan(ROOT, "source")
     companies = load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
-    doc = edition(companies, prior, datetime.now(timezone.utc), run_url)
+    doc = edition(companies, prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, research=True)
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
     guard.inspect("data.json", payload)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:

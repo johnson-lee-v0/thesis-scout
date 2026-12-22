@@ -73,9 +73,9 @@
   };
   const caseHash=c=>'#case-'+c.ticker+'-'+c.lead.id;
   function thesisCheck(c){
-    const box=make('article','evidence');
+    const box=make('article','evidence'), study=data.studies[c.lead.id];
     box.append(make('p','meta',c.ticker+' · '+stamp(c.eventDate)+' · Checked '+stamp(c.reviewed)),
-      make('h3','',c.observed),make('p','',c.verdict+' · '+c.outcome),
+      make('h3','',c.observed),make('p','',c.verdict+' · '+(study?.finding||c.outcome)),
       external(c.source.label,c.source.url),anchor('Review the evidence →',caseHash(c)));
     return box;
   }
@@ -96,14 +96,20 @@
   function explainReport(event,node,tags) {
     const linked=data.cases.find(c=>c.lead.id===event.id && c.lead.title===event.title &&
       c.lead.published===event.published && event.tickers.includes(c.follow));
-    if(linked)node.append(anchor(linked.ticker+' · '+linked.verdict+' · See thesis check →',caseHash(linked)));
+    if(linked){
+      const study=data.studies[linked.lead.id];
+      if(study)node.append(make('p','signal-reading',study.finding));
+      node.append(anchor(linked.ticker+' · '+linked.verdict+' · See thesis check →',caseHash(linked)));
+    }
     const targets=event.tickers.map(t=>data.companies.find(c=>c.ticker===t))
       .filter(c=>c && c.ticker!==linked?.ticker);
     if(targets.length){
       const details=make('details','report-test');
       details.append(make('summary','',tags?'What to check · Unassessed':'Compare with the test'));
       for(const c of targets){
-        details.append(make('p','meta',c.ticker+' · '+timing(c,event)+' · '+stamp(c.reviewDate)),make('p','',c.trigger));
+        const t=data.theses[c.ticker];
+        details.append(make('p','meta',c.ticker+' · '+timing(c,event)+' · '+stamp(c.reviewDate)),make('p','',c.trigger),
+          make('p','','Stronger case · '+t.more),make('p','','Weaker case · '+t.less));
       }
       node.append(details);
     }
@@ -114,7 +120,9 @@
     const select=el('case-choice'), last=select.value;
     select.replaceChildren();
     for(const c of data.cases)select.add(new Option(c.ticker+' · '+c.company+' · '+compactDay(c.eventDate),caseHash(c)));
-    if(data.cases.some(c=>caseHash(c)===last))select.value=last;
+    const previous=data.cases.find(c=>caseHash(c)===last);
+    const example=previous||data.cases.find(c=>data.studies[c.lead.id]?.scale);
+    if(example)select.value=caseHash(example);
     showStep(step);
   }
   function showStep(index,focus=false){
@@ -178,6 +186,9 @@
       showStep((step+1)%4,true);
     },'advance'));
     body.replaceChildren(main,foot);
+    if(data.studies[c.lead.id] && (step===1 || step===2)){
+      body.append(studyView(c));
+    }
     if(focus){headline.tabIndex=-1;headline.focus({preventScroll:true});if(el('case-steps').getBoundingClientRect().top<0)el('case-steps').scrollIntoView();}
   }
   function signalLine(event, tags) {
@@ -427,6 +438,151 @@
     }
     return block;
   }
+  function threePoints(c) {
+    const ideas=data.theses[c.ticker], wrap=make('span','three-points');
+    wrap.setAttribute('role','list');
+    wrap.setAttribute('aria-label',covered(c)?'Investment thesis':'Research questions');
+    const labels=covered(c)?['Demand','Edge','Payoff']:['Demand','Possible edge','Verify'];
+    ideas.points.forEach((point,i)=>{
+      const row=make('span','point');
+      row.setAttribute('role','listitem');
+      row.append(make('strong','',labels[i]),make('span','',point));
+      wrap.append(row);
+    });
+    return wrap;
+  }
+
+  function priceTest(c,v){
+    const b=v.bridge, a=v.model, w=v.willingness, price=v.price;
+    const thesis=data.theses[c.ticker], cash=x=>money(x,c.currency);
+    const block=make('section','price-test');
+    const signed=x=>(x<0?'−':'+')+cash(Math.abs(x));
+    block.append(make('h3','',a.metric?'What would investors pay?':'What would make the business easier to value?'));
+    if(w){
+      const result=make('div','attribution');
+      const gap=make('p','price-reading');
+      if(w.hold!=null){
+        result.append(cell('Close · '+compactDay(price.date),cash(price.price),mul(b.today)+' trailing'),
+          cell('Same multiple',cash(w.hold),signed(w.operations)+' on forecast'),
+          cell('Scout target',cash(c.target),signed(w.repricing)+' from multiple'));
+        const headline=c.target>price.price && w.hold<=price.price?'On reported figures, the upside depends on a higher multiple. ':
+          c.target>price.price && w.hold>=c.target?'The forecast supports the target even without a higher multiple. ':
+          b.shift>0?'The target requires a higher multiple. ':
+          b.shift<0?'The target allows for a lower multiple. ':'The multiple is unchanged. ';
+        gap.append(make('strong','',headline),a.basisLabel+' of '+cash(w.perTurn)+' at '+mul(b.today)+
+          ' gives '+cash(w.hold)+'. Each 1× change moves the estimate by '+cash(w.perTurn)+' per share.');
+        if(a.netDebtPerShare)gap.append(' Net claims per share stay fixed.');
+        if(b.shift>0.05)gap.append(' At the same multiple, the target would require '+cash(w.required)+' per share on this measure.');
+      }else{
+        result.append(cell('Close · '+compactDay(price.date),cash(price.price),'Dated quote'),
+          cell('Implied '+a.metric,mul(b.implied),'On Scout forecast'),
+          cell('Scout exit',mul(a.exit),cash(c.target)+' target'));
+        gap.textContent='The close implies '+mul(b.implied)+' on the forecast. A reliable trailing comparison is unavailable. Each 1× moves the estimate by '+cash(w.perTurn)+' per share.';
+      }
+      block.append(result,gap);
+      if(w.hold!=null){
+        const idx=Object.keys(ratioNames).find(k=>ratioNames[k]===a.metric);
+        const d=v.dispersion[idx];
+        const info=make('p','meta');
+        const recent=w.last.filter(i=>i.value!=null);
+        info.textContent='Own '+(d.own.sparse?'partial history':'five-year median')+' · '+mul(d.own.median)+' ('+d.own.n+' observations)   /   '+
+          (d.peer.median?'Peer median · '+mul(d.peer.median)+' ('+d.peer.n+' peers)':'Too few same-date peers');
+        block.append(info);
+        if(recent.length){
+          const compare=make('details','past-prices');
+          const list=make('div','past-choices'), reading=make('p','past-result');
+          compare.append(make('summary','','Apply past '+a.metric+' multiples to this forecast'),
+            make('p','meta','Each observation uses trailing financials from its own date. Profitability, mix and risk can change. These comparisons are not price targets.'),list,reading);
+          reading.setAttribute('aria-live','polite');
+          const buttons=[];
+          function apply(i){
+            const value=recent[i].value*a.basis-a.netDebtPerShare;
+            buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+            reading.textContent=stamp(recent[i].day)+' · '+(value<=0?'No positive equity value after net claims.':
+              mul(recent[i].value)+' on the forecast gives '+cash(value)+' per share, '+pct(value/price.price-1)+' versus the displayed close.');
+          }
+          for(const [i,o] of recent.entries()){
+            const button=make('button','',o.day.slice(0,7)+' · '+mul(o.value));
+            button.type='button';
+            button.addEventListener('click',()=>apply(i));
+            buttons.push(button);
+            list.append(button);
+          }
+          apply(recent.length-1);
+          block.append(compare);
+        }
+      }
+    }
+    const argumentsBox=make('div','multiple-conditions');
+    for(const [title,reason] of [
+      [w?'Pay more':'Stronger case',thesis.more],
+      [w?'Pay less':'Weaker case',thesis.less]]){
+      const item=make('div');item.append(make('h4','',title),make('p','',reason));argumentsBox.append(item);
+    }
+    block.append(argumentsBox,note(w?'Why Scout uses '+mul(a.exit)+' '+a.metric:'What is missing',a.reason));
+    return block;
+  }
+
+  function marketSize(study,metrics){
+    const s=study.scale, node=make('section','market-size');
+    const fare=make('select'), result=make('div','market-result');
+    fare.setAttribute('aria-label','London UberX destination fare');
+    result.setAttribute('aria-live','polite');
+    for(const [station,amount] of Object.entries(s.fares).sort((a,b)=>a[1]-b[1])){
+      fare.add(new Option(station+' · £'+amount,station));
+    }
+    fare.value='Waterloo';
+    const recalc=()=>{
+      const r=metrics.routes[fare.value];
+      result.replaceChildren(cell('Annual trips',metrics.tripsMillions.toFixed(1)+'M','1 percentage point'),
+        cell('Annual rider spend','US$'+r.spendMillions.toFixed(1)+'M','Before partner payments'),
+        cell('Of Mobility bookings',(100*r.share).toFixed(3)+'%','Q3 2026 × 4'));
+    };
+    fare.addEventListener('change',recalc);
+    recalc();
+    node.append(make('h4','','How much would one point of London trip share matter?'),
+      make('p','','Reuters estimates nearly 150 million annual taxi and private-hire trips. Choose a published UberX destination fare to check the scale of one percentage point of net new trips.'),
+      fare,result,
+      make('p','','To add US$1 per share at '+mul(s.exit)+', Uber would need US$'+metrics.cashPerDollarMillions.toFixed(1)+'M of recurring annual free cash flow. That is US$'+metrics.cashPerTrip.toFixed(2)+' of cash per extra trip at this volume, more than the entire fare in every example.'),
+      make('p','meta','Scale comparison only. Current WeRide share, fleet capacity, fares, revenue split and trip costs are unknown. A ride replacing a standard Uber adds no trip share. Only the change in cash per ride counts.'),
+      panel('Inputs and calculation',
+        note('Market size','1% × approximately '+s.tripsMillions+'M trips × the chosen UberX fare × '+s.usdPerPound+' USD per GBP on '+s.fxDay+'. The five destinations are fare references, not a citywide average. Compare with US$'+(metrics.annualizedMillions/1000).toFixed(3)+'B of annualized Mobility bookings.'),
+        note('Cash required',s.dilutedSharesMillions.toLocaleString('en-US')+'M diluted Q3 shares × US$1 ÷ '+mul(s.exit)+' P/FCF. This holds the multiple and share count fixed.'),
+        listLinks(s.sources)));
+    return node;
+  }
+
+  function studyView(c){
+    const key=c.lead.id,s=data.studies[key], wrapper=make('article','study');
+    const m=data.materiality[key];
+    wrapper.append(make('p','eyebrow','Assumption check · '+stamp(s.asOf)),make('h3','',s.question),make('p','finding',s.finding));
+    if(m){
+      const v=data.valuations[c.ticker];
+      const fcf=v?.price.ratios.pfcf;
+      if(fcf && v.inputs.end==='2026-09-30' && v.model.metric==='P/FCF' && v.model.basis===s.scale.basis){
+        const adjusted=fcf*m.reported/m.adjusted;
+        wrapper.append(note('Does the target need a premium?',
+          'Removing reserve growth raises trailing P/FCF from '+mul(fcf)+' to about '+mul(adjusted)+'. At that adjusted multiple, Scout’s forecast gives '+money(adjusted*s.scale.basis,'USD')+
+          '. The '+mul(s.scale.exit)+' exit still requires '+pct(s.scale.exit/adjusted-1)+' versus that benchmark.'),
+          panel('How the insurance adjustment works',
+            make('p','','US$ millions through September 2026. Full year 2025 less nine months 2025 plus nine months 2026.'),
+            make('p','','Free cash flow · '+s.scale.fcfMillions.join(' / ')+' → '+m.reported+'. Accrued insurance reserves · '+s.scale.reserveMillions.join(' / ')+' → '+m.reserve+'.'),
+            make('p','','Adjusted cash flow · '+m.reported+' − '+m.reserve+' = '+m.adjusted+'. Multiply the trailing ratio by '+m.reported+' ÷ '+m.adjusted+'. This is a conservative adjustment to operating cash, not a forecast of future claims.'),
+            listLinks(s.scale.sources.slice(-2))));
+      }
+    }
+    const tests=make('div','study-tests');
+    for(const t of s.tests){
+      const row=make('section','study-item');
+      row.append(make('h4','',t.label),make('p','',t.evidence),make('p','inference',t.reading),listLinks(t.sources));
+      tests.append(row);
+    }
+    if(m)wrapper.append(marketSize(s,m));
+    const fold=panel('Inspect '+s.tests.length+' evidence checks and sources',tests);
+    wrapper.append(fold,note('What would change the assessment',s.next));
+    return wrapper;
+  }
+
   function detail(c,v,updates) {
     const {price:p,model:a,inputs:f,bridge:b,screen:s}=v;
     const body=make('div','dossier'), cash=n=>money(n,c.currency);
@@ -440,7 +596,14 @@
     close.append(' · Financials '+(f.end?'through '+f.end:'as reviewed '+c.reviewDate)+'.');
     body.append(close);
     const related=data.cases.filter(check=>check.follow===c.ticker).sort((a,b)=>b.reviewed.localeCompare(a.reviewed));
-    for(const check of related)body.append(thesisCheck(check));
+    body.append(priceTest(c,v));
+    for(const check of related){
+      if(data.studies[check.lead.id]){
+        const study=studyView(check);
+        study.append(make('p','meta',check.observed),external(check.source.label,check.source.url),anchor('Walk through this event →',caseHash(check)));
+        body.append(study);
+      }else body.append(thesisCheck(check));
+    }
     for(const type of ['After review','Review day']){
       const reports=updates.filter(e=>timing(c,e)===type);
       if(!reports.length)continue;
@@ -456,11 +619,11 @@
       const label=a.basisLabel+' · '+cash(a.basis)+' × '+mul(a.exit)+(a.netDebtPerShare?(a.netDebtPerShare>0?' less ':' plus ')+cash(Math.abs(a.netDebtPerShare))+(a.netDebtPerShare>0?' net claims/share':' net cash/share'):'')+' ≈ '+cash(c.target);
       line.append(make('h4','',label),make('p','',a.method));
       const metric=({'P/E':'Earnings','P/FCF':'Free cash flow','P/S':'Sales','EV/EBITDA':'EBITDA'}[a.metric]||'Adjusted EBITDA')+' per share';
-      if(b.today)line.append(make('p','',metric+' '+pct(b.growth)+' and '+a.metric+' '+pct(b.shift)+' imply '+pct(s.upside)+' price return. The current price is '+mul(b.implied)+' on the forecast.'));
+      if(b.today)line.append(make('p','',metric+' '+pct(b.growth)+' and '+a.metric+' '+pct(b.shift)+' versus trailing figures. The close implies '+mul(b.implied)+' on the forecast.'));
       else line.append(make('p','','The comparison uses the same forecast at both prices. The current price implies '+mul(b.implied)+'.'));
       line.append(make('p','meta','12-month target set '+c.reviewDate+' · Values use the displayed close. Figures are rounded.'));
       body.append(line);
-    } else body.append(note('Why there is no target',a.reason));
+    }
     if(f.context)body.append(make('p','context',f.context));
     const test=make('div','assessment');
     test.append(make('h4','',c.decision+' · What would change the call'),make('p','',c.trigger));
@@ -485,9 +648,9 @@
       history(c));
     const all=make('div','links');
     namesFor(c).forEach(g=>{const a=make('a','ticker-link',g.name);a.href='#theme-'+encodeURIComponent(g.name);all.append(a);});
-    const anchor=make('a','permalink','Link to '+c.ticker+' review');
-    anchor.href='#review-'+encodeURIComponent(c.ticker);
-    body.append(all,make('p','meta','Idea · '+c.origin.label+'   /   Review · '+c.reviewer+' · '+c.reviewDate),anchor);
+    const permalink=make('a','permalink','Link to '+c.ticker+' review');
+    permalink.href='#review-'+encodeURIComponent(c.ticker);
+    body.append(all,make('p','meta','Idea · '+c.origin.label+'   /   Review · '+c.reviewer+' · '+c.reviewDate),permalink);
     return body;
   }
   function alertReached(c,v) {
@@ -519,8 +682,7 @@
       withheld.append(make('span','meta','Valuation basis'),make('strong','',a.method));
       stats.append(withheld);
     }
-    const line=make('span','why');
-    line.append(make('strong','',a.metric?'Why '+mul(a.exit)+'  ':'Why wait  '),a.reason);
+    const line=threePoints(c);
     const footer=make('span','quick');
     const relevant=Object.entries(ratioNames).filter(([key,name])=>p.ratios[key] && name!==a.metric);
     relevant.forEach(([key,name])=>footer.append(make('span','',name+' '+mul(p.ratios[key]))));
@@ -541,13 +703,22 @@
     summary.append(names,stats);
     const consensus=window.privateQuotes?.summary(c.ticker,c.currency,c.target);
     if(consensus)summary.append(consensus);
-    summary.append(footer);
     summary.append(line,arrow);
+    if(v.willingness?.hold!=null){
+      const same=make('span','flat-cue','Same multiple '+money(v.willingness.hold,c.currency));
+      footer.insertBefore(same,footer.firstChild);
+    }
+    summary.append(footer);
     if(v.watch){
       const reason=make('span','why watch-reason');
       reason.append(make('strong','','Watch · '+watchNames[whyWait(v)]+'  '),v.watch.why);
       if(v.watch.reason==='Proof' && whyWait(v)==='Both')reason.append(' The displayed close also exceeds Scout’s target.');
       summary.append(reason);
+    }
+    if(c.decision==='Skip'){
+      const risk=make('span','why');
+      risk.append(make('strong','','Why skip  '),c.headline);
+      summary.append(risk);
     }
     if(c.decision==='Buy'){
       const next=make('span','why');
@@ -778,7 +949,7 @@
     const names=make('span','names');
     names.append(make('strong','symbol',c.ticker),make('span','company',c.company),
       make('span','badge tracked-label','Unrated'));
-    summary.append(names,make('span','why',c.reason));
+    summary.append(names,threePoints(c));
     const reference=window.privateQuotes?.summary(c.ticker,c.currency,null);
     if(reference)summary.append(reference);
     const signals=data.events.filter(e=>e.tickers.includes(c.ticker));
@@ -794,7 +965,7 @@
       const source=make('div','links'), a=make('a','ticker-link',c.theme);
       a.href=themeHash(c.theme);
       source.append(a,external(c.fund+' holdings · '+stamp(c.asOf),c.url));
-      body.append(source);
+      body.append(note("Research lead · awaiting issuer review",c.reason),source);
       const view=window.privateQuotes?.detail(c.ticker,c.currency,null);
       if(view)body.append(view);
       if(signals.length){
@@ -963,6 +1134,7 @@
       if (!response.ok) throw new Error();
       const next = await response.json();
       if (![next.companies, next.sources, next.events, next.runs, next.cases].every(Array.isArray)) throw new Error();
+      if(!next.theses || !next.studies || !next.materiality)throw new Error();
       const first = !data;
       data = next;
       data.events.sort((a, b) => Date.parse(b.published || b.firstSeen) - Date.parse(a.published || a.firstSeen));

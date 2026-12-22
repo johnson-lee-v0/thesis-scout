@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import median
 
 import guard
+import outlook
 import dispersion
 import market
 
@@ -251,6 +252,8 @@ def build(rows, quotes, now):
     validate_inputs(rows, directory, facts, models)
     watch, cases = load("watch.json"), load("cases.json")
     validate_checks(rows, watch, cases, now.date())
+    theses, studies = load("theses.json"), load("studies.json")
+    outlook.validate(rows, directory["prospects"], cases, theses, studies, now.date())
     reviews = load("checks.json")
     require(set(reviews) == set(facts))
     for c in rows:
@@ -267,7 +270,11 @@ def build(rows, quotes, now):
         k = company["ticker"]
         f, a, price = facts[k], models[k], prices[k]
         comparison = relative(k, f, prices, directory["peers"])
-        output[k] = dict(audit=reviews[k], watch=watch.get(k), price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=bridge(a, price),
+        b = bridge(a,price)
+        output[k] = dict(willingness=outlook.willingness(a, price, b, f, stats[k]),
+                         audit=reviews[k], watch=watch.get(k), price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=b,
                          screen=screen(company, f, price, comparison, now.date()))
     return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
-                navigation=directory["navigation"], cases=cases)
+                navigation=directory["navigation"], cases=cases, theses=theses, studies=studies,
+                materiality={key:outlook.london(s["scale"],next(c["target"] for c in cases if c["lead"]["id"]==key))
+                             for key,s in studies.items() if "scale" in s})

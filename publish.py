@@ -16,6 +16,7 @@ import guard
 import monitor
 import market
 import valuation
+import outlook
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
@@ -89,7 +90,9 @@ def validate(document, now):
     # quote records and filtered events are retained. All views are rebuilt.
     version1 = base | {"market", "valuations", "themes"}
     version2 = version1 | {"prospects"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version2 | {"navigation", "cases"})
+    version3 = version2 | {"navigation", "cases"}
+    version4 = version3 | {"theses", "studies", "materiality"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -112,6 +115,14 @@ def validate(document, now):
             valuation.validate_checks(document["companies"], watch, document["cases"], stamp.date())
             check(all(iso(c["lead"]["firstSeen"]) <= stamp for c in document["cases"]))
             check(all(c["ticker"] not in lead_ids for c in document["cases"] if c["decision"] == "Retired"))
+    if "theses" in document:
+        outlook.validate(document["companies"],document["prospects"],document["cases"],
+                         document["theses"],document["studies"],stamp.date())
+        targets = {c["lead"]["id"]:c["target"] for c in document["cases"]}
+        check(document["materiality"] == {key:outlook.london(s["scale"],targets[key])
+                                          for key,s in document["studies"].items() if "scale" in s})
+        for v in document["valuations"].values():
+            check(v["willingness"] == outlook.willingness(v["model"],v["price"],v["bridge"],v["inputs"],v["dispersion"]))
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]

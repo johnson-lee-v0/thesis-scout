@@ -1,0 +1,1326 @@
+{
+  "XPEL": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Car owners buying paint protection drive repeat film orders from installers and dealers.",
+      "Training and cutting software give independent installers reasons to stay with XPEL.",
+      "Making film in Texas could capture supplier profits if orders keep the plant busy."
+    ],
+    "more": "Two quarters above 46% gross margin with positive free cash flow would validate manufacturing savings.",
+    "less": "Weak orders would spread factory costs over fewer rolls and squeeze profit per sale."
+  },
+  "CPRT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Insurers send damaged vehicles to auction to recover more of each claim.",
+      "Scarce salvage yards and a large bidder pool make Copart harder to replace.",
+      "Higher auction volume could restore margins by spreading fixed costs across more vehicles."
+    ],
+    "more": "Two quarters of rising US insurance volumes and recovering margins would support the turnaround.",
+    "less": "Losing another insurer could leave yards underused even as acquisitions lift reported revenue."
+  },
+  "GRID.TO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Utilities that expand gateway pilots may order more devices and monitoring software.",
+      "Lengthy procurement cycles can protect Tantalus once utilities install its equipment.",
+      "Recurring fees must convert one-time hardware shipments into dependable operating cash flow."
+    ],
+    "more": "Orders exceeding sales for two quarters alongside double-digit recurring growth would strengthen the case.",
+    "less": "Slow rollouts and collections could force Tantalus to raise cash by issuing more shares."
+  },
+  "VUL.V": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Salt demand at Great Atlantic could benefit Vulcan through its Atlas stake and royalty.",
+      "The royalty could preserve exposure to production even if mine financing dilutes Vulcan’s stake.",
+      "Both assets depend on one mine, so a construction delay would hurt both."
+    ],
+    "more": "Committed financing and limited royalty deductions would clarify how much cash Vulcan could keep.",
+    "less": "Corporate costs and taxes could consume the apparent discount to Vulcan’s Atlas holding."
+  },
+  "CBR.V": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Gold sales from Cabral’s first mine could help fund development across its district.",
+      "Existing infrastructure may reduce the cost of bringing nearby deposits into production.",
+      "Expansion depends on cash left after operating costs and gold-linked loan payments."
+    ],
+    "more": "A full quarter of strong recoveries and surplus cash after debt payments would validate expansion.",
+    "less": "Poor recovery could leave too little saleable gold to service loans and fund growth."
+  },
+  "IA": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Aircraft makers and operators need certified cockpit displays and ongoing avionics support.",
+      "Certification requirements make replacing an approved supplier expensive for customers.",
+      "Backlog must turn into profitable shipments that pay down acquisition debt."
+    ],
+    "more": "Free cash flow reaching half of adjusted EBITDA with leverage below 2× would support integration.",
+    "less": "Supplier bottlenecks or lower-margin deliveries could delay debt reduction despite a growing backlog."
+  },
+  "BBW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Families visit stores to create personalized toys featuring characters they already know.",
+      "Making the toy together gives Build-A-Bear an experience online sellers struggle to replicate.",
+      "Weaker partner orders and license costs could leave buybacks dependent on cash reserves."
+    ],
+    "more": "Renewed commercial growth and pretax margins above 9% excluding special items would support recovery.",
+    "less": "Continuing duties and weak store traffic could depress earnings after the tariff refund expires."
+  },
+  "SALT.V": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Road authorities and distributors are potential buyers of salt from Great Atlantic.",
+      "A coastal mine could lower freight costs if Atlas secures the right contracts.",
+      "Financing C$589 million of construction will determine how much project value existing shareholders keep."
+    ],
+    "more": "Binding customer contracts and financing terms that limit dilution would reduce uncertainty for shareholders.",
+    "less": "Expensive debt or heavy share issuance could absorb the benefit of higher salt prices."
+  },
+  "RDS.V": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Radisson needs a way to process O’Brien ore before it can sell gold.",
+      "Access to a nearby mill could reduce the capital needed to start production.",
+      "Mine economics depend on ore grade and how much waste rock enters the mill."
+    ],
+    "more": "A signed milling agreement and updated engineering budget could establish a viable standalone mine.",
+    "less": "Poor processing terms or higher development costs could offset gains from a larger resource."
+  },
+  "LMND": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households buy insurance online, but premium growth can also reflect Lemonade retaining more risk.",
+      "Automated claims may cut expenses, though rivals can buy similar tools.",
+      "Pet insurance premiums must keep pace with claims for underwriting profits to last."
+    ],
+    "more": "Two profitable GAAP quarters with stable loss ratios would strengthen confidence in pricing.",
+    "less": "Underestimated claims could require larger reserves and more capital as Lemonade retains additional risk."
+  },
+  "CLS": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers need racks, switches and cooling whether they choose TPUs or GPUs.",
+      "Celestica can design, assemble and test complete racks for cloud customers.",
+      "Three customers supplied 66% of quarterly sales, making inventory financing vulnerable to delays."
+    ],
+    "more": "Quarterly sales above $6.425B, 8.7% adjusted operating margin and positive free cash flow would validate expansion.",
+    "less": "A large customer postponing orders could strand components and erode the assumed 6% net margin."
+  },
+  "GLW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Carriers and data centers need more fibre connections as traffic grows.",
+      "Corning’s multiyear Meta agreement could help fill its new North Carolina factories.",
+      "The assumed 14% net margin depends on customers ordering enough to keep factories busy."
+    ],
+    "more": "Free cash flow reaching 10% of sales without deposits or incentives would strengthen confidence.",
+    "less": "Slower orders could leave Corning paying for idle capacity despite large contract commitments."
+  },
+  "CIEN": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers and carriers need faster fibre links between data centers.",
+      "Ciena combines optical equipment, software and support, but competing bids could limit pricing.",
+      "Its $10.9 billion backlog must turn into shipments before orders can generate cash."
+    ],
+    "more": "Operating cash above 18% of sales without fresh inventory charges would strengthen confidence in earnings.",
+    "less": "An inventory charge cutting gross margin by three percentage points would weaken the recovery."
+  },
+  "FN": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Optical equipment designers can outsource production as computing clusters grow.",
+      "Fabrinet must keep winning precision assembly and testing work that customers could bring in-house.",
+      "How fully customers use its factories matters more to earnings than shipment value."
+    ],
+    "more": "Repeat awards and sustained free cash flow margins above 10% would support an earnings premium.",
+    "less": "Customers switching suppliers could keep equipment spending high while factory utilization falls."
+  },
+  "LITE": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers need lasers and optical modules to connect larger computing clusters.",
+      "A second integrated optics design win gives Lumentum a route to repeat orders.",
+      "Standalone earnings depend on converting commitments into shipments as new capacity opens."
+    ],
+    "more": "Confirmed merger progress alongside quarterly sales above $1.6 billion would reduce execution risk.",
+    "less": "A failed merger or underused factories could leave investors paying for growth that never arrives."
+  },
+  "COHR": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Faster data center networks need more optical modules and components.",
+      "Coherent must qualify new products with network buyers before competing suppliers secure orders.",
+      "More data center sales could lift factory utilization, though industrial products dilute the benefit."
+    ],
+    "more": "Two cash-positive quarters and trailing free cash flow above 8% of sales would support expansion.",
+    "less": "Slow customer approvals would leave factory investment consuming cash before module sales grow."
+  },
+  "AAOI": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers and broadband equipment makers buy lasers and modules for fibre networks.",
+      "Applied Optoelectronics must retain major module customers while expanding production.",
+      "Rapid sales growth creates little value if production costs keep operating margins negative."
+    ],
+    "more": "Two quarters above 8% operating margin with positive free cash flow would support higher sales multiples.",
+    "less": "One large customer switching suppliers could leave new capacity idle and prolong cash losses."
+  },
+  "AVGO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers need custom AI chips and networking as computing clusters expand.",
+      "Custom accelerator designs and VMware renewals give Broadcom demand beyond standard GPU purchases.",
+      "Customer financing could tie up cash even as chip orders grow."
+    ],
+    "more": "Repeat chip wins and trailing free cash flow above 42% of sales would support a premium.",
+    "less": "Financing a concentrated group of buyers could turn delayed payments into a cash shortfall."
+  },
+  "MRVL": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud operators need custom processors and faster links between servers.",
+      "Marvell earns development fees but must compete with customers’ own chip design teams.",
+      "Revenue and margins depend on launching contracted designs on schedule."
+    ],
+    "more": "Data center sales growth of 25% and a 19% free cash flow margin would validate scaling.",
+    "less": "Two quarters of delayed launches could push expected cash generation further into the future."
+  },
+  "ANET": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud operators need high-speed switches to connect more servers in each cluster.",
+      "Ethernet share gains suggest buyers value Arista’s switching software and ongoing support.",
+      "Large customers could shift orders to cheaper generic switches and compress margins."
+    ],
+    "more": "Revenue growth above 20% with resilient margins would support a premium for market share gains.",
+    "less": "Two quarters below 20% revenue growth would cast doubt on the durability of cloud orders."
+  },
+  "CSCO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses and cloud operators replace routers and switches as network capacity needs grow.",
+      "Cisco can earn recurring software and support fees alongside each hardware sale.",
+      "AI orders must accelerate companywide growth to outweigh cyclical hardware replacements."
+    ],
+    "more": "Two quarters above 15% sales growth and 25% free cash flow margin would challenge expected slowing.",
+    "less": "Delayed hardware upgrades could offset subscription growth and reduce free cash flow."
+  },
+  "QCOM": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Device makers buy Snapdragon processors and modems and license mobile network technology.",
+      "Patent royalties give Qualcomm a second income stream alongside chip sales.",
+      "Automotive and industrial chip growth must offset handset makers developing their own processors."
+    ],
+    "more": "Two quarters of revenue growth alongside a 25% trailing free cash flow margin would support recovery.",
+    "less": "Lost handset orders and two quarters below 20% operating margin would weaken the franchise."
+  },
+  "NVDA": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers expanding AI capacity buy Nvidia processors, networking equipment and complete systems.",
+      "Developer tools and networking integration make switching to custom accelerators costly.",
+      "Scout’s forecast requires $449 billion in sales and a 40% free cash flow margin."
+    ],
+    "more": "Holding accelerator share while sustaining free cash flow margins above 40% would demonstrate pricing power.",
+    "less": "Broader export limits or custom chip gains could push free cash flow margins below 38%."
+  },
+  "ORCL": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses and public agencies pay Oracle for databases, support and cloud computing capacity.",
+      "Existing database customers provide recurring earnings while Oracle expands its cloud infrastructure.",
+      "Data center construction already consumes more than operating cash, leaving shareholders exposed to financing costs."
+    ],
+    "more": "Customer-supplied hardware and lower cash outflows excluding advances would make expansion less dependent on borrowing.",
+    "less": "Negative free cash flow through late fiscal 2028 would call cloud investment returns into question."
+  },
+  "KR": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households repeatedly visit Kroger for groceries, prescriptions and fuel.",
+      "Combining grocery and pharmacy trips could keep households from switching to discount chains.",
+      "Higher wages and store investment can absorb most of the profit from grocery sales growth."
+    ],
+    "more": "A 1.92% free cash flow margin alongside operating margins above 2.52% would support recovery.",
+    "less": "Price cuts that push free cash flow below 1.5% of sales would shrink reinvestment capacity."
+  },
+  "LOW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Homeowners and contractors buy materials for renovation projects and urgent repairs.",
+      "Local inventory helps Lowe’s compete when contractors need parts immediately.",
+      "More repeat contractor orders could lift sales per store as housing demand recovers."
+    ],
+    "more": "Two quarters of 2% comparable growth and operating margins above 11.5% excluding refunds would support recovery.",
+    "less": "Falling online orders could signal that automated price comparisons are diverting projects to rivals."
+  },
+  "TGT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Shoppers buying groceries and essentials also give Target opportunities to sell apparel and home goods.",
+      "Target can earn advertising fees from brands seeking access to its store and online shoppers.",
+      "Weak traffic could force markdowns while higher wages erode merchandise profits."
+    ],
+    "more": "Two quarters above 6% operating margin and 4% trailing free cash flow margin would validate recovery.",
+    "less": "Operating margins below 5% would leave less cash for investment in stores."
+  },
+  "GD": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Government orders for ships and vehicles complement demand for Gulfstream business jets.",
+      "Long defense programs give General Dynamics visibility into production beyond individual aircraft orders.",
+      "Shipyard delays can tie up working capital and raise costs on fixed-price contracts."
+    ],
+    "more": "Two reports showing free cash flow margins above 10% would strengthen confidence in sustained collections.",
+    "less": "Rising costs on fixed-price builds could reduce profits even with a full order book."
+  },
+  "LHX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Governments and aerospace contractors need communications equipment, satellites and sensors.",
+      "L3Harris can supply equipment and earn follow-on revenue supporting systems already in service.",
+      "Uneven milestone payments make it hard to judge whether improving cash flow will last."
+    ],
+    "more": "Operating margins above 12% and free cash flow above $3.6 billion would support a premium.",
+    "less": "Annual free cash flow below $3 billion would weaken confidence in converting backlog into cash."
+  },
+  "LMT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Governments order aircraft, helicopters and satellites and pay to maintain them.",
+      "Lockheed can earn training and maintenance revenue throughout long aircraft programs.",
+      "Lockheed bears cost overruns on fixed-price contracts, even when orders remain strong."
+    ],
+    "more": "Sustained operating margins above 12.6% and free cash flow margins above 10.5% would support stronger growth.",
+    "less": "Repeated overruns would reduce how much contracted revenue ultimately reaches shareholders."
+  },
+  "HAS": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Magic players and collectors return to buy booster packs as new sets appear.",
+      "Repeat play and collectible sets can keep spending going beyond the initial purchase.",
+      "The valuation depends on sustaining a 20% cash margin after temporary benefits expire."
+    ],
+    "more": "Tabletop growth above 10% with Wizards margins above 40% excluding tariff refunds would support durable demand.",
+    "less": "A crowded release schedule could exhaust buyers and push tabletop growth below 10%."
+  },
+  "NTES": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Players buy virtual items in games that generate 82% of NetEase sales.",
+      "NetEase must convert audience growth into spending before rivals compete away players’ attention.",
+      "Game revenue fell despite higher usage, leaving the recovery dependent on paying players."
+    ],
+    "more": "Two quarters of 5% games growth with operating cash exceeding attributable profit would validate recovery.",
+    "less": "Tighter limits on randomized rewards could reduce spending even if players stay active."
+  },
+  "BMY": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Hospitals and pharmacies buy treatments for cancer, heart disease and immune disorders.",
+      "Patent protection supports branded drug sales until cheaper generic alternatives reach patients.",
+      "New medicines must replace expiring drug revenue quickly enough to stabilize cash flow."
+    ],
+    "more": "Quarterly growth above 3% with a 22% trailing free cash flow margin would support replacement sales.",
+    "less": "Two quarters of falling sales would suggest launches cannot offset losses to generics."
+  },
+  "CVX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Refiners and distributors buy Chevron’s crude oil, gas and finished fuels.",
+      "Combining production and refining may soften the effect of lower oil prices.",
+      "Cash available for dividends depends on how much Chevron spends replacing reserves."
+    ],
+    "more": "Free cash flow margins above 9% through weaker oil prices would demonstrate resilience.",
+    "less": "Costlier reserve replacement could leave operating cash insufficient to fund drilling and dividends."
+  },
+  "EOG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Refiners and wholesale buyers pay for oil and gas from EOG wells.",
+      "Lower production costs could protect drilling returns when commodity prices weaken.",
+      "Drilling budgets determine how much operating cash remains available to shareholders."
+    ],
+    "more": "Operating cash above $13.5 billion with annual investment below $6.7 billion would demonstrate spending discipline.",
+    "less": "Operating margins falling below 30% during weaker pricing would challenge the low-cost advantage."
+  },
+  "OXY": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Refiners buy Occidental’s oil and gas, while transport and processing generate fee income.",
+      "Occidental must show its wells can fund replacement drilling through weaker oil markets.",
+      "Debt payments and preferred claims reduce the cash common shareholders can keep."
+    ],
+    "more": "Two quarters of trailing free cash flow above $6B and debt below $11B would reduce risk.",
+    "less": "Rising debt alongside free cash flow margins below 19% would threaten distributions to common shareholders."
+  },
+  "XOM": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Fuel distributors and industrial manufacturers buy ExxonMobil’s petroleum products and chemicals.",
+      "ExxonMobil must improve cash per barrel at comparable oil prices to demonstrate a cost advantage.",
+      "Higher oil prices boosted quarterly earnings even as regional disruptions reduced production."
+    ],
+    "more": "Recovering output and cash above $40B after property additions would strengthen the production case.",
+    "less": "Rising replacement costs could leave less cash per barrel even as production grows."
+  },
+  "CRM": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses subscribe to Salesforce to manage customer records, sales leads and service requests.",
+      "Existing customer workflows give Salesforce a place to sell AI tools to subscribers.",
+      "Automation could reduce paid seats while buybacks disguise weak underlying growth."
+    ],
+    "more": "Two quarters of 10% annual growth and free cash flow margins above 32% would support recovery.",
+    "less": "Sales growth below 5% with cash margins under 28% could indicate pressure on subscriptions."
+  },
+  "CTSH": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Enterprises hire Cognizant to maintain complex systems and build new software.",
+      "Trusted access and knowledge of older systems give incumbents an edge over cheaper bidders.",
+      "Automation lifts fixed-price margins but can shrink revenue from billable hours."
+    ],
+    "more": "Rising bookings and 3% organic growth at constant currencies would support more durable cash flow.",
+    "less": "Clients renegotiating fixed fees could capture the savings as billable hours fall."
+  },
+  "NOW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Employers subscribe to ServiceNow to handle support tickets, onboarding and approvals.",
+      "Renewals would show that customers value keeping those processes on one platform.",
+      "Sales grew 20.5%, yet quarterly earnings fell 44% as costs absorbed growth."
+    ],
+    "more": "Steady renewals and earnings growth after stock awards would make subscriptions more valuable.",
+    "less": "Falling renewals alongside two quarters below a 9% operating margin would weaken the premium."
+  },
+  "BKNG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Travelers book rooms through Booking, and suppliers pay commissions on reservations.",
+      "Handling payments and cancellations across millions of listings is harder to replicate than search.",
+      "Direct reservations protect cash flow by limiting advertising and referral fees."
+    ],
+    "more": "Room nights growing 5% with marketing below 26% of adjusted revenue would demonstrate efficient growth.",
+    "less": "AI referral fees could push marketing above 6% of gross bookings for two quarters."
+  },
+  "UBER": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Repeat rides and deliveries can grow as customers use the same app for more of their daily trips and orders.",
+      "Uber can match riders with drivers or autonomous fleets, keeping wait times short when one fleet runs out of cars.",
+      "More trips only help shareholders if Uber keeps enough cash after insurance, fleet payments and acquisition costs."
+    ],
+    "more": "Repeat rides at normal fares and shorter waits would support a premium if Uber keeps the savings.",
+    "less": "Direct fleet apps, guaranteed fleet payments or discounts could leave Uber with less cash per ride."
+  },
+  "ANT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses and individuals pay for Claude to handle increasingly complex assignments.",
+      "Customer relationships help, but rival models could match Claude and subscribers can switch.",
+      "Compute commitments could consume cash before subscription revenue covers the extra usage."
+    ],
+    "more": "Two profitable quarters with cash left after equipment spending and prepayments would support higher value.",
+    "less": "More funding could dilute shareholders if flat subscription fees fail to cover compute costs."
+  },
+  "ETN": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Utilities and data centers need equipment to distribute power and manage heat.",
+      "Eaton can supply preassembled power enclosures alongside electrical equipment and thermal systems.",
+      "New factories must fill quickly enough to turn electrical orders into free cash flow."
+    ],
+    "more": "Orders at 1.1× sales alongside a free cash flow margin above 12% would support expansion.",
+    "less": "Delayed sites could leave factories underused while the Boyd integration absorbs cash."
+  },
+  "VRT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Denser computing creates demand for liquid cooling equipment, maintenance and spare parts.",
+      "Servicing live cooling circuits requires experience and local technicians that new suppliers must build.",
+      "Converting orders into installations must fund capacity while protecting a modeled 24% EBITDA margin."
+    ],
+    "more": "Quarterly cash after capital spending above $700 million would strengthen confidence in order conversion.",
+    "less": "Delayed installations or cheaper rival equipment could squeeze margins as capacity expands."
+  },
+  "UNH": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Employers, households and government programs pay for health coverage and care.",
+      "Insurance contracts, care networks and capital to absorb claims are difficult to replicate.",
+      "Rising medical costs could overwhelm savings from automating claims and scheduling."
+    ],
+    "more": "Two quarters at a 6% operating margin with trailing operating cash above $25 billion would support recovery.",
+    "less": "Medical costs exceeding 91% of premiums for two quarters would undermine earnings reliability."
+  },
+  "FDS": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Investment firms buy financial data, workstations and portfolio tools from FactSet.",
+      "Data licenses and portfolio integrations help explain retention above 95% of subscription value.",
+      "Paid machine access must replace lost desktop fees as analysts automate research."
+    ],
+    "more": "Durable cost savings lifting annual earnings above $18.55 per share would strengthen the case.",
+    "less": "Rising compensation and technology costs could erase recent margin gains despite subscription growth."
+  },
+  "SMWB": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Brands, agencies and investors pay for estimates of website and app activity.",
+      "Direct site measurements help check estimates drawn from partner and user activity.",
+      "Purchases inside AI assistants could disappear from tracked traffic, reducing subscription value."
+    ],
+    "more": "Net retention reaching 104% alongside an 8% free cash flow margin would support better pricing.",
+    "less": "Loss of partner data could impair accuracy and push net retention below 100%."
+  },
+  "VRSK": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Property insurers subscribe to Verisk for underwriting and claims tools.",
+      "Insurer loss histories complement imagery, giving Verisk an edge over tools that analyze photos alone.",
+      "Recurring contracts protect cash flow only while insurers renew and keep sharing records."
+    ],
+    "more": "Organic subscription growth of 7% at constant currencies would suggest continued pricing power.",
+    "less": "Cheaper automated inspections could drag organic subscription growth below 5% for two quarters."
+  },
+  "NXPI": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Automakers and industrial suppliers buy NXP chips to coordinate more functions electronically.",
+      "Replacing a chip that controls vehicle safety requires extensive repeat testing.",
+      "Distributor inventories must stay near ten weeks or less to substantiate shipment growth."
+    ],
+    "more": "Gross margin above 58% with lean inventories would suggest profitable demand from vehicle programs.",
+    "less": "Two quarters of automotive sales falling over 15% would challenge the protection from design wins."
+  },
+  "MU": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud operators and equipment makers need faster memory to run AI workloads.",
+      "Micron’s $20.91 billion quarterly cloud memory sales show scale, but competitors can expand too.",
+      "A low earnings multiple offers little protection if unusually high DRAM prices reverse."
+    ],
+    "more": "Stable DRAM prices alongside fiscal Q2 sales above $63.61 billion would support sustained earnings.",
+    "less": "Falling DRAM prices and inventories outpacing shipments for two quarters would signal excess supply."
+  },
+  "SNDK": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud operators and device makers need flash storage for servers and devices.",
+      "Sandisk must defend margins against Micron as competitors expand NAND supply.",
+      "A 72% operating margin makes storage earnings look unusually cheap near a cyclical peak."
+    ],
+    "more": "Two quarters with stable NAND prices and free cash flow margins above 40% would support durability.",
+    "less": "Falling prices alongside inventory growth outpacing shipments would suggest a reversal of NAND shortages."
+  },
+  "NTAP": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Companies and public agencies need to manage and protect files across clouds and data centers.",
+      "Support renewals can keep customers paying NetApp between hardware upgrades.",
+      "Watch whether support revenue holds while free cash flow reaches 24% of sales."
+    ],
+    "more": "Sales growth above 20% with a 27% free cash flow margin would demonstrate stronger storage economics.",
+    "less": "Competing storage systems could pressure hardware prices and erode future support renewals."
+  },
+  "HPE": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses and governments buy or lease servers to expand computing capacity.",
+      "GreenLake usage fees and support could extend customer spending beyond initial hardware purchases.",
+      "Inventory financing can absorb the profits from selling more low-margin servers."
+    ],
+    "more": "Operating margins above 8% alongside trailing free cash flow above $3 billion would strengthen returns.",
+    "less": "Customers delaying deployments could tie up inventory and raise financing costs."
+  },
+  "CEG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Large electricity buyers such as Meta need dependable power for computing.",
+      "Clinton’s operating nuclear plant and 20-year contract protect sales while the plant remains licensed.",
+      "The valuation assumes free cash flow recovers from 3.9% to 10% of sales."
+    ],
+    "more": "Combined sales growth reaching 3% alongside an 8% cash margin would suggest progress beyond acquisitions.",
+    "less": "Repeated outages outside refueling periods could undermine reliability as state credits expire."
+  },
+  "GEV": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Utilities and independent producers need turbines and grid equipment to bring generation online.",
+      "Scarce turbines support pricing, while maintenance and upgrades can extend revenue beyond delivery.",
+      "Customer advances raise cash today ahead of the cost of filling orders."
+    ],
+    "more": "An 11% operating margin and two years above $5 billion free cash flow would strengthen confidence.",
+    "less": "Costly deliveries could consume customer advances before turbines generate recurring service profits."
+  },
+  "VST": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Vistra sells electricity to households and businesses and supplies capacity to wholesale markets.",
+      "Existing nuclear capacity could attract computing buyers if Vistra secures binding power agreements.",
+      "High power prices help shareholders only after maintenance spending and debt service."
+    ],
+    "more": "Annual cash after investment exceeding $4.2 billion without more net debt would demonstrate contract value.",
+    "less": "Narrower margins on uncontracted power sales would leave less cash to service debt."
+  },
+  "CAT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Builders and miners buy machinery, while grid delays could create demand for generators.",
+      "Dealers supply parts and service to a large fleet of existing machines.",
+      "Growing dealer inventories could mask weak customer demand and force discounts."
+    ],
+    "more": "Free cash flow above 14% of sales alongside a 16.5% operating margin would support durability.",
+    "less": "Rising discounts and dealer inventories outpacing end sales for two quarters would suggest weaker pricing."
+  },
+  "CMI": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Customers facing grid delays may buy generators to secure backup power.",
+      "Replacement parts and maintenance can cushion swings in truck engine demand.",
+      "Warranty costs could consume the cash generated by stronger generator sales."
+    ],
+    "more": "Trailing free cash flow above $4.5 billion with operating margin above 15% would strengthen earnings quality.",
+    "less": "Faster grid connections could slow generator orders just as truck demand weakens."
+  },
+  "AEP": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Large industrial power requests could require additional transmission capacity.",
+      "AEP can earn regulated returns on approved investments in its existing grid.",
+      "Financing the $3.98 billion construction gap could dilute earnings per share."
+    ],
+    "more": "A funding gap below $3 billion alongside renewed per-share earnings growth would support grid investment returns.",
+    "less": "Regulators rejecting costs after construction starts could leave shareholders funding unprofitable projects."
+  },
+  "DUK": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households and businesses rely on Duke for electricity, gas and local delivery.",
+      "Regulated rates can fund network investment if regulators approve timely increases.",
+      "Construction spending exceeded operating cash by $5.16 billion, exposing earnings to financing costs."
+    ],
+    "more": "Operating cash covering 80% of investment alongside 5% earnings growth per share would support recovery.",
+    "less": "Delayed rate approvals could let borrowing costs outrun returns from new assets."
+  },
+  "2049.TW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Equipment builders buy precision rails and ball screws to control machine movement.",
+      "Repeat miniature rail orders would show customers value HIWIN’s precision across production runs.",
+      "Rails generated 61% of quarterly sales, making factory utilization more important than robotics alone."
+    ],
+    "more": "Two quarters with attributable margins of 13% and repeat rail orders would support sustained profitability.",
+    "less": "Shorter lead times alongside weaker monthly sales could signal idle factories and falling margins."
+  },
+  "CGNX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Manufacturers buy cameras and vision systems to guide robots and inspect production.",
+      "Factory relationships give Cognex a route to sell RealSense depth cameras to existing customers.",
+      "Integration costs could delay the cash benefit from new camera sales."
+    ],
+    "more": "Core growth reaching 8% alongside a free cash flow margin above 23% would demonstrate successful integration.",
+    "less": "Robot makers bundling their own cameras and software could capture profits from machine vision."
+  },
+  "ISRG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Hospitals buy or lease surgical robots and purchase instruments for each operation.",
+      "Changing hospital routines and demonstrating safe outcomes across procedures take rivals time.",
+      "More operations per robot can grow instrument sales without additional equipment placements."
+    ],
+    "more": "Procedure growth of 13% with steady or rising cases per robot would support the premium.",
+    "less": "Cheaper competing instruments or declining procedure volumes could reduce cash earned per robot."
+  },
+  "LRCX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Memory makers need more etching equipment as advanced chips add layers.",
+      "Existing machines generate parts and maintenance revenue between new equipment orders.",
+      "A memory price downturn could prompt customers to postpone factory expansions."
+    ],
+    "more": "Operating margins above 32% with free cash flow at 25% of sales would support resilience.",
+    "less": "Equipment orders falling faster than service revenue grows would expose earnings to the memory cycle."
+  },
+  "ONTO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Advanced chip packaging requires precise measurements and inspection for defects.",
+      "Repeat orders would show customers prefer Onto’s inspection tools across successive packaging projects.",
+      "Warranty costs could absorb the profit from growth at a few large customers."
+    ],
+    "more": "Two quarters above 20% operating margin with a 22% free cash flow margin would demonstrate profitable expansion.",
+    "less": "Fewer repeat tool orders alongside rising warranty costs would question product reliability."
+  },
+  "PL": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Governments and companies pay Planet to monitor changes using satellite imagery.",
+      "Rivals can launch cheaper satellites but cannot recreate Planet’s historical images.",
+      "Reselling imagery must fund satellite replacement after $50.8 million of cash burn in nine months."
+    ],
+    "more": "Two quarters of positive cash after software investment with 58% gross margins would support image reuse.",
+    "less": "Recurring contracts falling below 90% of annual contract value would weaken revenue visibility."
+  },
+  "ICE": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Institutions pay ICE for trading, clearing and market data to manage risk.",
+      "Moving traders and clearing firms together across hundreds of Brent contracts would be difficult.",
+      "Recurring fees must cover financing costs when energy trading or mortgage activity slows."
+    ],
+    "more": "Recurring revenue growing 7% alongside falling acquisition leverage would support a premium for dependable fees.",
+    "less": "Open interest falling over 15% annually at two quarter ends could signal weakening market participation."
+  },
+  "NVO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Patients and insurers pay for obesity and diabetes treatments through pharmacies and telehealth providers.",
+      "New treatments must attract additional patients despite cheaper generic injections and pressure on prices.",
+      "Obesity sales grew 22% at constant exchange rates while diabetes sales fell 5%."
+    ],
+    "more": "Two quarters of 3% adjusted sales growth at constant exchange rates would support recovery.",
+    "less": "Discounts or switching between Novo products could erase gains from higher prescription volumes."
+  },
+  "AMD": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud operators buy processors and accelerators to expand AI computing.",
+      "AMD must win accelerator budgets against custom chips designed by its own customers.",
+      "Market share gains could spread engineering costs across a larger sales base."
+    ],
+    "more": "Four quarters above 35% sales growth and 30% free cash flow margins would demonstrate profitable share gains.",
+    "less": "Custom chips displacing AMD orders would leave fewer sales to cover engineering costs."
+  },
+  "AMZN": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Organizations pay AWS for computing while shoppers and sellers support retail and advertising.",
+      "AWS can spread infrastructure costs across more customers as utilization rises.",
+      "Guaranteed leases leave Amazon exposed if new server capacity fills slowly."
+    ],
+    "more": "Two quarters above 8% free cash flow and 13% operating margins would support profitable expansion.",
+    "less": "Consecutive declines in AWS operating margin could signal that server costs are outrunning demand."
+  },
+  "APLD": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Computing companies lease data centers with the power and cooling needed for large clusters.",
+      "Delivering powered sites on schedule would demonstrate the value of Applied Digital’s long-term leases.",
+      "Rent must cover construction, financing and equipment replacement before shareholders benefit."
+    ],
+    "more": "Secured financing and operating cash covering half of investment for two quarters would reduce dilution risk.",
+    "less": "Delayed openings could leave interest accruing before tenants begin paying rent."
+  },
+  "CRWV": {
+    "asOf": "2026-12-22",
+    "points": [
+      "AI developers and cloud providers rent graphics processors to train and run models.",
+      "Renewals at profitable prices would demonstrate the value customers place on reserved computing capacity.",
+      "Equipment replacement and debt payments can consume cash even when reported EBITDA rises."
+    ],
+    "more": "Operating cash covering 80% of investment with operating margins above 10% would reduce funding risk.",
+    "less": "Cheaper renewals or idle processors could leave lease costs exceeding customer payments."
+  },
+  "COST": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households and businesses pay annual fees for access to bulk groceries and merchandise.",
+      "Worldwide renewals of 90% demonstrate loyalty and protect recurring membership income.",
+      "Cash flow grew only 2.7% against 26% quarterly earnings growth per share."
+    ],
+    "more": "Two years of free cash flow growth above 15% with renewals above 90% would support the premium.",
+    "less": "Higher labor or merchandise costs could squeeze thin margins even if members stay."
+  },
+  "DG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Rural households make frequent small purchases of groceries and everyday essentials.",
+      "Nearby stores can keep shoppers from making longer trips to Walmart.",
+      "More visits must offset rising wages and inventory losses to improve store profits."
+    ],
+    "more": "More visits with wages and inventory losses consuming less revenue would support recovery.",
+    "less": "Two quarters of declining visits and higher costs per sales dollar would weaken store economics."
+  },
+  "WMT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households buy groceries while brands and sellers pay advertising and marketplace fees.",
+      "Walmart can sell advertising access to the shoppers its grocery business attracts.",
+      "Thin grocery margins leave little room to absorb wage increases."
+    ],
+    "more": "Four quarters above 6% sales growth and 3% free cash flow margins would support the premium.",
+    "less": "Wage growth outpacing advertising gains could push free cash flow below 2.5% of sales."
+  },
+  "CRWD": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Companies can add cloud and identity protection to existing Falcon subscriptions.",
+      "Selling more modules to current customers could reduce the cost of winning business.",
+      "Only 7.9% of sales remained as free cash flow after stock compensation."
+    ],
+    "more": "Organic recurring revenue growth of 24% with two quarters above 12% on that cash measure would help.",
+    "less": "Another outage could cost several module renewals per customer at once."
+  },
+  "FTNT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Businesses replacing firewalls can also renew Fortinet security and support contracts.",
+      "Installed FortiGate devices help Fortinet retain service customers between hardware upgrades.",
+      "Services supply 63% of revenue, but higher memory costs squeezed hardware margins."
+    ],
+    "more": "Two quarters with 13% service growth and product gross margins above 64% would suggest pricing power.",
+    "less": "Fewer replacement orders after price increases would signal customers can defer spending."
+  },
+  "PANW": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Enterprises can consolidate firewall, network and identity security purchases with one supplier.",
+      "Palo Alto can sell monitoring tools to customers already using its firewalls.",
+      "Subscription and support gross margin fell from 73.1% to 68.5%, weakening the case for expansion."
+    ],
+    "more": "A recovery to 70% alongside 18% growth in Network & AI Security would support a premium.",
+    "less": "Rising integration expenses without wider customer adoption would depress cash returns."
+  },
+  "NOC": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Government orders for aircraft, spacecraft and sensors can support years of production.",
+      "Designing systems gives Northrop a route to support work after delivery.",
+      "Fixed-price contracts leave Northrop paying for overruns even with a large order book."
+    ],
+    "more": "Two quarters at 11% operating margin with trailing free cash flow margin above 8% would demonstrate better execution.",
+    "less": "Cash tied up in unfinished programs could make reported earnings worth less."
+  },
+  "RTX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Airlines need replacement parts and maintenance throughout an aircraft’s service life.",
+      "Supplying engines and onboard systems positions RTX to earn follow-on service revenue.",
+      "Warranty repairs could absorb cash even as service revenue grows."
+    ],
+    "more": "Operating margin above 11% alongside a 9% free cash flow margin would make service earnings more credible.",
+    "less": "Two quarters below a 9% trailing free cash flow margin would undermine the recovery."
+  },
+  "FNKO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Collectors buy licensed figures and artist-designed mystery boxes through retailers.",
+      "Funko needs characters that bring fans back without relying on discounts.",
+      "A single percentage point of margin costs about $9.4 million in annual pretax profit."
+    ],
+    "more": "Adjusted EBITDA above $95 million excluding tariff benefits and net debt below $140 million would improve debt coverage.",
+    "less": "Another unpopular release could force markdowns while interest payments continue."
+  },
+  "AVAV": {
+    "asOf": "2026-12-22",
+    "points": [
+      "US government buyers account for most of AeroVironment’s quarterly drone and research sales.",
+      "Funded Switchblade and aircraft orders offer a route to repeat defense purchases.",
+      "First-half operating cash of $2.5 million barely covered any of the $121.8 million equipment bill."
+    ],
+    "more": "Operating cash covering equipment and software alongside Autonomous Systems adjusted EBITDA margins above 16% would support a premium.",
+    "less": "Delayed payments would leave shareholders funding equipment for orders that already count as growth."
+  },
+  "KTOS": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Defense customers buy jet-powered drones alongside Kratos satellite and propulsion systems.",
+      "Kratos needs repeat aircraft contracts to prove its designs can win profitable production work.",
+      "Drone revenue fell and the segment lost money despite an improved company cash position."
+    ],
+    "more": "Two quarters of drone bookings exceeding sales with 5% operating margins would point to repeatable profit.",
+    "less": "Further budget delays could leave aircraft investment idle and prolong operating losses."
+  },
+  "RCAT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Military buyers could expand drone purchases beyond initial Air Force deliveries.",
+      "Red Cat still needs production commitments to demonstrate demand beyond contract awards.",
+      "A 0.6% gross margin leaves little cash to finance inventory."
+    ],
+    "more": "Two quarters above $30 million in sales and 20% gross margin would improve visibility if liquidity covers a year.",
+    "less": "Contract delays that force another equity raise would reduce each shareholder’s claim on future sales."
+  },
+  "ABBV": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Demand for immune disorder treatments could offset sales lost as patents expire.",
+      "AbbVie can fund new medicines internally if existing treatments continue generating cash.",
+      "An expensive acquisition to replace lost revenue could consume that advantage."
+    ],
+    "more": "Two quarters above 10% sales growth and 35% trailing free cash flow margin would suggest durable demand.",
+    "less": "Slower adoption or price pressure could leave too little cash to finance the next launch."
+  },
+  "MRK": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Hospitals and government programs buy Merck medicines and vaccines, including Keytruda and Gardasil.",
+      "Merck needs new treatments that win prescriptions before Keytruda loses exclusivity.",
+      "Sales outside Keytruda must grow fast enough to preserve cash per share."
+    ],
+    "more": "Two quarters of growth outside Keytruda and trailing free cash flow above $14.7 billion would reduce patent risk.",
+    "less": "Development setbacks could leave Merck dependent on one drug as competition intensifies."
+  },
+  "PFE": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Hospitals and pharmacies buy Pfizer cancer treatments and vaccines as older medicines lose exclusivity.",
+      "New launches must win enough prescriptions to replace sales lost to competing drugs.",
+      "Debt service and dividends limit how much cash Pfizer can reinvest in launches."
+    ],
+    "more": "Two quarters above 3% sales growth with trailing free cash flow margins above 18% would support recovery.",
+    "less": "Patent losses outpacing new sales alongside cash margins below 14.5% would weaken debt coverage."
+  },
+  "COP": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Utilities and industrial customers buy oil and gas at prices tied to commodity benchmarks.",
+      "Low replacement costs would let ConocoPhillips retain more of each barrel’s selling price.",
+      "Higher production creates little value if drilling costs rise just as fast."
+    ],
+    "more": "Annual cash after investment of $8.60 per diluted share without new debt would improve earnings quality.",
+    "less": "Costlier replacement reserves could erode profits even if benchmark prices hold."
+  },
+  "IBM": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Companies and public agencies buy software and support for existing computing systems.",
+      "Mainframe relationships give IBM a route to recurring software and maintenance contracts.",
+      "The software transition must generate enough cash to cover acquisition costs and slower consulting growth."
+    ],
+    "more": "Four quarters above 6% sales growth and 23% trailing cash margins would demonstrate durable software economics.",
+    "less": "Weak consulting demand alongside rising debt could absorb gains from software subscriptions."
+  },
+  "MSFT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Companies buy Azure computing as they add workloads and expand AI use.",
+      "Hybrid deployment lets customers keep existing systems while moving more work to Azure.",
+      "Capital spending doubled in September while free cash flow fell."
+    ],
+    "more": "Two quarters above 25% trailing free cash flow margin would signal better returns on capacity.",
+    "less": "If usage lags construction, depreciation could reduce earnings before new servers pay for themselves."
+  },
+  "GOOGL": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Advertisers pay to reach Google users, while businesses buy cloud computing.",
+      "Search distribution could help Google retain advertisers as AI changes how users search.",
+      "Generating answers requires computing power that could consume more profit per search."
+    ],
+    "more": "Free cash flow margins above 15% with investment growing slower than sales would support recovery.",
+    "less": "Annual capital spending exceeding operating cash would weaken the case for a premium."
+  },
+  "META": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Advertisers pay to reach customers on Facebook and Instagram.",
+      "Meta’s audience gives it room to improve ad targeting through better recommendations.",
+      "Better ads must cover the rising cost of computing capacity."
+    ],
+    "more": "Four quarters above 15% sales growth and 25% free cash flow margins would strengthen the premium.",
+    "less": "Rising depreciation without stronger advertising profits would reduce returns on new servers."
+  },
+  "MTSI": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Larger computing clusters could lift demand for chips that transmit optical signals.",
+      "MACOM can earn repeat orders if network equipment makers retain its chip designs.",
+      "Losing one large customer could erase the benefit of stronger optical demand."
+    ],
+    "more": "Sustained growth above 30% with free cash flow margins above 22% would suggest lasting design wins.",
+    "less": "Price cuts needed to retain customers could dilute margins as shipments rise."
+  },
+  "PWR": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Utilities need crews to build substations and connect new computing facilities.",
+      "Quanta’s large specialist crews can coordinate multiple projects despite labor shortages.",
+      "Recent collections may overstate cash generation if new projects require heavy spending."
+    ],
+    "more": "Over $28 billion of work due within a year and 6.5% free cash flow margins would support a premium.",
+    "less": "Two quarters below $50 billion in total backlog would suggest replacement orders are slowing."
+  },
+  "MCO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Debt issuers pay for ratings while financial institutions subscribe to credit research.",
+      "Moody’s combines established ratings with Orbis data linking companies to their owners.",
+      "Lower debt issuance can offset growth in recurring Analytics fees."
+    ],
+    "more": "Analytics recurring revenue growth of 8% and stable ratings transaction revenue would improve cash visibility.",
+    "less": "Pressure to sell individual records cheaply could squeeze margins if data royalties stay fixed."
+  },
+  "TRU": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Lenders buy reports to assess loan applicants with limited credit histories.",
+      "TruVision combines checking account activity and short-term lending records with traditional credit data.",
+      "Partner fees determine how much extra revenue TransUnion retains as cash."
+    ],
+    "more": "Rising free cash flow alongside falling net leverage would reduce financing risk.",
+    "less": "High borrowing costs could suppress applications and reduce paid credit checks."
+  },
+  "AMAT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Manufacturers need tools to deposit, remove and inspect thin layers on chips.",
+      "Applied Materials earns repeat revenue from parts, upgrades and service on installed tools.",
+      "Service income can cushion earnings when customers delay new factories."
+    ],
+    "more": "Four quarters above 17% sales growth and 23% free cash flow margins would suggest lasting demand.",
+    "less": "Export restrictions could delay orders even while chipmakers increase capital budgets."
+  },
+  "KLAC": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Advanced chip manufacturing makes undetected defects more expensive for customers.",
+      "KLA can sell inspection systems and earn recurring service fees as complexity rises.",
+      "Customers must keep factories busy enough to justify additional inspection equipment."
+    ],
+    "more": "Sales growth above 20% with free cash flow margins back at 31% would support a larger premium.",
+    "less": "Delayed factory openings could postpone system orders and weaken cash conversion."
+  },
+  "TER": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Complex chips need more testing before manufacturers can ship them.",
+      "Teradyne can earn follow-on parts and service revenue from installed testers.",
+      "More tests per chip must translate into equipment orders and operating profit."
+    ],
+    "more": "Four quarters above 20% sales growth and 22% free cash flow margins would strengthen the earnings case.",
+    "less": "Customers could postpone buying testers if existing machines have spare capacity."
+  },
+  "STX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers need high-capacity drives to store growing volumes of data.",
+      "Seagate must retain customers without sacrificing price to win orders.",
+      "Adding industry capacity could erode peak margins despite stronger storage demand."
+    ],
+    "more": "Two fiscal years above $6 billion in free cash flow and 40% operating margins would suggest durable pricing.",
+    "less": "Lower drive prices during the next capacity expansion would weaken cash generation."
+  },
+  "WDC": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Cloud providers and computer manufacturers buy hard drives for storage and backup.",
+      "Western Digital needs lower drive costs to defend margins as competitors add supply.",
+      "Peak earnings can make shares look cheap before drive pricing normalizes."
+    ],
+    "more": "Four quarters above 30% free cash flow margins would suggest costs are falling fast enough.",
+    "less": "If supply outpaces cloud orders, falling prices could erase gains from cheaper production."
+  },
+  "CALX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Internet providers buy equipment from Calix to connect homes to broadband.",
+      "Calix can also sell cloud subscriptions to providers managing those connections.",
+      "A recovery in equipment orders needs to lift currently thin cash margins."
+    ],
+    "more": "Two quarters above 8% trailing free cash flow margin and 7% operating margin would support recovery.",
+    "less": "Two quarters of falling sales could leave equipment costs spread over fewer connections."
+  },
+  "BE": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Data centers facing grid delays can buy Bloom fuel cells to generate electricity onsite.",
+      "Faster installation could win customers who cannot wait for grid connections.",
+      "Bloom may need to finance $2.6 billion in expected 2027 supplier payments before customers pay."
+    ],
+    "more": "Oracle confirming its 1.2 GW schedule alongside free cash flow margins above 10% would reduce funding concerns.",
+    "less": "Delayed payments could force borrowing or dilution even as contracted sales rise."
+  },
+  "GNRC": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Homes and businesses buy generators to keep running during outages.",
+      "Generac’s dealers can sell replacement parts and monitoring after each installation.",
+      "Industrial orders need to keep factories busy between surges in storm demand."
+    ],
+    "more": "Industrial demand lifting operating margins above 14% and free cash flow above $600 million would support a premium.",
+    "less": "A drop in orders after storms would make peak factory utilization difficult to sustain."
+  },
+  "NRG": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Households and businesses buy electricity and gas through NRG retail plans.",
+      "Retail contracts and Vivint monitoring fees could cushion swings in wholesale power prices.",
+      "A roughly 2% cash margin leaves little room for higher refinancing costs."
+    ],
+    "more": "Sustained free cash flow margins above 6.5% and declining debt would reduce shareholder risk.",
+    "less": "Lower wholesale prices alongside higher debt costs would squeeze cash available to shareholders."
+  },
+  "AGLT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Customers can buy Digit robots or pay Agility for deployments as a service.",
+      "Agility needs evidence that customers use robots enough to justify recurring fees.",
+      "Building a fleet before customers accept the robots ties up cash."
+    ],
+    "more": "Two quarters of positive gross profit on paid Digit 5 deployments with disclosed fees would clarify payback.",
+    "less": "Slow customer acceptance could force an equity raise before deployed robots recover their costs."
+  },
+  "NOVT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Equipment makers buy motors and sensors to control how robots move and grip.",
+      "Novanta can supply multiple components coordinating motion and contact within a robot.",
+      "Interest on Riverpoint financing could absorb the profit from higher component sales."
+    ],
+    "more": "Robotics and Automation growth of 10% alongside a 14% free cash flow margin after financing would improve returns.",
+    "less": "Higher borrowing costs and the $250 million deferred payment could limit cash per share."
+  },
+  "PRCT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Hospitals buy or lease PROCEPT robots to treat enlarged prostates.",
+      "Each Aquablation procedure requires another disposable handpiece, generating repeat sales.",
+      "US procedures per robot fell about 9%, delaying progress toward break-even."
+    ],
+    "more": "Reaching 15,300 US cases in Q4 with handpiece shipments within 5% of procedures would confirm demand.",
+    "less": "Idle robots would generate fewer consumable sales and extend cash losses despite new placements."
+  },
+  "SYM": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Retailers hire Symbotic to automate goods handling in distribution centers.",
+      "Switching suppliers could disrupt distribution, helping Symbotic retain Walmart’s upgrade work.",
+      "Walmart supplies 87% of sales, giving one buyer considerable pricing leverage."
+    ],
+    "more": "An 8% quarterly operating margin with over $3.5 billion in contracted FY2027 revenue would support profitable expansion.",
+    "less": "Delays in Walmart accepting installations could postpone revenue and strain cash balances."
+  },
+  "ASTS": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Mobile carriers could extend service to ordinary phones through AST satellites.",
+      "AST must turn carrier agreements into paid network usage to prove its competitive position.",
+      "Satellite launches consume capital before subscribers generate recurring cash."
+    ],
+    "more": "At least 45 operating satellites and two quarters of $25 million in carrier usage revenue would demonstrate scale.",
+    "less": "Launch delays could force further share issuance before service revenue covers operating costs."
+  },
+  "RKLB": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Government and commercial buyers order launches and spacecraft systems from Rocket Lab.",
+      "Iridium adds spectrum and a global network to Rocket Lab’s launch and satellite capabilities.",
+      "Integration costs and dilution could offset new service revenue per share."
+    ],
+    "more": "A successful Neutron flight and two quarters of positive combined free cash flow would reduce execution risk.",
+    "less": "Launch backlog below $1 billion alongside quarterly sales under $268 million would weaken growth expectations."
+  },
+  "SPCX": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Starlink subscribers pay monthly for satellite internet while SpaceX also sells launches.",
+      "Owning launch capacity helps SpaceX replenish a global network competitors would need years to replicate.",
+      "Cheaper plans can grow subscriber numbers while reducing revenue per user."
+    ],
+    "more": "Two quarters covering investment and lease principal from operating cash with connectivity operating margins above 40% would support a premium.",
+    "less": "Rising computing and satellite replacement costs could consume cash from new subscribers."
+  },
+  "LLY": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Demand for diabetes and obesity treatments supports Mounjaro and Zepbound prescriptions.",
+      "Lilly must retain market share against Novo Nordisk without offering progressively larger rebates.",
+      "Manufacturing investment can absorb the cash benefit of higher prescription volumes."
+    ],
+    "more": "Annual free cash flow of $24 per diluted share with sales growth above 20% would strengthen the premium.",
+    "less": "Two quarters of falling net prices and market share would weaken the growth case."
+  },
+  "TSM": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Demand for advanced chips can fill both foundry and packaging capacity.",
+      "A customer that qualifies both steps together could find switching expensive.",
+      "Check whether better utilization lifts gross margin after new factory costs."
+    ]
+  },
+  "ASML": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Chipmakers need finer circuit patterns to fit more computing power on each wafer.",
+      "Qualification of an extreme ultraviolet process could deepen reliance on ASML tools.",
+      "Check whether export licences and customer acceptance turn the backlog into sales."
+    ]
+  },
+  "SKHY": {
+    "asOf": "2026-12-21",
+    "points": [
+      "AI accelerators need fast access to large amounts of memory.",
+      "Memory that customers qualify for a new accelerator could retain pricing power.",
+      "Check memory margins and the US share conversion terms before comparing valuations."
+    ]
+  },
+  "SNPS": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Increasing chip complexity raises the cost of getting a design wrong.",
+      "Customers that reuse design tools and validated IP have reasons to renew.",
+      "Check whether renewals and integration savings outweigh the cost of combining products."
+    ]
+  },
+  "CDNS": {
+    "asOf": "2026-12-21",
+    "points": [
+      "More complex chips require more verification before manufacturing starts.",
+      "Design teams may prefer familiar verification tools tied to existing workflows.",
+      "Test whether new AI features generate paid seats and recurring revenue."
+    ]
+  },
+  "MPWR": {
+    "asOf": "2026-12-21",
+    "points": [
+      "More power per computing rack increases demand for efficient voltage conversion.",
+      "Winning a place near the processor can secure orders across a server design.",
+      "Check whether revenue per rack rises without a decline in gross margin."
+    ]
+  },
+  "ARM": {
+    "asOf": "2026-12-21",
+    "points": [
+      "More servers using Arm designs could broaden its royalty base.",
+      "Existing software compatibility could reduce the cost of adopting Arm processors.",
+      "Look for recurring data center royalties beyond initial design licence fees."
+    ]
+  },
+  "TXN": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Industrial equipment uses analog chips to sense and control physical systems.",
+      "Long product lives could sustain repeat orders for qualified parts.",
+      "Look for stronger factory utilization and cash flow after expansion spending."
+    ]
+  },
+  "ADI": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Manufacturers need accurate conversion of sensor readings into digital signals.",
+      "Switching a precision component can force customers to requalify equipment.",
+      "Compare distributor inventory with end demand before counting new orders as recovery."
+    ]
+  },
+  "AAPL": {
+    "asOf": "2026-12-15",
+    "points": [
+      "Device upgrades and recurring service purchases drive spending across Apple’s installed base.",
+      "Customers who use several connected devices face higher switching costs.",
+      "Check whether upgrade demand offsets pressure on app distribution fees."
+    ]
+  },
+  "NET": {
+    "asOf": "2026-12-21",
+    "points": [
+      "More traffic and security checks could lift use of Cloudflare’s network.",
+      "Combining traffic delivery and security could simplify operations for customers.",
+      "Compare usage growth with cash per share after investment and dilution."
+    ]
+  },
+  "ZS": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Moving applications off corporate networks increases demand for secure remote access.",
+      "A specialist can win if customers value granular controls over bundled alternatives.",
+      "Check large contract wins and billings against discounts from broader security platforms."
+    ]
+  },
+  "OKTA": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Companies need to manage access to software from multiple vendors.",
+      "Independent identity controls could appeal to customers with mixed software environments.",
+      "Verify renewals and higher operating margins before assuming more profitable growth."
+    ]
+  },
+  "NTSK": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Companies need consistent controls over traffic across cloud applications.",
+      "Specialized network inspection must win against security suites that bundle similar tools.",
+      "Compare customer wins with stock issuance to test growth per share."
+    ]
+  },
+  "SAIL": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Employers need to document who has access to sensitive systems.",
+      "Complex approval workflows could make replacing an identity governance system costly.",
+      "Check whether hosted subscriptions improve renewal economics after migration spending."
+    ]
+  },
+  "TSLA": {
+    "asOf": "2026-12-21",
+    "points": [
+      "Industrial customers could pay for robots that reduce repetitive manual work.",
+      "Factory experience matters only if robots prove reliable at customer sites.",
+      "Separate repeat external orders and service costs from vehicle profits."
+    ]
+  },
+  "EMR": {
+    "asOf": "2026-12-18",
+    "points": [
+      "Factories need controls that keep production lines running reliably.",
+      "Replacing installed controls may require downtime and retraining.",
+      "Compare new automation orders with customer capital budgets and subsequent shipments."
+    ]
+  },
+  "DE": {
+    "asOf": "2026-12-18",
+    "points": [
+      "Farm operators could pay for automation that reduces labour and wasted inputs.",
+      "Integration with existing equipment could encourage repeated software purchases.",
+      "Compare subscription renewals with machinery demand through a weaker farming cycle."
+    ]
+  },
+  "MDA.TO": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Satellite constellations and space missions need specialized hardware and robotics.",
+      "Reliability on prior missions could help secure repeat contracts.",
+      "Check whether backlog converts to cash without overruns on fixed bids."
+    ]
+  },
+  "VSAT": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Aircraft and remote sites need broadband beyond terrestrial network coverage.",
+      "Service reliability on installed terminals could reduce customer switching.",
+      "Compare recurring service profit with the cost of replacing and launching satellites."
+    ]
+  },
+  "TRMB": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Construction and surveying teams need precise positioning and shared project records.",
+      "Established field workflows could keep customers using Trimble software across projects.",
+      "Track renewals and recurring revenue separately from equipment purchases."
+    ]
+  },
+  "GRMN": {
+    "asOf": "2026-12-22",
+    "points": [
+      "Navigation and wearable customers pay for devices built around specific activities.",
+      "Dedicated hardware needs to outperform phones on reliability or battery life.",
+      "Compare device margins with the cost of maintaining location services."
+    ]
+  },
+  "ONDS": {
+    "asOf": "2026-12-01",
+    "points": [
+      "Customers may buy autonomous systems to inspect or protect remote sites.",
+      "Field reliability and support must earn repeat orders against competing systems.",
+      "Check deliveries and actual collections against the need for new financing."
+    ]
+  }
+}

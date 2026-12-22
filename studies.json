@@ -1,0 +1,310 @@
+{
+  "e5f7f58f2451dd57c108fd58": {
+    "ticker": "UBER",
+    "asOf": "2026-12-22",
+    "question": "Can WeRide help Uber win London trips it would otherwise lose?",
+    "finding": "Another fleet could help Uber fill late-night requests. I would assign no extra value to London yet. Road tests leave two questions open. Will Uber win trips it would otherwise lose, and how much cash will it keep per ride?",
+    "tests": [
+      {
+        "label": "Where riders need help",
+        "evidence": "London’s Nightlife Taskforce found 28% cite limited or unreliable public transport as a reason to head home by 10 pm. Cost deters 27%.",
+        "reading": "Late pickups are the clearest opportunity. Compare completed trips, cancellations, waits and fares after 10 pm with similar areas outside the rollout. Extra supply only adds share if Uber gains trips relative to the market.",
+        "sources": [
+          {
+            "label": "London Nightlife Taskforce · p. 24",
+            "url": "https://www.london.gov.uk/media/111792/download#page=24"
+          }
+        ]
+      },
+      {
+        "label": "Interest versus repeat rides",
+        "evidence": "Uber reported over 140,000 London sign-ups for supervised Wayve rides at the usual fare. In November, 59% of Londoners told YouGov they would feel uncomfortable riding in a driverless car.",
+        "reading": "Volunteers and the general public are different groups. Check how many eligible riders accept a match, pay again in 30 days and continue without a safety driver. No comparable WeRide cohort is public.",
+        "sources": [
+          {
+            "label": "Uber · supervised rides",
+            "url": "https://www.uber.com/gb/en/newsroom/wayve-on-uber/"
+          },
+          {
+            "label": "YouGov · London, Nov 12",
+            "url": "https://yougov.com/en-gb/articles/55954-how-do-londoners-feel-about-self-driving-cars"
+          }
+        ]
+      },
+      {
+        "label": "What London riders noticed",
+        "evidence": "A Standard reviewer praised Wayve’s handling of pedestrians after a protest delayed pickup by two hours. A self-reported repeat rider on Reddit described smooth trips in heavy London traffic.",
+        "reading": "These are anecdotes about Wayve. Neither measures WeRide quality or typical wait time. Compare repeated pickup failures and support complaints by operator, especially at night.",
+        "sources": [
+          {
+            "label": "The Standard · Westminster ride",
+            "url": "https://www.standard.co.uk/news/london/driverless-taxi-london-b1295595.html"
+          },
+          {
+            "label": "London rider · unverified account",
+            "url": "https://www.reddit.com/r/SelfDrivingCars/comments/1w61r0s/wayve_and_uber_launch_firstever_autonomous_rides/"
+          }
+        ]
+      },
+      {
+        "label": "Who controls the booking?",
+        "evidence": "Uber can offer Wayve through its existing app. Lyft’s Freenow is testing with Baidu in Brent. Waymo is preparing in London and plans to end Uber exclusivity in Austin and Atlanta in 2028.",
+        "reading": "Uber can match riders with a driver when an autonomous car is unavailable. That advantage shrinks if fleets keep customers in their own apps. Compare wait times and fares with Freenow and direct bookings as each launches.",
+        "sources": [
+          {
+            "label": "Uber · supervised rides",
+            "url": "https://www.uber.com/gb/en/newsroom/wayve-on-uber/"
+          },
+          {
+            "label": "Lyft · London testing",
+            "url": "https://www.lyft.com/blog/posts/freenow-by-lyft-and-baidu-start-av-testing-in-london"
+          },
+          {
+            "label": "Waymo · UK plans",
+            "url": "https://waymo.com/waymo-in-uk/"
+          },
+          {
+            "label": "TechCrunch · distribution risk",
+            "url": "https://techcrunch.com/2026/11/04/waymo-confirms-its-shaking-up-its-uber-relationship-in-january-2028/"
+          }
+        ]
+      },
+      {
+        "label": "From road tests to paid rides",
+        "evidence": "WeRide announced mapping and testing. It did not disclose London fleet size or a commercial launch date to Zag Daily. The UK driverless pilot requires local consent for taxi-like service.",
+        "reading": "First verify authority to carry paying passengers without a safety driver and actual fleet deployment. Then check paid trips per car, empty mileage and who covers insurance, cleaning, idle time and fleet guarantees.",
+        "sources": [
+          {
+            "label": "Zag Daily · Dec 22 announcement",
+            "url": "https://zagdaily.com/connected/uber-and-weride-to-bring-robotaxis-to-london/"
+          },
+          {
+            "label": "UK government · local consent",
+            "url": "https://www.gov.uk/government/publications/automated-passenger-service-permits-local-authority-and-transport-body-roles/automated-passenger-service-permits-local-authority-and-transport-body-roles"
+          }
+        ]
+      },
+      {
+        "label": "Bookings versus cash",
+        "evidence": "In Q3, worldwide Mobility bookings grew 18% to $29.512 billion while Mobility revenue fell 2%. Uber says UK business model changes reduced reported revenue by $1.1 billion.",
+        "reading": "Track incremental fares separately from Uber revenue. Subtract partner payments, incentives, insurance and cash lost on displaced Uber trips. Deal terms are undisclosed. A higher trip count can still reduce cash per ride.",
+        "sources": [
+          {
+            "label": "Uber · Q3 Mobility results",
+            "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uberq326earningspressrelea.htm"
+          },
+          {
+            "label": "Uber · Q3 2026 Form 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"
+          }
+        ]
+      },
+      {
+        "label": "What could earn 16× cash flow?",
+        "evidence": "Over the year to September, free cash flow was $10.421 billion. Growth in accrued insurance reserves added $1.834 billion to operating cash. Scout removes that timing benefit as a stress test.",
+        "reading": "The last three quarter-end P/FCF readings in Scout were about 15.2×, 15.0× and 13.8×. Paying 16× needs confidence in recurring cash and limited capital commitments. London alone offers too little evidence.",
+        "sources": [
+          {
+            "label": "Uber · FY 2025 cash flows",
+            "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm"
+          },
+          {
+            "label": "Uber · Q3 2026 Form 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"
+          }
+        ]
+      }
+    ],
+    "next": "Recheck at the next Uber results or a UK permit decision. Require two quarters of better trip economics in comparable launch areas before crediting a durable advantage. If local figures stay undisclosed, keep the benefit unproven. Watch group cash margin after reserves and leverage after Delivery Hero.",
+    "scale": {
+      "tripsMillions": 150,
+      "fares": {
+        "Abbey Wood": 13,
+        "Harrods": 19,
+        "Waterloo": 20,
+        "Paddington": 20,
+        "Euston": 23
+      },
+      "usdPerPound": 1.2787,
+      "fxDay": "2026-12-18",
+      "mobilityQuarterMillions": 29512,
+      "dilutedSharesMillions": 2050.324,
+      "fcfMillions": [
+        9763,
+        6955,
+        7613
+      ],
+      "reserveMillions": [
+        2660,
+        2079,
+        1253
+      ],
+      "sources": [
+        {
+          "label": "Reuters Breakingviews · trip estimate",
+          "url": "https://www.reuters.com/commentary/breakingviews/london-will-wage-international-robotaxi-warfare-2026-06-24/"
+        },
+        {
+          "label": "Uber · typical destination fares",
+          "url": "https://www.uber.com/global/en/r/cities/london-eng-gb/"
+        },
+        {
+          "label": "Federal Reserve · GBP/USD",
+          "url": "https://fred.stlouisfed.org/data/DEXUSUK"
+        },
+        {
+          "label": "Uber · Q3 Mobility results",
+          "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uberq326earningspressrelea.htm"
+        },
+        {
+          "label": "Uber · Q3 2026 Form 10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"
+        },
+        {
+          "label": "Uber · FY 2025 cash flows",
+          "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm"
+        }
+      ],
+      "exit": 16,
+      "basis": 4.696432227
+    }
+  },
+  "2e72c61d1e9ee5be34d23e14": {
+    "ticker": "NVDA",
+    "asOf": "2026-12-22",
+    "question": "Does the credit downgrade weaken Nvidia’s ability to turn AI demand into enough cash to justify 22× free cash flow?",
+    "finding": "The immediate financing risk looks modest. The bigger threats to 22× are restrictions spreading to more customers and cloud operators gaining leverage over GPU prices as their own chips improve.",
+    "tests": [
+      {
+        "label": "Financing risk",
+        "evidence": "On December 22, S&P cut Nvidia from AA to AA− over governance concerns and retained its A-1+ short-term rating. At October 25, cash and marketable debt securities totaled $53.51B against $32.37B of debt.",
+        "reading": "That leaves $21.14B after debt, excluding equity investments. The downgrade alone looks unlikely to force refinancing, though guarantees and other commitments also draw on liquidity.",
+        "sources": [
+          {
+            "label": "S&P Global Ratings · December 22 action",
+            "url": "https://spratings.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3679945"
+          },
+          {
+            "label": "Nvidia · October 25 Form 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+          }
+        ]
+      },
+      {
+        "label": "Export exposure",
+        "evidence": "Q3 Hopper data center sales to China were $2.4B, or 2.1% of $115.84B total sales. Nvidia’s $130B Q4 revenue outlook already assumes zero China data center compute sales.",
+        "reading": "Subtracting those sales again would double-count that risk. Taiwan-based customers accounted for $30.30B by headquarters, which cannot measure final destinations or losses from the delivery inquiry involving one customer.",
+        "sources": [
+          {
+            "label": "Nvidia · October 25 Form 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+          },
+          {
+            "label": "Nvidia · FY27 Q3 results and outlook",
+            "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+          }
+        ]
+      },
+      {
+        "label": "Competitive edge",
+        "evidence": "Nvidia’s Q3 hyperscale sales rose 71% year over year to $60.14B. Amazon reported more than 20× growth in Trainium revenue commitments and Google released software to run PyTorch on its TPUs.",
+        "reading": "Nvidia’s sales show strong demand even as alternatives grow. Easier switching could erode pricing power, but Amazon commitments and Nvidia sales cannot establish a change in GPU market share.",
+        "sources": [
+          {
+            "label": "Nvidia · October 25 Form 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+          },
+          {
+            "label": "Amazon · Q3 chip demand",
+            "url": "https://www.aboutamazon.com/news/company-news/amazon-custom-chips-demand-q3-2026-earnings"
+          },
+          {
+            "label": "Google Cloud · TorchTPU release",
+            "url": "https://cloud.google.com/blog/topics/ai-infrastructure/torchtpu-is-now-open-source-run-native-pytorch-on-tpus"
+          }
+        ]
+      },
+      {
+        "label": "What earns 22×",
+        "evidence": "Nvidia reported $43.78B of Q3 free cash flow on $115.84B of sales, a 37.8% margin. Over four quarters, $148.57B on $361.81B gives 41.1%, above Scout’s 38% trailing risk threshold.",
+        "reading": "At 22× cash flow, investors accept a 4.5% cash yield. Scout’s 40% margin implies 8.8× sales, versus 8.3× at the latest quarterly margin, so the premium depends on durable cash conversion and further growth.",
+        "sources": [
+          {
+            "label": "Nvidia · FY27 Q3 results and outlook",
+            "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+          },
+          {
+            "label": "Nvidia · FY26 Q4 cash flow reconciliation",
+            "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026/"
+          }
+        ]
+      }
+    ],
+    "next": "Check Q4 sales against $130B ±3%, allowing for an extra week, and gross margin against 71–72%. A recovery toward 40% cash margins with sustained GPU demand supports 22×. Revisit below 38% trailing cash margin or if export limits widen."
+  },
+  "90c39f17f31124623f128f09": {
+    "ticker": "NVO",
+    "asOf": "2026-12-22",
+    "question": "Will Glemway win new US patients or mostly move existing Wegovy users to another Novo drug?",
+    "finding": "Novo has distribution and a distinct patient benefit. The trial against Lilly’s drug and the jump in refill cost leave little reason to raise Scout’s 18× free cash flow multiple on approval alone.",
+    "tests": [
+      {
+        "label": "Demand and distribution",
+        "evidence": "Novo reported over half of US branded obesity treatment starts for Wegovy and about 4.1 million US injection prescriptions in Q3. It expects Glemway in retail pharmacies in early January 2027.",
+        "reading": "Existing channels could speed adoption. Compare combined US patient starts and share for Wegovy and Glemway against the quarter before launch, removing patients who switch within Novo.",
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/353278/000162828026069805/caq32026.htm",
+            "label": "Novo · Q3 2026 financial report, pp. 3–5"
+          },
+          {
+            "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+            "label": "Novo US · launch and pricing, Dec 17"
+          }
+        ]
+      },
+      {
+        "label": "Competitive edge",
+        "evidence": "The FDA recognized better patient-reported physical function versus placebo. In Novo’s open-label 84-week trial, average weight loss including treatment interruptions was 20.2% for Glemway versus 23.6% for tirzepatide.",
+        "reading": "Glemway missed the trial’s goal of showing comparable weight loss. A functional benefit could attract patients, but the placebo comparison cannot establish an advantage over Lilly.",
+        "sources": [
+          {
+            "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-fixed-dose-combination-therapy-weight-reduction-and-long-term-maintenance",
+            "label": "FDA · Glemway trial findings"
+          },
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/353278/000117184326000996/f6k_022326.htm",
+            "label": "Novo · REDEFINE 4, Feb 23"
+          }
+        ]
+      },
+      {
+        "label": "Refills and affordability",
+        "evidence": "In KFF’s March US poll, 35% of people who had used GLP-1 drugs paid the full cost. Novo offers eligible self-payers one starter fill at $149, then $299 per fill.",
+        "reading": "The survey covers the drug class and predates launch. Check the share buying a second fill at $299 and staying through month three before treating introductory demand as repeat business.",
+        "sources": [
+          {
+            "url": "https://files.kff.org/attachment/topline-kff-health-tracking-poll-march-2026.pdf#page=6",
+            "label": "KFF · March 2026 US poll, Q9–10"
+          },
+          {
+            "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+            "label": "Novo US · launch and pricing, Dec 17"
+          }
+        ]
+      },
+      {
+        "label": "Impact on group cash flow",
+        "evidence": "Q3 adjusted group sales were DKK 79.195 billion, including DKK 26.146 billion from obesity medicines. Novo reported lower realized US obesity prices despite higher volumes.",
+        "reading": "An extra 1% of quarterly sales requires DKK 792 million net of lost Wegovy business. Applying Scout’s 21% group cash margin illustrates DKK 166 million in free cash flow, with actual Glemway margins still unknown.",
+        "sources": [
+          {
+            "url": "https://www.sec.gov/Archives/edgar/data/353278/000162828026069805/caq32026.htm",
+            "label": "Novo · Q3 2026 financial report, pp. 3–5"
+          }
+        ]
+      }
+    ],
+    "next": "Look for two quarters of at least 3% adjusted sales growth at constant exchange rates and DKK 65 billion in annual free cash flow. Reject a launch premium if switches and price concessions offset Glemway sales, even if other products lift group results."
+  }
+}

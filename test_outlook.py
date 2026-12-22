@@ -1,0 +1,155 @@
+"""Offline checks for dated theses, evidence links and valuation arithmetic."""
+from copy import deepcopy
+from datetime import datetime, timezone, timedelta
+import json
+import unittest
+from unittest.mock import patch
+
+import guard
+import market
+import monitor
+import outlook
+import publish
+import valuation as v
+
+
+class ForwardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = v.load("reviews.json")
+        cls.leads = v.load("themes.json")["prospects"]
+        cls.cases = v.load("cases.json")
+        cls.theses = v.load("theses.json")
+        cls.studies = v.load("studies.json")
+        cls.uber = next(c for c in cls.cases if c["ticker"] == "UBER")
+        cls.key = cls.uber["lead"]["id"]
+        cls.study = cls.studies[cls.key]
+        cls.now = datetime(2026, 12, 23, tzinfo=timezone.utc)
+
+    def validate(self, theses=None, studies=None, day=None):
+        outlook.validate(self.rows, self.leads, self.cases,
+                         self.theses if theses is None else theses,
+                         self.studies if studies is None else studies, day or self.now.date())
+
+    def test_complete_book(self):
+        self.validate()
+        self.assertEqual(len(self.theses), len(self.rows) + len(self.leads))
+        for row in self.rows + self.leads:
+            t = self.theses[row["ticker"]]
+            self.assertEqual(len(set(t["points"])), 3)
+            self.assertEqual(t["asOf"], row.get("reviewDate", row.get("asOf")))
+            self.assertEqual("more" in t and "less" in t, "reviewDate" in row)
+
+    def test_reject_missing_duplicate_future_and_unsupported(self):
+        with self.assertRaises(ValueError):
+            self.validate(day=self.now.date() - timedelta(days=2))
+        for ticker in ["UBER", self.leads[0]["ticker"]]:
+            other = dict(self.theses)
+            t = other.pop(ticker)
+            with self.assertRaises(ValueError):
+                self.validate(theses=other)
+            for change in [dict(points=t["points"][:2]), dict(points=t["points"][:1]*3),
+                           dict(asOf="2026-12-19"), dict(points=["x"*151]+t["points"][1:]),
+                           dict(more=t["points"][0])]:
+                with self.subTest(ticker=ticker, field=next(iter(change))), self.assertRaises(ValueError):
+                    self.validate(theses={**other, ticker:dict(t, **change)})
+
+    def test_study_needs_the_right_case_and_sources(self):
+        study = self.study
+        scale = study["scale"]
+        for change in [dict(ticker="IRDM"), dict(asOf="2026-12-11"), dict(tests=study["tests"][:2]),
+                       dict(scale=dict(scale, fxDay="2026-12-25")), dict(scale=dict(scale, sources=[]))]:
+            with self.assertRaises(ValueError):
+                self.validate(studies={self.key:dict(study, **change)})
+        with self.assertRaises(ValueError):
+            self.validate(studies={"missing":study})
+        for sources in [[], [dict(label="Source", url="missing")],
+                        [dict(label="Source", url="https://example.org/test?q=1")]]:
+            edited = deepcopy(study)
+            edited["tests"][0]["sources"] = sources
+            with self.assertRaises(ValueError):
+                self.validate(studies={self.key:edited})
+        for value in self.studies.values():
+            for test in value["tests"]:
+                self.assertTrue(test["sources"])
+                self.assertTrue(all(s["url"].startswith("https://") for s in test["sources"]))
+
+    def test_one_point_of_london_market_is_gross_rider_spend(self):
+        scale = self.study["scale"]
+        result = outlook.london(scale, self.uber["target"])
+        self.assertAlmostEqual(result["tripsMillions"], 1.5)
+        self.assertEqual(result["annualizedMillions"], 118048)
+        self.assertAlmostEqual(result["routes"]["Euston"]["spendMillions"], 44.11515)
+        self.assertAlmostEqual(result["routes"]["Abbey Wood"]["share"], 24.93465 / 118048)
+        self.assertAlmostEqual(result["cashPerDollarMillions"], 128.14525)
+        self.assertAlmostEqual(result["cashPerTrip"], 128.14525 / 1.5)
+        self.assertEqual((result["reported"], result["reserve"], result["adjusted"]), (10421, 1834, 8587))
+        for change in [dict(reserveMillions=scale["fcfMillions"]), dict(fcfMillions=[1, 2]),
+                       dict(usdPerPound=0), dict(fares={"Test":1}), dict(exit=17),
+                       dict(tripsMillions=True), dict(dilutedSharesMillions=float("nan"))]:
+            with self.assertRaises(ValueError):
+                outlook.london(dict(scale, **change), self.uber["target"])
+
+    def test_enterprise_claims_deducted_once(self):
+        for claims in (20, -10):
+            model = dict(metric="EV/EBITDA", exit=9, basis=12, netDebtPerShare=claims)
+            price = dict(price=80-claims, date="2026-12-22", ratios={"ev":8})
+            b = v.bridge(model, price)
+            w = outlook.willingness(model, price, b, {"history":[]}, {"ev":{"fromDate":"2021-12-22"}})
+            self.assertEqual(w["hold"], 96-claims)
+            self.assertEqual((w["operations"], w["repricing"], w["perTurn"]), (16, 12, 12))
+            self.assertEqual(price["price"]+w["operations"]+w["repricing"], 108-claims)
+            self.assertEqual(w["required"], 13.5)
+
+    def test_missing_comparison_and_nonpositive_equity(self):
+        self.assertIsNone(outlook.willingness({"metric":None}, {}, {}, {}, {}))
+        model = dict(metric="EV/adj. EBITDA", exit=12, basis=10, netDebtPerShare=90)
+        price = dict(price=20, ratios={"ev":8})
+        b = v.bridge(model, price)
+        self.assertEqual(b["comparison"], "forecast")
+        self.assertEqual(b["implied"], 11)
+        for bridge in (b, dict(today=8)):
+            w = outlook.willingness(model, price, bridge, {}, {})
+            self.assertEqual(w["perTurn"], 10)
+            for key in ("hold", "operations", "repricing", "required"):
+                self.assertIsNone(w[key])
+
+    def test_price_precedes_forecast_and_excludes_later_observations(self):
+        model = dict(metric="P/E", exit=15, basis=6, netDebtPerShare=0)
+        price = dict(price=100, date="2026-12-21", ratios={"pe":20})
+        observations = [dict(day=f"2026-12-{n}", pe=n if n!=19 else None) for n in range(14, 24)]
+        w = outlook.willingness(model, price, v.bridge(model, price),
+                                {"history":observations}, {"pe":{"fromDate":"2026-12-15"}})
+        self.assertEqual((w["hold"], w["operations"], w["repricing"]), (120, 20, -30))
+        self.assertEqual([o["value"] for o in w["last"]], [17, 18, None, 20])
+        self.assertTrue(all(o["day"] < price["date"] for o in w["last"]))
+
+    def test_public_snapshot_and_tamper_checks(self):
+        source = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
+                                "2026-12-22T12:00:00Z", self.now, self.rows, self.now)
+        feeds = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(self.now))
+                 for k,s in monitor.SOURCES.items()]
+        with patch.object(market, "_get", side_effect=OSError), patch.object(
+                monitor, "collect", return_value=dict(events=[source], sources=feeds)):
+            doc = publish.edition(deepcopy(self.rows), {}, self.now, research=True)
+        data = json.dumps(doc, ensure_ascii=False, allow_nan=False).encode()
+        guard.inspect("data.json", data)
+        publish.validate(json.loads(data), self.now)
+        self.assertEqual(doc["studies"], self.studies)
+        self.assertEqual(doc["theses"], self.theses)
+        for row in self.rows:
+            item = doc["valuations"][row["ticker"]]
+            w = item["willingness"]
+            if w is None:
+                self.assertIsNone(row["target"])
+            elif w["hold"] is not None:
+                self.assertAlmostEqual(w["hold"]+w["repricing"], row["target"], delta=.0051)
+                self.assertAlmostEqual(w["hold"]-w["operations"], item["price"]["price"])
+                self.assertTrue(all(o["day"] < item["price"]["date"] for o in w["last"]))
+        for dest, field in [(doc["materiality"][self.key], "cashPerTrip"),
+                            (doc["valuations"]["UBER"]["willingness"], "perTurn")]:
+            original = dest[field]
+            dest[field] += 1
+            with self.assertRaises(ValueError):
+                publish.validate(doc, self.now)
+            dest[field] = original

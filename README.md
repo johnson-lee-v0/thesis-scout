@@ -16,6 +16,12 @@ Searches cover all tickers in batches. The job retains up to 30 days of headline
 
 ## How to read a company
 
+Each ticker has three points on customer demand, competitive advantage and the financial payoff. For unrated companies these are questions to investigate. For reviewed companies, compare the conditions that could lift or reduce the multiple. When the data allow, Scout applies the trailing multiple to the forecast, then changes the multiple while holding the forecast and net claims fixed. This separates changes in the underlying metric from changes in what investors pay for it. Accounting adjustments can affect that comparison. The last four prior observation dates give historical reference points where available.
+
+[Uber in London](https://johnson-lee-v0.github.io/thesis-scout/#review-UBER) shows how to investigate a development. Check the customer need, competing offers, local feedback and paid repeat usage. Count only incremental demand, estimate how much reaches shareholders and state what would change the assessment. The London calculation measures scale per percentage point of trip share. It makes no prediction about share gains.
+
+Keep the three points in theses.json dated to the underlying review or research lead. Include both multiple arguments for each reviewed stock. Add a sourced assessment to studies.json using the exact lead ID and assessment date in cases.json. Daily collection updates signals and valuation comparisons. It cannot promote an unreviewed headline to evidence or rewrite an investment decision.
+
 The compact card leads with the dated close, price target, reconsideration price, blind estimate and current and exit multiples. Expand it for the forecast calculation, the business case behind the exit, comparable companies, historical charts, risk, primary links and prior decisions. The 12-month target period starts at the review date. The latest available dated close is compared with that fixed target.
 
 Daily US closes come from [AYUSHKHAIRE’s dataset](https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates) and Taiwan closes from [TWSE](https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL). Canadian listings retain the dated review price and provide a link to TMX. The site shows the actual price date. A stale quote or failed check never advances that date.

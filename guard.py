@@ -19,6 +19,7 @@ from urllib.parse import unquote, urlsplit
 WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
+    "theses.json", "studies.json", "outlook.py", "test_outlook.py",
     "watch.json", "cases.json", "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
     "fundamentals.json", "valuation.py", "test_valuation.py",
     "reviews.json", "monitor.py", "publish.py", "guard.py", "test_publish.py",
@@ -119,6 +120,8 @@ def _urls(text, data, test=False):
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
     www.fda.gov www.moomoo.com blogs.nvidia.com www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
+    www.novonordisk-us.com files.kff.org www.aboutamazon.com cloud.google.com spratings.spglobal.com
+    www.uber.com zagdaily.com www.london.gov.uk yougov.com www.standard.co.uk www.reddit.com www.lyft.com waymo.com
     morfit.com investor.hasbro.com investor.salesforce.com
     huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
     abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com

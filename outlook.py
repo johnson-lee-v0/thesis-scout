@@ -1,0 +1,115 @@
+"""Keep editorial forecasts separate from evidence and purely arithmetic price sensitivities."""
+from datetime import date
+import math
+import re
+
+
+def require(ok):
+    if not ok:
+        raise ValueError("invalid outlook")
+
+
+def positive(x):
+    return type(x) in (float, int) and math.isfinite(x) and x > 0
+
+
+def sentence(s, maximum=420):
+    return isinstance(s, str) and 3 <= len(s.strip()) <= maximum and s == s.strip() and '\n' not in s
+
+
+def links(sources):
+    require(isinstance(sources, list) and 1 <= len(sources) <= 10)
+    for s in sources:
+        require(set(s) == {"label","url"} and sentence(s["label"],100))
+        require(re.fullmatch(r"https[:]//[a-z0-9.-]+/[^<>\s?#]+(?:#page=[0-9]+)?", s["url"]))
+
+
+def validate(rows, prospects, cases, theses, studies, asof):
+    reviewed = {c["ticker"]: c["reviewDate"] for c in rows}
+    leads = {p["ticker"]: p["asOf"] for p in prospects}
+    require(set(theses) == set(reviewed) | set(leads))
+    for ticker, t in theses.items():
+        require(set(t) == ({"points","asOf","more","less"} if ticker in reviewed else {"points","asOf"}))
+        require(t["asOf"] == reviewed.get(ticker,leads.get(ticker)) and date.fromisoformat(t["asOf"]) <= asof)
+        points = t["points"]
+        require(isinstance(points,list) and len(points) == 3 and all(sentence(p,150) for p in points))
+        if ticker in reviewed:
+            require(sentence(t["more"],150) and sentence(t["less"],150))
+            points = points + [t["more"],t["less"]]
+        require(len(set(points)) == len(points))
+    by_id = {c["lead"]["id"]: c for c in cases}
+    require(isinstance(studies, dict) and set(studies) <= set(by_id))
+    for key, s in studies.items():
+        c = by_id[key]
+        require(s["ticker"] == c["ticker"] and s["asOf"] == c["reviewed"])
+        require(set(s) == {"ticker","asOf","question","finding","tests","next"} | ({"scale"} if "scale" in s else set()))
+        require(all(sentence(s[k]) for k in ("question","finding","next")))
+        require(isinstance(s["tests"],list) and 3 <= len(s["tests"]) <= 12)
+        for t in s["tests"]:
+            require(set(t) == {"label","evidence","reading","sources"})
+            require(sentence(t["label"],80) and sentence(t["evidence"]) and sentence(t["reading"]))
+            links(t["sources"])
+        if "scale" in s:
+            require(s["ticker"] == "UBER" and c["currency"] == "USD" and positive(c["target"]))
+            require(date.fromisoformat(s["scale"]["fxDay"]) <= date.fromisoformat(s["asOf"]))
+            links(s["scale"]["sources"])
+            london(s["scale"],c["target"])
+
+
+def london(scale, target):
+    """One percentage point of *incremental* trips. No take rate or conversion assumption."""
+    require(set(scale) == {"tripsMillions","fares","usdPerPound","fxDay","mobilityQuarterMillions",
+                           "dilutedSharesMillions","fcfMillions","reserveMillions","sources","exit","basis"})
+    require(all(positive(scale[k]) for k in ("tripsMillions","usdPerPound","mobilityQuarterMillions",
+                                            "dilutedSharesMillions","exit","basis")))
+    require(abs(scale["basis"]*scale["exit"] - target) <= .0051)
+    require(isinstance(scale["fares"],dict) and 2 <= len(scale["fares"]) <= 10)
+    require(all(sentence(k,50) and positive(v) for k,v in scale["fares"].items()))
+    def trailing(values):
+        require(isinstance(values,list) and len(values)==3 and all(positive(x) for x in values))
+        return values[0] - values[1] + values[2]
+    reported = trailing(scale["fcfMillions"])
+    reserve = trailing(scale["reserveMillions"])
+    require(0 < reserve < reported)
+    incremental = scale["tripsMillions"]/100
+    cash = scale["dilutedSharesMillions"]/scale["exit"]
+    annualized = scale["mobilityQuarterMillions"]*4
+    routes = {}
+    for name, fare in scale["fares"].items():
+        gross = incremental*fare*scale["usdPerPound"]
+        routes[name] = dict(spendMillions=gross, share=gross/annualized)
+    return dict(tripsMillions=incremental,annualizedMillions=annualized,routes=routes,
+                cashPerDollarMillions=cash, cashPerTrip=cash/incremental,reported=reported,
+                reserve=reserve, adjusted=reported-reserve)
+
+
+def willingness(model, price, bridge, inputs, stats):
+    """Price the forecast at the observed ratio, then change only the ratio.
+
+    This is an arithmetic comparison. It does not predict that an observed
+    multiple will persist. Keep net claims fixed and use per-share units.
+    """
+    if not model["metric"]:
+        return None
+    forecast = model["basis"]
+    exit_ratio = model["exit"]
+    claims = model["netDebtPerShare"]
+    today = bridge["today"]
+    current = price["price"]
+    out = dict(perTurn=forecast, hold=None, operations=None, repricing=None, required=None, last=[])
+    if not today:
+        return out
+    require(all(positive(v) for v in (current,forecast,today,exit_ratio)))
+    hold = forecast*today - claims
+    # No floor for enterprise models. A non-positive residual cannot be
+    # represented as an investable share price.
+    if hold > 0:
+        out.update(hold=hold,operations=hold-current,repricing=forecast*(exit_ratio-today),
+                   required=forecast*exit_ratio/today)
+    name = {"P/S":"ps","P/FCF":"pfcf","P/E":"pe","EV/EBITDA":"ev"}.get(model["metric"])
+    if name:
+        start = stats[name]["fromDate"]
+        observations = [r for r in inputs["history"] if start <= r["day"] < price["date"]][-4:]
+        out["last"] = [dict(day=r["day"],value=r.get(name) if positive(r.get(name)) else None)
+                       for r in observations]
+    return out

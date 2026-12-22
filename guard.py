@@ -125,6 +125,7 @@ HOSTS = frozenset("""
     www.undiscoveredcompounders.com www.undiscoveredresources.com
     www.sec.gov data.sec.gov www.federalreserve.gov news.google.com
     www.atlassalt.com vulcanminerals.ca cabralgold.com radissonmining.com
+    www.newsfilecorp.com feeds.newsfilecorp.com
     tantalus.com stockanalysis.com www.bankofcanada.ca github.com
     johnson-lee-v0.github.io x.com www.sotwe.com teapaw.org
 """.split())

@@ -215,6 +215,17 @@ class MonitorTests(unittest.TestCase):
         row["title"] = "Modified after review"
         self.assertFalse(run())
 
+    def test_issuer_release_feed_identity(self):
+        title = "<title>" + m.WIRE["grid"] + "</title>"
+        story = item("Utility selects Tantalus", "https://www.newsfilecorp.com/release/328707/Utility-Selects-Tantalus")
+        response = rss(title, story)
+        data, sources = simulate({"grid": response, "rds": response})
+        self.assertEqual([e["source"] for e in data["events"]], ["grid"])
+        self.assertEqual(data["events"][0]["url"], "https://www.newsfilecorp.com/release/328707")
+        self.assertEqual(sources["rds"]["status"], "failed")
+        self.assertFalse(m.valid_event_url("grid", "https://www.newsfilecorp.com/login"))
+        self.assertFalse(m.valid_event_url("rds", "https://www.newsfilecorp.com/release/abc"))
+
     def test_direct_issuer_and_rdf(self):
         ia = "https://presscenter.iascorp.com/press-releases/news-details/2026/Q4/default.aspx"
         boc = (b'<RDF xmlns:dc="http://purl.org/dc/elements/1.1/"><channel/>'

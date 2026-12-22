@@ -41,9 +41,9 @@ SOURCES = {
     "ia": _source("Innovative Aerosystems", "Issuer", "https://presscenter.iascorp.com/rss/PressRelease.aspx"),
     "xpel": _source("XPEL", "Issuer", "https://investor.xpel.com/rss/PressRelease.aspx"),
     "lmnd": _source("Lemonade", "Issuer", "https://www.lemonade.com/investor/news"),
-    "grid": _source("Tantalus Systems", "Issuer", "https://tantalus.com/feed/"),
+    "grid": _source("Tantalus Systems · TMX Newsfile", "Issuer", "https://feeds.newsfilecorp.com/company/7752"),
     "cbr": _source("Cabral Gold", "Issuer", "https://cabralgold.com/feed/"),
-    "rds": _source("Radisson Mining", "Issuer", "https://radissonmining.com/category/press-releases/feed/"),
+    "rds": _source("Radisson Mining · TMX Newsfile", "Issuer", "https://feeds.newsfilecorp.com/company/10977"),
     "vul": _source("Vulcan Minerals", "Issuer", "https://vulcanminerals.ca/feed/"),
     "salt": _source("Atlas Salt", "Issuer", "https://www.atlassalt.com/news"),
     "fed": _source("Federal Reserve", "Macro", "https://www.federalreserve.gov/feeds/press_monetary.xml"),
@@ -53,6 +53,9 @@ SOURCES = {
 }
 ISSUERS = {"ia": "IA", "xpel": "XPEL", "lmnd": "LMND", "grid": "GRID.TO",
            "cbr": "CBR.V", "rds": "RDS.V", "vul": "VUL.V", "salt": "SALT.V"}
+WIRE = {"grid": "Tantalus Systems Holding Inc. News Releases",
+        "rds": "Radisson Mining Resources News Releases"}
+EARLIER_HOSTS = {"grid": "tantalus.com", "rds": "radissonmining.com"}
 PATHS = {
     "compounders": r"/p/[\w-]+/?", "resources": r"/p/[\w-]+/?",
     "ia": r"/press-releases/news-details/\d{4}/[\w-]+/default\.aspx",
@@ -78,6 +81,10 @@ def valid_event_url(source, url):
     parts = urlsplit(url)
     if "//" in parts.path or {".", ".."}.intersection(parts.path.split("/")):
         return False
+    if source in WIRE:
+        if parts.netloc == "www.newsfilecorp.com":
+            return bool(re.fullmatch(r"/release/[0-9]{4,10}(?:/[A-Za-z0-9_.-]+)?", parts.path))
+        return parts.netloc == EARLIER_HOSTS[source] and bool(re.fullmatch(PATHS[source], parts.path))
     if source == "pulse":
         return parts.netloc in PULSE_HOSTS and (
             parts.netloc != "www.sec.gov" or parts.path.startswith("/Archives/edgar/data/"))
@@ -225,12 +232,14 @@ def _requests():
 _ALLOWED_REQUESTS = frozenset(url for _, url in _requests())
 
 
-def _rss(body):
+def _rss(body, issuer=None):
     if b"\x00" in body or re.search(br"<!\s*(?:DOCTYPE|ENTITY)", body, re.I):
         raise ValueError
     root = ET.fromstring(body.decode("utf-8-sig"))
     local = lambda node: node.tag.rsplit("}", 1)[-1]
     if local(root) not in ("rss", "RDF") or not any(local(n) == "channel" for n in root):
+        raise ValueError
+    if issuer and root.findtext("./channel/title") != issuer:
         raise ValueError
     for node in root.iter():
         if local(node) != "item":
@@ -337,6 +346,9 @@ def _event(key, title, url, published, seen, companies, now, reading=None):
         url = url.split("?")[0]
     if not valid_event_url(key, url):
         raise ValueError
+    if key in WIRE and urlsplit(url).netloc == "www.newsfilecorp.com":
+        # TMX release IDs are stable across headline and URL slug edits.
+        url = "/".join(url.split("/")[:5])
     tickers = _tickers(key, title, companies)
     if key == "news" and not tickers:
         return None
@@ -365,7 +377,7 @@ def _read(key, url, companies, now):
     elif key == "lmnd":
         rows = _lemonade(body)
     else:
-        rows = _rss(body)
+        rows = _rss(body, WIRE.get(key))
     good = []
     rejects = 0
     for index, values in enumerate(rows):
@@ -373,6 +385,8 @@ def _read(key, url, companies, now):
             rejects += 1
             break
         try:
+            if key in WIRE and not str(values[1]).startswith("https://www.newsfilecorp.com/release/"):
+                raise ValueError
             row = _event(key, *values[:3], now, companies, now,
                          values[3] if key == "pulse" and len(values) == 4 else None)
             if row:
@@ -392,13 +406,16 @@ def collect(companies, previous, now=None):
     for record in previous.get("sources", []):
         try:
             date = _time(record.get("lastSuccess"))
-            if date <= now:
+            if date <= now and record.get("url") == SOURCES[record["id"]]["url"]:
                 last[record["id"]] = _stamp(date)
         except (AttributeError, TypeError, ValueError, KeyError, OverflowError):
             continue
     for record in previous.get("events", []):
         try:
             key = record["source"]
+            if key in WIRE and urlsplit(record["url"]).netloc == EARLIER_HOSTS[key]:
+                # An older source is never credited to a new publisher.
+                continue
             seen = _time(record["firstSeen"])
             row = _event(key, record["title"], record["url"], record["published"],
                          seen, companies, now, record.get("pulseReview"))

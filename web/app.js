@@ -158,7 +158,7 @@
     const legend=make('div','ratio-legend');
     legend.append(make('strong','own-key','● '+name+' '+mul(now)));
     if (own.sd!=null) legend.append(make('span','own-key','┄ Own mean '+mul(own.mean)+' ±1σ'));
-    if (peer.median) legend.append(make('span','peer-key','◆ Peer median '+mul(peer.median)));
+    if (peer.median) legend.append(make('span','peer-key','◆ Peer median '+mul(peer.median)+' · n = '+peer.n));
     const ns=document.querySelector('svg').namespaceURI;
     function svg(tag,props,text){
       const node=document.createElementNS(ns,tag);
@@ -288,7 +288,7 @@
     }
     if(body.rows.length){
       block.append(table,make('p','meta','σ shows how many standard deviations the current multiple sits above (+) or below (−) the mean. Each cell also shows the median and the percentage difference from it.'));
-      if(sparse||small)block.append(make('p','sample-alert','* '+[sparse?'Sparse or partial five-year history':'',small?'Small peer group':''].filter(Boolean).join(' · ')+'. Treat these comparisons cautiously.'));
+      if(sparse||small)block.append(make('p','sample-alert','* '+[sparse?'Sparse or partial five-year history':'',small?'Fewer than four peers. A tight range can exaggerate the σ reading':''].filter(Boolean).join(' · ')+'. Treat these comparisons cautiously.'));
     } else block.append(make('p','meta','No comparable positive trailing multiples are available.'));
     if(v.inputs.ev && !v.price.ratios.ev) block.append(make('p','meta','Last EV/EBITDA was '+mul(v.inputs.ev)+' on '+v.inputs.asOf+'. Debt and share data are insufficient to reprice it.'));
     if(picker.children.length){
@@ -370,6 +370,10 @@
     body.append(all,make('p','meta','Idea · '+c.origin.label+'   /   Review · '+c.reviewer+' · '+c.reviewDate),anchor);
     return body;
   }
+  function alertReached(c,v) {
+    const level=v.audit.alert;
+    return level>0 && (c.decision==='Buy'?v.price.price>level:v.price.price<=level);
+  }
   function card(c) {
     const v=factsFor(c), {model:a,price:p,screen:s,bridge:b}=v;
     const box=make('details','review');
@@ -381,10 +385,12 @@
     if(updates.length)names.append(make('span','flag',updates.length+' new'));
     names.append(badge(c.decision));
     const stats=make('span','main-metrics');
+    const reached=alertReached(c,v);
+    const message=reached?(s.stale?'Verify close':'Review now'):(c.decision==='Buy'?'Buy ceiling':'Price alert');
     const dateLabel=(p.source==='review'?'Review close':p.source==='stale'?'Older close':'Close')+' · '+compactDay(p.date);
     stats.append(cell(dateLabel,money(p.price,c.currency),null),
       cell('12m target',money(c.target,c.currency),pct(s.upside),s.upside>0?'gain':''),
-      cell(c.decision==='Buy'?'Review above':'Reconsider at',money(v.audit.alert,c.currency),v.audit.alert?(c.decision==='Buy'?'Buy ceiling':'Price alert'):'Needs evidence','review-price'));
+      cell(c.decision==='Buy'?'Review above':'Reconsider at',money(v.audit.alert,c.currency),v.audit.alert?message:'Needs evidence',reached?'review-price reached':'review-price'));
     if(a.metric){
       stats.append(cell((b.today?'Current ':'Implied ')+a.metric,mul(b.today||b.implied),b.today?'Trailing':'On forecast'),
         cell('Exit '+a.metric,mul(a.exit),b.direction+' '+pct(b.shift),'exit'));
@@ -403,7 +409,11 @@
     const benchmark=v.dispersion[Object.keys(ratioNames).find(k=>ratioNames[k]===a.metric)];
     function std(x){return (x>0?'+':'')+x.toFixed(2)+'σ';}
     if(Number.isFinite(benchmark?.own.z))footer.append(make('span','history-z',(benchmark.own.sparse?'Partial history ':'Own 5y ')+std(benchmark.own.z)));
-    if(Number.isFinite(benchmark?.peer.z))footer.append(make('span','peer-z','Peers '+std(benchmark.peer.z)));
+    if(benchmark?.peer.median){
+      const {n,z,median}=benchmark.peer;
+      const peerValue=n>=4 && Number.isFinite(z)?std(z):mul(median)+' median';
+      footer.append(make('span','peer-z',n+' peers · '+peerValue));
+    }
     if(s.discount.length)footer.append(make('span','signal-kind','Discount · '+s.discount.map(k=>ratioNames[k]).join(', ')));
     const link=make('span','expander','Evidence & risks');
     footer.append(link);
@@ -597,7 +607,7 @@
       const v=factsFor(c),u=v.screen.upside??-200;
       if(el('sort').value==='upside')return u;
       if(el('sort').value==='news')return recent(c).length;
-      const alert=v.audit.alert && v.price.price<=v.audit.alert;
+      const alert=alertReached(c,v);
       return (c.decision==='Buy'?1000:c.decision==='Watch'?500:0)+(alert?4:0)+
         (v.screen.discount.length?2:0)+Math.max(-100,Math.min(100,100*u));
     }

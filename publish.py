@@ -1,0 +1,228 @@
+"""Assemble a self-contained, read-only daily research edition."""
+import argparse
+from datetime import date, datetime, timezone
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+import guard
+import monitor
+
+ROOT = Path(__file__).resolve().parent
+PREVIOUS = "https://johnson-lee-v0.github.io/thesis-scout/data.json"
+ACTIONS = "https://github.com/johnson-lee-v0/thesis-scout/actions/runs/"
+REVIEW = set("decision headline target reviewer origin evidence".split())
+FIELDS = REVIEW | set(("ticker company theme price currency priceDate reviewDate blind thesis "
+                       "review risk trigger valuation blindNote history").split())
+
+
+def check(ok):
+    if not ok:
+        raise ValueError("invalid public record")
+
+
+def iso(value):
+    result = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    check(result.strftime("%Y-%m-%dT%H:%M:%SZ") == value)
+    return result
+
+
+def day(value):
+    result = date.fromisoformat(value)
+    check(result.isoformat() == value)
+    return result
+
+
+def number(n):
+    return type(n) in (float, int) and math.isfinite(n) and n > 0
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip()) and len(value) <= 6000
+
+
+def validate_review(row):
+    check(row["decision"] in ("Buy", "Watch", "Skip"))
+    check(row["target"] is None or number(row["target"]))
+    check(text(row["reviewer"]) and text(row["headline"]))
+    check(isinstance(row["evidence"], list) and row["evidence"])
+    for link in [row["origin"], *row["evidence"]]:
+        check(set(link) == {"label", "url"} and text(link["label"]))
+        check(re.fullmatch(r"https[:]//[a-z0-9.-]+/[^<>\s?#]+(?:#page=[0-9]+)?", link["url"]))
+
+
+def validate_companies(rows, asof):
+    check(isinstance(rows, list) and rows and len({r["ticker"] for r in rows}) == len(rows))
+    for row in rows:
+        check(set(row) == FIELDS and re.fullmatch(r"[A-Z0-9.-]{1,14}", row["ticker"]))
+        check(number(row["price"]) and row["currency"] in ("USD", "CAD", "TWD"))
+        check(row["blind"] is None or number(row["blind"]))
+        check(day(row["priceDate"]) <= day(row["reviewDate"]) <= asof.date())
+        for key in ("company", "theme", "thesis", "review", "risk", "trigger", "valuation", "blindNote"):
+            check(text(row[key]))
+        validate_review(row)
+        check(isinstance(row["history"], list))
+        for old in row["history"]:
+            check(set(old) == REVIEW | {"date"} and day(old["date"]) <= day(row["reviewDate"]))
+            validate_review(old)
+
+
+def check_run(url):
+    check(url is None or re.fullmatch(re.escape(ACTIONS) + r"[1-9][0-9]{0,19}", url))
+
+
+def validate(document, now):
+    check(set(document) == {"asOf", "runUrl", "companies", "events", "sources", "runs"})
+    stamp = iso(document["asOf"])
+    check(stamp <= now)
+    check_run(document["runUrl"])
+    validate_companies(document["companies"], stamp)
+    symbols = {c["ticker"] for c in document["companies"]}
+    for key in ("events", "sources", "runs"):
+        check(isinstance(document[key], list))
+    sources = document["sources"]
+    known = {s["id"] for s in sources}
+    check(known and len(known) == len(sources))
+    for s in sources:
+        check(set(s) == set("id name kind url status count lastSuccess".split()))
+        check(s["status"] in ("ok", "partial", "failed"))
+        check(type(s["count"]) is int and s["count"] >= 0)
+        check(s["lastSuccess"] is None or iso(s["lastSuccess"]) <= stamp)
+        check(text(s["name"]) and text(s["kind"]) and s["url"].startswith("https://"))
+    ids = set()
+    for e in document["events"]:
+        check(set(e) == set("id source title url published tickers firstSeen".split()))
+        check(e["id"] not in ids and re.fullmatch("[0-9a-f]{24}", e["id"]))
+        ids.add(e["id"])
+        check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
+        check(isinstance(e["tickers"], list) and set(e["tickers"]) <= symbols)
+        check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
+    check(1 <= len(document["runs"]) <= 30)
+    for run in document["runs"]:
+        check(set(run) == set("asOf runUrl newCount ok total".split()))
+        check(iso(run["asOf"]) <= stamp)
+        check_run(run["runUrl"])
+        check(all(type(run[k]) is int and run[k] >= 0 for k in ("ok", "total", "newCount")))
+        check(run["ok"] <= run["total"])
+    check(document["runs"][0]["asOf"] == document["asOf"])
+
+
+def load_json(name, body):
+    guard.inspect(name, body)
+    return json.loads(body)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def hosted_previous():
+    request = Request(PREVIOUS, headers={"Cache-Control": "no-cache"})
+    try:
+        with build_opener(NoRedirect).open(request, timeout=25) as response:
+            check(response.status == 200 and response.geturl() == PREVIOUS)
+            return load_json("data.json", response.read(guard.LIMIT + 1))
+    except HTTPError as exc:
+        # A temporary missing page must never reset an existing history.
+        if exc.code == 404 and os.environ.get("GITHUB_RUN_NUMBER") == "1":
+            return {}
+        raise
+
+
+def archive(companies, prior):
+    old = {c["ticker"]: c for c in prior.get("companies", [])}
+    for c in companies:
+        before = old.get(c["ticker"])
+        if not before:
+            continue
+        check(before["reviewDate"] <= c["reviewDate"] and c["currency"] == before["currency"])
+        revision = {k: before[k] for k in sorted(REVIEW)}
+        revision["date"] = before["reviewDate"]
+        entries = c["history"] + before["history"]
+        if c["reviewDate"] != before["reviewDate"] or any(before[k] != c[k] for k in REVIEW):
+            entries = [revision] + entries
+        c["history"] = []
+        for row in sorted(entries, key=lambda r: r["date"], reverse=True):
+            if row not in c["history"]:
+                c["history"].append(row)
+
+
+def edition(companies, prior, now, run_url=None):
+    validate_companies(companies, now)
+    check_run(run_url)
+    if prior:
+        validate(prior, now)
+        archive(companies, prior)
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    result = monitor.collect(companies, prior, now)
+    events, sources = result["events"], result["sources"]
+    check({s["id"] for s in sources} == set(monitor.SOURCES))
+    for s in sources:
+        check(all(s[k] == v for k, v in monitor.SOURCES[s["id"]].items()))
+    if not prior:
+        check(events and any(s["status"] != "failed" for s in sources))
+    old_ids = {e["id"] for e in prior.get("events", [])}
+    run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old_ids for e in events),
+               ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
+    runs = [run] + [r for r in prior.get("runs", []) if r["asOf"] != stamp][:29]
+    doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs)
+    validate(doc, now)
+    return doc
+
+
+def build(out, prior, run_url=None):
+    out = out.resolve()
+    check(not out.exists() and ROOT not in out.parents and ROOT != out)
+    guard.scan(ROOT, "source")
+    companies = load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
+    doc = edition(companies, prior, datetime.now(timezone.utc), run_url)
+    payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
+    guard.inspect("data.json", payload)
+    with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+        stage = Path(temp) / "site"
+        stage.mkdir()
+        for name in guard.WEB:
+            shutil.copyfile(ROOT / "web" / name, stage / name)
+        (stage / "data.json").write_bytes(payload)
+        guard.scan(stage, "site")
+        stage.rename(out)
+    print("Companies", len(companies), "headlines", len(doc["events"]), "new", doc["runs"][0]["newCount"])
+    for status in ("ok", "partial", "failed"):
+        print(status, ", ".join(s["id"] for s in doc["sources"] if s["status"] == status) or "none")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--previous", type=Path)
+    mode.add_argument("--hosted", action="store_true")
+    args = parser.parse_args()
+    prior, url = {}, None
+    if args.hosted:
+        url = ACTIONS + os.environ["GITHUB_RUN_ID"]
+        check_run(url)
+        if os.environ.get("GITHUB_RUN_NUMBER") != "1":
+            prior = hosted_previous()
+            check(bool(prior))
+    elif args.previous:
+        prior = load_json("data.json", args.previous.read_bytes())
+        check(bool(prior))
+    build(args.output, prior, url)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except guard.Blocked as exc:
+        raise SystemExit("Publication blocked by preflight: " + str(exc)) from None
+    except Exception as exc:
+        raise SystemExit("No edition published. Check prior snapshot, feeds and schema (" +
+                         type(exc).__name__ + ").") from None

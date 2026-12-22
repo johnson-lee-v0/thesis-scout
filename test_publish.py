@@ -1,0 +1,103 @@
+"""Offline publishing and audit trail regressions."""
+import copy
+from datetime import datetime, timezone, timedelta
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import guard
+import monitor
+import publish as p
+
+
+def source_data(rows, prior, now):
+    event = monitor._event("compounders", "XPEL review",
+                           "https://www.undiscoveredcompounders.com/p/xpel-stock-analysis",
+                           "2026-12-22T12:00:00Z", now, rows, now)
+    sources = [dict(s, id=k, status="ok", lastSuccess=monitor._stamp(now),
+                    count=int(k == "compounders")) for k, s in monitor.SOURCES.items()]
+    return dict(events=[event], sources=sources)
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads((p.ROOT / "reviews.json").read_bytes())
+        self.now = datetime(2026, 12, 23, tzinfo=timezone.utc)
+        self.rows = [next(row for row in self.rows if row["ticker"] == "XPEL")]
+        self.rows[0]["reviewDate"] = "2026-12-22"
+        self.rows[0]["priceDate"] = "2026-12-21"
+        self.next = self.now + timedelta(days=1)
+        self.url = p.ACTIONS + "12345"
+        patcher = patch.object(monitor, "collect", side_effect=source_data)
+        self.collect = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def first(self):
+        return p.edition(copy.deepcopy(self.rows), {}, self.now, self.url)
+
+    def test_repeat_does_not_change_review_or_double_count(self):
+        first = self.first()
+        second = p.edition(self.rows, first, self.next)
+        self.assertEqual([r["newCount"] for r in second["runs"]], [0, 1])
+        self.assertEqual(first["companies"], second["companies"])
+
+    def test_review_history_has_original_attribution(self):
+        before = self.first()
+        self.rows[0].update(reviewDate="2026-12-23", headline="New research", target=35)
+        revised = p.edition(self.rows, before, self.next)
+        snapshot = revised["companies"][0]["history"][0]
+        for k in p.REVIEW:
+            self.assertEqual(snapshot[k], before["companies"][0][k])
+        self.assertEqual(snapshot["date"], "2026-12-22")
+        with self.assertRaises(ValueError):
+            p.edition(before["companies"], revised, self.next)
+
+    def test_hosted_history_and_urls(self):
+        previous = self.first()
+        p.validate(p.load_json("data.json", json.dumps(previous).encode()), self.now)
+        for field in ["events", "sources", "companies", "runs"]:
+            bad = copy.deepcopy(previous)
+            bad[field][0]["extra"] = "hidden"
+            with self.assertRaises(ValueError):
+                p.edition(self.rows, bad, self.next)
+        previous["events"][0]["url"] = "https://github.com/johnson-lee-v0/"
+        with self.assertRaises(ValueError):
+            p.edition(self.rows, previous, self.next)
+        with self.assertRaises(ValueError):
+            p.edition(self.rows, {}, self.now, self.url + "/redirect")
+
+    def test_invalid_price_or_source(self):
+        for edit in (dict(price=float("nan")), dict(target=-1), dict(evidence=[]),
+                     dict(decision="Trade"), dict(priceDate="2026-12-25"), dict(extra=True)):
+            with self.assertRaises(ValueError):
+                p.edition([{**self.rows[0], **edit}], {}, self.now)
+
+    def test_empty_initial_collection_stops(self):
+        self.collect.side_effect = None
+        self.collect.return_value = dict(events=[], sources=source_data(self.rows, {}, self.now)["sources"])
+        with self.assertRaises(ValueError):
+            self.first()
+
+    def test_permission_syntax_is_narrow(self):
+        manifest = ".github/workflows/daily.yml"
+        field = "persist-" + "credentials" + ": "
+        guard.inspect(manifest, (field + "false").encode())
+        with self.assertRaises(guard.Blocked):
+            guard.inspect(manifest, (field + "true").encode())
+
+    def test_build_isolated(self):
+        with self.assertRaises(ValueError):
+            p.build(p.ROOT / "edition", {})
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "site"
+            with patch.object(p, "edition", return_value=self.first()):
+                p.build(out, {})
+            self.assertEqual(guard.scan(out, "site"), 4)
+            with self.assertRaises(ValueError):
+                p.build(out, {})
+
+
+if __name__ == "__main__":
+    unittest.main()

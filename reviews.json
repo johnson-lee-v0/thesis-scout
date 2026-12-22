@@ -1,0 +1,957 @@
+[
+  {
+    "ticker": "XPEL",
+    "company": "XPEL",
+    "theme": "Vehicle protection",
+    "decision": "Watch",
+    "price": 35.43,
+    "currency": "USD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": 42.36,
+    "blind": 34.84,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "Best price to revisit",
+    "thesis": "The author disclosed a long at US$38.12, expecting in-house film manufacturing to recapture supplier profit. The publisher’s US$72.60 is a weighted early-2030 estimate. The public post assumes gross margin near 50% by late 2028.",
+    "review": "The US$110m plan includes Texas and China. Q3 sales grew 9.9%, Canada grew 17.9% and gross margin rose from 41.8% to 44.6%. Management expects Texas to start coming online around mid-2027. The Q3 expansion therefore does not demonstrate the Texas payoff. Nine-month operating cash of $59.25m less equipment and property purchases of $76.69m left −$17.44m. This includes property investment, so annualizing that deficit would overstate the ongoing cost.",
+    "risk": "Installers and dealers use paint protection film, training and cutting software. Independent installers accounted for 51% of 2025 sales. Installation quality and relationships should survive cheaper AI design tools. Idle factory capacity and installers switching brands would undermine that advantage.",
+    "trigger": "Recheck around US$30.50 with guidance intact, or on two quarters above 46% gross margin with positive cash after capital spending. Reject the recovery case if the ramp slips materially while US demand weakens.",
+    "valuation": "2026 sales estimate $524.2m = $398.2m for nine months + $126m at the midpoint of Q4 guidance. My 2027 case assumes 7% sales growth, 11.6% net margin versus 11.2% year to date, and 18× earnings. That leaves a substantial discount to historical multiples because of plant execution risk. $524.2m × 1.07 × 11.6% × 18 ÷ 27.65m diluted shares = $42.36.",
+    "blindNote": "$398.2m × 4/3 × 1.08 × 10.5% × 16 ÷ 27.65m = $34.84. The blind estimate is 17.7% lower. It assumes more sales but less profit per sale and a lower multiple. The named case gives some credit for integration. The market already covers the blind case, so I would wait.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s research",
+      "url": "https://www.undiscoveredcompounders.com/p/xpel-stock-analysis"
+    },
+    "evidence": [
+      {
+        "label": "Pinned post",
+        "url": "https://teapaw.org/UCompounders"
+      },
+      {
+        "label": "Expansion plan",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000043/exhibit991.htm"
+      },
+      {
+        "label": "Q3 results",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000096/xpelq32026earningsrelease.htm"
+      },
+      {
+        "label": "Cash and shares",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000101/xpel-20260930.htm"
+      },
+      {
+        "label": "Call transcript",
+        "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-xpel-tops-eps-estimates-in-q3-2026-as-stock-falls-93CH-5000595"
+      },
+      {
+        "label": "Distribution",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000014/xpel-20251231.htm"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/stocks/xpel/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "CPRT",
+    "company": "Copart",
+    "theme": "Auto auctions",
+    "decision": "Watch",
+    "price": 33.43,
+    "currency": "USD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": 35.43,
+    "blind": 31.52,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "Can insurance volumes recover?",
+    "thesis": "The author sees a cyclical low in insurance vehicles, with the lost customer effect close to its limit. The core question is whether salvage yards can regain throughput without cutting fees.",
+    "review": "Q1 FY27 sales rose 4.8%. Newly acquired ACV contributed $32m of the $55.9m increase. Operating income fell 15.4%, and diluted EPS fell from $0.41 to $0.35. Management reported domestic insurance units down 7.1%, while assignments excluding one lost customer grew 3.6%. Those metrics measure different stages. Evidence of a turn is partial.",
+    "risk": "Insurers use Copart to auction damaged vehicles. Zoning limits new salvage yards and a broad pool of bidders helps realize better prices. Insurers supplied 79% of vehicles in FY26. More driver assistance could reduce accidents over time. Losing another large insurer would leave fixed costs spread over fewer vehicles.",
+    "trigger": "Revisit near US$28 or on two consecutive quarters of year-over-year growth in total US insurance units with recovering operating margin. Follow the combined business as well as legacy auctions.",
+    "valuation": "Annualize combined Q1 pro forma sales of $1,415.09m. I assume 4% growth, 23% net margin against 21.8% combined in Q1, and 23× earnings to allow for integration risk. Use 879m shares, about 872.26m outstanding December 8 plus 6.59m incremental dilution. $1,415.09m × 4 × 1.04 × 23% × 23 ÷ 879m = $35.43. This extrapolates one quarter and needs confirmation.",
+    "blindNote": "$1,210.944m × 4 × 1.03 × 28% × 21 ÷ 930.813m = $31.52. The blind inputs include just 16 days of ACV and use quarter-average diluted shares. Updating the share count alone raises that figure to $33.37. My case includes all of ACV at a lower blended margin. Modest upside leaves little room for another volume miss.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s thesis",
+      "url": "https://www.undiscoveredcompounders.com/p/copart-cprt-q1-2027-earnings"
+    },
+    "evidence": [
+      {
+        "label": "Q1 release",
+        "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526482831/cprt-ex99_1.htm"
+      },
+      {
+        "label": "Combined financials and share count",
+        "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526492197/cprt-20261031.htm"
+      },
+      {
+        "label": "Earnings call",
+        "url": "https://earningscalls.dev/transcripts/copart-inc_cprt_earnings_call_transcript_2026-12-01"
+      },
+      {
+        "label": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526405731/cprt-20260731.htm"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/stocks/cprt/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "GRID.TO",
+    "company": "Tantalus Systems",
+    "theme": "Grid modernization",
+    "decision": "Watch",
+    "price": 4.38,
+    "currency": "CAD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "A real utility deployment, with economics to prove",
+    "thesis": "The author expects utilities to expand from initial gateway installations to more devices and higher recurring fees. The publisher’s C$10.68 figure is for 2031. Use Toronto’s GRID listing. The US ticker GRID is an unrelated ETF.",
+    "review": "At the November release, 92 utilities had placed orders and 53 had moved beyond pilot. Annual recurring revenue grew 14% to US$15.4m. On December 15 Cleveland Utilities in Tennessee selected Tantalus for deployment throughout its electric territory. That validates demand, but the announcement supplied no contract price. Q3 adjusted revenue was flat at US$14.3m, year-to-date orders were 0.90× adjusted sales and operating cash flow was negative US$1.1m.",
+    "risk": "Utilities buy grid hardware and monitoring software. Long procurement cycles protect installed equipment but delay rollouts. AI can commoditize analytics. The investment depends on adding paid services to installed equipment.",
+    "trigger": "Revisit when orders exceed recognized adjusted sales for two quarters, recurring revenue keeps growing at double digits and trailing operating cash flow turns positive.",
+    "valuation": "Dec 22 intraday check. C$4.24 × 57.104m basic shares ÷ 1.4394 CAD/USD − US$21.255m cash + US$3.5m loan ≈ US$150.5m enterprise value before leases. That is 2.63× annualized adjusted sales and 31.3× annualized Q3 adjusted EBITDA. The 61.74m diluted share count adds risk. The comparison annualizes one quarter, so seasonality could change it. FX is the December 21 Bank of Canada rate.",
+    "blindNote": "Both approaches withhold a target. Pricing, rollout timing, sustainable margins and the cash required for inventory are unclear. A single order cannot establish revenue per installed gateway.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s thesis",
+      "url": "https://www.undiscoveredcompounders.com/p/tantalus-systems-grid-tgmpf-q3-2026-update"
+    },
+    "evidence": [
+      {
+        "label": "Q3 release",
+        "url": "https://tantalus.com/2026/11/11/tantalus-systems-holding-inc-announces-third-quarter-2026-results/"
+      },
+      {
+        "label": "Cleveland contract",
+        "url": "https://tantalus.com/2026/12/15/cleveland-utilities-selects-tantalus-for-fiber-based-ami-2-0/"
+      },
+      {
+        "label": "Financial statements",
+        "url": "https://tantalus.com/wp-content/uploads/2026/11/Interim-Condensed-Consolidated-Financial-Statements-Q3-2026.pdf#page=11"
+      },
+      {
+        "label": "FX",
+        "url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates-lookup/"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/quote/tsx/GRID/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "VUL.V",
+    "company": "Vulcan Minerals",
+    "theme": "Road salt",
+    "decision": "Watch",
+    "price": 0.5,
+    "currency": "CAD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "A cheaper way to investigate the same mine",
+    "thesis": "The author argues that the Atlas stake explains much of Vulcan’s value and a production royalty adds upside. The December 9 trade details are gated. I cannot confirm the current position size.",
+    "review": "Vulcan reports 29.347m Atlas shares and a 3% net production royalty. At C$2.13, the stake is worth C$62.51m before tax or block-sale discounts. Against about 129.90m Vulcan shares, that is C$0.481 per share. At the Dec 22 intraday quote of C$0.52 roughly C$5.04m of quoted equity value remains above the marked stake for everything else combined.",
+    "risk": "Vulcan is an explorer and rights owner. Its royalty may participate in mine production without the same direct construction bill as a mine operator. Both assets depend on Great Atlantic. The legal royalty interest can survive a financing that dilutes Vulcan’s Atlas shareholding, but the exact terms matter.",
+    "trigger": "Monitor Vulcan first among the two salt names. Validate financing, royalty deductions and yearly corporate outflows before allocating. Treat both securities as a single project exposure.",
+    "valuation": "Dec 22 intraday check. The shareholding accounts for about 93% of Vulcan’s quoted capitalization. This calculation marks the shares to market before corporate costs. Taxes, sale liquidity, other holdings, liabilities, exploration expenses and royalty deductions prevent treating it as a floor. No takeover premium or automatic C$80m royalty credit.",
+    "blindNote": "Both approaches withhold a target until a funded operating schedule, royalty base and corporate cash burn support an independent estimate. A discount on an unbuilt mine is not downside protection.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s rationale",
+      "url": "https://www.undiscoveredcompounders.com/p/a-better-way-to-own-the-best-riskreward"
+    },
+    "evidence": [
+      {
+        "label": "December update",
+        "url": "https://www.undiscoveredcompounders.com/p/atlas-salt-salt-v-c1b-financing-interest"
+      },
+      {
+        "label": "Stake and royalty",
+        "url": "https://vulcanminerals.ca/review-and-update-on-affiliated-company-atlas-salt-inc/"
+      },
+      {
+        "label": "Shareholding",
+        "url": "https://vulcanminerals.ca/projects/shareholdings/"
+      },
+      {
+        "label": "Shares outstanding",
+        "url": "https://www.stockwatch.com/News/Item/Z-C%21VUL-3882564/C/VUL"
+      },
+      {
+        "label": "Atlas quote",
+        "url": "https://stockanalysis.com/quote/tsxv/SALT/history/"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/quote/tsxv/VUL/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "CBR.V",
+    "company": "Cabral Gold",
+    "theme": "Gold mining",
+    "decision": "Watch",
+    "price": 1.14,
+    "currency": "CAD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "Production began. Expansion economics remain open.",
+    "thesis": "The publication covered the company and its mining affiliate disclosed buying in November. The thesis is that the small first mine can fund the larger district. The affiliates’ ownership statements are dated.",
+    "review": "Cabral declared commercial production at Cuiú Cuiú on November 30 after 5,928 ounces during the initial two months of commissioning. Phase 2 contains 733,200 indicated and 2,302,000 inferred hard-rock ounces. About 76% of those ounces have the lower-confidence classification. The preliminary economic assessment is targeted for the second half of 2027.",
+    "risk": "Gold buyers pay for recovered metal. Owning a district and existing infrastructure may reduce future capital needs. Recovery, operating costs and loan payments matter far more than gross ounces. Inferred resources are not proven reserves.",
+    "trigger": "Review Q1 2027 operating guidance, the first full production quarter and cash flow after gold debt service. Do not price in Phase 2 until its economics are published.",
+    "valuation": "Dec 22 intraday check. C$1.16 × about 350.25m shares ≈ C$406m equity value. Planned principal payments of 39 kilograms of gold each quarter starting March 2027 equal about 1,254 troy ounces per quarter before interest. Cash available to expand depends on both the ounces and costs actually delivered.",
+    "blindNote": "No defensible target without sustained production, actual all-in costs, financing details for the next phase and an economic study. The two-month commissioning result cannot be safely annualized.",
+    "origin": {
+      "label": "Undiscovered Compounders · coverage",
+      "url": "https://www.undiscoveredcompounders.com/p/atlas-salt-vulcan-copart-bbw-thesis-update"
+    },
+    "evidence": [
+      {
+        "label": "Undiscovered Resources · affiliate thesis",
+        "url": "https://www.undiscoveredresources.com/p/cabral-gold-cbr-v-cuiu-cuiu-resource-update"
+      },
+      {
+        "label": "Commercial start",
+        "url": "https://cabralgold.com/blog/2026/11/30/cabral-gold-declares-commercial-gold-production-from-its-cuiu-cuiu-gold-mine-para-state-brazil/"
+      },
+      {
+        "label": "Phase 2",
+        "url": "https://cabralgold.com/blog/2026/12/09/cabral-gold-commences-preliminary-economic-assessment-on-phase-2-of-the-cuiu-cuiu-project-para-state-brazil/"
+      },
+      {
+        "label": "Capitalization",
+        "url": "https://cabralgold.com/wp-content/uploads/2026/12/CBR-Dec-2026-v2-website.pdf#page=6"
+      },
+      {
+        "label": "Gold loan",
+        "url": "https://cabralgold.com/wp-content/uploads/2026/09/CBR-Sep-2026-v5.pdf#page=33"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/quote/tsxv/CBR/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "IA",
+    "company": "Innovative Aerosystems",
+    "theme": "Aerospace",
+    "decision": "Skip",
+    "price": 26.66,
+    "currency": "USD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": 23.47,
+    "blind": 19.05,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "The backlog is real. The valuation is demanding.",
+    "thesis": "The account flagged a revised thesis on December 22 after acquisitions and a strong quarter. Its June purchase price is stale. The full revised model was unavailable. The test here is whether the earnings growth supports the current price.",
+    "review": "Fiscal Q4 sales grew 55.1%, including 22% organic growth. Backlog reached $100.9m, up 30.4%. Adjusted EBITDA grew only 5.1% in Q4. FY26 free cash flow was $9.3m on $32m adjusted EBITDA. The 10-K shows that on a like-for-like acquisition basis annual sales grew 7.7% and net income fell 10.7%. The $250m sales objective is a medium-term goal.",
+    "risk": "Aircraft manufacturers, defense programs and aircraft operators buy avionics and cockpit displays. Certification and maintenance needs create switching costs. The same rules complicate changing sole-source suppliers. Acquisition integration, product mix and net debt of $71.1m are the immediate risks.",
+    "trigger": "Revisit closer to US$20 if annual free cash flow reaches at least half of adjusted EBITDA and net leverage falls below 2×. Confirm backlog converts to shipments without another margin step down.",
+    "valuation": "I assume 14% growth on $121.25m acquisition-adjusted sales and a 27% adjusted EBITDA margin, inside management’s medium-term 25–30% range. At 13.5× adjusted EBITDA, near the last fiscal year’s reported multiple, ($121.25m × 1.14 × 27% × 13.5 − $71.1m) ÷ 18.434m shares = $23.47. At the Dec 22 intraday quote of $28.01 the same assumptions require about $161m of sales. Adjusted and reported EBITDA multiples are not identical.",
+    "blindNote": "$105.415m × 1.19 × 14% × 20 ÷ 18.434m = $19.05. This is 18.8% lower. It starts from reported sales and values net profit after interest and amortization. The named model credits a full year of acquisitions and uses adjusted operating profit. Both reject today’s price.",
+    "origin": {
+      "label": "Undiscovered Compounders · Dec 22 archive",
+      "url": "https://www.undiscoveredcompounders.com/archive"
+    },
+    "evidence": [
+      {
+        "label": "Profile update",
+        "url": "https://www.sotwe.com/UCompounders"
+      },
+      {
+        "label": "Earnings and outlook",
+        "url": "https://www.sec.gov/Archives/edgar/data/836690/000110465926138117/tm2632106d1_ex99-1.htm"
+      },
+      {
+        "label": "10-K pro forma note 4",
+        "url": "https://www.sec.gov/Archives/edgar/data/836690/000110465926139726/issc-20260930x10k.htm"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/stocks/ia/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "BBW",
+    "company": "Build-A-Bear Workshop",
+    "theme": "Consumer experiences",
+    "decision": "Skip",
+    "price": 19.69,
+    "currency": "USD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": 17.99,
+    "blind": 21.74,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "The author withdrew the thesis",
+    "thesis": "The original case rested on partner growth and accretive buybacks. The December 4 update explicitly abandoned the thesis. This is a test of whether the price drop now compensates for the decline.",
+    "review": "Q3 sales fell 8.3%, commercial and international franchise revenue fell 24.1% combined, and pretax earnings dropped from $10.7m to $4.6m. Cash fell 65% year over year. Nine-month operating cash less property purchases was $15.84m, below $23.4m of repurchases before dividends.",
+    "risk": "Families pay for a personalized store experience and licensed characters. That experience is difficult to reproduce online, but mall traffic, franchise orders and expensive licenses can erode margins. Cheap shares do not automatically make buybacks prudent.",
+    "trigger": "Reopen if commercial revenue returns to growth, pretax margin recovers above 9% excluding special items, and free cash flow funds repurchases plus dividends over a full year.",
+    "valuation": "My next-year assumption holds underlying pretax income at the $42m midpoint of the issuer’s adjusted $38–46m outlook, which removes the prior-year tariff refund. With 25% tax, 7× earnings near the five-year fiscal median and 12.254m diluted shares, $42m × 0.75 × 7 ÷ 12.253658m = $17.99 using unrounded inputs. Continuing tariff costs remain a risk.",
+    "blindNote": "$482.5m × 0.97 × 6.9% pretax margin × 0.75 × 11 ÷ 12.254m = $21.74. Blind is 20.8% higher and indicated Watch. The multiple explains the difference. The blind 11× exceeds four of five recent fiscal year-end P/Es. I use 7× despite higher normalized profit given declining sales and cash coverage.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s withdrawal",
+      "url": "https://www.undiscoveredcompounders.com/p/build-a-bear-bbw-q3-2026-update"
+    },
+    "evidence": [
+      {
+        "label": "Q3 results",
+        "url": "https://www.sec.gov/Archives/edgar/data/1113809/000143774926038742/ex_1053397.htm"
+      },
+      {
+        "label": "Cash flow and shares",
+        "url": "https://www.sec.gov/Archives/edgar/data/1113809/000143774926039303/bbw20261031_10q.htm"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/stocks/bbw/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "SALT.V",
+    "company": "Atlas Salt",
+    "theme": "Road salt",
+    "decision": "Skip",
+    "price": 2.13,
+    "currency": "CAD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "A mine still seeking committed funding",
+    "thesis": "The author expects a better product mix and selling price than in the Great Atlantic feasibility study and sees acquisition potential. The December rally provides no direct evidence of a buyer or of short covering.",
+    "review": "The project’s 2025 study estimates C$589m upfront capital, C$920m after-tax project NPV at 8%, and C$81.67 per tonne at port in 2025 dollars. The December 9 financing approaches exceed C$1bn in aggregate. They are nonbinding and can overlap. The original packaged salt agreement with Scotwood was a nonbinding memorandum targeting 1.25–1.50m tonnes annually. It does not secure the entire 4m-tonne production plan.",
+    "risk": "Road authorities and distributors would buy salt. A coastal location may help freight economics, but construction, contract pricing and debt service determine the value left for shareholders. Selling a better mix is still a forecast.",
+    "trigger": "Reconsider after binding financing discloses the equity cheque, new share count and debt terms, alongside enforceable offtake supporting the assumed sales mix.",
+    "valuation": "C$2.13 × 125.1m shares ≈ C$266m equity value. Initial capex exceeds twice that figure. Study NPV includes initial capex. Subtracting the build cost again would double count it. Dividing NPV by today’s share count would ignore the cost and dilution of financing.",
+    "blindNote": "Both approaches withhold an equity target. A binding split of debt, equity, project ownership, royalties and any conversion rights is needed. A signed deal with onerous terms could still impair the common stock.",
+    "origin": {
+      "label": "Undiscovered Compounders · Author’s post",
+      "url": "https://teapaw.org/UCompounders"
+    },
+    "evidence": [
+      {
+        "label": "Financing update",
+        "url": "https://www.atlassalt.com/news/atlas-salt-receives-over-c-1-billion-in-indicative-financin-2026-12-09-qm-8790991142610921"
+      },
+      {
+        "label": "Study",
+        "url": "https://www.atlassalt.com/news/atlas-salt-announces-updated-feasibility-study-with-enhance-2025-09-30-qm-8305652244882592"
+      },
+      {
+        "label": "Share data",
+        "url": "https://www.atlassalt.com/investors"
+      },
+      {
+        "label": "Original distribution MOU",
+        "url": "https://www.atlassalt.com/news/atlas-salt-and-scotwood-industries-sign-mou-for-strategic-s-2024-08-20-qm-8673050178919720"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/quote/tsxv/SALT/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "RDS.V",
+    "company": "Radisson Mining",
+    "theme": "Gold mining",
+    "decision": "Skip",
+    "price": 0.98,
+    "currency": "CAD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "A strategic investor and uncertain mill access",
+    "thesis": "The author disclosed ownership in September and highlighted nearby mills and acquisition potential. Treat this as a related mining idea. No current holding size is assumed.",
+    "review": "Agnico paid C$57.16m for 53.42m units at C$1.07 including a half warrant each. That is different from buying common shares outright. The November resource presentation shows 628,000 indicated and 1.692m inferred ounces. Nearby infrastructure is valuable only on viable commercial terms.",
+    "risk": "O’Brien would sell gold, potentially using another operator’s mill. Ore grade, dilution underground and access to processing matter. Agnico’s investment validates strategic interest but carries no obligation to acquire the project.",
+    "trigger": "Revisit if a commercial milling agreement and updated engineering support viable economics without a takeover.",
+    "valuation": "Dec 22 intraday check. C$0.97 × 514.57m shares ≈ C$499m market value. The older 2025 preliminary study indicated C$532m after-tax NPV at 5% using US$2,550 gold and assumed external processing. That dated figure ignores subsequent resource developments and is not comparable one-for-one to the company’s equity.",
+    "blindNote": "Both approaches withhold a target. A refreshed mine plan, contracted processing terms and a financing schedule are missing. No takeover value is included.",
+    "origin": {
+      "label": "Undiscovered Compounders · Ownership and thesis",
+      "url": "https://www.undiscoveredcompounders.com/p/coeur-cde-radisson-rds-gold-miners"
+    },
+    "evidence": [
+      {
+        "label": "Agnico terms",
+        "url": "https://radissonmining.com/press-releases/radisson-appoints-vice-president-operations-and-advances-underground-exploration-program-at-obrien/"
+      },
+      {
+        "label": "November resource",
+        "url": "https://radissonmining.com/wp-content/uploads/2026/11/RDS_Presentation_November-2-2026.pdf#page=15"
+      },
+      {
+        "label": "Preliminary assessment",
+        "url": "https://radissonmining.com/press-releases/radisson-announces-positive-preliminary-economic-assessment-for-obrien-gold-project/"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/quote/tsxv/RDS/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "LMND",
+    "company": "Lemonade",
+    "theme": "Insurance technology",
+    "decision": "Skip",
+    "price": 44.8,
+    "currency": "USD",
+    "priceDate": "2026-12-21",
+    "reviewDate": "2026-12-22",
+    "target": null,
+    "blind": null,
+    "reviewer": "Thesis Scout · independent AI review",
+    "headline": "A skeptical question about growth",
+    "thesis": "The account questioned how much revenue growth came from retaining more risk and whether pet insurance pricing can keep pace with claims. This was an inquiry.",
+    "review": "Q3 revenue rose 73% while gross earned premium grew 33%. Lemonade attributed the difference partly to ceding less premium to reinsurers. Gross loss ratio rose from 62% to 65% year over year in Q3, although the nine-month ratio improved from 69% to 62%. Q3 net loss was $44m. These aggregate figures cannot isolate pet claims inflation.",
+    "risk": "Policyholders pay premiums for insurance. Automated claims and distribution can lower expenses, but competitors can buy similar tools. Pricing data, capital discipline and loss experience determine the durable edge.",
+    "trigger": "Reopen after two profitable GAAP quarters with stable loss ratios, and review pet-specific pricing and claims separately.",
+    "valuation": "Q4 adjusted EBITDA guidance of $5–9m comes alongside projected stock compensation of $24m. Positive adjusted EBITDA alone cannot establish returns for common shareholders. Retaining premiums also retains risk.",
+    "blindNote": "No target. Sustainable underwriting margin, reinsurance costs, loss development and required equity capital are missing. The blind screen also declined a sales-based valuation.",
+    "origin": {
+      "label": "Undiscovered Compounders · Account’s question",
+      "url": "https://www.sotwe.com/UCompounders"
+    },
+    "evidence": [
+      {
+        "label": "Q3 shareholder letter",
+        "url": "https://www.sec.gov/Archives/edgar/data/1691421/000169142126000064/lmndshareholderletterq32.htm"
+      },
+      {
+        "label": "Loss ratios",
+        "url": "https://www.sec.gov/Archives/edgar/data/1691421/000169142126000068/lmnd-20260930.htm"
+      },
+      {
+        "label": "Price history",
+        "url": "https://stockanalysis.com/stocks/lmnd/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "CLS",
+    "company": "Celestica",
+    "theme": "AI systems",
+    "decision": "Watch",
+    "price": 230.11,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 239.73,
+    "blind": 242.85,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "AI racks, servers and network switches",
+    "thesis": "Cloud providers and AI labs pay Celestica to design, build, test and integrate servers, switch racks and cooling around their chosen processors. Q3 2026 networking was $3.26B (56%) and compute and storage $1.61B (28%). Neither figure isolates optics, TPUs or GPUs.",
+    "review": "Both TPU and GPU builds can lift sales. The target barely beats cash and data-centre delays could leave inventory stranded.",
+    "risk": "Three unnamed customers represented 35%, 17% and 14% of Q3 sales. A delay at one large customer can leave factories idle and cash tied up in parts.",
+    "trigger": "Review entry at or below US$134.03 only if Q4 2026 revenue reaches $6.425B at an adjusted operating margin of at least 8.7% and FY26 company-defined free cash flow reaches $460M. Check FY27 working-capital needs again before acting.",
+    "valuation": "Watch at the Dec 16, 2026 NYSE close of US$230.11. Management sees FY27 sales of $40B vs $21B in FY26 and adjusted EPS of $21.50 vs $11.55. Q3 EPS was $3.26 GAAP and $3.30 adjusted. I estimate $36B (+71%), allowing $2B of delays each in networking and AI compute. For the year to Dec 16, 2027, deduct 15/92 of the gap between my $10.9B Q4 2027 and $6.425B Q4 2026 midpoint. That gives $35.27B / 128M shares (1.89M assumed award dilution vs 1.3M in Q3), or $275.55, up 90.62% from September TTM $18.23B / 126.11M post-issue shares. At 6% normalized net margin, 14.5× earnings gives 0.87× sales and $239.73 (+4.18%). Cash needs justify a cut from 1.59× trailing sales. The exit also tracks $207.60 × 1.11 + $8.52 ≈ $239 after year-one cash use.",
+    "blindNote": "Both reviews say Watch, but for different reasons. The blind model assumes 20% growth in sales per share at 1.40×. The named model uses 90.6% growth at 0.87×. The $3.12 difference masks a large disagreement about growth and margins. I use the named case because it includes the contract ramps, capital spending and customer delays. A small shortfall in either assumption erases the excess return.",
+    "origin": {
+      "label": "Scout issuer research · Celestica Q3 2026 Form 10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000050/cls-20260930.htm"
+    },
+    "evidence": [
+      {
+        "label": "Celestica 2025 Form 10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000011/cls-20251231.htm"
+      },
+      {
+        "label": "Celestica Q3 results and management outlook",
+        "url": "https://corporate.celestica.com/news-releases/news-release-details/celestica-announces-third-quarter-2026-financial-results-and"
+      },
+      {
+        "label": "Celestica Investor Day, slides 29–34, 38–40, 54 and 56",
+        "url": "https://corporate.celestica.com/static-files/eae1cdfa-c5fe-40df-84d4-fa8f145491aa#page=38"
+      },
+      {
+        "label": "Celestica on Google TPU production",
+        "url": "https://corporate.celestica.com/news-releases/news-release-details/celestica-announces-fourth-quarter-and-fy-2025-financial-results"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/cls/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "GLW",
+    "company": "Corning",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 105.59,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 65.51,
+    "blind": null,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Fibre, cable and connectors",
+    "thesis": "Corning supplies fibre, cable and connectors to telecom carriers and data centre owners including Meta. Q3 2026 optical sales were $2.38B, up 44%, or 47% of $5.08B in core sales. This includes carrier networks as well as AI projects.",
+    "review": "Optical growth is real. The price needs sustained premium margins even after customer advances unwind. Patents cover fiber drawing, cable and connectors. Corning’s flexible ribbon cable fits more fiber into existing conduits. Verizon’s 2027–32 agreement covers over 80 million fiber miles, evidence of demand across several years.",
+    "risk": "The Meta agreement is worth up to $6B over multiple years. If orders arrive slowly, extra North Carolina capacity could sit idle.",
+    "trigger": "Revisit near $55 if optical sales reach $10.5B over four quarters and free cash flow excluding the deposit and incentive line reaches 10% of sales. Monitor the $2B equity program, unused through September.",
+    "valuation": "I model $20.47B of GAAP sales for the year to September 2027. Optical grows 32% on $8.00B, below Q3’s 44% despite new contracts. Other sales grow 2% on $9.72B after 1.1% in Q3. Q4 guidance of $5.2–5.3B is core only. I use 875M shares, up 1.58% from 861.4M, allowing 4M above Q3 diluted shares for awards. That puts sales at $23.40 per share, up 13.75%. A 14% net margin matching Q3 and 20× earnings imply 2.8× sales or $65.51 in 12 months. A 5% earnings yield barely exceeds the 4.84% Treasury yield, so that price still credits growth. At $105.59 the same forecast requires 32× earnings.",
+    "blindNote": "The anonymous reviewer identified the issuer. The numerical result was excluded.",
+    "origin": {
+      "label": "Scout issuer research · Corning Q3 2026 Form 10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"
+    },
+    "evidence": [
+      {
+        "label": "Corning 2025 Form 10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000124/glw-20251231.htm"
+      },
+      {
+        "label": "Corning Q3 2026 results and outlook",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027xex99xq32026.htm"
+      },
+      {
+        "label": "Corning and Verizon supply agreement",
+        "url": "https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2026/09/verizon-and-corning-announce-multi-year-multi-billion-dollar-supply-agreement-for-broadband-expansion-and-next-gen-ai-infrastructure.html"
+      },
+      {
+        "label": "Corning investor event and Springboard plan",
+        "url": "https://investor.corning.com/news-and-events/news/news-details/2026/Corning-Upgrades-and-Extends-Springboard-Plan-Outlines-New-Phase-of-Accelerating-Growth/default.aspx"
+      },
+      {
+        "label": "Federal Reserve H.15 via FRED, DGS10",
+        "url": "https://fred.stlouisfed.org/series/DGS10"
+      },
+      {
+        "label": "Corning investor relations stock quote",
+        "url": "https://investor.corning.com/stock-info/default.aspx"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/glw/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "CIEN",
+    "company": "Ciena",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 279.42,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 255.68,
+    "blind": null,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Long-distance optical networking",
+    "thesis": "Cloud and telecom operators buy Ciena equipment and software to send more traffic over fibre between data centres and cities. Optical networking generated $1.298B, or 72.2% of Q4 FY26 sales. This includes traditional carrier networks, so AI exposure is smaller.",
+    "review": "Even the revenue guidance midpoint at a peer multiple falls short. Delayed orders would leave inventory on the balance sheet.",
+    "risk": "Some orders in the $10.9B backlog can change or be cancelled. Ciena had $6.6B of supplier orders and already took an inventory charge.",
+    "trigger": "Reconsider near $140 if FY27 sales reach $8.4B and operating cash reaches 18% of sales without another major inventory charge.",
+    "valuation": "My December 2027 estimate uses $8.6B sales, up 33% from FY26’s $6.47B and aligned with management’s FY27 midpoint. I use FY27 as a proxy for the target-date trailing year and assume 148M diluted shares versus 146.1M in FY26. The estimated 4.4x exit multiple approximates the 4.39x peer median, above Ciena’s 2.17x historical median but below its current 6.13x. Optical growth supports a historical premium, while inventory charges weaken the case for a peer premium. The implied $256 market price remains above the $139 cash valuation because investors may continue paying for growth. No previous market target was supplied.",
+    "blindNote": "The anonymous reviewer identified the issuer. The numerical result was excluded.",
+    "origin": {
+      "label": "Scout issuer research · Ciena FY26 Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/cien-20261031.htm"
+    },
+    "evidence": [
+      {
+        "label": "Ciena FY26 results and FY27 outlook",
+        "url": "https://investor.ciena.com/news/news-details/2026/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results/"
+      },
+      {
+        "label": "CIEN annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/cien-20261031.htm"
+      },
+      {
+        "label": "Ciena · FY26 Q4 earnings release (via Pulse AI Market)",
+        "url": "https://investor.ciena.com/news/news-details/2026/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/cien/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "FN",
+    "company": "Fabrinet",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 361.38,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 316.67,
+    "blind": 345.2,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Precision optical manufacturing",
+    "thesis": "Hardware companies outsource assembly and testing of transceivers, tunable lasers and optical switching products to Fabrinet. Q1 FY27 sales split 52.7% data centre and 30.1% communications infrastructure. Both mix products. Fabrinet stopped reporting an optical-only split in Q4 FY26.",
+    "review": "Cheaper than component designers, close to its own normal sales multiple. Inventory is absorbing cash.",
+    "risk": "Three buyers accounted for 46.7% of sales. They can squeeze fees or move assembly elsewhere, particularly painful at an 11.8% GAAP gross margin.",
+    "trigger": "Reconsider near $130 if trailing free cash flow margin reaches 6% and operating margin remains above 9.5%.",
+    "valuation": "My December 2027 estimate assumes $6.0bn annual sales, up 16.8% from $5.14bn trailing through September 2026, divided by 36m diluted shares versus 35.72m outstanding. September quarterly growth of 50.7% supports expansion with substantial deceleration. No management guidance is supplied. I assume 1.9x sales, 26% below the 2.55x historical median, because negative cash flow and lower operating margins limit the relevance of the 10.39x optical peer median. The resulting $317 market target exceeds the $130 DCF because investors may continue to anticipate stronger cash recovery. No prior 12-month target was supplied.",
+    "blindNote": "The prior $269.69 used 25% sales growth per share and 1.5× sales. The new $316.67 lowers growth to 15.9% and raises the multiple to 1.9×. Revaluing the older forecast at 1.9× adds $71.92. Slower growth removes $24.94. The resulting price is still below the close.",
+    "origin": {
+      "label": "Scout issuer research · FN annual report · Competition and risks",
+      "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000028/fn-20260626.htm"
+    },
+    "evidence": [
+      {
+        "label": "SEC Company Facts · latest filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000041/0001408710-26-000041-index.htm"
+      },
+      {
+        "label": "SEC annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000028/0001408710-26-000028-index.htm"
+      },
+      {
+        "label": "Federal Reserve",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/fn/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "LITE",
+    "company": "Lumentum",
+    "theme": "Fibre optics",
+    "decision": "Watch",
+    "price": 630.44,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 560.0,
+    "blind": null,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Laser chips and optical switches",
+    "thesis": "Cloud operators and equipment makers buy Lumentum’s laser chips, modules and switches that carry light through fibre. Q1 FY27 sales were 59.7% components and 40.3% systems. Industrial lasers share the systems category, so the AI fibre share is undisclosed.",
+    "review": "Watch the deal. The dollar value moves with Marvell and the standalone case is below the close.",
+    "risk": "One end customer supplied 37% of sales. The proposed merger pays 4.500 MRVL shares per LITE only at close. A delay or weaker MRVL lowers the appeal.",
+    "trigger": "Check the December 21 US review deadline and reassess if Q2 revenue reaches $1.6B with free cash flow above 10% of sales.",
+    "valuation": "My standalone December 2027 estimate is $560. Q1 sales of $1.26B and Q2 guidance centered on $1.6B support an estimated $8.4B over the next 12 months if new orders convert. Dividing by 105M diluted shares versus Q1's 101.7M gives $80 per share. My 7x exit multiple exceeds the 5.25x peer and 4.18x historical medians because operating margins exceed peers and growth is strong. Heavy capex argues for compression from 15.28x. This market estimate exceeds standalone DCF because it assumes investors continue paying for expansion. No previous target was supplied. If the merger closes, the exchange terms replace this standalone estimate.",
+    "blindNote": "The anonymous reviewer identified the issuer. The numerical result was excluded.",
+    "origin": {
+      "label": "Scout issuer research · Lumentum fiscal Q1 10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828026069615/lite-20260926.htm"
+    },
+    "evidence": [
+      {
+        "label": "Lumentum fiscal Q1 results and outlook",
+        "url": "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Marvell preliminary merger filing",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133358/tm2630233-1_s4.htm"
+      },
+      {
+        "label": "LITE annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828026057358/lite-20260627.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/lite/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "COHR",
+    "company": "Coherent",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 258.98,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 101.17,
+    "blind": 87.44,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Integrated optics and transceivers",
+    "thesis": "AI hardware makers and network operators buy Coherent lasers, detectors and assembled optical connections that move data between chips and data centres. Q1 FY27 data centre and communications sales were $1.952B, 82% of revenue. Links between data centres exceeded $200M. The broad segment includes telecom.",
+    "review": "The premium needs strong margins before the largest contracts ramp. Idle capacity would hurt returns.",
+    "risk": "Expanding too early could hurt margins. One $20B five-year PhotonLink deal ramps in early 2028, well after the first product shipments.",
+    "trigger": "Revisit after two consecutive quarters of positive free cash flow and a trailing free cash margin above 8%.",
+    "valuation": "Management expects over 60% pro forma growth as optical links replace copper. Its $2.65B Q2 midpoint annualizes to $10.6B. Further capacity gains support 40% growth per share. With trailing free cash flow of negative $1.83B, I favor the blind 20× a recovered 9% margin. The named 25× at 10% assumes too much cash recovery.",
+    "blindNote": "The blind review used anonymous financial inputs.",
+    "origin": {
+      "label": "Scout issuer research · COHR · latest issuer filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/0000820318-26-000023-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "COHR · annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/0000820318-26-000020-index.htm"
+      },
+      {
+        "label": "COHR annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/iivi-20260630.htm"
+      },
+      {
+        "label": "AAOI annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926005875/aaoi20251231_10k.htm"
+      },
+      {
+        "label": "Coherent fiscal Q1 2027 results",
+        "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/cohr/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "AAOI",
+    "company": "Applied Optoelectronics",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 33.25,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 26.4,
+    "blind": 34.57,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "High-speed transceivers and laser diodes",
+    "thesis": "Cloud operators buy Applied Optoelectronics transceivers and lasers for fast fibre links. Cable operators also buy broadband equipment. Q3 2026 data centre sales were $155.6M, 57.7% of revenue. This includes multiple speeds. The 800G and 1.6T share is undisclosed.",
+    "review": "The key risk is financing the build before orders convert to cash. A large commitment does not fund new capacity.",
+    "risk": "A buyer committed to about $1.5B of 800G purchases in 2027 without funding the build. Delayed power connections could leave output short and costs high.",
+    "trigger": "Reconsider after two consecutive quarters with disclosed capex, positive free cash flow and operating margins above 8%.",
+    "valuation": "My unchanged December 2027 target is $26.40, about 21% below the close. I estimate $1bn in annual sales, up 34% from trailing revenue of $747.2m and below the $1.08bn annualized Q3 pace. Assuming 100m diluted shares versus 90.8m outstanding allows for expansion financing and produces $10 in sales per share. I use the 2.64x historical median as growth moderates. Cash consumption and weaker margins justify a discount to today's 4.04x and the 10.39x peer median. The target exceeds the roughly $5 cash valuation because investors may continue anticipating a longer recovery. These are analyst estimates. No management guidance was supplied.",
+    "blindNote": "The prior $23.71 used $16.46 in sales per share at 1.44×. The revised $10 forecast allows for slower growth and dilution, which removes $9.31. A multiple of 2.64× adds $12.00. I still require operating profit and positive cash after investment before reconsidering the shares.",
+    "origin": {
+      "label": "Scout issuer research · SEC Company Facts · latest filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926035282/0001437749-26-035282-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "SEC annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926005875/0001437749-26-005875-index.htm"
+      },
+      {
+        "label": "AAOI annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926005875/aaoi20251231_10k.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/aaoi/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "AVGO",
+    "company": "Broadcom",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 360.68,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 361.2,
+    "blind": null,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Switch chips and integrated optics",
+    "thesis": "Broadcom sells switch silicon and optical components to cloud operators and equipment makers. Its Davisson switch packages optics with the chip. Q4 FY26 AI chip revenue was $22.3B of $35.44B total, around 63%. This includes accelerators and networking, with no separate optics total.",
+    "review": "The target barely clears the share price. A strong AI franchise still needs better cash conversion to beat cash.",
+    "risk": "Five end customers account for about half of FY26 revenue. A delayed AI cluster can hit demand for accelerators and network links together.",
+    "trigger": "Reconsider at $142 or below if quarterly free cash exceeds $13.7 billion and trailing free cash margin exceeds 42%.",
+    "valuation": "My December 2027 estimate assumes 17% sales growth from FY26’s $106.531 billion to $124.6 billion and 1% dilution from 4.784 billion November shares to 4.832 billion, yielding $25.80 per share. Q4 AI chip growth of 245% supports expansion, while softer sequential free cash warrants caution. The packet supplies no quantified management guidance. I retain 14x sales, below the 15.20x historical median and above the 10.72x peer median given Broadcom’s 42.5% cash margin. The unchanged implied $361 target exceeds intrinsic value because it assumes investors continue paying a substantial growth premium over the next year.",
+    "blindNote": "The anonymous reviewer identified the issuer. The numerical result was excluded.",
+    "origin": {
+      "label": "Scout issuer research · SEC Company Facts · latest filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "Broadcom · FY26 Q4 results exhibit (via Pulse AI Market)",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"
+      },
+      {
+        "label": "AVGO annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm"
+      },
+      {
+        "label": "EDGAR 0001730168-26-000094",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
+      },
+      {
+        "label": "MRVL annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/avgo/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "MRVL",
+    "company": "Marvell",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 159.15,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 82.89,
+    "blind": 81.21,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Optical signal processors",
+    "thesis": "Marvell sells chips that process signals in 800G and 1.6T optical links used by cloud operators to connect AI systems. In Q3 FY27, data centres supplied $2.65B of $3.16B sales, or 84%. The segment also includes custom chips and switches. Optical sales are a subset.",
+    "review": "The price assumes the market keeps paying a premium as customers design more chips in-house.",
+    "risk": "The Lumentum deal would issue 4.5 Marvell shares per common share acquired. Dilution could outweigh savings if integration stalls.",
+    "trigger": "Revisit below $45 with trailing free cash flow margin at least 19% and quarterly datacenter revenue growing at least 25% year over year.",
+    "valuation": "Data centers accounted for 84% of sales and grew 75%, while other markets shrank 9%. Concentration and customer-designed alternatives constrain per-share growth to 28% in my model. Both estimates depend on paying 30× cash flow. Even at an improved 18% margin against 17.2% trailing, the resulting 5.4× sales falls well short of market pricing.",
+    "blindNote": "The blind review used anonymous financial inputs.",
+    "origin": {
+      "label": "Scout issuer research · MRVL · latest issuer filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/0001835632-26-000034-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "MRVL · annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/0001835632-26-000011-index.htm"
+      },
+      {
+        "label": "Marvell · fiscal Q3 2027 results (via Pulse AI Market)",
+        "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133339/tm2630963d1_ex99-1.htm"
+      },
+      {
+        "label": "MRVL annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/mrvl/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "ANET",
+    "company": "Arista Networks",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 204.11,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 186.4,
+    "blind": 203.28,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Ethernet switches and software",
+    "thesis": "Cloud and enterprise customers buy Arista switches and network software. New rack designs combine optical links, cooling and switching. Q3 2026 product sales were $3.19B of $3.66B total, about 87%. These include campus and routing equipment. The release gives no optical split.",
+    "review": "Strong networking demand already commands a large premium. Lower-margin hardware could dilute profits.",
+    "risk": "Arista lets customers choose open software over its own EOS. Buyers could use this flexibility to push down what they pay for the full system.",
+    "trigger": "Reconsider below $100 if disclosed capital spending confirms annual equity cash flow of at least $4 per diluted share.",
+    "valuation": "My December 2027 estimate grows trailing sales of $11.89bn by 25% to $14.86bn. Growth slows from September’s 58.45% as comparisons become harder and cash conversion lags. Assuming 1% dilution from 1.263bn outstanding shares gives 1.276bn diluted shares and $11.65 sales per share. No management guidance is supplied. I assume 16x sales, near the 15.70x historical median and above the 3.91x peer median given Arista’s 43.83% operating margin. The $186.40 target exceeds intrinsic value because investors may continue paying for exceptional growth beyond the forecast period. No prior 12-month target was supplied.",
+    "blindNote": "Previously $156.53 on $12.42 of sales per share at 12.6×. Lower sales per share at the old multiple reduce the estimate by $9.74. Raising the multiple to 16× adds $39.61, reflecting high margins and the historical median. The new target still falls short of the close.",
+    "origin": {
+      "label": "Scout issuer research · SEC Company Facts · latest filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/0001596532-26-000254-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "SEC annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/0001596532-26-000013-index.htm"
+      },
+      {
+        "label": "ANET annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/anet-20251231.htm"
+      },
+      {
+        "label": "Federal Reserve",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/anet/history/"
+      }
+    ],
+    "history": []
+  },
+  {
+    "ticker": "CSCO",
+    "company": "Cisco",
+    "theme": "Fibre optics",
+    "decision": "Skip",
+    "price": 120.15,
+    "currency": "USD",
+    "priceDate": "2026-12-16",
+    "reviewDate": "2026-12-17",
+    "target": 101.67,
+    "blind": 139.1,
+    "reviewer": "Thesis Scout · AI research desk",
+    "headline": "Network systems and pluggable optics",
+    "thesis": "Cisco sells switches, routers and optical links to cloud operators and enterprises. It is working with Nvidia on replaceable optical modules. Q1 FY27 networking sales were $11.13B of $18.52B total, or 60%. This includes servers and wireless products. Optics alone are undisclosed.",
+    "review": "A revival in cloud orders has to offset slower legacy businesses. The target allows growth but less valuation premium.",
+    "risk": "Higher memory costs and more hardware sales cut product gross margin from 64.5% to 61.8% year over year. Additional AI orders could dilute margins.",
+    "trigger": "Reconsider below $57 or after two quarters with trailing free cash flow above $20 billion and operating margins above 26%.",
+    "valuation": "My December 2027 market estimate is about $102. FY2026 sales of $63.325 billion plus the October quarter's $3.634 billion year-over-year increase give $66.959 billion trailing sales. I assume 7.6% growth as October's 24.42% surge moderates and 1% dilution on 3.942 billion shares, giving $18.09 per share. No management guidance is supplied. The 3.91x peer median times Cisco's usual 1.4374 premium factor gives 5.62x. Its 26.29% operating margin versus peers' 12.34% supports a premium, but weaker annual cash conversion argues against 7x. Continued investor willingness to pay that premium explains the gap above $57 cash value. No prior market target was supplied.",
+    "blindNote": "Previously $100.76 on $19.19 of sales per share at 5.25×. The lower sales forecast reduces the estimate by $5.78. Allowing the usual premium over peers lifts the multiple to 5.62× and adds $6.69. The revised estimate remains below the close.",
+    "origin": {
+      "label": "Scout issuer research · SEC Company Facts · latest filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/0000858877-26-000185-index.htm"
+    },
+    "evidence": [
+      {
+        "label": "SEC annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/0000858877-26-000132-index.htm"
+      },
+      {
+        "label": "CSCO annual report · Competition and risks",
+        "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm"
+      },
+      {
+        "label": "Federal Reserve",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+      },
+      {
+        "label": "Historical share prices",
+        "url": "https://stockanalysis.com/stocks/csco/history/"
+      }
+    ],
+    "history": []
+  }
+]

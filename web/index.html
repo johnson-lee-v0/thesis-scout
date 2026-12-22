@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <meta name="description" content="Daily public signals alongside dated company reviews, evidence and valuation checks from Thesis Scout.">
+  <title>Daily brief · Thesis Scout</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="#brief" aria-label="Thesis Scout home">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="17" cy="18" r="14"/><path d="M8 22l7-7 5 5 12-13M24 7h8v8"/>
+        </svg>
+        <span>Thesis <strong>Scout</strong></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a id="brief-tab" aria-current="page" href="#brief">Daily brief</a>
+        <a id="how-tab" href="#how">How it works</a>
+      </nav>
+      <button id="refresh" type="button" aria-label="Reload latest published data" title="Reload latest published data">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10a8 8 0 1 0-1.6 7M20 4v6h-6"/>
+        </svg>
+        Reload
+      </button>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <noscript>Enable JavaScript to open the reviews and public source history.</noscript>
+    <div id="notice" role="status" aria-live="polite">Opening the latest edition…</div>
+    <section id="brief" aria-labelledby="brief-title" hidden>
+      <div class="heading">
+        <div>
+          <p class="eyebrow">Public equity research</p>
+          <h1 id="brief-title">Daily brief</h1>
+          <p id="overview"></p>
+        </div>
+        <div class="stamp">
+          <a id="health" href="#sources"></a>
+          <div id="updated" class="meta"></div>
+        </div>
+      </div>
+      <div id="warning" hidden></div>
+      <div class="controls">
+        <label class="search">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/>
+          </svg>
+          <input type="search" id="search" autocomplete="off" placeholder="Search ticker, company or headline" aria-label="Search ticker, company, theme or headline">
+        </label>
+        <select id="theme-filter" aria-label="Filter by investment theme"></select>
+        <div class="options" id="decisions" role="group" aria-label="Filter by decision"></div>
+      </div>
+      <div class="columns">
+        <section class="reviews" aria-labelledby="review-title">
+          <div class="section-top">
+            <h2 id="review-title">Company reviews</h2>
+            <span id="matched" role="status" class="meta"></span>
+            <a class="jump" href="#signals">Latest signals ↓</a>
+          </div>
+          <div id="cards"></div>
+        </section>
+        <aside id="signals" aria-labelledby="signals-title">
+          <div class="section-top">
+            <h2 id="signals-title">Latest signals</h2>
+            <a href="#sources" class="meta">Source log</a>
+          </div>
+          <div class="signal-panel">
+            <div class="signal-intro">
+              <p id="signals-summary"></p>
+              <label>
+                <span class="visually-hidden">Filter signals by source</span>
+                <select id="source-filter"></select>
+              </label>
+            </div>
+            <div id="stream"></div>
+            <button id="more" type="button" hidden>Show more signals</button>
+          </div>
+          <a class="jump" href="#brief">Back to reviews ↑</a>
+        </aside>
+      </div>
+    </section>
+    <section id="how" aria-labelledby="how-title" hidden>
+      <div class="heading">
+        <div>
+          <p class="eyebrow">Method &amp; coverage</p>
+          <h1 id="how-title">How it works</h1>
+          <p id="method-summary">GitHub Actions checks public sources daily, even when this page is closed. Research agents assess investments separately. Only a published review changes a decision or price target.</p>
+        </div>
+        <div class="stamp" id="method-stamp"></div>
+      </div>
+      <ol class="steps">
+        <li><h2>Collect</h2><p>The daily job checks public research, issuer releases, company news and central banks. It records each link, publication time and when Scout first saw it.</p></li>
+        <li><h2>Match</h2><p>Rules remove repeat links within each source and match mentions to tickers. Flags identify headlines published after a company’s review date.</p></li>
+        <li><h2>Investigate</h2><p>In a separate research update, agents examine the business, filings and risks to its competitive edge. A blind check tests the numbers without the company name when data permits.</p></li>
+        <li><h2>Publish</h2><p>The reviewer weighs disagreements, explains the call and records what would change it. Each company links back to the original idea, evidence and review history.</p></li>
+      </ol>
+      <section id="sources" aria-labelledby="sources-title">
+        <div class="section-top">
+          <h2 id="sources-title">Monitored sources</h2>
+          <span id="source-total" class="meta"></span>
+        </div>
+        <p class="subline">Counts show items retained from the last check, including repeats. Earlier items can remain for up to 30 days after publication. Review citations may include sources outside these daily checks.</p>
+        <div id="source-list"></div>
+      </section>
+      <div class="method-grid">
+        <section>
+          <h2>Reading a review</h2>
+          <dl class="legend">
+            <dt><span class="badge buy">Buy</span></dt><dd>Evidence and price supported investment when reviewed.</dd>
+            <dt><span class="badge watch">Watch</span></dt><dd>A price change or a specific operating result could improve the case.</dd>
+            <dt><span class="badge skip">Skip</span></dt><dd>Expected returns or confidence in the thesis fell short at review.</dd>
+          </dl>
+          <p class="subline">Prices are historical closes. Percentages compare each estimate with that close. A dash means no estimate was published. Daily checks update the feed only.</p>
+        </section>
+        <section aria-labelledby="run-title">
+          <h2 id="run-title">Check history</h2>
+          <div id="runs"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Thesis Scout · Public research for information only</span>
+    <span>Eastern time · Prices in listing currency</span>
+  </footer>
+</body>
+</html>

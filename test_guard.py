@@ -1,0 +1,131 @@
+"""Offline publication-boundary tests. No real keys or account data."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import guard
+
+
+class PublicationTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.site = self.root / "artifact"
+        self.source = self.root / "checkout"
+        for base, names in [(self.site, guard.SITE), (self.source, guard.SOURCE)]:
+            for name in names:
+                path = base / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text("{}" if path.suffix == ".json" else "Public")
+        self.payload = self.site / "data.json"
+
+    def test_expected_manifest(self):
+        (self.source / ".git").mkdir()
+        self.assertEqual(guard.scan(self.site, "site"), 4)
+        self.assertEqual(guard.scan(self.source, "source"), len(guard.SOURCE))
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.source, "site")
+        self.payload.unlink()
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.site, "site")
+
+    def test_unexpected_paths_and_links(self):
+        for base, mode in [(self.source, "source"), (self.site, "site")]:
+            for name in [".env", "leak.log", ".secrets", "decisions.sqlite3", "a.zip", "index.html.map"]:
+                path = base / name
+                path.touch()
+                with self.assertRaises(guard.Blocked):
+                    guard.scan(base, mode)
+                path.unlink()
+        outside = self.root / "outside"
+        outside.write_text("{}")
+        self.payload.unlink()
+        self.payload.symlink_to(outside)
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.site, "site")
+        self.payload.unlink()
+        os.link(outside, self.payload)
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.site, "site")
+        (self.source / ".git").symlink_to(self.root)
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.source, "source")
+
+    def test_sensitive_content(self):
+        values = [
+            "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",
+            "/" + "Users" + "/example/foo", "file" + "://" + "/store",
+            "gh" + "p_" + "A" * 32, "P" + "K" + "Z" * 18,
+            "sk" + "-proj-" + "x" * 50, "github" + "_pat_" + "Z" * 40,
+            "AK" + "IA" + "Z" * 16, "Bearer" + " " + "Z" * 32,
+            "-----BEGIN " + "PRIVATE KEY-----", "X-Scout-" + "Token",
+            "secret" + ": " + "test", "APCA_API_KEY_ID" + "=" + "test",
+            "ey" + "J" + "Z" * 10 + "." + "Z" * 20 + "." + "Z" * 10,
+            "ab" + chr(0x202E) + "cd", chr(0), "C" + "ODEX_HOME",
+            "http" + "://host.invalid", "https" + "://127." + "0.0.1",
+            "https" + "://unapproved.invalid", "https" + "://www.sec.gov.elsewhere.invalid",
+            "https" + "://hidden" + "@" + "www.sec.gov", "https://www.sec.gov/?key" + "=opaque",
+            "https://www.sec.gov/?" + "X-Amz-" + "Signature" + "=private",
+            "https://www.sec.gov/a" + "?" + "tracking" + "=something",
+            "https://www.sec.gov/a" + "%3F" + "sid" + "%3D" + "test",
+            "https://www.sec.gov/" + "aB9" * 16,
+        ]
+        for idx, value in enumerate(values):
+            with self.subTest(case=idx), self.assertRaises(guard.Blocked):
+                guard.inspect("data.json", json.dumps({"title": value}).encode())
+        escaped = '{"x":"user' + '\\u0040' + 'domain.invalid"}'
+        with self.assertRaises(guard.Blocked):
+            guard.inspect("data.json", escaped.encode())
+
+    def test_public_sources(self):
+        guard.inspect("data.json", json.dumps(dict(
+            date="2026-12-22", price=0.97, neutral=None,
+            url="https://www.sec.gov/Archives/edgar/data/00/000011222222233333/ex03.htm",
+            link="https://news.google.com/rss/articles/" + "aB9" * 100,
+            release="https://presscenter.iascorp.com/press-releases/news-details/2026/Innovative-Aerosystems-Reports-Fourth-Quarter-and-Full-Year-Fiscal-2026-Results/default.aspx",
+            flow="Q4 operating cash +10%. Compare margin and backlog.",
+        )).encode())
+        guard.inspect(".github/workflows/daily.yml", b"token" + b": ${{ github.token }}")
+        guard.inspect(".github/workflows/daily.yml", b"permissions:\n  id-token" + b": write\n")
+        guard.inspect(".github/workflows/daily.yml", b"permissions: {pages: write, id-token" + b": write}")
+        guard.inspect(".github/workflows/daily.yml", b"  - uses: actions/checkout@" + b"a" * 40)
+        for name in ("guard.py", "test_guard.py"):
+            guard.inspect(name, Path(__file__).with_name(name).read_bytes())
+
+    def test_binary_invalid_and_duplicates(self):
+        for body in (b"", b"{{", b'{"x":1,"x":2}', b"[]\x00", b"[NaN]", bytes([255])):
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("data.json", body)
+
+    def test_misdirected_static_links(self):
+        for name in ("index.html", "styles.css", "web/app.js"):
+            for prefix in ("https" + ":", ""):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect(name, (prefix + "//elsewhere.invalid/path").encode())
+
+    def test_production_sources_reject_fixture_hosts_and_escaped_credentials(self):
+        fixture = b"https" + b"://example.org/article"
+        guard.inspect("test_monitor.py", fixture)
+        for name in ("monitor.py", "README.md", ".github/workflows/daily.yml"):
+            for raw in (fixture, b"info" + b"\\x40" + b"example.org", b"api" + b"Secret" + b"=value"):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect(name, raw)
+
+    def test_cli_redacts_offending_data(self):
+        marker = "never_echo_this_name"
+        (self.site / marker).write_text("hidden")
+        proc = subprocess.run([sys.executable, "-B", guard.__file__, "site", str(self.site)],
+                              capture_output=True, text=True)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn(marker, proc.stdout + proc.stderr)
+        self.assertNotIn(str(self.root), proc.stdout + proc.stderr)
+        self.assertIn("Publication stopped", proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

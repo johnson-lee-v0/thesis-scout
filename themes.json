@@ -190,7 +190,7 @@
         "ONTO",
         "NXPI"
       ],
-      "thesis": "Increasing chip complexity supports equipment and testing demand. Customer budgets and export limits can interrupt it.",
+      "thesis": "Foundries sell fabrication and packaging. Equipment makers supply the machines that make those processes possible. Factory budgets and export controls drive demand.",
       "watch": "Order growth, utilization, China exposure and recurring service revenue."
     },
     {
@@ -755,7 +755,7 @@
     {
       "ticker": "MPWR",
       "company": "Monolithic Power Systems",
-      "theme": "Power & grid",
+      "theme": "Chip design",
       "fund": "SMH",
       "asOf": "2026-12-21",
       "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/portfolio/",
@@ -913,6 +913,151 @@
       "asOf": "2026-12-01",
       "url": "https://www.rexshares.com/new-drnz/",
       "reason": "Autonomous systems. Check deliveries and cash collection against financing needs."
+    }
+  ],
+  "navigation": [
+    {
+      "name": "AI",
+      "children": [
+        {
+          "name": "Energy",
+          "children": [
+            "Power & grid"
+          ]
+        },
+        {
+          "name": "Chips",
+          "children": [
+            "Chip design",
+            "Manufacturing equipment",
+            "Memory"
+          ]
+        },
+        {
+          "name": "Infrastructure",
+          "children": [
+            "Compute capacity",
+            "AI racks · TPU & GPU",
+            "Fibre optics",
+            "Network equipment"
+          ]
+        },
+        {
+          "name": "Models",
+          "children": [
+            "Frontier AI labs"
+          ]
+        },
+        {
+          "name": "Applications",
+          "children": [
+            "Enterprise AI & services"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Industrials & defense",
+      "children": [
+        "Robotics",
+        "Drones",
+        "Space & satellites",
+        "Defense and aerospace",
+        "Aerospace electronics"
+      ]
+    },
+    {
+      "name": "Data & security",
+      "children": [
+        "Cybersecurity",
+        "Intelligence · alternative data",
+        "Unique assets & rights",
+        "Insurance technology"
+      ]
+    },
+    {
+      "name": "Consumer",
+      "children": [
+        "Everyday technology",
+        "Dopamine rush · collectibles & games",
+        "Consumer spending",
+        "Vehicle ownership"
+      ]
+    },
+    {
+      "name": "Energy & materials",
+      "children": [
+        "Power & grid",
+        "Energy producers",
+        "Gold development",
+        "Road salt"
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "children": [
+        "Metabolic health",
+        "Drug makers",
+        "Healthcare costs"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "ticker": "NVDA",
+      "day": "2026-12-10",
+      "pt": 226.03,
+      "kind": "average",
+      "author": "Moomoo",
+      "url": "https://www.moomoo.com/ja/community/feed/nvidia-s-form-10-q-filing-strong-earnings-but-serious-117759901302790"
+    },
+    {
+      "ticker": "ANT",
+      "day": "2026-12-15",
+      "pt": 154.06,
+      "kind": "average",
+      "author": "Moomoo",
+      "url": "https://www.moomoo.com/hans/community/feed/anthropic-beats-nvidia-despite-heavy-short-volume-as-ai-trade-117790933385221"
+    },
+    {
+      "ticker": "MSFT",
+      "day": "2026-12-17",
+      "pt": 625,
+      "kind": "firm",
+      "author": "JPMorgan",
+      "url": "https://www.moomoo.com/community/feed/microsoft-and-meta-rally-as-80m-in-options-bets-signal-117803337711622"
+    },
+    {
+      "ticker": "META",
+      "day": "2026-12-17",
+      "pt": 775,
+      "kind": "firm",
+      "author": "JPMorgan",
+      "url": "https://www.moomoo.com/community/feed/microsoft-and-meta-rally-as-80m-in-options-bets-signal-117803337711622"
+    },
+    {
+      "ticker": "CRM",
+      "day": "2026-12-16",
+      "pt": 145,
+      "kind": "firm",
+      "author": "KeyBanc",
+      "url": "https://www.moomoo.com/community/feed/crm-broken-wing-call-117795698376710"
+    },
+    {
+      "ticker": "GOOGL",
+      "day": "2026-12-01",
+      "pt": 400,
+      "kind": "firm",
+      "author": "Jefferies",
+      "url": "https://www.moomoo.com/community/discussion/google-extends-its-rally-as-gemini-gains-ground-time-to-2313158673"
+    },
+    {
+      "ticker": "CIEN",
+      "day": "2026-12-10",
+      "pt": 485,
+      "kind": "median",
+      "author": "LSEG",
+      "url": "https://www.moomoo.com/community/feed/u-s-market-outlook-rising-inflation-fuels-rate-hike-expectations-117762504916998"
     }
   ]
 }

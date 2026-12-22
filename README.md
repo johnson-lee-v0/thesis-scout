@@ -4,7 +4,7 @@
 [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how) ·
 [Check runs](https://github.com/johnson-lee-v0/thesis-scout/actions)
 
-The public research notebook follows 115 reviewed companies and 23 additional ETF holdings across 29 overlapping investment themes. Prices are delayed closes or dated review prices. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
+The public research notebook follows 138 companies across six broad themes. Prices are delayed closes or dated review prices. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
 
 ## What runs automatically
 
@@ -12,7 +12,7 @@ GitHub Actions checks the public sources in monitor.py at 22:37 UTC every day, o
 
 Public research feeds, issuer releases, selected Pulse AI Market links, news searches and central bank announcements are checked without sign-in. Pulse entries must match their recorded reading review and lead to an approved publisher. Where available the dated Pulse interpretation appears beside the publisher link. Scout company reviews have their own sources and dates. Tantalus Systems and Radisson Mining use their company-specific TMX Newsfile feeds. Each channel must match the issuer. Search matches are leads. A company mention can be ambiguous. The source log distinguishes a failed check from a successful check with zero matching stories.
 
-Searches cover reviewed tickers and ETF additions in batches. The job retains up to 30 days of headlines and the latest 30 check summaries. Each check accepts up to 100 items per ordinary feed and limits company searches to three matches per name. A completed query does not guarantee relevant results. The source log distinguishes partial checks and missed names. Retained headlines can survive an outage. The first run starts a new record. Later runs require the last published edition to preserve history. A failed build leaves the last good site in place.
+Searches cover all tickers in batches. The job retains up to 30 days of headlines and the latest 30 check summaries. Each check accepts up to 100 items per ordinary feed and limits company searches to three matches per name. A completed query does not guarantee relevant results. The source log distinguishes partial checks and missed names. Retained headlines can survive an outage. The first run starts a new record. Later runs require the last published edition to preserve history. A failed build leaves the last good site in place.
 
 ## How to read a company
 
@@ -24,7 +24,9 @@ P/E uses earnings per share, with the supporting method shown beside the financi
 
 The return comparison subtracts 3.75% from USD target price upside, before dividends. It informs judgment and cannot veto a rating. A separate filter highlights discounts of at least 15% to both historical and peer medians. Historical and peer standard deviations use separate samples. The history chart identifies sparse observations and the peer calculation excludes the subject. Estimates, rating changes, challenge findings and price alerts are reconciled in checks.json. Price alerts prompt a fresh review when crossed.
 
-P/FCF uses trailing free cash flow. Earnings, cash flow, enterprise value and sales forecasts each require a documented exit thesis. A Moomoo consensus file can optionally be read in the current tab. The site never uploads its contents or uses it to set the Scout target.
+P/FCF uses trailing free cash flow. Earnings, cash flow, enterprise value and sales forecasts each require a documented exit thesis. Moomoo article citations name the originating firm or statistic and expire after 30 days. The date is the publication date. A private Moomoo consensus file can optionally be read in the current tab. The site never uploads its contents or uses it to set the Scout target.
+
+The navigation tree in themes.json covers every detailed theme. Each level combines companies and news across its children. Each company appears once per view even when it belongs to multiple subthemes. Unrated companies remain searchable with links to evidence. The AI framework follows [Jensen Huang’s five layers](https://blogs.nvidia.com/blog/ai-5-layer-cake/).
 
 ## How a call changes
 

@@ -85,11 +85,7 @@
     if (tags && event.tickers.length) {
       const links = make('div', 'tickers');
       for (const symbol of event.tickers) {
-        if (!data.companies.some(c => c.ticker === symbol)){
-          const lead=data.prospects.find(c=>c.ticker===symbol);
-          if(lead)links.append(leadButton(lead));
-          continue;
-        }
+        if(!universe.some(c=>c.ticker===symbol))continue;
         const a = make('a', 'ticker-link', symbol);
         a.href = '#review-' + encodeURIComponent(symbol);
         links.append(a);
@@ -99,6 +95,7 @@
     return node;
   }
   function recent(c) {
+    if(!c.reviewDate)return [];
     return data.events.filter(e => {
       if (!e.tickers.includes(c.ticker) || !e.published) return false;
       const date = new Date(e.published);
@@ -389,7 +386,7 @@
     const message=reached?(s.stale?'Verify close':'Review now'):(c.decision==='Buy'?'Buy ceiling':'Price alert');
     const dateLabel=(p.source==='review'?'Review close':p.source==='stale'?'Older close':'Close')+' · '+compactDay(p.date);
     stats.append(cell(dateLabel,money(p.price,c.currency),null),
-      cell('12m target',money(c.target,c.currency),pct(s.upside),s.upside>0?'gain':''),
+      cell('Scout 12m PT',money(c.target,c.currency),pct(s.upside),s.upside>0?'gain':''),
       cell(c.decision==='Buy'?'Review above':'Reconsider at',money(v.audit.alert,c.currency),v.audit.alert?message:'Needs evidence',reached?'review-price reached':'review-price'));
     if(a.metric){
       stats.append(cell((b.today?'Current ':'Implied ')+a.metric,mul(b.today||b.implied),b.today?'Trailing':'On forecast'),
@@ -431,65 +428,132 @@
     box.append(summary);
     box.addEventListener('toggle',()=>{
       if(box.open && box.children.length===1)box.append(detail(c,v,updates));
-      if(!box.open && box.isConnected && location.hash==='#review-'+encodeURIComponent(c.ticker))window.history.replaceState(null,'','#brief');
+      if(!box.open && box.isConnected && location.hash==='#review-'+encodeURIComponent(c.ticker))window.history.replaceState(null,'',themeHash(active?.id));
     });
     return box;
   }
-  function selectedTheme() {
-    return data.themes.find(g=>g.name===el('theme-filter').value);
+  let universe=[], groups=[], byTheme=new Map(), active=null;
+  const themeHash=name=>name?'#theme-'+encodeURIComponent(name):'#brief';
+  const covered=c=>!!data.valuations[c.ticker];
+  const isDiscount=c=>covered(c) && factsFor(c).screen.discount.length>0;
+  function directory(){
+    const current=active?.id;
+    universe=data.companies.concat(data.prospects.map(c=>({...c,currency:c.ticker.endsWith('.TO')?'CAD':'USD'})));
+    byTheme=new Map();
+    const leaves=new Map(data.themes.map(t=>[t.name,{...t,tickers:[...t.tickers]}]));
+    for(const c of data.prospects)leaves.get(c.theme).tickers.push(c.ticker);
+    function resolve(item,parent){
+      const leaf=typeof item==='string';
+      const branch={...(leaf?leaves.get(item):item),parent,children:[]};
+      if(!leaf){
+        branch.children=item.children.map(n=>resolve(n,branch));
+        branch.tickers=[...new Set(branch.children.flatMap(n=>n.tickers))];
+      }
+      branch.id=byTheme.has(branch.name)?parent.name+' / '+branch.name:branch.name;
+      byTheme.set(branch.id,branch);
+      return branch;
+    }
+    groups=data.navigation.map(n=>resolve(n,null));
+    active=byTheme.get(current)||null;
+    const all={name:'',tickers:universe};
+    el('shortcuts').replaceChildren(...[all,...groups].map(g=>themeButton(g,g.name||'All themes')));
+    el('branches').replaceChildren();
+    window.ScoutConsensus.references(data.citations, data.privateConsensus);
   }
-  function qualifies(c) {
-    const theme=selectedTheme(), s=factsFor(c).screen;
-    return (!theme||theme.tickers.includes(c.ticker)) && (!updatesOnly||recent(c).length) &&
-      (!focusFilter || s.discount.length>0);
+  function themeButton(g,label){
+    const b=make('button','',label);
+    b.type='button'; b.value=g.id||g.name;
+    if(g.name)b.append(make('span','theme-count',g.tickers.length));
+    b.addEventListener('click',()=>setTheme(b.value));
+    return b;
   }
   function themeView(){
-    const theme=selectedTheme(), box=el('theme-view');
+    const path=[];
+    for(let g=active;g;g=g.parent)path.unshift(g);
+    for(const b of el('shortcuts').children)b.setAttribute('aria-pressed',String((path[0]?.id||'')===b.value));
+    const compact=el('compact-themes');
+    const levels=[null,...path.filter(g=>g.children.length>1)];
+    levels.forEach((g,i)=>{
+      let menu=compact.children[i];
+      const context=g?.id||'root';
+      if(!menu||menu.dataset.parent!==context){
+        while(compact.children.length>i)compact.lastChild.remove();
+        menu=make('select');
+        menu.dataset.parent=context;
+        menu.setAttribute('aria-label',g?.name==='AI'?'AI layer':g?g.name+' subtheme':'Main theme');
+        menu.add(new Option(!g?'All themes':g.name==='AI'?'All layers':'All subthemes',g?.id||''));
+        (g?g.children:groups).forEach((node,j)=>{
+          const label=g?.name==='AI'?(j+1)+' · '+node.name:node.name;
+          menu.add(new Option(label,node.id));
+        });
+        menu.addEventListener('change',()=>setTheme(menu.value));
+        compact.append(menu);
+      }
+      menu.value=path[i]?.id||g?.id||'';
+    });
+    while(compact.children.length>levels.length)compact.lastChild.remove();
+    const container=el('branches');
+    container.hidden=!active;
+    let depth=0;
+    for(const g of path){
+      if(!g.children.length || g.children.length===1)break;
+      let row=container.children[depth];
+      if(!row||row.dataset.parent!==g.name){
+        if(row)while(container.children.length>depth)container.lastChild.remove();
+        row=make('div','branch-row');
+        row.dataset.parent=g.name;
+        row.setAttribute('role','group');
+        row.setAttribute('aria-label',g.name==='AI'?'Five layers of AI':g.name+' subthemes');
+        row.append(themeButton(g,g.name==='AI'?'All AI':'All'));
+        g.children.forEach((n,i)=>{
+          const title=g.name==='AI'?(i+1)+' · '+n.name:n.name;
+          row.append(themeButton(n,title));
+        });
+        container.append(row);
+      }
+      const picked=path[depth+1]?.id||g.id;
+      for(const b of row.children)b.setAttribute('aria-pressed',String(b.value===picked));
+      depth++;
+    }
+    while(container.children.length>depth)container.lastChild.remove();
+    const box=el('theme-view');
+    if(box.dataset.current===(active?.id||''))return;
+    box.dataset.current=active?.id||'';
     box.replaceChildren();
-    box.hidden=!theme;
-    for (const btn of el('shortcuts').children)btn.setAttribute('aria-pressed',String((theme?.name||'')===btn.value));
-    if(!theme)return;
+    const theme=active?.children.length===1?active.children[0]:active;
+    box.hidden=!theme?.thesis;
+    if(box.hidden)return;
     const names=make('div','tickers');
-    for (const ticker of theme.tickers){
-      const link=make('a','ticker-link',ticker);
-      link.href='#review-'+encodeURIComponent(ticker);
-      names.append(link);
+    for(const ticker of theme.tickers){
+      const a=make('a','ticker-link',ticker);
+      a.href='#review-'+encodeURIComponent(ticker);names.append(a);
     }
     const risk=make('p','theme-risk');
     risk.append(make('strong','','Watch for '),theme.watch[0].toLowerCase()+theme.watch.slice(1));
-    box.append(make('h2','',theme.name),make('p','',theme.thesis),risk,names);
+    const thesis=make('details','theme-context');
+    const title=make('summary','',theme.name);
+    title.append(make('span','meta','Thesis & risks'));
+    thesis.append(title,make('p','',theme.thesis),risk,names);
+    box.append(thesis);
   }
-  function setTheme(name) {
-    el('theme-filter').value=name;
+  function setTheme(name,write=true){
+    active=byTheme.get(name)||null;
     updatesOnly=false;focusFilter='';selected='All';visible=size;
     el('search').value='';el('source-filter').value='';
-    window.history.replaceState(null,'',name?'#theme-'+encodeURIComponent(name):'#brief');
+    if(write && location.hash!==themeHash(name))window.history.pushState(null,'',themeHash(name));
     renderMatches();
   }
   function coverage(){
-    const rows=data.companies, n=rows.length, news=publishers.get('news');
+    const rows=data.companies, news=publishers.get('news');
     const verified=rows.filter(c=>data.market[c.ticker].status==='ok').length;
     const newer=rows.filter(c=>factsFor(c).price.date>c.priceDate).length;
-    const checked=news?.checkedTickers?.length||0;
-    const total=n+data.prospects.length;
-    el('overview').textContent=data.themes.length+' themes · '+n+' reviewed · '+data.prospects.length+' ETF additions · '+checked+' news checks';
-    el('why-label').textContent='How decisions work';
-    el('buy-explainer').textContent='All three decisions are available. We weigh business quality, the price, downside, evidence and prospective returns. Cash at 3.75% is one comparison, never a cutoff.';
+    const checked=news?.checkedTickers?.length||0, total=universe.length;
+    el('overview').textContent=total+' companies across '+groups.length+' themes';
+    el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
     el('coverage').textContent=verified+' delayed quotes verified, including '+newer+' closes newer than the reviews. Other rows show dated review or older prices. '+checked+' of '+total+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
     const missing=make('p','meta');
     missing.textContent='Review prices or older quotes · '+rows.filter(c=>data.market[c.ticker].status!=='ok').map(c=>c.ticker).join(', ');
     el('price-gaps').replaceChildren(missing);
-    const prior=el('theme-filter').value;
-    const filter=el('theme-filter');
-    filter.replaceChildren(new Option('All '+data.themes.length+' themes',''));
-    for(const g of [...data.themes].sort((a,b)=>a.name.localeCompare(b.name)))filter.add(new Option(g.name+' ('+g.tickers.length+')',g.name));
-    filter.value=prior;
-    const tray=el('shortcuts');
-    tray.replaceChildren();
-    for(const g of [{name:'',tickers:rows},...data.themes.slice(0,9)]){
-      const btn=make('button','',g.name.split(' · ')[0]||'All themes');
-      btn.type='button';btn.value=g.name;btn.addEventListener('click',()=>setTheme(g.name));tray.append(btn);
-    }
   }
   function empty(text, reset) {
     const node = make('div', 'empty');
@@ -511,29 +575,23 @@
     renderMatches();
   }
   function clear() {
-    updatesOnly = false; focusFilter='';
-    el('search').value = '';
-    el('theme-filter').value = '';
-    el('source-filter').value = '';
-    if(location.hash.startsWith('#theme-'))window.history.replaceState(null,'','#brief');
-    choose('All');
+    setTheme('');
   }
   function matches(c, filter) {
-    return [c.ticker, c.company, c.theme, c.headline, c.origin.label,...namesFor(c).map(g=>g.name)].some(field => field.toLowerCase().includes(filter));
+    return !filter||[c.ticker,c.company,c.theme,c.headline,c.origin?.label,c.fund,
+      ...[...byTheme.values()].filter(g=>g.tickers.includes(c.ticker)).map(g=>g.name)]
+      .some(x=>x && x.toLowerCase().includes(filter));
+  }
+  function inScope(c){
+    return (!active || active.tickers.includes(c.ticker)) && (!focusFilter || isDiscount(c));
   }
   function renderStream() {
     const source = el('source-filter').value;
     const filter = query();
-    const theme = el('theme-filter').value;
-    const restrict = selected !== 'All' || theme || focusFilter || updatesOnly;
-    const eligible = data.companies.filter(c => qualifies(c) && (selected === 'All' || selected === c.decision));
+    const restrict = selected !== 'All' || active || focusFilter || updatesOnly;
+    const eligible = universe.filter(c => inScope(c) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
-    if(selected==='All'&&!updatesOnly&&!focusFilter)for(const lead of data.prospects){
-      if(theme && theme!==lead.theme)continue;
-      symbols.add(lead.ticker);
-      if(leadMatches(lead,filter))matching.add(lead.ticker);
-    }
     const later = updatesOnly ? new Set(eligible.flatMap(c => recent(c).map(e => e.id))) : null;
     const events = data.events.filter(e => {
       if (later && !later.has(e.id)) return false;
@@ -545,8 +603,7 @@
     const latest=data.runs.find(run=>run.asOf===data.asOf);
     const filtered=restrict||source||filter;
     el('signals-summary').textContent = (filtered ? events.length+' matching '+(events.length===1?'signal':'signals')+'. ' :
-      (latest?latest.newCount+(latest.newCount===1?' new item':' new items')+' in the last check. ':''))+
-      'New headlines do not automatically change a decision.';
+      (latest?latest.newCount+(latest.newCount===1?' new item':' new items')+' in the last check.':''));
     const list = make('ol', 'stream');
     for (const event of events.slice(0, visible)) list.append(signalLine(event, true));
     el('stream').replaceChildren(list);
@@ -558,42 +615,47 @@
     el('more').hidden = visible >= events.length;
     el('more').textContent = 'Show more signals (' + Math.max(0, events.length - visible) + ')';
   }
-  function leadMatches(lead,filter) {
-    return [lead.ticker,lead.company,lead.theme,lead.fund].some(x=>x.toLowerCase().includes(filter));
-  }
-  function leadButton(lead) {
-    const b=make('button','ticker-link',lead.ticker);
-    b.type='button';
-    b.addEventListener('click',()=>{
-      setTheme(lead.theme);el('search').value=lead.ticker;renderMatches();
-      el('lead-list').scrollIntoView({block:'start'});
+  function trackedCard(c){
+    const box=make('details','review tracked');
+    box.id='review-'+c.ticker;
+    const summary=make('summary','card-top');
+    const names=make('span','names');
+    names.append(make('strong','symbol',c.ticker),make('span','company',c.company),
+      make('span','badge tracked-label','Unrated'));
+    summary.append(names,make('span','why',c.reason));
+    const reference=window.ScoutConsensus.summary(c.ticker,c.currency,null);
+    if(reference)summary.append(reference);
+    const signals=data.events.filter(e=>e.tickers.includes(c.ticker));
+    const footer=make('span','quick');
+    footer.append(make('span','theme',c.theme),make('span','expander',signals.length?'Evidence & news':'Evidence'));
+    summary.append(footer,make('span','chevron'));
+    box.append(summary);
+    box.addEventListener('toggle',()=>{
+      if(!box.open && box.isConnected && location.hash==='#review-'+encodeURIComponent(c.ticker))
+        window.history.replaceState(null,'',themeHash(active?.id));
+      if(!box.open||box.children.length>1)return;
+      const body=make('div','dossier');
+      const source=make('div','links'), a=make('a','ticker-link',c.theme);
+      a.href=themeHash(c.theme);
+      source.append(a,external(c.fund+' holdings · '+stamp(c.asOf),c.url));
+      body.append(source);
+      const view=window.ScoutConsensus.detail(c.ticker,c.currency,null);
+      if(view)body.append(view);
+      if(signals.length){
+        const stream=make('ol','substream');
+        for(const e of signals)stream.append(signalLine(e,false));
+        body.append(stream);
+      }
+      box.append(body);
     });
-    return b;
-  }
-  function leads(group,filter){
-    const host=el('lead-list');
-    const rows=data.prospects.filter(l=>(!group||l.theme===group.name) && leadMatches(l,filter));
-    host.hidden=selected!=='All'||updatesOnly||!!focusFilter||!rows.length;
-    host.replaceChildren();
-    if(host.hidden)return;
-    const wrap=make('details','leads');
-    wrap.open=!!filter||!!group;
-    wrap.append(make('summary','',rows.length+' ETF '+(rows.length===1?'addition':'additions')+' · Daily news, awaiting company review'));
-    const grid=make('div','leads-grid');
-    for(const l of rows){
-      const row=make('div','lead');
-      row.append(leadButton(l),make('strong','',l.company),make('p','',l.reason),external(l.fund+' · '+l.asOf,l.url));
-      grid.append(row);
-    }
-    wrap.append(grid);host.append(wrap);
+    return box;
   }
   function renderMatches() {
-    const filter = query();
+    const filter=query();
     themeView();
-    const group=selectedTheme();
-    const scope=data.companies.filter(c=>(!group||group.tickers.includes(c.ticker)) && matches(c,filter));
-    const eligible=scope.filter(c=>!focusFilter || factsFor(c).screen.discount.length);
-    el('discount-filter').textContent='Discount to both '+scope.filter(c=>factsFor(c).screen.discount.length).length;
+    const scope=universe.filter(c=>(!active||active.tickers.includes(c.ticker)) && matches(c,filter));
+    const eligible=scope.filter(inScope);
+    el('discount-filter').textContent='Discount to both '+scope.filter(isDiscount).length;
     const affected = eligible.filter(c => recent(c).length);
     const toggle = el('changes');
     if (!affected.length) updatesOnly = false;
@@ -604,9 +666,10 @@
     const found=updatesOnly?affected:eligible;
     const displayed=found.filter(c=>selected==='All'||c.decision===selected);
     function rank(c){
-      const v=factsFor(c),u=v.screen.upside??-200;
+      const v=factsFor(c),u=v?.screen.upside??-200;
       if(el('sort').value==='upside')return u;
-      if(el('sort').value==='news')return recent(c).length;
+      if(el('sort').value==='news')return data.events.filter(e=>e.tickers.includes(c.ticker)).length;
+      if(!v)return 250;
       const alert=alertReached(c,v);
       return (c.decision==='Buy'?1000:c.decision==='Watch'?500:0)+(alert?4:0)+
         (v.screen.discount.length?2:0)+Math.max(-100,Math.min(100,100*u));
@@ -618,20 +681,17 @@
       button.setAttribute('aria-pressed', String(value === selected));
       button.replaceChildren(value, make('span', '', count));
     }
-    el('matched').textContent = displayed.length + ' of ' + (group?group.tickers.length:data.companies.length);
-    leads(group,filter);
+    el('matched').textContent = displayed.length + ' of ' + (active?active.tickers.length:universe.length);
     const cards = el('cards');
     const expanded = new Set(Array.from(cards.children).filter(n => n.open).map(n => n.id));
     const items = displayed.map(c => {
-      const node = card(c);
+      const node = covered(c)?card(c):trackedCard(c);
       node.open = expanded.has(node.id);
       return node;
     });
     cards.replaceChildren(...items);
     if (!items.length) {
-      const text = !data.companies.length ? 'No published reviews yet.' :
-        query() || el('theme-filter').value ? 'No company reviews match these filters.' : 'No ' + selected + ' decisions in this edition.';
-      cards.append(empty(selected==='Buy'?'No current Buy in this selection. Clear the filters to see all decisions.':text, data.companies.length > 0));
+      cards.append(empty('No companies match these filters.',true));
     }
     renderStream();
   }
@@ -644,12 +704,12 @@
     const good = checks.filter(s => s.status === 'ok').length;
     const stale = isStale(data.asOf);
     const total = checks.length;
-    const status = total ? good + ' of ' + total + ' sources checked successfully' : 'No feed checks published';
+    const status = total ? good + ' of ' + total + ' sources complete' : 'No feed checks published';
     el('health').textContent = status;
     el('health').classList.toggle('issue', stale || good !== total || !total);
     el('source-total').textContent = status;
     el('updated').textContent = 'Last check · ' + stamp(data.asOf);
-    el('warning').hidden = !stale && total > 0 && total === good;
+    el('warning').hidden = !stale && total > 0 && !checks.some(s=>s.status==='failed');
     el('warning').textContent = stale ? 'The daily check is overdue. Treat this as an older edition.' :
       total === 0 ? 'Daily checks have yet to report. Showing the latest published reviews.' :
         'Some feeds returned incomplete results. Check the source log for coverage gaps.';
@@ -688,6 +748,7 @@
     if (!data.runs.length) runs.append(empty('No earlier runs recorded.'));
   }
   function render() {
+    directory();
     coverage();
     renderSources();
     renderMatches();
@@ -701,14 +762,14 @@
     el(how ? 'brief-tab' : 'how-tab').removeAttribute('aria-current');
     document.title = (how ? 'How it works' : 'Daily brief') + ' · Thesis Scout';
     if(hash.startsWith('#theme-')){
-      const group=data.themes.find(g=>'#theme-'+encodeURIComponent(g.name)===hash);
-      if(group) setTheme(group.name);
-    }
+      const group=[...byTheme.keys()].find(name=>themeHash(name)===hash);
+      if(group)setTheme(group,false);
+    }else if(hash==='#brief'||!hash)setTheme('',false);
     if (hash.startsWith('#review-')) {
-      const company = data.companies.find(c => '#review-' + encodeURIComponent(c.ticker) === hash);
+      const company = universe.find(c => '#review-' + encodeURIComponent(c.ticker) === hash);
       if (company) {
         const id = 'review-' + company.ticker;
-        if (!el(id)) clear();
+        if (!el(id)) setTheme('',false);
         el(id).open = true;
         el(id).querySelector('summary').focus({preventScroll: true});
         el(id).scrollIntoView({block:'start'});
@@ -764,7 +825,6 @@
   });
   el('sort').addEventListener('change',renderMatches);
   el('search').addEventListener('input',()=>{visible=size;renderMatches();});
-  el('theme-filter').addEventListener('change',()=>setTheme(el('theme-filter').value));
   el('source-filter').addEventListener('change', () => { visible = size; renderStream(); });
   el('more').addEventListener('click', () => {
     const first = visible;
@@ -772,7 +832,7 @@
     renderStream();
     el('stream').querySelectorAll('.event-link')[first]?.focus({preventScroll: true});
   });
-  window.ScoutConsensus.init(()=>{if(data)renderMatches()},()=>data?.companies.map(c=>c.ticker));
+  window.ScoutConsensus.init(()=>{if(data)renderMatches()},()=>universe.map(c=>c.ticker));
   el('refresh').addEventListener('click', load);
   window.addEventListener('hashchange', () => { if (data) route(); });
   setInterval(()=>{if(!document.hidden)load();}, 15*60*1000);

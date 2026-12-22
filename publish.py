@@ -85,7 +85,9 @@ def validate(document, now):
     base = {"asOf", "runUrl", "companies", "events", "sources", "runs"}
     # Prior editions may predate the valuation layer. Only history, validated
     # quote records and filtered events are retained. All views are rebuilt.
-    rich = set(document) in [base | {"market", "valuations", "themes"}, base | {"market","valuations","themes","prospects"}]
+    version1 = base | {"market", "valuations", "themes"}
+    version2 = version1 | {"prospects"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"})
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -101,6 +103,9 @@ def validate(document, now):
         check(not (lead_ids & symbols) and len(lead_ids) == len(document["prospects"]))
         check(all(day(v["asOf"]) <= stamp.date() for v in document["prospects"]))
         symbols |= lead_ids
+        if "navigation" in document:
+            usd = {c["ticker"] for c in document["companies"] if c["currency"] == "USD"}
+            valuation.validate_directory(document, usd | {s for s in lead_ids if "." not in s}, stamp.date())
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]

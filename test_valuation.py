@@ -26,6 +26,37 @@ class CompanyValue(unittest.TestCase):
         self.assertTrue({"Fibre optics", "AI racks · TPU & GPU"} <= joined)
         self.assertEqual(set(monitor.NEWS_TERMS), set(self.companies) | {p["ticker"] for p in self.directory["prospects"]})
 
+    def test_navigation_and_public_references(self):
+        groups = self.directory["navigation"]
+        self.assertEqual(len(groups), 6)
+        ai = next(t for t in groups if t["name"] == "AI")
+        self.assertEqual([x["name"] for x in ai["children"]],
+                         ["Energy", "Chips", "Infrastructure", "Models", "Applications"])
+        self.assertIn("Fibre optics", ai["children"][2]["children"])
+        symbols = set(self.directory["queries"])
+        v.validate_directory(self.directory, symbols, date(2026, 12, 22))
+        for bad in [groups[1:], groups+[groups[0]], [dict(name="Extra",children=["Unknown"])]+groups]:
+            with self.assertRaises(ValueError):
+                v.validate_directory(dict(self.directory,navigation=bad),symbols)
+
+    def test_external_targets_are_dated_and_attributed(self):
+        symbols = set(self.directory["queries"])
+        example = self.directory["citations"][0]
+        for update in [dict(day="2026-12-24"),dict(pt=-1),dict(kind="firm"),dict(author="Wrong"),
+                       dict(url="https://example.org/story"),dict(ticker="UNKNOWN"),dict(unknown=1)]:
+            with self.assertRaises(ValueError):
+                v.validate_directory(dict(self.directory,citations=[dict(example,**update)]),
+                                     symbols,date(2026,12,22))
+        with self.assertRaises(ValueError):
+            v.validate_directory(dict(self.directory,citations=[example,example]),symbols)
+
+    def test_unrated_issuers_keep_a_source_and_theme(self):
+        names = {t["name"] for t in self.directory["themes"]}
+        for r in self.directory["prospects"]:
+            self.assertTrue(r["theme"] in names and r["url"].startswith("https://"))
+            self.assertNotIn(r["ticker"],self.companies)
+            self.assertNotIn("decision", r)
+
     def test_bad_model_fails_closed(self):
         bad = {**self.models, "CRM": dict(self.models["CRM"], exit=100)}
         with self.assertRaises(ValueError):

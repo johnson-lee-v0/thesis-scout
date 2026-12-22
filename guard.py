@@ -118,7 +118,7 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
-    www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
+    www.moomoo.com blogs.nvidia.com www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
     morfit.com investor.hasbro.com investor.salesforce.com
     huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
     abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com

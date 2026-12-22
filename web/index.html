@@ -50,7 +50,11 @@
         </div>
       </div>
       <div id="warning" hidden></div>
-      <div id="shortcuts" aria-label="Featured investment themes"></div>
+      <div id="themes">
+        <div id="compact-themes" role="group" aria-label="Investment themes"></div>
+        <div id="shortcuts" role="group" aria-label="Investment themes"></div>
+        <div id="branches" hidden></div>
+      </div>
       <div class="controls">
         <label class="search">
           <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -58,12 +62,10 @@
           </svg>
           <input type="search" id="search" autocomplete="off" placeholder="Search ticker, company or headline" aria-label="Search ticker, company, theme or headline">
         </label>
-        <select id="theme-filter" aria-label="Filter by investment theme"></select>
         <div class="options" id="decisions" role="group" aria-label="Filter by decision"></div>
       </div>
       <section id="theme-view" hidden></section>
       <div class="lenses">
-        <div id="consensus-tools"></div>
         <button id="discount-filter" type="button" aria-pressed="false">Discount to both</button>
         <button id="changes" type="button" aria-pressed="false">Later news</button>
         <details id="explanation"><summary id="why-label">How decisions work</summary>
@@ -72,7 +74,6 @@
           <p><b>Discount to both</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
         </details>
       </div>
-      <div id="lead-list"></div>
       <div class="columns">
         <section class="reviews" aria-labelledby="review-title">
           <div class="section-top">
@@ -128,9 +129,12 @@
         <p>Exit means the multiple applied to forecast earnings, cash flow, EBITDA or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
         <p>Historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
         <p>The 3.75% USD reference is shown as the difference between target price return and cash, before dividends, tax, fees or currency effects. Cash, peer discounts, the blind estimate and the cash-flow model inform the decision. No single one can rule out a Buy.</p>
-        <h2>December 22 review</h2>
-        <p>Separate reviewers ran the anonymous valuation, recognition check and issuer challenge. The anonymous model assumes flat per-share results and allows limited movement toward historical valuations. A correct identification excludes the result. The named review uses operating forecasts and an explicit exit rationale. The final review weighs the risks and explains differences. The standalone model client was unavailable, so these are agent-assisted judgments without an independently verified model version.</p>
-        <p>ETF holdings are dated discovery sources. The additional names receive daily news searches, but have no recommendation until an issuer review is complete. Moomoo analyst targets are optional local imports. They stay in this tab and do not affect Scout’s decision.</p>
+        <h2>Analyst targets</h2>
+        <p>A Moomoo average combines analysts’ estimates. A firm name identifies one institution’s view. The dates on article links show when Moomoo reported the figure. Scout removes these comparisons after 30 days. Personal analyst data stays in this tab.</p>
+        <div id="consensus-tools"></div>
+        <h2>Research method</h2>
+        <p>The anonymous valuation holds per-share fundamentals flat and allows a partial return to historical multiples. The company review forecasts operating results and chooses an exit multiple. The reviewer checks material disagreements against the evidence. The model version for the December 22 reviews is unverified.</p>
+        <p>The five AI layers follow <a href="https://blogs.nvidia.com/blog/ai-5-layer-cake/" target="_blank" rel="noopener noreferrer">Jensen Huang’s framework</a>. Scout assigns companies to their areas of exposure.</p>
       </section>
       <section id="sources" aria-labelledby="sources-title">
         <div class="section-top">

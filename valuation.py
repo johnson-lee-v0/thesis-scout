@@ -2,6 +2,7 @@
 from datetime import date
 import json
 import math
+import re
 from pathlib import Path
 from statistics import median
 
@@ -31,12 +32,48 @@ def load(name):
     return json.loads(raw)
 
 
+def validate_directory(directory, usd, asof=None):
+    leaves = {t["name"] for t in directory["themes"]}
+    used, parents = set(), set()
+
+    def branch(item, depth):
+        if isinstance(item, str):
+            require(item in leaves and 0 < depth <= 2)
+            used.add(item)
+            return item
+        require(depth < 2 and type(item) is dict and set(item) == {"name", "children"})
+        name = item["name"]
+        require(isinstance(name, str) and name.strip() and name not in parents | leaves)
+        parents.add(name)
+        children = item["children"]
+        require(isinstance(children, list) and children)
+        require(len({branch(v, depth+1) for v in children}) == len(children))
+        return name
+
+    for root in directory["navigation"]:
+        branch(root, 0)
+    require(used == leaves)
+    seen = set()
+    for c in directory["citations"]:
+        require(set(c) == {"ticker", "day", "pt", "kind", "author", "url"})
+        require(c["ticker"] in usd and c["ticker"] not in seen)
+        seen.add(c["ticker"])
+        require(positive(c["pt"]) and c["kind"] in ("average", "median", "firm"))
+        require(re.fullmatch(r"[A-Za-z][\w .'&-]{1,39}", c["author"]))
+        require((c["author"] == "Moomoo") == (c["kind"] == "average"))
+        require(re.fullmatch(re.escape("https://www.moomoo.com/") + r"(?:ja/|hans/)?community/(?:feed|discussion)/[a-z0-9-]+-\d{6,20}", c["url"]))
+        day = date.fromisoformat(c["day"])
+        require(day.isoformat() == c["day"] and (asof is None or day <= asof))
+
+
 def validate_inputs(rows, themes, facts, assumptions):
     symbols = {r["ticker"] for r in rows}
-    require(set(themes) == {"themes", "queries", "peers", "prospects"})
+    require(set(themes) == {"themes", "queries", "peers", "prospects", "navigation", "citations"})
     leads = themes["prospects"]
     extra = {row["ticker"] for row in leads}
     require(not extra & symbols and len(extra)==len(leads))
+    validate_directory(themes, {r["ticker"] for r in rows if r["currency"] == "USD"} |
+                       {s for s in extra if "." not in s})
     require(symbols == set(facts) == set(assumptions))
     require(set(themes["queries"]) == symbols | extra)
     for lead in leads:
@@ -200,4 +237,6 @@ def build(rows, quotes, now):
         comparison = relative(k, f, prices, directory["peers"])
         output[k] = dict(audit=reviews[k], price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=bridge(a, price),
                          screen=screen(company, f, price, comparison, now.date()))
-    return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes)
+    citations = [c for c in directory["citations"] if 0 <= (now.date()-date.fromisoformat(c["day"])).days <= 30]
+    return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
+                navigation=directory["navigation"], citations=citations)

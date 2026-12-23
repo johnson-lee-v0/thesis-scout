@@ -84,7 +84,7 @@
     const x=data.research[c.ticker];
     if(effective(c)?.named){
       const r=effective(c);
-      item.append(make('summary','',c.ticker+' · '+r.decision+' · Operating test'),
+      item.append(make('summary','',c.ticker+' · '+r.decision+(alertReached(c,v)?' · Review alert reached':' · Operating test')),
         make('p','meta',stamp(r.asOf)),make('p','',x?.view||data.briefs[c.ticker].judgment),make('p','',r.next),
         anchor('See '+c.ticker+' evidence →','#review-'+c.ticker));
       return item;
@@ -1040,6 +1040,9 @@
     return body;
   }
   function alertReached(c,v) {
+    const r=effective(c);
+    if(r?.named)return !!(r.personal && r.alert>0 && r.priceDate>r.asOf &&
+      (r.decision==='Buy'?r.price>r.alert:r.price<=r.alert));
     if(!v)return false;
     const level=v.audit.alert;
     if(v.price.source!=='ok'||v.price.date<=c.reviewDate||v.screen.stale)return false;
@@ -1248,10 +1251,18 @@
     el('source-label').hidden=mode!=='all';
     const source = el('source-filter').value;
     const filter = query();
-    const restrict = selected !== 'All' || el('business-type').value || active || focusFilter || updatesOnly;
+    const restrict = etfOnly || selected !== 'All' || el('business-type').value || active || focusFilter || updatesOnly;
     const eligible = universe.filter(c => inScope(c) && watchMatches(c) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
+    const desk=el('decisions-log');
+    let showDesk=false;
+    [...desk.children].filter(a=>a.classList.contains('impact')).forEach((a,j)=>{
+      const x=data.impacts[j];
+      a.hidden=!x.tickers.some(t=>matching.has(t)) || (!!source && !x.reports.some(e=>e.source===source));
+      if(!a.hidden)showDesk=true;
+    });
+    desk.hidden=mode!=='all'||!showDesk;
     const later = updatesOnly ? new Set(eligible.flatMap(c => recent(c).map(e => e.id))) : null;
     if(mode==='checks'){
       const checks=data.cases.filter(c=>symbols.has(c.follow) &&
@@ -1318,7 +1329,7 @@
     const r=effective(c),n=r.named,cash=x=>money(x,r.currency);
     const stats=make('span','main-metrics'), current=priceRatio(r);
     stats.append(cell(priceTag(r),cash(r.price)),cell(!r.target?'Deal pending':c.ticker==='TRMB'?'If sales close':'12m estimate',cash(r.target),pct(tradeoff(r))),
-      cell(r.decision==='Buy'?'Review above':'Reconsider at',cash(r.alert),r.alert?'Review only':'Await terms'),
+      cell(r.decision==='Buy'?'Review above':'Reconsider at',cash(r.alert),alertReached(c,factsFor(c))?'Review now':r.alert?'Review only':'Await terms'),
       cell(n.metric+(r.target?'':' · standalone'),mul(current),'Model basis'),cell('Exit '+n.metric,mul(n.exit),pct(n.exit/current-1)));
     const box=make('span','valuation-preview');
     box.append(stats,make('span','meta','Blind '+cash(r.blind.estimate)+'  ·  Stress '+cash(r.stress)+(r.target?'':'  ·  Broken-deal scenarios only')));
@@ -1364,7 +1375,7 @@
       note('Independent blind estimate · '+cash(b.estimate),formula(n.base*(1+b.growth/100),b.exit,b.estimate)+'. '+b.reason),
       panel('Anonymity check and calculation',make('p','',b.method),make('p','','Risk band · '+b.risk+'. The independent estimate uses the same per-share unit and claims. The analyst received no name, share price or proposed target.')),
       note('If the thesis fails · '+cash(r.stress),formula(n.bearBasis,n.bearExit,r.stress)+'. '+n.risk),
-      note('Decision rule'+(r.alert?' · Review '+(r.decision==='Buy'?'above ':'near ')+cash(r.alert):''),r.next),
+      note((alertReached(c,factsFor(c))?'Price alert reached. Recheck the business':'Decision rule')+(r.alert?' · Review '+(r.decision==='Buy'?'above ':'near ')+cash(r.alert):''),r.next),
       make('p','meta',r.personal?'Private price overlay. Original decision used '+cash(record(t).price)+' on '+stamp(record(t).priceDate)+'.':'This is a dated review. Public US prices here are fund portfolio marks. Confirm the latest official close and listing before acting.'),
       panel('Listing, financial statements and price sources',make('p','',n.listing),make('p','meta','Fund links roll forward. Review marks are from the December 21 file.'),listLinks([...r.priceSources,...n.sources])));
     return node;
@@ -1379,6 +1390,22 @@
       a.append(make('p','impact-stats',c.theme+' · '+t+' · '+(prior?prior.decision+' ('+prior.reviewDate+')':'ETF discovery')+' → '+r.decision+
         ' · '+money(r.price,r.currency)+' ('+r.priceDate+') · Estimate '+money(r.target,r.currency)+' · Review '+money(r.alert,r.currency)+
         ' · '+(r.named?mul(priceRatio(r))+' '+r.named.metric:mul(referenceMultiple(v,data.briefs[t]))+' '+v.model.metric)));
+      const n=r.named||v.model, cash=z=>money(z,r.currency);
+      const current=r.named?priceRatio(r):referenceMultiple(v,data.briefs[t]);
+      const direction=!current?'No comparable multiple':Math.abs(n.exit/current-1)<=.05?'Broadly stable':n.exit>current?'Expansion':'Contraction';
+      const claims=r.named?n.claims:n.netDebtPerShare;
+      const formula=cash(n.basis)+' per share × '+mul(n.exit)+(claims?' '+(claims>0?'−':'+')+' '+cash(Math.abs(claims)):'')+' = '+cash(r.target);
+      const compare=panel(t+' · Price, multiple and earlier test',
+        make('p','',direction+' · '+formula+'. Price change '+pct(tradeoff(r))+' vs 3.75% USD cash over 12 months. The benchmark is one input.'),
+        note('Condition before this review',data.earlier[t]?.trigger||data.research[t].test));
+      if(r.named)compare.append(benchmarks(t,r));
+      else{
+        const k=Object.keys(ratioNames).find(key=>ratioNames[key]===n.metric),g=v.dispersion[k];
+        for(const [label,stats] of [['Own five-year window',g.own],['Peers',g.peer]]){
+          compare.append(note(label+' · n = '+stats.n,stats.median?mul(stats.median)+' median · '+mul(stats.sd)+' sample standard deviation'+(stats.n<4?' · Small sample':''):'Insufficient comparable observations.'));
+        }
+      }
+      a.append(compare);
     }
     a.append(note('Original evidence',x.check),note('Scout’s assessment',x.impact),note('Next evidence',x.next));
     const chronology=make('div','chronology');
@@ -1683,7 +1710,7 @@
     const signals=hash==='#signals'||hash==='#checks';
     el('signals').hidden=!signals;
     for(const k of ['invitation','spotlight'])el(k).hidden=signals;
-    el('decisions-log').hidden=hash==='#checks';
+
     document.querySelector('.reviews').hidden=signals;
     el('compare-prices').hidden=signals;
     el('brief-title').textContent=signals?'Research signals':'Investment cases';

@@ -1,6 +1,42 @@
 [
  {
   "tickers": [
+   "TSM"
+  ],
+  "verdict": "Context",
+  "heading": "The Texas factory must earn its cost before it adds value",
+  "eventDate": "2026-12-17",
+  "publication": "2026-12-17",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "9ccad6cf579d71f51c0d6290",
+    "published": "2026-12-23T00:12:00Z",
+    "firstSeen": "2026-12-23T02:53:04Z",
+    "title": "Taiwan Semiconductor Manufacturing (TSM) Stock Looks Fairly Valued Despite Its Texas Chip Campus - Yahoo Finance",
+    "source": "news"
+   }
+  ],
+  "check": "TSMC announced a $22.6B plan for a 2-nanometre wafer factory in Brazos County. It had started buying land and ordering long-lead equipment. That is a spending commitment. Neither contracted wafer volume nor the share of customers also buying assembly was disclosed. A later market opinion offers no new orders.",
+  "impact": "Buy at the December 21 reference mark. I expect more assembly work on each chip, with medium confidence through September 2027. I give the Texas announcement no incremental earnings in 2027. At an illustrative 10% after-tax return on $22.6B, the site needs $2.26B of annual incremental operating profit. That is about $0.44 per US receipt, or 2.2% of forecast earnings. At a 30% after-tax operating margin it needs about $7.53B of additional annual sales, roughly 3.4% of my group forecast. Redirecting an existing order to Texas does not create another sale.",
+  "next": "Watch the Q4 2026 product mix, customer commitments, the 2027 capital budget and evidence of displaced output elsewhere. A higher cost of production, underused capacity or separate assembly contracts would weaken the case. The anonymous estimate clears the dated mark by about 15%. That is less room for error than the named case suggests.",
+  "sources": [
+   {
+    "label": "TSMC · Texas investment plan, December 17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000878/a20261217.htm"
+   },
+   {
+    "label": "TSMC · Q3 product sales, note 20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
+   },
+   {
+    "label": "TSMC · Q3 results and outlook",
+    "url": "https://pr.tsmc.com/english/news/3346"
+   }
+  ]
+ },
+ {
+  "tickers": [
    "NVDA"
   ],
   "verdict": "Challenges",
@@ -54,6 +90,10 @@
    {
     "label": "Nvidia guidance · November 17",
     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+   },
+   {
+    "label": "Reuters · signature still uncertain on December 22",
+    "url": "https://www.reuters.com/world/trump-says-well-see-when-asked-if-he-will-sign-ai-chips-export-control-bill-2026-12-22/"
    }
   ]
  },
@@ -66,7 +106,15 @@
   "eventDate": "2026-12-21",
   "publication": "2026-12-22",
   "reviewed": "2026-12-22",
-  "reports": [],
+  "reports": [
+   {
+    "id": "11d0fedb0bfcdbff888d3e0b",
+    "published": "2026-12-22T16:57:43Z",
+    "firstSeen": "2026-12-22T21:38:57Z",
+    "title": "Hasbro Was the S&P 500’s Worst Stock Monday, Days Before Christmas - Yahoo Finance",
+    "source": "news"
+   }
+  ],
   "check": "The December 21 fund mark was $105.07 versus the original $117.90 review price, still above $104. A report on analysts’ concerns about Magic is a warning. Its projections are not store orders. Hasbro had already moved roughly $40M of holiday shipments into Q3.",
   "impact": "Buy → Watch. The original entry condition was dropped even though the $129.94 model value never rose. I would wait for repeat orders. If shops discount unsold cards, profits can fall much faster than revenue because Wizards earns so much more per dollar than toys.",
   "next": "Q4 tabletop needs over $417M for roughly 10% second-half growth. I expect $420M–$470M with low confidence. Look for Q1 2027 reorders without promotions and a Wizards margin above 40% after removing tariff refunds.",
@@ -151,6 +199,13 @@
      "at": "2026-12-21T13:53:12Z",
      "implication": "Amazon secured a contractual supply commitment from existing generation. Neither the contractual amount nor the feasibility proposal is new electricity delivered at the time of the filing."
     }
+   },
+   {
+    "id": "19d0dcde994ca1cfc8d16a7a",
+    "published": "2026-12-22T20:44:00Z",
+    "firstSeen": "2026-12-22T22:04:07Z",
+    "title": "X-energy, Vistra and Amazon Partner on 960-MW Pennsylvania SMR Project for PJM Grid to Aid Growing AI Boom - energytech.com",
+    "source": "news"
    }
   ],
   "check": "The 20-year agreement for 1,872 MW starts January 1, 2027 and ramps through January 1, 2029. The December 22 review had already seen this disclosure. The signature counts as an observed result. The separate 960 MW proposal is uncommitted.",

@@ -1,0 +1,2596 @@
+{
+  "XPEL": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Repeat orders from independent installers will help lift XPEL’s annual paint protection film sales.",
+    "why": "Shops can reuse staff training and cutting software on each job. Weak demand from car owners would leave shops stocked with film and the new Texas factory short of orders.",
+    "disproof": "Annual film sales stay flat or fall, or XPEL reports a decline in repeat orders from independent installers.",
+    "challenge": "Can installers keep using the cutting software while buying cheaper film elsewhere? That would weaken the incentive to reorder from XPEL.",
+    "sources": [
+      {
+        "label": "Q3 results · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000096/xpelq32026earningsrelease.htm"
+      },
+      {
+        "label": "Distribution · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1767258/000176725826000014/xpel-20251231.htm"
+      }
+    ]
+  },
+  "CPRT": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Copart’s US insurance auction volume will return to year-over-year growth.",
+    "why": "Insurers need storage nearby and enough bidders to recover more on each car. Copart has both, though a rival could still win part of an insurer’s regional business.",
+    "disproof": "US insurance vehicles sold in the final four quarters fail to exceed the previous four quarters.",
+    "challenge": "Insurers may pay to repair more damaged vehicles if replacement costs rise, leaving Copart with fewer cars even if it keeps the same accounts.",
+    "sources": [
+      {
+        "label": "Q1 release · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526482831/cprt-ex99_1.htm"
+      },
+      {
+        "label": "10-K · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/900075/000119312526405731/cprt-20260731.htm"
+      }
+    ]
+  },
+  "GRID.TO": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More than 53 utility customers will have moved beyond gateway trials, and Tantalus will collect more recurring fees.",
+    "why": "Utilities can extend equipment they have already tested. Those with their own monitoring tools may buy extra devices without adding software.",
+    "disproof": "The count of utilities beyond trials stays at 53 or falls, or annual recurring revenue fails to rise.",
+    "challenge": "Will small deployments bring in enough fees to offset a large utility cutting its subscription? More customers alone may leave recurring revenue flat.",
+    "sources": [
+      {
+        "label": "Q3 release · reviewed 2026-12-22",
+        "url": "https://tantalus.com/2026/11/11/tantalus-systems-holding-inc-announces-third-quarter-2026-results/"
+      },
+      {
+        "label": "Cleveland contract · reviewed 2026-12-22",
+        "url": "https://tantalus.com/2026/12/15/cleveland-utilities-selects-tantalus-for-fiber-based-ami-2-0/"
+      }
+    ],
+    "basis": "Tantalus reported that 53 of 92 utilities ordering the gateway had moved past pilots. An equipment rollout can proceed without an additional software contract."
+  },
+  "VUL.V": {
+    "asOf": "2026-12-22",
+    "category": "Asset play",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Vulcan will still be waiting for its first production royalty from Great Atlantic.",
+    "why": "Atlas has to finance the mine, find buyers and ship salt before production can support a royalty. Firm orders from road suppliers could speed that up.",
+    "disproof": "Vulcan reports receiving a royalty from salt produced at Great Atlantic.",
+    "challenge": "Could a buyer prepay for salt to help fund construction? The timing of the first royalty also depends on what the agreement counts as production.",
+    "sources": [
+      {
+        "label": "December update · reviewed 2026-12-22",
+        "url": "https://www.undiscoveredcompounders.com/p/atlas-salt-salt-v-c1b-financing-interest"
+      },
+      {
+        "label": "Stake and royalty · reviewed 2026-12-22",
+        "url": "https://vulcanminerals.ca/review-and-update-on-affiliated-company-atlas-salt-inc/"
+      }
+    ]
+  },
+  "CBR.V": {
+    "asOf": "2026-12-22",
+    "category": "Asset play",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Cabral’s first mine will generate cash after gold loan payments and fund some of the work on Phase 2.",
+    "why": "Nearby deposits could use existing infrastructure. The amount left for development depends on how much gold Cabral recovers and how much it owes lenders.",
+    "disproof": "Mine cash flow after operating costs and gold debt payments stays negative or zero, or none goes to Phase 2.",
+    "challenge": "If the mine needs more equipment or cash to cover the next round of extraction, how much will be available for Phase 2 after loan payments?",
+    "sources": [
+      {
+        "label": "Commercial start · reviewed 2026-12-22",
+        "url": "https://cabralgold.com/blog/2026/11/30/cabral-gold-declares-commercial-gold-production-from-its-cuiu-cuiu-gold-mine-para-state-brazil/"
+      },
+      {
+        "label": "Phase 2 · reviewed 2026-12-22",
+        "url": "https://cabralgold.com/blog/2026/12/09/cabral-gold-commences-preliminary-economic-assessment-on-phase-2-of-the-cuiu-cuiu-project-para-state-brazil/"
+      }
+    ]
+  },
+  "IA": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Innovative Aerosystems will win a follow-on display order on an existing aircraft program and begin shipments under it.",
+    "why": "Keeping an approved supplier can reduce certification work on cockpit updates. A shortage of components could still delay deliveries.",
+    "disproof": "No repeat display order for an existing aircraft program reaches delivery.",
+    "challenge": "Does the existing approval still apply after a refresh? If new testing is required anyway, the aircraft maker could invite competing display bids.",
+    "sources": [
+      {
+        "label": "Earnings and outlook · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/836690/000110465926138117/tm2632106d1_ex99-1.htm"
+      },
+      {
+        "label": "10-K pro forma note 4 · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/836690/000110465926139726/issc-20260930x10k.htm"
+      }
+    ],
+    "basis": "The September 2026 backlog was $100.9M, up from $77.4M a year earlier. An order in the backlog can be delayed. Look for deliveries and cash collection on the same programme."
+  },
+  "BBW": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Build-A-Bear’s annual store sales will hold up better than online sales as families return to make toys in person.",
+    "why": "Choosing a character and making the toy together gives families a reason to visit. Less foot traffic at malls could erase that advantage.",
+    "disproof": "Year-over-year store sales growth matches or trails online sales growth.",
+    "challenge": "A family that enjoyed the store once might order its next personalized toy online once it knows which features the child likes.",
+    "sources": [
+      {
+        "label": "Q3 results · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1113809/000143774926038742/ex_1053397.htm"
+      },
+      {
+        "label": "BBW FY2025 annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1113809/000143774926012501/bbw20251218c_10k.htm"
+      }
+    ]
+  },
+  "SALT.V": {
+    "asOf": "2026-12-22",
+    "category": "Asset play",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Atlas will sign a binding supply agreement with a road salt distributor or public buyer for Great Atlantic.",
+    "why": "Sea transport could make a large delivery economical. Buyers also need confidence that Atlas can deliver before winter.",
+    "disproof": "No road salt buyer has committed to take a specified volume from the mine by the deadline.",
+    "challenge": "A distributor could wait for proof of output and reserve only a trial shipment, especially if it already has a reliable winter supplier.",
+    "sources": [
+      {
+        "label": "Financing update · reviewed 2026-12-22",
+        "url": "https://www.atlassalt.com/news/atlas-salt-receives-over-c-1-billion-in-indicative-financin-2026-12-09-qm-8790991142610921"
+      },
+      {
+        "label": "Original distribution MOU · reviewed 2026-12-22",
+        "url": "https://www.atlassalt.com/news/atlas-salt-and-scotwood-industries-sign-mou-for-strategic-s-2024-08-20-qm-8673050178919720"
+      }
+    ]
+  },
+  "RDS.V": {
+    "asOf": "2026-12-22",
+    "category": "Asset play",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Radisson will secure access to an existing mill for O’Brien ore.",
+    "why": "Using spare capacity could let Radisson process an initial batch with less construction. The mill owner would need room in its schedule for the ore.",
+    "disproof": "Radisson has no signed processing agreement or other secured access to an existing mill.",
+    "challenge": "Even a mill with free time could decline the ore if changing its process for a small batch would disrupt more profitable work.",
+    "sources": [
+      {
+        "label": "November resource · reviewed 2026-12-22",
+        "url": "https://radissonmining.com/wp-content/uploads/2026/11/RDS_Presentation_November-2-2026.pdf#page=15"
+      },
+      {
+        "label": "Preliminary assessment · reviewed 2026-12-22",
+        "url": "https://radissonmining.com/press-releases/radisson-announces-positive-preliminary-economic-assessment-for-obrien-gold-project/"
+      }
+    ]
+  },
+  "LMND": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Lemonade’s reported customer count will rise as new policyholders outnumber those leaving at renewal.",
+    "why": "Online enrollment saves time for households buying coverage. Rival insurers can offer similar convenience when a customer compares offers at renewal.",
+    "disproof": "The reported customer count stays flat or falls, even if retaining more insurance risk lifts reported revenue.",
+    "challenge": "A renter who later buys a home may prefer one insurer for a bundle of policies. Can Lemonade keep those customers as their coverage needs change?",
+    "sources": [
+      {
+        "label": "Q3 shareholder letter · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1691421/000169142126000064/lmndshareholderletterq32.htm"
+      },
+      {
+        "label": "LMND FY2025 annual report",
+        "url": "https://www.sec.gov/Archives/edgar/data/1691421/000169142126000016/lmnd-20251231.htm"
+      }
+    ]
+  },
+  "CLS": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "At least one cloud customer will order another generation of complete racks from Celestica.",
+    "why": "A customer can hand one supplier responsibility for testing how its switches, cooling and processors work together. Some buyers may keep final assembly in-house.",
+    "disproof": "No current cloud customer places a follow-on order for a new rack design.",
+    "challenge": "A cloud buyer could standardize rack connections and ask separate suppliers to compete on each part, leaving less need for one firm to test the entire rack.",
+    "sources": [
+      {
+        "label": "Celestica 2025 Form 10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000011/cls-20251231.htm"
+      },
+      {
+        "label": "Celestica Q3 results and management outlook · reviewed 2026-12-22",
+        "url": "https://corporate.celestica.com/news-releases/news-release-details/celestica-announces-third-quarter-2026-financial-results-and"
+      }
+    ],
+    "basis": "Celestica describes building switches, optical systems and data center racks for cloud providers. That makes combined testing plausible. A new design award still needs a production order."
+  },
+  "GLW": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Corning will begin supplying Meta from its new North Carolina capacity and lift annual optical sales.",
+    "why": "Meta’s agreement could support new fibre orders as sites open. The contract has a ceiling, and sales to carriers could weaken even as Meta adds sites.",
+    "disproof": "The new capacity ships no product to Meta, or annual optical sales fail to grow.",
+    "challenge": "Meta could shift orders from existing Corning plants to the new factories. How much of the new output would increase total shipments?",
+    "sources": [
+      {
+        "label": "Corning Q3 2026 results and outlook",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027xex99xq32026.htm"
+      },
+      {
+        "label": "Corning and Meta · January 2026",
+        "url": "https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2026/01/corning-and-meta-announce-multiyear-up-to-6-billion-agreement-to-accelerate-us-data-center-buildout.html"
+      }
+    ],
+    "basis": "Corning identifies Meta as the anchor customer for a North Carolina expansion. Contracted capacity has value only if customers use it and the incremental shipments cover the new investment."
+  },
+  "CIEN": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "I expect Ciena to lift optical networking sales above the prior fiscal year as customers expand links between data centers.",
+    "why": "Customers with more traffic between sites can reuse Ciena’s monitoring tools. Any delays in accepting equipment could keep orders in the backlog.",
+    "disproof": "Annual optical networking revenue falls short of or stays level with the FY2026 result on a comparable basis.",
+    "challenge": "Faster equipment could carry the same traffic on fewer links. Will customers need enough new units to offset a drop in the price per unit of capacity?",
+    "sources": [
+      {
+        "label": "Ciena FY26 Form 10-K · 2026-12-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/cien-20261031.htm"
+      },
+      {
+        "label": "Ciena FY26 results and FY27 outlook · 2026-12-10",
+        "url": "https://investor.ciena.com/news/news-details/2026/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results/"
+      }
+    ],
+    "basis": "Ciena reported $4.61B in optical networking sales for FY2026. Follow the same product line through the next two annual reports. An order alone does not establish delivery."
+  },
+  "FN": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Fabrinet will retain assembly and testing work on the next product generation for at least one optical equipment designer.",
+    "why": "A designer can avoid setting up a precision assembly line by using its current contractor. Large orders may justify bringing that work in-house.",
+    "disproof": "Every customer launching a successor product moves assembly or testing away from Fabrinet.",
+    "challenge": "If the next design needs new assembly equipment, a customer could invite fresh bids and give the work to a contractor willing to fund the new line.",
+    "sources": [
+      {
+        "label": "FN annual report · Competition and risks · 2026-08-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000028/fn-20260626.htm"
+      }
+    ]
+  },
+  "LITE": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Lumentum will make repeat production shipments under its second integrated optics agreement.",
+    "why": "The buyer has already committed to the design. Slow construction, a second supplier or a change of ownership could delay repeat shipments.",
+    "disproof": "The project remains at the testing stage, is cancelled or stops after its initial production batch.",
+    "challenge": "The customer may use the initial batch to supply only its busiest sites. Do smaller sites save enough on power to justify the same design?",
+    "sources": [
+      {
+        "label": "Lumentum fiscal Q1 results and outlook · 2026-11-02",
+        "url": "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Marvell preliminary merger filing · 2026-12-01",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133358/tm2630233-1_s4.htm"
+      }
+    ]
+  },
+  "COHR": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "At least one network buyer will qualify a faster Coherent module and order it for deployment.",
+    "why": "Buyers connecting more servers need additional capacity. Another supplier could finish testing first and take the initial order.",
+    "disproof": "New modules remain in testing or no qualified buyer places a deployment order.",
+    "challenge": "A buyer might qualify Coherent as a backup and keep buying from its main supplier while delivery times remain acceptable.",
+    "sources": [
+      {
+        "label": "COHR annual report · Competition and risks · 2026-08-14",
+        "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/iivi-20260630.htm"
+      },
+      {
+        "label": "Coherent fiscal Q1 2027 results",
+        "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
+      }
+    ]
+  },
+  "AAOI": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Applied Optoelectronics will lift annual module shipments while retaining its largest cloud buyers.",
+    "why": "Existing customers can reorder familiar modules as they add links. Switching to faster designs could leave added production lines waiting for approval.",
+    "disproof": "Module shipments fail to rise or a major cloud buyer moves its orders to a rival.",
+    "challenge": "A cloud buyer could keep ordering small batches to preserve a second source while awarding its largest orders to another supplier.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926005875/0001437749-26-005875-index.htm"
+      }
+    ]
+  },
+  "AVGO": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "At least one cloud customer will commission a successor to a custom Broadcom accelerator.",
+    "why": "A repeat design lets a buyer reuse engineering work on how the chip connects to its network. The buyer could also take over more of the design.",
+    "disproof": "No current accelerator customer commissions Broadcom for a follow-on design.",
+    "challenge": "A cloud buyer could reuse Broadcom networking while moving the next computing workload to a standard chip, especially if its software changes often.",
+    "sources": [
+      {
+        "label": "AVGO annual report · Competition and risks · 2025-12-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm"
+      },
+      {
+        "label": "Broadcom · FY26 Q4 results exhibit (via Pulse AI Market) · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"
+      }
+    ]
+  },
+  "MRVL": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "At least one custom cloud processor Marvell helps design will reach repeat production orders.",
+    "why": "A cloud operator can use Marvell’s knowledge of server links to get a chip into service. Its own engineers may take the project over before volume production.",
+    "disproof": "No custom cloud processor designed with Marvell receives a second production order.",
+    "challenge": "A customer may pay for the design and build a first batch, then stop if the chip saves too little electricity to justify rewriting more software for it.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-03-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/0001835632-26-000011-index.htm"
+      },
+      {
+        "label": "Marvell · fiscal Q3 2027 results (via Pulse AI Market)",
+        "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133339/tm2630963d1_ex99-1.htm"
+      }
+    ]
+  },
+  "ANET": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Arista will gain further share of cloud Ethernet switch shipments.",
+    "why": "Cloud operators adding clusters can reuse the software and support practices they know. Large buyers may split orders to maintain a second source.",
+    "disproof": "Arista’s share of cloud Ethernet switches shipped ends flat or down.",
+    "challenge": "Could faster growth among cloud operators that buy unbranded switches dilute Arista’s share even if its existing customers keep ordering?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/0001596532-26-000013-index.htm"
+      }
+    ]
+  },
+  "CSCO": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Cisco’s annual service revenue will rise as buyers add support when they replace switches.",
+    "why": "A network outage can interrupt work across an office. Some businesses already get support through an outside network operator, limiting new contracts for Cisco.",
+    "disproof": "Annual service revenue is flat or lower as customers replace equipment.",
+    "challenge": "Could a single higher-capacity switch replace several older ones? Customers might renew support on every new device and still spend less in total.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-09-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/0000858877-26-000132-index.htm"
+      }
+    ]
+  },
+  "QCOM": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Qualcomm will renew a mobile patent licence with a handset maker that moves some phones to its own chips.",
+    "why": "Phone makers still need rights to mobile network technology when they change processors. A licence covering several chip generations could delay renewal.",
+    "disproof": "No handset maker replacing Qualcomm chips with its own designs signs a new or renewed mobile licence.",
+    "challenge": "A handset maker could negotiate for a long time over which patents its new chips use. Does it have a reason to sign fresh terms within the forecast period?",
+    "sources": [
+      {
+        "label": "QCOM annual report · Competition and risks · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm"
+      }
+    ]
+  },
+  "NVDA": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "I expect Nvidia to grow sales to large cloud operators even as they develop their own chips.",
+    "why": "A cloud operator can use custom chips for predictable workloads. For new models, buying processors, switches and software together saves testing time and gets capacity online sooner.",
+    "disproof": "Annual hyperscale revenue stops growing on a consistent customer classification. Check separately whether buyers still deploy Nvidia switches with its processors.",
+    "challenge": "If more work fits inside each new server, buyers may need fewer connections between servers. How much networking equipment will each new cluster require?",
+    "sources": [
+      {
+        "label": "Nvidia · October 25 Form 10-Q · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+      },
+      {
+        "label": "Nvidia · FY27 Q3 results and outlook · reviewed 2026-12-22",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+      },
+      {
+        "label": "Amazon · Q3 chip demand · reviewed 2026-12-22",
+        "url": "https://www.aboutamazon.com/news/company-news/amazon-custom-chips-demand-q3-2026-earnings"
+      }
+    ],
+    "basis": "Nvidia reported $60.1B of hyperscale revenue in Q3 FY2027, up 71% on a restated comparison. Amazon also reported growing demand for its own chips. Separate incremental orders from shifts between customer categories."
+  },
+  "ORCL": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Oracle will keep annual software support revenue from falling as database customers renew contracts.",
+    "why": "Businesses need help keeping critical databases running during updates. A move to cloud subscriptions or third-party support could shrink the separate support business.",
+    "disproof": "Annual software support revenue falls on a comparable reporting basis.",
+    "challenge": "A large customer might consolidate several databases onto fewer machines and negotiate a smaller support bill even while renewing every essential service.",
+    "sources": [
+      {
+        "label": "ORCL annual report · Competition and risks · 2026-06-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm"
+      },
+      {
+        "label": "Oracle Q2 FY27 Form 10-Q · 2026-12-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm"
+      }
+    ]
+  },
+  "KR": {
+    "asOf": "2026-12-22",
+    "category": "Slow grower",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "Kroger’s sales at existing stores excluding fuel will rise as prescription visits bring customers back for groceries.",
+    "why": "A refill gives a household a reason to pick up food on the same trip. Customers may still take bigger grocery orders to a discount chain.",
+    "disproof": "Kroger reports flat or lower annual identical sales excluding fuel.",
+    "challenge": "Households already visiting Kroger frequently may be the ones moving prescriptions there. Did their visit rate change after the first refill?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/0001104659-26-037723-index.htm"
+      },
+      {
+        "label": "KR · Form 10-Q for period ended 2026-11-07 · 2026-12-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm"
+      }
+    ]
+  },
+  "LOW": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 12,
+    "confidence": "Medium",
+    "prediction": "Lowe’s online sales will keep growing as contractors order repair materials for local pickup.",
+    "why": "A crew can lose hours waiting for one missing component. Contractors can check local stock online, though they may switch stores if an order is incomplete.",
+    "disproof": "Annual online sales at Lowe’s stay flat or fall.",
+    "challenge": "A contractor could use the website to find a part and then pay at the store to use a trade discount. How many stock checks turn into online orders?",
+    "sources": [
+      {
+        "label": "Lowe’s third quarter results · 2026-11-18",
+        "url": "https://corporate.lowes.com/newsroom/press-releases/lowes-reports-third-quarter-2026-sales-and-earnings-results"
+      },
+      {
+        "label": "Investor conference · 2026-12-09",
+        "url": "https://corporate.lowes.com/sites/lowes-corp/files/2026-12/2026-aic-press-release.pdf"
+      }
+    ]
+  },
+  "TGT": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Target’s apparel and home goods sales will grow more slowly than its food and beverage sales.",
+    "why": "Families need fresh groceries frequently and can defer replacing clothes and furnishings. Promotions or a popular seasonal range could draw extra purchases.",
+    "disproof": "Annual sales growth for apparel and home goods combined matches or exceeds food and beverage growth.",
+    "challenge": "Frequent grocery purchases leave little room to add trips. Could a modest recovery in postponed clothing purchases lift apparel sales faster?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-03-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/0000027419-26-000016-index.htm"
+      },
+      {
+        "label": "TGT · Form 10-Q for period ended 2026-10-31 · 2026-11-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000053/tgt-20261031.htm"
+      }
+    ]
+  },
+  "GD": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "General Dynamics will receive follow-on government orders to build both ships and military vehicles.",
+    "why": "Adding to existing fleets simplifies training and maintenance. Upgrading older equipment or delays at shipyards could postpone new construction.",
+    "disproof": "Either business goes the full period without a new order to build additional units of an existing design.",
+    "challenge": "A defense buyer may want a second shipyard or vehicle maker to keep alternative suppliers available, even at the cost of extra training.",
+    "sources": [
+      {
+        "label": "GD annual report · Competition and risks · 2026-01-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000006/gd-20251231.htm"
+      },
+      {
+        "label": "GD · Form 10-Q for period ended 2026-10-04 · 2026-10-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm"
+      }
+    ]
+  },
+  "LHX": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "L3Harris will win a follow-on support contract for communications equipment already in government use.",
+    "why": "Government operators need repairs that preserve compatibility with equipment in the field. Their own technicians could take on more of the work.",
+    "disproof": "No government buyer renews or expands L3Harris support for installed communications systems.",
+    "challenge": "If a government bundles communications support into a larger contract, a systems integrator could win the work and source only spare parts from L3Harris.",
+    "sources": [
+      {
+        "label": "LHX annual report · Competition and risks · 2026-02-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/202058/000020205826000015/hrs-20260102.htm"
+      },
+      {
+        "label": "L3Harris Q3 results · 2026-10-29",
+        "url": "https://www.l3harris.com/newsroom/press-release/2026/10/l3harris-delivers-record-backlog-and-strong-third-quarter-results"
+      }
+    ]
+  },
+  "LMT": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A government operating Lockheed aircraft will extend both maintenance and crew training orders.",
+    "why": "Crews need continuing instruction and aircraft need servicing years after delivery. Local contractors may win some of those assignments.",
+    "disproof": "No existing government aircraft customer extends orders for both services.",
+    "challenge": "A government may renew aircraft maintenance yet use its own instructors and simulators for recurrent training. When do both contracts come up for renewal?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-01-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/936468/000162828026004195/0001628280-26-004195-index.htm"
+      },
+      {
+        "label": "LMT · Form 10-Q for period ended 2026-09-27 · 2026-10-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/936468/000162828026066928/lmt-20260927.htm"
+      }
+    ]
+  },
+  "HAS": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "I expect Magic sales to grow more slowly as collectors spread their budgets across new sets.",
+    "why": "Players want fresh cards for existing decks. They can buy a specific card secondhand instead of opening several new packs. That limits how often publishers can turn a new release into extra spending.",
+    "disproof": "Magic revenue growth matches or exceeds 33.9% for the first nine months of 2027, or sales fall outright. The forecast calls for slower but positive growth.",
+    "challenge": "New themes could attract first-time players who keep spending on later sets. Are purchases growing beyond the audience that bought the tie-in?",
+    "sources": [
+      {
+        "label": "Hasbro Q3 2026 Form 10-Q · 2026-10-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000065/has-20260927.htm"
+      },
+      {
+        "label": "Wizards of the Coast — Collecting The Hobbit · 2026-07-18",
+        "url": "https://magic.wizards.com/en/news/feature/collecting-the-hobbit"
+      }
+    ],
+    "basis": "Magic revenue rose 33.9% over the first nine months of 2026. That is a demanding comparison. Company sales alone cannot tell us how many buyers came back or how much was sitting at retailers."
+  },
+  "NTES": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "NetEase’s online game sales will grow more slowly than player activity as casual players spend little.",
+    "why": "New players can sample a title and move on before paying for virtual items. A popular release that keeps them playing could close the gap.",
+    "disproof": "Year-over-year game sales growth matches or exceeds growth in reported player activity.",
+    "challenge": "A small group of returning players could spend more on new items, lifting game sales faster than overall activity even if most new players spend nothing.",
+    "sources": [
+      {
+        "label": "NetEase FY2025 Form 20-F · 2026-04-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/1110646/000110465926043468/ntes-20251231x20f.htm"
+      },
+      {
+        "label": "Identity V — December 10 maintenance update · 2026-12-09",
+        "url": "https://www.identityvgame.com/en/news/announcement/20261209/35288_1322574.html"
+      }
+    ]
+  },
+  "BMY": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Annual sales of Bristol Myers drugs facing new generic competition will fall in their first full year of competition.",
+    "why": "Pharmacies can offer cheaper substitutes once suppliers have stock. Rebates on the original medicine may still make it attractive to some health plans.",
+    "disproof": "Combined sales of affected brands hold steady or rise in the first full year after generic entry.",
+    "challenge": "If generic suppliers serve only a few markets initially, how much of the original medicine’s annual sales will face competition in the first year?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/0000014272-26-000004-index.htm"
+      },
+      {
+        "label": "BMY · Form 10-Q for period ended 2026-09-30 · 2026-10-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm"
+      }
+    ]
+  },
+  "CVX": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "Chevron’s US refined product sales volume will stay within 5% of the previous year’s level.",
+    "why": "Fuel stations must replenish tanks even as crude prices move. Switching wholesale suppliers is easier than changing how much motorists drive, so confidence in Chevron’s own volume is low.",
+    "disproof": "Annual US refined product sales in barrels per day move more than 5% in either direction on a comparable basis.",
+    "challenge": "Fuel distributors could switch to cheaper suppliers, pushing Chevron’s US volumes down more than 5% even if drivers buy just as much fuel.",
+    "sources": [
+      {
+        "label": "CVX annual report · Competition and risks · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm"
+      },
+      {
+        "label": "CVX Q3 2026 Form 10-Q · MD&A sales and other operating revenues, and liquidity · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm"
+      }
+    ]
+  },
+  "EOG": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "EOG will direct more of its drilling budget to areas with the lowest cost per barrel delivered.",
+    "why": "Refiners can switch suppliers. EOG can protect returns by favoring wells that produce enough oil to cover drilling costs and transport when demand is weak.",
+    "disproof": "The share of planned drilling spending going to today’s lowest-cost areas holds steady or falls.",
+    "challenge": "A low-cost area may have little spare pipeline capacity. Could transport limits force crews to concentrate on other sites next year?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/821189/000082118926000054/0000821189-26-000054-index.htm"
+      },
+      {
+        "label": "EOG Q3 2026 Form 10-Q · Consolidated cash flows and MD&A operating statistics · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/821189/000082118926000227/eog-20260930.htm"
+      }
+    ]
+  },
+  "OXY": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Occidental will bring enough wells into service to offset declines at older wells and maintain output from existing assets.",
+    "why": "Keeping production steady supports deliveries to refiners. Debt payments may leave too little cash to drill enough replacement wells.",
+    "disproof": "Average daily production falls year over year after excluding acquisitions and asset sales.",
+    "challenge": "If older wells decline faster than expected, even a full drilling schedule could leave production lower. How many new wells would be needed just to keep up?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/797468/000162828026009059/0001628280-26-009059-index.htm"
+      },
+      {
+        "label": "OXY Q3 2026 Form 10-Q · MD&A oil and gas segment results · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/797468/000162828026072198/oxy-20260930.htm"
+      }
+    ]
+  },
+  "XOM": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "If industrial demand slows, ExxonMobil’s chemical sales volumes will fall faster than its fuel sales volumes.",
+    "why": "Factories can draw down stocks of raw materials. Fuel distributors generally have to replenish as their customers use up supplies.",
+    "disproof": "In a slowdown, comparable chemical volumes hold up as well as fuel volumes year over year. Without a slowdown, this test stays open.",
+    "challenge": "Manufacturers with little inventory may need regular chemical deliveries even as trucking firms cut fuel purchases when freight orders slow.",
+    "sources": [
+      {
+        "label": "XOM FY 2025 Form 10-K · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm"
+      }
+    ]
+  },
+  "CRM": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Salesforce will sign more paid contracts for AI tools in sales and customer service than it does today.",
+    "why": "Staff can use the tools inside records and case queues they know. Companies may decline an extra subscription if automation saves too little time.",
+    "disproof": "The number of paid AI contracts signed in the final quarter is flat or lower than in the comparable starting quarter.",
+    "challenge": "A company may let staff use an AI assistant it already pays for across several applications, limiting demand for another fee inside Salesforce.",
+    "sources": [
+      {
+        "label": "Salesforce Q3 FY27 results · 2026-12-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm"
+      },
+      {
+        "label": "CRM annual report · Competition and risks · 2026-03-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm"
+      }
+    ],
+    "basis": "Salesforce describes several software editions with AI built in. Track paid adoption separately from the number of users eligible to try the tools. Recheck pricing when contracts renew."
+  },
+  "CTSH": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "More of Cognizant’s revenue will come from fixed-price projects as clients renew maintenance work.",
+    "why": "Cognizant knows how older systems fit together and can estimate the cost of running them. Clients may want fixed fees as automation cuts billable hours.",
+    "disproof": "Fixed-price work accounts for the same or a smaller share of revenue than in the starting quarter.",
+    "challenge": "Could companies with changing software needs prefer to pay by the hour so they can cancel tasks or change priorities without renegotiating a fixed fee?",
+    "sources": [
+      {
+        "label": "Cognizant Q3 results and outlook · 2026-10-29",
+        "url": "https://investors.cognizant.com/news-and-events/news/news-details/2026/Cognizant-Reports-Third-Quarter-2026-Results/default.aspx"
+      },
+      {
+        "label": "Cognizant completes illumifin purchase · 2026-12-02",
+        "url": "https://investors.cognizant.com/news-and-events/news/news-details/2026/Cognizant-Acquires-illumifin-Extending-its-AI-Builder-Strategy-into-Agentic-Operations-for-Long-Term-Care-and-Insurance-Administration/"
+      }
+    ]
+  },
+  "NOW": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "I expect ServiceNow to keep its renewal rate near 98%, even if some employers buy fewer seats.",
+    "why": "When a new hire joins, HR, IT and security all need to act on the same request. Replacing those handoffs is risky. A budget owner can cut unused seats while keeping the workflow.",
+    "disproof": "Two consecutive quarters of reported renewal below 97% would overturn the retention view. Check contract spending separately to catch downsizing.",
+    "challenge": "A rival could bundle approvals with software the employer already owns. Even customers that stay could move new workflows to that rival.",
+    "sources": [
+      {
+        "label": "ServiceNow Q3 10-Q · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000096/now-20260930.htm"
+      },
+      {
+        "label": "NOW annual report · Competition and risks · 2026-01-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm"
+      }
+    ],
+    "basis": "ServiceNow reported 98% for Q3 2026. Its measure weights annual contract value. Most customers who reduce a subscription still count as retained, so the rate can conceal weaker spending."
+  },
+  "BKNG": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Booking will handle payment on a larger share of gross bookings.",
+    "why": "Travelers can handle payment and cancellation questions in one place. Hotels may encourage guests to pay on arrival to avoid waiting for a transfer.",
+    "disproof": "Merchant bookings as a share of total gross bookings are flat or lower year over year at the end of the period.",
+    "challenge": "If high-priced hotels collect payment directly, their share of total booking dollars could grow even as Booking processes more individual payments.",
+    "sources": [
+      {
+        "label": "Booking Q3 results and reconciliation · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000044/q3-26bkngearningsrelease.htm"
+      },
+      {
+        "label": "Booking Holdings 2025 10-K · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553126000009/bkng-20251231.htm"
+      }
+    ]
+  },
+  "UBER": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Monthly trips per active Uber customer will rise as customers use the app for both rides and deliveries.",
+    "why": "A customer can keep ordering meals between trips. Local driver availability and competing delivery offers may limit how often people return.",
+    "disproof": "Reported monthly trips per active customer are flat or lower than in the same quarter a year earlier.",
+    "challenge": "New customers who sign up for a single airport ride or meal offer could lower the monthly average even as longtime users add deliveries.",
+    "sources": [
+      {
+        "label": "Uber · Q3 Mobility results · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uberq326earningspressrelea.htm"
+      },
+      {
+        "label": "Uber · Q3 2026 Form 10-Q",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"
+      }
+    ],
+    "basis": "In Q3 2026 monthly trips per active customer rose 2% year over year. The average includes trips and deliveries. It does not tell us whether adding the second service changed anyone’s behaviour."
+  },
+  "ANT": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "Businesses will spend more on metered Claude usage as they give it longer assignments.",
+    "why": "Teams can reuse instructions for repeated tasks. A fixed subscription or a rival model could absorb that work without generating extra usage fees for Anthropic.",
+    "disproof": "Annual business usage fees hold steady or decline even if more people use Claude through fixed subscriptions.",
+    "challenge": "Longer assignments might share the same background material. Could businesses reduce metered spending by reusing previous results and sending less data?",
+    "sources": [
+      {
+        "label": "Issuer 424B4 · 2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+      }
+    ]
+  },
+  "ETN": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Additional orders for preassembled power equipment will help Eaton keep electrical orders ahead of sales.",
+    "why": "Preassembly saves builders time on site. Delayed data centers or contractors assembling enclosures themselves could leave new factories waiting for orders.",
+    "disproof": "Electrical orders for the final year fail to exceed electrical sales, or Eaton reports fewer orders for preassembled equipment.",
+    "challenge": "If Eaton ships orders faster, sales could catch up with new bookings even while builders choose more preassembled equipment.",
+    "sources": [
+      {
+        "label": "Eaton Q3 2026 Form 10-Q · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000040/etn-20260930.htm"
+      },
+      {
+        "label": "Eaton 2025 Form 10-K · 2026-02-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000007/etn-20251231.htm"
+      }
+    ]
+  },
+  "VRT": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Vertiv’s service and spare parts sales in the Americas will rise as operators maintain more liquid cooling systems.",
+    "why": "Operators need technicians who can spot problems in live cooling circuits and get replacement parts quickly. Some may hire a contractor that services multiple brands.",
+    "disproof": "Annual service and spare parts sales in the Americas stay flat or decline.",
+    "challenge": "How many newly installed systems are still under warranty? Those sites may require frequent visits before owners begin paying separately for service.",
+    "sources": [
+      {
+        "label": "Vertiv Q3 results and outlook · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067707/q32026exhibit991vrt10282026.htm"
+      },
+      {
+        "label": "UtilityInnovation acquisition closes · 2026-10-27",
+        "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Completes-Acquisition-of-UtilityInnovation-Group/default.aspx"
+      }
+    ]
+  },
+  "UNH": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "UnitedHealthcare will retain enough employer business to keep the number of people covered through workplaces from falling.",
+    "why": "Renewal saves employers the disruption of changing care networks. Rising medical costs could make another insurer’s terms more attractive.",
+    "disproof": "The number of people covered through employers ends below its starting level.",
+    "challenge": "Employer contracts could renew while the number of covered workers falls if companies reduce staffing or ask employees to pay more for family coverage.",
+    "sources": [
+      {
+        "label": "UnitedHealth Q3 results · 2026-10-13",
+        "url": "https://www.unitedhealthgroup.com/newsroom/2026/2026-10-13-uhg-reports-third-quarter-2026-results.html"
+      },
+      {
+        "label": "Enterprise Summit outlook, Form 8-K · 2026-12-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000288/unh-20261215.htm"
+      }
+    ]
+  },
+  "FDS": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "I expect FactSet to retain over 95% of annual subscription value even as investment teams review workstation budgets.",
+    "why": "A firm using FactSet data in portfolio reports has more work to redo if it switches. Automation could still prompt large clients to cut workstation purchases.",
+    "disproof": "Reported annual subscription value retention drops to 95% or less on a consistent definition.",
+    "challenge": "Losing a single large account could cost more subscription revenue than retaining many small firms protects. How concentrated are the largest contracts?",
+    "sources": [
+      {
+        "label": "FactSet fiscal Q1 2027 results · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1013237/000162828026079909/fdsq12027earningsrelease.htm"
+      },
+      {
+        "label": "FactSet fiscal 2026 results and outlook · 2026-09-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/1013237/000162828026063888/fdsq42026earningsrelease.htm"
+      }
+    ],
+    "basis": "FactSet reported annual subscription value retention above 95% in fiscal Q1 2027. That measures dollars at risk. Losing small firms can have little impact on this measure."
+  },
+  "SMWB": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Similarweb will earn more recurring revenue from its existing customers as agencies expand the sites they track.",
+    "why": "An agency needs a common way to compare traffic across clients and rivals. Short projects and gaps in the underlying data could limit renewals.",
+    "disproof": "Reported net revenue retention ends at or below 100%, meaning expansion fails to offset lost subscriptions.",
+    "challenge": "Does tracking additional sites change the subscription fee? Agencies may cover more clients without using up the allowance in their current plan.",
+    "sources": [
+      {
+        "label": "Similarweb 2025 Form 20-F · 2026-03-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1842731/000184273126000018/smwb-20251231.htm"
+      },
+      {
+        "label": "Similarweb on alternative data for investors · 2026-04-20",
+        "url": "https://www.similarweb.com/blog/investor/asset-research/what-is-alternative-data/"
+      }
+    ]
+  },
+  "VRSK": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Property insurer renewals will help Verisk increase subscription revenue without relying on acquisitions.",
+    "why": "Insurers can use past losses to interpret a damage image. A cheaper inspection tool may win simple claims even if the insurer keeps Verisk data for underwriting.",
+    "disproof": "Organic subscription revenue ends flat or lower year over year at constant exchange rates.",
+    "challenge": "If two insurers merge, they might buy a single subscription and negotiate a lower price for combined usage. How much renewal growth requires higher fees?",
+    "sources": [
+      {
+        "label": "Verisk Q3 2026 Form 10-Q · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1442145/000143774926035083/vrsk20260820_10q.htm"
+      },
+      {
+        "label": "Verisk 2025 Form 10-K · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1442145/000143774926004452/vrsk20251231_10k.htm"
+      }
+    ]
+  },
+  "NXPI": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "A vehicle supplier will carry an existing NXP safety controller into an updated vehicle program.",
+    "why": "Changing a safety chip can force the supplier to repeat extensive tests. Combining several controls on one processor could still eliminate the original part.",
+    "disproof": "All updated programs using the controller switch suppliers or drop the part, or no carryover reaches production.",
+    "challenge": "An update could require safety testing for a new feature regardless of the chip selected, giving the supplier a chance to compare controllers.",
+    "sources": [
+      {
+        "label": "NXP Q3 results · 2026-10-27",
+        "url": "https://investors.nxp.com/news-releases/news-release-details/nxp-semiconductors-reports-third-quarter-2026-results"
+      },
+      {
+        "label": "NXP note prospectus supplement · 2026-11-17",
+        "url": "https://investors.nxp.com/static-files/520e7c82-9cce-447e-8766-57c01f34e4f2#page=19"
+      }
+    ]
+  },
+  "MU": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Micron will ship more high-speed memory for AI servers than it does today.",
+    "why": "Processors need to draw data from memory quickly to stay busy. Cloud operators may delay expansion or use another supplier for new systems.",
+    "disproof": "Micron’s quarterly shipments of high-speed AI server memory end flat or down from the starting quarter.",
+    "challenge": "Will Micron qualify its memory in time for buyers to finalize their next server designs? Missing that window could lock in competing parts for a whole cycle.",
+    "sources": [
+      {
+        "label": "Micron FY26 Form 10-K · 2026-10-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+      },
+      {
+        "label": "EDGAR 0000723125-26-000042 · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/mu-20261217.htm"
+      }
+    ],
+    "basis": "Micron identifies both demand for high-bandwidth memory and the challenge of producing working stacks. Track bits shipped to paying customers separately from new production capacity."
+  },
+  "SNDK": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Sandisk will ship more flash storage to data centers but earn less per gigabyte.",
+    "why": "Cloud operators need more space for data. Once a second drive passes their tests, they can put suppliers in competition for larger orders.",
+    "disproof": "Data center storage shipped in bits fails to grow, or realised prices per gigabyte hold up on comparable drives. Total company prices alone cannot resolve this.",
+    "challenge": "Could slow qualification of competing drives leave buyers with too few approved suppliers to negotiate lower prices per gigabyte?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-08-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/0001628280-26-057406-index.htm"
+      },
+      {
+        "label": "Sandisk FY2027 Q1 results · 2026-10-29",
+        "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results"
+      }
+    ]
+  },
+  "NTAP": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "NetApp’s annual support revenue will hold steady or grow as customers renew between storage upgrades.",
+    "why": "Teams still need help recovering files and protecting data across locations. Customers close to replacing a system may use an independent service firm.",
+    "disproof": "Annual support revenue declines from its starting level.",
+    "challenge": "Higher-capacity storage could let a customer retire several older systems at once. Would support on a smaller fleet bring in the same fees?",
+    "sources": [
+      {
+        "label": "NTAP annual report · Competition and risks · 2026-06-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1002047/000119312526259683/ntap-20260424.htm"
+      }
+    ]
+  },
+  "HPE": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "GreenLake’s customer count will rise as more organizations pay for computing capacity based on use.",
+    "why": "A business with uneven workloads can add capacity without a separate hardware purchase each time. Public cloud services could win shorter projects.",
+    "disproof": "The number of GreenLake customers ends flat or lower.",
+    "challenge": "How many potential users would choose a fixed hardware lease to keep monthly bills predictable even when computing demand varies?",
+    "sources": [
+      {
+        "label": "HPE annual report · Competition and risks · 2026-12-14",
+        "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000100/hpe-20261031.htm"
+      }
+    ]
+  },
+  "CEG": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Constellation will secure another long-term agreement to supply a computing customer from an existing nuclear plant.",
+    "why": "A buyer running servers around the clock needs steady power. The Clinton agreement shows one way to arrange it, though licensing can limit which sites qualify.",
+    "disproof": "No additional computing customer signs a multiyear contract for output from an operating Constellation nuclear plant.",
+    "challenge": "How much output is available for a new long contract? A suitable plant may already have promised most of its electricity to other buyers.",
+    "sources": [
+      {
+        "label": "CEG FY 2025 Form 10-K · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000032/ceg-20251231.htm"
+      },
+      {
+        "label": "Clinton agreement · 2025-06-03",
+        "url": "https://investors.constellationenergy.com/news-releases/news-release-details/constellation-meta-sign-20-year-deal-clean-reliable-nuclear"
+      }
+    ]
+  },
+  "GEV": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "GE Vernova will add more gas turbines to long-term service contracts than it loses.",
+    "why": "A utility needs parts and planned outages for equipment that can be hard to replace. It might switch to independent technicians once the warranty ends.",
+    "disproof": "The number of gas turbines under long-term GE Vernova service agreements ends flat or lower.",
+    "challenge": "Could utilities retire older turbines as new ones enter service? A new service contract might simply replace one that ends with a plant closure.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-01-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000015/0001996810-26-000015-index.htm"
+      },
+      {
+        "label": "GEV Q3 2026 Form 10-Q · MD&A cash from operating activities · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/gev-20260930.htm"
+      }
+    ]
+  },
+  "VST": {
+    "asOf": "2026-12-22",
+    "category": "Asset play",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Vistra will secure a new binding sale of power from its operating nuclear fleet to a computing customer.",
+    "why": "A buyer could obtain steady output without waiting for a new plant. A site awaiting a grid connection may have to delay its commitment.",
+    "disproof": "No new contract commits a computing buyer to power from an operating Vistra nuclear unit.",
+    "challenge": "A computing buyer might prefer power from several generators so maintenance at a single nuclear plant cannot interrupt its supply.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000006/0001692819-26-000006-index.htm"
+      },
+      {
+        "label": "VST Q3 2026 Form 10-Q · Note 2, Cogentrix acquisition · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
+      }
+    ]
+  },
+  "CAT": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Caterpillar dealers will sell more parts and service to equipment owners in year two as owners keep older machines working.",
+    "why": "Builders can repair a machine to postpone a new purchase when dealers have ample inventory. A drop in hours worked would reduce wear and weaken demand for parts.",
+    "disproof": "Dealer parts and service sales to equipment owners are flat or lower in year two.",
+    "challenge": "A contractor trying to make an older machine last could buy rebuilt parts from independent shops, leaving dealers with little of the added repair spending.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-13",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/0000018230-26-000008-index.htm"
+      }
+    ]
+  },
+  "CMI": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "A data center operator facing a grid delay will place a follow-on order for Cummins generators at a second site.",
+    "why": "An operator that gets one site running can reuse the generator design at another. A faster utility connection could remove the need for temporary power.",
+    "disproof": "No operator that uses Cummins to bridge a grid delay places a repeat order for another site within two years.",
+    "challenge": "Will local permits allow generators to run long enough to bridge a grid delay? A facility may be cleared to use them only during outages.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/26172/000002617226000009/0000026172-26-000009-index.htm"
+      },
+      {
+        "label": "CMI Q3 2026 Form 10-Q · MD&A consolidated results · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/26172/000002617226000037/cmi-20260930.htm"
+      }
+    ]
+  },
+  "AEP": {
+    "asOf": "2026-12-22",
+    "category": "Slow grower",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "At least one large industrial power request will lead AEP to start building a transmission upgrade.",
+    "why": "A large new load can exceed the capacity of local lines. The customer has to commit to the site and regulators may delay approval.",
+    "disproof": "AEP starts no transmission construction tied to a new industrial customer during the three years.",
+    "challenge": "Could several requests represent competing sites for the same facility? A customer might choose the site with enough existing power to avoid construction.",
+    "sources": [
+      {
+        "label": "AEP FY 2025 Form 10-K · 2026-02-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000013/aep-20251231.htm"
+      }
+    ]
+  },
+  "DUK": {
+    "asOf": "2026-12-22",
+    "category": "Slow grower",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Duke will get approval to recover grid upgrade costs in customer bills before all the work in its next rate request is complete.",
+    "why": "Utilities need to pay crews as work progresses. Regulators may allow staged increases to spread changes in bills over time, though they can defer recovery until completion.",
+    "disproof": "The next Duke rate ruling covering grid upgrades defers all recovery until completion or remains pending after three years.",
+    "challenge": "A regulator concerned about overruns could let Duke record costs during construction while delaying collection from customers until the project is in service.",
+    "sources": [
+      {
+        "label": "DUK FY 2025 Form 10-K · 2026-02-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000014/duk-20251231.htm"
+      }
+    ]
+  },
+  "2049.TW": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "HIWIN will see repeat rail orders pick up as equipment builders resume production, lifting sales in the final six months from a year earlier.",
+    "why": "A builder restarting a production run can reuse a rail it has tested for precision. Rails account for most sales, so a slow restart would leave factories underused.",
+    "disproof": "Repeat rail orders fail to rise, or HIWIN's published monthly sales for the final six months total no more than a year earlier.",
+    "challenge": "How many rails do equipment builders have on hand? Production could restart months before customers work through existing stock and need to reorder.",
+    "sources": [
+      {
+        "label": "HIWIN Q3 conference transcript via StatementDog · 2026-11-10",
+        "url": "https://statementdog.com/analysis/2049/earnings-calls/333"
+      },
+      {
+        "label": "TaiSounds interview with HIWIN chairman · 2026-11-10",
+        "url": "https://www.taisounds.com/news/content/77/309029"
+      }
+    ]
+  },
+  "CGNX": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "An existing Cognex inspection customer will expand RealSense depth cameras from a trial to routine use on a production line.",
+    "why": "A factory can test robot guidance with a vendor its engineers know. Robot makers that include cameras in their own systems could keep Cognex out of the final design.",
+    "disproof": "After two years, no existing inspection customer has moved a RealSense trial into production.",
+    "challenge": "Does the camera work reliably when lighting changes between shifts? A small increase in missed objects could erase a successful trial’s time savings.",
+    "sources": [
+      {
+        "label": "Cognex Q3 2026 Form 10-Q · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/851205/000085120526000082/cgnx-20261004.htm"
+      },
+      {
+        "label": "Cognex third quarter results · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/851205/000085120526000079/a10042026-xex991xq32026ear.htm"
+      }
+    ]
+  },
+  "ISRG": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "US da Vinci procedures per installed robot will rise in year two.",
+    "why": "Trained hospital teams can schedule more cases on familiar machines. New placements could outpace the number of teams ready to use them.",
+    "disproof": "Annual US da Vinci procedures divided by the average US installed base stay flat or fall in year two.",
+    "challenge": "Could limited operating room time or shortages of support staff keep trained surgeons from adding cases even when a robot is available?",
+    "sources": [
+      {
+        "label": "Intuitive announces third quarter earnings · 2026-10-20",
+        "url": "https://isrg.intuitive.com/news-releases/news-release-details/intuitive-announces-third-quarter-earnings-6"
+      },
+      {
+        "label": "Medtronic announces FDA clearance of general surgery procedures for Hugo · 2026-11-17",
+        "url": "https://news.medtronic.com/2026-11-17-Medtronic-announces-FDA-clearance-of-general-surgery-procedures-for-the-Hugo-TM-robotic-assisted-surgery-RAS-system"
+      }
+    ]
+  },
+  "LRCX": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "A memory maker will order additional Lam etch tools for two successive generations of layered chips.",
+    "why": "Adding layers increases the amount of material a factory must etch. A supplier already servicing the line can help engineers adapt the process for the next generation.",
+    "disproof": "No memory maker places Lam etch tool orders for two successive generations during the three years.",
+    "challenge": "Can a memory maker upgrade its existing etch chambers for the next generation? More layers may mean longer runs on the same machines.",
+    "sources": [
+      {
+        "label": "LRCX annual report · Competition and risks · 2026-08-07",
+        "url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm"
+      }
+    ]
+  },
+  "ONTO": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "An existing packaging customer will order more Onto inspection tools for its next production line.",
+    "why": "Engineers can reuse defect checks developed on a familiar tool. Reliability problems or a change in packaging methods could lead them to test alternatives.",
+    "disproof": "No packaging customer places a repeat inspection order for a new production line over two years.",
+    "challenge": "A packaging customer could move defect checks into the production machines and need fewer separate inspection tools on the next line.",
+    "sources": [
+      {
+        "label": "ONTO annual report · Competition and risks · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/704532/000119312526066937/onto-20260103.htm"
+      }
+    ]
+  },
+  "PL": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Recurring contracts will continue to account for at least nine tenths of Planet's annual contract value at each year-end.",
+    "why": "Agencies comparing sites over time benefit from an uninterrupted image history. Buyers interested in a single recent event may prefer one-off imagery.",
+    "disproof": "Planet reports a recurring share of annual contract value below 90% at either year-end.",
+    "challenge": "One large order for images after a disaster could push recurring contracts below 90% of the total even if every regular customer renews.",
+    "sources": [
+      {
+        "label": "Planet Labs Q3 FY2027 results · 2026-12-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526493171/pl-ex99_1.htm"
+      },
+      {
+        "label": "Planet Labs FY2026 Form 10-K · 2026-03-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526119957/pl-20260131.htm"
+      }
+    ]
+  },
+  "ICE": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "ICE will end year two with more open Brent futures positions than it had at the start of the forecast.",
+    "why": "Traders can hedge related contracts through the same clearing network. A quieter oil market could reduce the number of positions they need to keep open.",
+    "disproof": "ICE's published Brent futures open interest ends the second year at or below its starting level.",
+    "challenge": "A producer could close expiring positions before opening replacements. Could the timing of those trades explain a change in the year-end count?",
+    "sources": [
+      {
+        "label": "ICE third quarter results · 2026-10-29",
+        "url": "https://ir.theice.com/press/news-details/2026/Intercontinental-Exchange-Reports-Third-Quarter-2026/default.aspx"
+      },
+      {
+        "label": "ICE November trading statistics · 2026-12-03",
+        "url": "https://ir.theice.com/press/news-details/2026/Intercontinental-Exchange-Reports-November-2026-Statistics/default.aspx"
+      }
+    ]
+  },
+  "NVO": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 12,
+    "confidence": "Low",
+    "prediction": "In the final quarter, Wegovy and Glemway will attract more new US patients together than Wegovy alone did before Glemway launched.",
+    "why": "Pharmacies already dispensing Wegovy can reach new patients. I am less sure they will refill once the introductory price ends, or that new prescriptions will come from outside Novo.",
+    "disproof": "Excluding switches, combined US starts fail to exceed Wegovy starts in the last quarter before launch, or Glemway has yet to launch.",
+    "challenge": "If insurers apply the same eligibility rules to both drugs, how many patients who could not start Wegovy will qualify for the new treatment?",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/353278/000162828026069805/caq32026.htm",
+        "label": "Novo · Q3 2026 financial report, pp. 3–5"
+      },
+      {
+        "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+        "label": "Novo US · launch and pricing, Dec 17 · reviewed 2026-12-22"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/353278/000117184326000996/f6k_022326.htm",
+        "label": "Novo · REDEFINE 4, Feb 23 · reviewed 2026-12-22"
+      }
+    ],
+    "basis": "Novo offered eligible US patients one starter fill at $149, then $299. Check how many pay for the second and third fills, separating patients who switched from another Novo medicine."
+  },
+  "AMD": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A cloud operator will expand its AMD accelerator fleet in a follow-on deployment even as it develops its own chips.",
+    "why": "An operator can add capacity with a design it already runs while its own chips mature. A custom design ready for broad use could displace the next order.",
+    "disproof": "No cloud operator developing its own chips places an additional AMD order that increases its installed accelerator count.",
+    "challenge": "Cloud providers may buy enough AMD chips to give customers a choice, then wait for evidence that developers will keep renting those machines.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/0000002488-26-000018-index.htm"
+      }
+    ]
+  },
+  "AMZN": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Organizations already using AWS will consume more computing hours in year two than in year one.",
+    "why": "Teams can add work to an environment they already know. Customers could offset some of that increase by shutting down idle capacity.",
+    "disproof": "Total AWS computing hours for the original customer group are flat or lower in year two.",
+    "challenge": "If customers move to faster processors, growing workloads could finish in fewer hours. How will the comparison account for changes in machine speed?",
+    "sources": [
+      {
+        "label": "AMZN annual report · Competition and risks · 2026-02-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+      },
+      {
+        "label": "AMZN · annual report · 2026-02-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/0001018724-26-000004-index.htm"
+      }
+    ]
+  },
+  "APLD": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Applied Digital's next scheduled data center opening will put the tenant into service by the original handover deadline.",
+    "why": "Tenants need both power and cooling before they can run a cluster. A long lease gives the builder a deadline, though grid work can still slip.",
+    "disproof": "The next leased site misses its original handover date or the tenant cannot use the promised power and cooling at handover.",
+    "challenge": "A tenant could delay acceptance until the site passes a full cooling test under load. How much time does the original schedule allow for retesting?",
+    "sources": [
+      {
+        "label": "APLD annual report · Competition and risks · 2026-07-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm"
+      },
+      {
+        "label": "Applied Digital lease · 2026-11-23",
+        "url": "https://ir.applieddigital.com/news-events/press-releases/detail/165/applied-digital-secures-new-150-mw-18-year-lease-with"
+      }
+    ]
+  },
+  "CRWV": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Most CoreWeave customers with expiring reservations will renew at least as much graphics processing capacity as they had booked.",
+    "why": "Developers with continuing model workloads may want to secure their next allocation early. A team finishing a large training run may need much less capacity.",
+    "disproof": "Half or fewer of the customers facing expiry renew at the same or greater capacity.",
+    "challenge": "Even a busy team may reserve fewer processors if newer chips complete the same work faster or short rentals cover peaks more cheaply.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-03-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/0001769628-26-000104-index.htm"
+      },
+      {
+        "label": "CoreWeave Q3 2026 results · 2026-11-10",
+        "url": "https://investors.coreweave.com/news/news-details/2026/CoreWeave-Reports-Strong-Third-Quarter-2026-Results/"
+      }
+    ]
+  },
+  "COST": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 12,
+    "confidence": "Medium",
+    "prediction": "Costco's worldwide membership renewal rate will finish the next year at or above 90%.",
+    "why": "Regular grocery trips give households repeated chances to use a membership. Households with limited storage may find fewer reasons to renew.",
+    "disproof": "Costco reports a worldwide renewal rate below 90% at the end of the next year.",
+    "challenge": "A household may keep buying the same bulk goods through a relative with a membership. Would it still save enough to pay for its own renewal?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-10-07",
+        "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/0000909832-26-000093-index.htm"
+      }
+    ]
+  },
+  "DG": {
+    "asOf": "2026-12-22",
+    "category": "Slow grower",
+    "months": 12,
+    "confidence": "Medium",
+    "prediction": "Customer traffic at established Dollar General stores will rise over the next year.",
+    "why": "For a few essentials, a nearby shop saves rural households a long drive. Families combining errands into a weekly Walmart trip could cut back on these visits.",
+    "disproof": "Dollar General reports flat or falling annual customer traffic at comparable stores.",
+    "challenge": "A new Dollar General nearby could divide existing trips between two locations, lowering visits per store even as the chain gains customers.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-03-20",
+        "url": "https://www.sec.gov/Archives/edgar/data/29534/000110465926032325/0001104659-26-032325-index.htm"
+      },
+      {
+        "label": "DG · Form 10-Q for period ended 2026-10-30 · 2026-12-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/29534/000110465926134086/dg-20261030x10q.htm"
+      }
+    ]
+  },
+  "WMT": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More grocery brands will buy advertising from Walmart in year two than in year one.",
+    "why": "A grocery brand can reach shoppers while they decide what to put in their baskets. Brands may drop campaigns if they see little change in purchases.",
+    "disproof": "The count of distinct grocery brands paying for Walmart ads is flat or lower in year two.",
+    "challenge": "Walmart could sell more ads to the largest brands while smaller suppliers drop out if competition for prominent placements pushes up prices.",
+    "sources": [
+      {
+        "label": "WMT annual report · Competition and risks · 2026-03-13",
+        "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+      },
+      {
+        "label": "WMT · Form 10-Q for period ended 2026-10-31 · 2026-11-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm"
+      }
+    ]
+  },
+  "CRWD": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "A larger share of existing Falcon subscribers will pay for both cloud and identity protection by month 18.",
+    "why": "A security team can add coverage through a subscription it already manages. Companies committed to specialist tools may see little reason to switch.",
+    "disproof": "The share of today's Falcon customers paying for both modules is unchanged or lower at month 18.",
+    "challenge": "A customer may already pay for identity protection through its office software plan. Would adding cloud coverage alone be enough to close the remaining gaps?",
+    "sources": [
+      {
+        "label": "CrowdStrike Q3 FY2027 results, Exhibit 99.1 · 2026-11-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123xex991.htm"
+      },
+      {
+        "label": "CrowdStrike FY2026 Form 10-K · 2026-03-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm"
+      }
+    ]
+  },
+  "FTNT": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More FortiGate customers will renew support than let it expire when they defer a hardware upgrade.",
+    "why": "A company can postpone buying another firewall and still need help keeping the current one running. Customers preparing a switch may buy less support.",
+    "disproof": "Among customers deferring replacement, at least as many let support expire as renew during the two years.",
+    "challenge": "A firm delaying replacement for a few months may rely on spare devices and internal staff if the shortest available support term is a year.",
+    "sources": [
+      {
+        "label": "Fortinet Q3 2026 results, Exhibit 99.1 · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000024/ftntq3-2026ex991.htm"
+      },
+      {
+        "label": "Fortinet 2025 Form 10-K · 2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm"
+      }
+    ]
+  },
+  "PANW": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More existing Palo Alto firewall customers will add Cortex monitoring in year two than in year one.",
+    "why": "Buying monitoring from the firewall vendor can reduce the number of suppliers an enterprise manages. A separate monitoring team may want to keep its own tools.",
+    "disproof": "The count of existing firewall customers buying Cortex monitoring for the first time is flat or lower in year two.",
+    "challenge": "A buyer could prefer a monitoring service that sees traffic across several firewall brands, especially after a merger adds another network.",
+    "sources": [
+      {
+        "label": "Palo Alto Networks Q1 FY2027 results, Exhibit 99.1 · 2026-11-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000030/ex991q127earningsrelease.htm"
+      },
+      {
+        "label": "Palo Alto Networks FY2026 Form 10-K · 2026-09-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm"
+      }
+    ]
+  },
+  "NOC": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "Northrop will retain the lead support role when a government customer next puts maintenance of a Northrop-designed aircraft out to bid.",
+    "why": "Engineers familiar with the original design can diagnose faults after delivery. The buyer may still divide work among suppliers to reduce dependence on Northrop.",
+    "disproof": "A rival wins the next lead support award for a Northrop-designed aircraft, or Northrop secures no such renewal in three years.",
+    "challenge": "A government could ask Northrop to diagnose unusual faults under the original purchase agreement and hire a lower-cost contractor for routine work.",
+    "sources": [
+      {
+        "label": "NOC annual report · Competition and risks · 2026-01-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1133421/000113342126000003/noc-20251231.htm"
+      },
+      {
+        "label": "NOC · Form 10-Q for period ended 2026-09-30 · 2026-10-20",
+        "url": "https://www.sec.gov/Archives/edgar/data/1133421/000113342126000038/noc-20260930.htm"
+      }
+    ]
+  },
+  "RTX": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Airlines will order more paid engine maintenance from RTX in year two than in year one.",
+    "why": "Airlines need compatible parts and technicians to keep aircraft in service. A rise in warranty repairs could fill shops without adding paid work.",
+    "disproof": "The number of customer-paid engine maintenance visits at RTX is flat or lower in year two, excluding warranty jobs.",
+    "challenge": "An airline could move maintenance to an independent shop that still buys parts from RTX. How much of the service contract depends on exclusive parts access?",
+    "sources": [
+      {
+        "label": "RTX annual report · Competition and risks · 2026-02-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/rtx-20251231.htm"
+      },
+      {
+        "label": "RTX · annual report · 2026-02-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/0000101829-26-000006-index.htm"
+      }
+    ]
+  },
+  "FNKO": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Most new Funko Premium Blind Box releases will see a retail markdown before the first reorder.",
+    "why": "The surprise can draw a first purchase. Collectors looking for one particular figure may hesitate to buy again after getting duplicates.",
+    "disproof": "Half or fewer of the new releases tracked at the same retailers get a markdown before the first reorder.",
+    "challenge": "Collectors could trade duplicates with other fans, making another box worth buying. Small first shipments could also force retailers to reorder early.",
+    "sources": [
+      {
+        "label": "Funko FY2025 Form 10-K · 2026-03-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/1704711/000170471126000020/fnko-20251231.htm"
+      },
+      {
+        "label": "Funko — Fun Squad Premium Blind Box · 2026-12-16",
+        "url": "https://funko.com/funko-fun-squad-premium-blind-box/92535.html"
+      }
+    ]
+  },
+  "AVAV": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A US government buyer will place a separately funded follow-on order for Switchblade units.",
+    "why": "An agency adding units to an existing program can reuse training and support arrangements. Future funding could still shift to other aircraft.",
+    "disproof": "Two years pass with no separately funded US follow-on purchase of Switchblade units.",
+    "challenge": "Could the buyer meet its next need by drawing down inventory or taking delivery under an existing order? Either could delay a new funding decision.",
+    "sources": [
+      {
+        "label": "AeroVironment FY2027 Q2 earnings presentation · 2026-12-08",
+        "url": "https://investor.avinc.com/static-files/023c7551-7875-4a1f-810c-d0612f7c35b9#page=21"
+      },
+      {
+        "label": "AeroVironment FY2026 Form 10-K · 2026-06-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1368622/000110465926078906/avav-20260430x10k.htm"
+      }
+    ]
+  },
+  "KTOS": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "A defense customer will place a repeat production order for a Kratos jet drone it has already bought.",
+    "why": "A customer adding aircraft can reuse an evaluated design. A funding delay could keep a planned follow-on purchase from turning into factory work.",
+    "disproof": "No defense customer funds another production batch of a previously purchased Kratos jet drone in three years.",
+    "challenge": "A customer might buy enough drones for several years in its first production batch. How quickly will training and operations use up those aircraft?",
+    "sources": [
+      {
+        "label": "Kratos Q3 2026 Form 10-Q · 2026-11-05",
+        "url": "https://ir.kratosdefense.com/static-files/b5d9c21a-303a-4527-90d2-4dcf75e4f75b#page=3"
+      },
+      {
+        "label": "Kratos FY2025 Form 10-K · 2026-02-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/1069258/000106925826000013/ktos-20251228.htm"
+      }
+    ]
+  },
+  "RCAT": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "An existing military customer will fund a follow-on batch of Red Cat drones for delivery to an additional unit.",
+    "why": "Buyers can use the first deliveries to assess reliability in service. Recent funding delays make the timing of any expansion uncertain.",
+    "disproof": "No existing military customer signs a funded order supplying Red Cat drones to an additional unit during the period.",
+    "challenge": "Could a military customer transfer drones between units for training and trials before committing funds to equip another unit permanently?",
+    "sources": [
+      {
+        "label": "Red Cat Q3 2026 results, Exhibit 99.1 · 2026-11-16",
+        "url": "https://ir.redcatholdings.com/sec-filings/all-sec-filings/content/0001628280-26-074169/rcat-20261116xexx991a.htm"
+      },
+      {
+        "label": "Red Cat Army xTech Kinetic Reach award · 2026-12-10",
+        "url": "https://ir.redcatholdings.com/news-events/press-releases/detail/250/red-cats-quaze-leads-autonomous-sustainment-solution-to-win-u-s-army-xtech-kinetic-reach-competition"
+      }
+    ]
+  },
+  "ABBV": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More patients will start AbbVie's newer immune disorder treatments in year two than in year one.",
+    "why": "Prescribers may try a newer option when an existing therapy falls short. Coverage rules could steer patients toward older drugs as patents expire.",
+    "disproof": "Combined patient starts for the newer immune disorder treatments are flat or lower in year two.",
+    "challenge": "If many eligible patients switch soon after launch, the remaining pool of potential new users could shrink even as existing patients continue treatment.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-20",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/0001551152-26-000008-index.htm"
+      },
+      {
+        "label": "ABBV · Form 10-Q for period ended 2026-09-30 · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000037/abbv-20260930.htm"
+      }
+    ]
+  },
+  "MRK": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "A Merck prescription medicine launched in year one will reach more patients in its second year on sale than in its first.",
+    "why": "Hospitals already buying Merck medicines provide a route to new prescribers. Wider use depends on clinicians finding a reason to change their routines.",
+    "disproof": "No prescription medicine launched in year one expands its patient count in the second year on sale.",
+    "challenge": "A new medicine could reach most eligible patients at specialist hospitals early. Would wider prescribing add enough new patients to offset those who stop?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/0000310158-26-000063-index.htm"
+      },
+      {
+        "label": "MRK · Form 10-Q for period ended 2026-09-30 · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm"
+      }
+    ]
+  },
+  "PFE": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Most Pfizer cancer drugs launched in year one will have more patients start treatment in their second six months than in their first.",
+    "why": "Hospitals need time to evaluate a new drug and incorporate it into ordering routines. Established therapies can slow that process.",
+    "disproof": "Half or fewer of Pfizer's first-year cancer drug launches show an increase in patient starts in months seven through twelve.",
+    "challenge": "Patients already waiting for a new therapy could drive a burst of starts at launch. How large is the pool of newly eligible patients each month?",
+    "sources": [
+      {
+        "label": "PFE annual report · Competition and risks · 2026-02-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm"
+      },
+      {
+        "label": "PFE · FY2027 revenue guidance · 2026-12-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000139/pfe-12152026xexh99.htm"
+      }
+    ]
+  },
+  "COP": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "ConocoPhillips will reduce new well starts in year two if the Brent crude benchmark averages less than in year one.",
+    "why": "A producer selling at benchmark-linked terms has limited control over what buyers pay. It can delay drilling, though existing commitments may keep crews busy.",
+    "disproof": "Brent averages less in year two and ConocoPhillips starts at least as many wells as it did in year one.",
+    "challenge": "What if Brent falls late in year two? The annual average could decline after crews have already started most of the year’s wells.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/0001163165-26-000009-index.htm"
+      },
+      {
+        "label": "COP Q3 2026 Form 10-Q · Consolidated cash flows and MD&A capital resources · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm"
+      }
+    ]
+  },
+  "IBM": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Most IBM mainframe customers facing software support renewals will sign another term.",
+    "why": "Moving an established computing system can require extensive testing and staff retraining. Customers planning to retire a system have less reason to renew.",
+    "disproof": "Half or fewer of customers with expiring mainframe software support contracts sign another term.",
+    "challenge": "A customer could renew support for a shrinking set of programs as it moves other work off the mainframe. How much of the old contract would remain?",
+    "sources": [
+      {
+        "label": "IBM annual report · Competition and risks · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231.htm"
+      },
+      {
+        "label": "IBM Q3 2026 results · 2026-10-21",
+        "url": "https://newsroom.ibm.com/2026-10-21-IBM-RELEASES-THIRD-QUARTER-RESULTS"
+      }
+    ]
+  },
+  "MSFT": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Most enterprises using Azure alongside their own servers will move at least one more existing workload to Azure.",
+    "why": "Teams can move one application at a time while other systems stay in place. Some applications may depend too heavily on local equipment to move.",
+    "disproof": "Half or fewer of existing hybrid customers shift an additional workload from their own servers to Azure.",
+    "challenge": "Once a company has moved its easiest applications, the next move could require costly changes to data storage or connections between systems.",
+    "sources": [
+      {
+        "label": "MSFT annual report · Competition and risks · 2026-07-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+      }
+    ]
+  },
+  "GOOGL": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Paid clicks on Google Search will increase in year two as advertisers continue to reach shoppers through search results.",
+    "why": "Advertisers want to reach people actively looking for a product. AI answers could reduce visits to sellers and make some campaigns less useful.",
+    "disproof": "Google reports no growth in paid clicks on search ads in year two compared with year one.",
+    "challenge": "Google could show more ads per search and raise paid clicks even if fewer shoppers visit. How much growth would come from additional searches?",
+    "sources": [
+      {
+        "label": "GOOGL annual report · Competition and risks · 2026-02-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+      },
+      {
+        "label": "Alphabet third quarter results · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm"
+      }
+    ]
+  },
+  "META": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Advertisers using Meta's recommendations will see a higher share of ad clicks lead to purchases by month 18.",
+    "why": "Facebook and Instagram give Meta many opportunities to learn which offers interest a user. Changes in what merchants promote could obscure any gain.",
+    "disproof": "For the same merchants and product categories, purchases per ad click stay flat or fall by month 18.",
+    "challenge": "Recommendations could steer ads toward people who already planned to buy. Would total sales rise in a test that withholds ads from a comparable group?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-01-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.htm"
+      },
+      {
+        "label": "Meta third quarter results · 2026-10-21",
+        "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
+      }
+    ]
+  },
+  "MTSI": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A network equipment maker will keep a MACOM optical chip in the next generation of a product used in computing clusters.",
+    "why": "Keeping an existing chip can save design and testing work as equipment makers expand cluster connections. Faster links may require a redesign.",
+    "disproof": "No equipment maker ships a successor product carrying over a MACOM optical chip from the previous model.",
+    "challenge": "A supplier that combines several functions in one component could eliminate the need for a separate MACOM chip, even at the same link speed.",
+    "sources": [
+      {
+        "label": "MTSI annual report · Competition and risks · 2026-11-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/1493594/000149359426000044/mtsi-20261002.htm"
+      },
+      {
+        "label": "MACOM Q4 and fiscal 2026 results · 2026-11-05",
+        "url": "https://ir.macom.com/news-releases/news-release-details/macom-reports-fiscal-fourth-quarter-and-fiscal-year-2026"
+      }
+    ]
+  },
+  "PWR": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Quanta will start work on more utility substations serving computing facilities in year two than in year one.",
+    "why": "Connecting a large facility can require several crews working to a common schedule. Utilities may delay construction until the customer commits to opening.",
+    "disproof": "The number of Quanta substation starts tied to computing facilities is flat or lower in year two.",
+    "challenge": "A utility could expand a single large substation to serve several data centers. Rising power demand may require fewer construction starts per customer.",
+    "sources": [
+      {
+        "label": "Quanta Services Q3 2026 Form 10-Q · 2026-10-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000105091526000041/pwr-20260930.htm"
+      },
+      {
+        "label": "Quanta Services 2025 Form 10-K · 2026-02-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000105091526000006/pwr-20251231.htm"
+      }
+    ]
+  },
+  "MCO": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "More existing Moody's credit research subscribers will use Orbis ownership data in their reviews by the end of year two.",
+    "why": "A lender checking several borrowers may discover they share an owner. Linking those records can help the lender spot exposure to a single group.",
+    "disproof": "The number of existing research subscribers using Orbis in credit reviews is unchanged or lower after two years.",
+    "challenge": "A lender could already collect ownership records when opening accounts. Does Orbis uncover enough additional links to justify changing routine reviews?",
+    "sources": [
+      {
+        "label": "Moody’s Q3 2026 Form 10-Q · 2026-10-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026066731/mco-20260930.htm"
+      },
+      {
+        "label": "Moody’s 2025 Form 10-K · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026009136/mco-20251231.htm"
+      }
+    ]
+  },
+  "TRU": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "More lenders will use TruVision in routine decisions on applicants with short credit histories by month 18.",
+    "why": "Checking account activity can help a lender assess an applicant who has had few loans. Some lenders may find the extra records too inconsistent to use.",
+    "disproof": "The count of lenders using TruVision in regular decisions on these applications stays flat or falls.",
+    "challenge": "If applicants decline to share account data, a lender may keep TruVision for occasional manual reviews. How often can it obtain usable records?",
+    "sources": [
+      {
+        "label": "TransUnion Q3 2026 Form 10-Q · 2026-10-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1552033/000155203326000058/tru-20260930.htm"
+      },
+      {
+        "label": "TransUnion 2025 Form 10-K · 2026-02-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1552033/000155203326000012/tru-20251231.htm"
+      }
+    ]
+  },
+  "AMAT": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Most chipmakers buying replacement parts directly from Applied Materials will do so again when their tools next need parts.",
+    "why": "A factory risks production delays if a replacement component changes how a thin film is deposited. Familiar parts can spare engineers extra checks.",
+    "disproof": "Half or fewer of customers that previously bought parts directly place another direct order when they replace a component.",
+    "challenge": "A chipmaker could buy the same approved parts through a local distributor that keeps stock close to the factory, especially for urgent repairs.",
+    "sources": [
+      {
+        "label": "AMAT annual report · Competition and risks · 2026-12-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm"
+      },
+      {
+        "label": "Applied Materials FY2026 results · 2026-11-12",
+        "url": "https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-announces-fourth-quarter-and-fiscal-year-2026"
+      }
+    ]
+  },
+  "KLAC": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Chipmakers moving to more complex production lines will use more KLA inspection steps per wafer on average.",
+    "why": "A defect caught early can save a factory from spending more time on a faulty chip. Extra inspections also slow production, limiting how many checks engineers add.",
+    "disproof": "Across customers opening more complex lines, average KLA inspection steps per wafer fail to rise from the previous process.",
+    "challenge": "A factory could use higher resolution at existing inspection points to catch smaller defects. Which errors would require adding a separate step?",
+    "sources": [
+      {
+        "label": "KLAC annual report · Competition and risks · 2026-08-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm"
+      },
+      {
+        "label": "KLA FY2027 Q1 results · 2026-10-28",
+        "url": "https://ir.kla.com/news-events/press-releases/detail/523/kla-corporation-reports-fiscal-2027-first-quarter-results"
+      }
+    ]
+  },
+  "TER": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Teradyne customers will use their existing testers for more hours per machine in year two.",
+    "why": "More intricate chips can take longer to check before shipment. Faster testing methods or new machines could absorb that extra work.",
+    "disproof": "Average operating hours per existing tester in year two are no higher than in year one.",
+    "challenge": "A factory could test more chips at once by changing the fixtures on existing machines, keeping hours per tester flat as the number of checks grows.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/97210/000119312526059002/0001193125-26-059002-index.htm"
+      },
+      {
+        "label": "Teradyne Q3 2026 results · 2026-10-27",
+        "url": "https://investors.teradyne.com/news-events/press-releases/detail/455/teradyne-reports-third-quarter-2026-results"
+      }
+    ]
+  },
+  "STX": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Cloud customers will order more storage capacity per Seagate drive by month 18.",
+    "why": "Higher capacity lets a cloud operator store more data in a fixed number of drive bays. Buyers may wait to qualify a new model before switching.",
+    "disproof": "Average terabytes per drive ordered by cloud customers are flat or lower in the final quarter versus the first.",
+    "challenge": "Replacing a failed high-capacity drive can take longer. Could a cloud buyer prefer smaller drives to limit the amount of data it must recover at once?",
+    "sources": [
+      {
+        "label": "STX annual report · Competition and risks · 2026-08-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000159/stx-20260703.htm"
+      }
+    ]
+  },
+  "WDC": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Western Digital will reduce the manufacturing cost per terabyte of its cloud hard drives by year two.",
+    "why": "Competition for large storage orders gives engineers an incentive to fit more data on each drive. Production losses on new models could erase the savings.",
+    "disproof": "Average manufacturing cost per terabyte of cloud drives in year two equals or exceeds year one.",
+    "challenge": "Will extra materials and assembly time per drive rise more slowly than storage capacity? A denser model could still cost more per terabyte to build.",
+    "sources": [
+      {
+        "label": "WDC annual report · Competition and risks · 2026-08-14",
+        "url": "https://www.sec.gov/Archives/edgar/data/106040/000162828026057139/wdc-20260703.htm"
+      }
+    ]
+  },
+  "CALX": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A larger share of broadband providers using Calix equipment will subscribe to its cloud management tools.",
+    "why": "As a provider connects more homes, its staff have more connections to monitor. A provider with its own management system may see little benefit in switching.",
+    "disproof": "Among today's Calix equipment customers, the share paying for cloud management fails to rise over two years.",
+    "challenge": "A provider using equipment from several makers could prefer one independent dashboard for all homes, even as it installs more Calix devices.",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-20",
+        "url": "https://www.sec.gov/Archives/edgar/data/1406666/000140666626000005/0001406666-26-000005-index.htm"
+      },
+      {
+        "label": "Calix Q3 2026 Form 10-Q · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1406666/000140666626000044/calx-20260926.htm"
+      }
+    ]
+  },
+  "BE": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "An Oracle data center will start running computing equipment on new Bloom fuel cells before its full grid connection is ready.",
+    "why": "The contracted rollout gives Oracle a way to start work sooner at sites waiting for utility power. Permitting or fuel access could erase that timing advantage.",
+    "disproof": "No site in Oracle's rollout uses newly installed Bloom units for computing ahead of full grid access in the next two years.",
+    "challenge": "Would a site expecting a short grid delay commit to running fuel cells for years? Renting temporary generation could cost less during the wait.",
+    "sources": [
+      {
+        "label": "Bloom Energy Q3 10-Q · 2026-10-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm"
+      },
+      {
+        "label": "Bloom and Oracle power agreement · 2026-04-13",
+        "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-and-Oracle-Expand-Strategic-Partnership-to-Deploy-up-to-2-8-GW-to-Accelerate-AI-Infrastructure-Build-Out/"
+      }
+    ]
+  },
+  "GNRC": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Medium",
+    "prediction": "Generac dealers will enroll a larger share of new home generator buyers in monitoring by month 18.",
+    "why": "A homeowner may want advance warning that a rarely used generator needs attention. Dealers can explain that benefit during installation.",
+    "disproof": "The share of new residential installations with monitoring in the last quarter fails to exceed the first quarter.",
+    "challenge": "Homeowners with scheduled maintenance may see little benefit in paying for alerts. How often do buyers keep monitoring after any introductory offer ends?",
+    "sources": [
+      {
+        "label": "GNRC annual report · Competition and risks · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1474735/000143774926004568/gnrc20251231_10k.htm"
+      },
+      {
+        "label": "GNRC Q3 2026 Form 10-Q · MD&A Commercial and Industrial sales · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1474735/000143774926034665/gnrc20260930_10q.htm"
+      }
+    ]
+  },
+  "NRG": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 12,
+    "confidence": "Medium",
+    "prediction": "Most households already paying for both NRG retail energy and Vivint monitoring will keep both services for another year.",
+    "why": "A household can leave two everyday services in place with little effort. An expiring power plan gives the customer a reason to shop around.",
+    "disproof": "Half or fewer of the households that began the year with both services still pay for both at year-end.",
+    "challenge": "If a family moves, the new address may have a different electricity provider even if the family keeps its monitoring plan. How many customers face that choice?",
+    "sources": [
+      {
+        "label": "SEC annual report · 2026-02-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000004/0001013871-26-000004-index.htm"
+      },
+      {
+        "label": "NRG Q3 2026 Form 10-Q · LSP Portfolio acquisition and subsequent agreement · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000025/nrg-20260930.htm"
+      }
+    ]
+  },
+  "AGLT": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "A customer already paying to use Digit will accept additional robots at the same site under a service agreement.",
+    "why": "A customer can measure how often a robot completes a task before expanding. Frequent idle time would make a larger deployment hard to justify.",
+    "disproof": "No existing service customer puts additional Digit robots into paid operation at the same site during the two years.",
+    "challenge": "The first robot may already cover the busiest route. Are enough similar tasks available on the same shift to keep a second unit working?",
+    "sources": [
+      {
+        "label": "GXO and Agility Robotics expand US deployments · 2026-10-26",
+        "url": "https://investors.gxo.com/news-releases/news-release-details/gxo-and-agility-robotics-expand-partnership-accelerate"
+      },
+      {
+        "label": "Agility Robotics Form S-1/A, warrant issuance and resales · 2026-11-16",
+        "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026120832/ea0312345-s1a1_agility.htm"
+      }
+    ]
+  },
+  "NOVT": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "A robot maker will keep a Novanta motor or force sensor in its next model when it updates the gripping mechanism.",
+    "why": "Grip control depends on movement and sensor feedback working together. Reusing a component saves tuning time unless the redesign changes the forces involved.",
+    "disproof": "No robot maker ships an updated gripper carrying over a Novanta motor or force sensor from the previous model.",
+    "challenge": "A robot maker could switch to a fully assembled gripper from another supplier, leaving the choice of motors and sensors to that vendor.",
+    "sources": [
+      {
+        "label": "Novanta Q3 2026 Form 10-Q · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1076930/000119312526453802/novt-20261002.htm"
+      },
+      {
+        "label": "Novanta third quarter results · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1076930/000119312526453760/novt-ex99_1.htm"
+      }
+    ]
+  },
+  "PRCT": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "US Aquablation procedures per installed robot will recover from the recent decline and grow year over year in the final quarter.",
+    "why": "Trained teams can schedule additional cases on the same machine, each requiring a handpiece. New installations could still outpace the growth in procedures.",
+    "disproof": "US procedures divided by the average US installed base in the final quarter are flat or lower than a year earlier.",
+    "challenge": "A hospital could clear a backlog when it first offers Aquablation and then receive fewer referrals. How many cases can its local referral network sustain?",
+    "sources": [
+      {
+        "label": "PROCEPT Q3 2026 Form 10-Q · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/1588978/000158897826000039/prct-20260930.htm"
+      },
+      {
+        "label": "PROCEPT fourth quarter 2025 results · 2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/1588978/000158897826000002/prct_q42025earningsrelease.htm"
+      }
+    ]
+  },
+  "SYM": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Walmart will accept a newly completed Symbotic installation under its existing expansion and put it into routine use.",
+    "why": "Using a familiar supplier can reduce disruption to a distribution center. Walmart can still delay acceptance if equipment slows the flow of goods.",
+    "disproof": "No additional center covered by the existing Walmart expansion enters routine operation with Symbotic equipment in two years.",
+    "challenge": "Walmart might accept delivery yet keep most goods moving through its old process until staff can resolve jams and other exceptions without outside help.",
+    "sources": [
+      {
+        "label": "Walmart and Symbotic expand commercial agreement · 2026-10-29",
+        "url": "https://symbotic.gcs-web.com/news-releases/news-release-details/walmart-and-symbotic-expand-commercial-agreement-support-supply"
+      },
+      {
+        "label": "Symbotic FY2026 results · 2026-11-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/1837240/000183724026000047/q4268-k_ex991.htm"
+      }
+    ]
+  },
+  "ASTS": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "A mobile carrier will pay AST for actual subscriber traffic on ordinary phones in successive quarters.",
+    "why": "Carriers can extend coverage to customers using their existing phones. Delayed satellite launches could leave too little coverage to support repeat usage.",
+    "disproof": "No carrier pays AST for subscriber traffic in consecutive quarters. Equipment orders and launch agreements do not count.",
+    "challenge": "A carrier could pay a fixed fee for coverage or tests even when subscribers generate little traffic. How will payments tied to actual usage be identified?",
+    "sources": [
+      {
+        "label": "AST SpaceMobile Q3 2026 business update · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1780312/000119312526453758/asts-ex99_1.htm"
+      },
+      {
+        "label": "AST SpaceMobile 2025 Form 10-K · 2026-03-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1780312/000178031226000006/asts-20251231.htm"
+      }
+    ]
+  },
+  "RKLB": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Medium",
+    "prediction": "At least one Rocket Lab spacecraft customer will order launches from the company for two separate missions.",
+    "why": "Keeping the same spacecraft and launch teams can simplify integration and scheduling. A customer with a tight launch window may choose another provider.",
+    "disproof": "No spacecraft customer books Rocket Lab launches for two separate missions over the three years.",
+    "challenge": "The next satellite could travel cheaply on a shared launch with a competitor, especially if the customer has a flexible target date and orbit.",
+    "sources": [
+      {
+        "label": "Iridium · merger completion · December 17 · reviewed 2026-12-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/dp258758_8k.htm"
+      },
+      {
+        "label": "Rocket Lab Q3 results and Q4 outlook · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819994/000181999426000073/rklb-11092026ex991.htm"
+      }
+    ]
+  },
+  "SPCX": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Starlink will end each of the next two years with more paying internet subscribers than it had at the start of that year.",
+    "why": "SpaceX can schedule launches to replenish network capacity as customers join. In areas with strong ground networks, households may have little reason to switch.",
+    "disproof": "Paying Starlink internet subscriptions are flat or lower over either twelve-month period.",
+    "challenge": "More launches can add capacity where demand is already met. Can Starlink reach new households at a price they will keep paying after equipment costs?",
+    "sources": [
+      {
+        "label": "SpaceX Q3 2026 results · 2026-10-20",
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
+      },
+      {
+        "label": "SpaceX IPO prospectus, Form 424B4 · 2026-06-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+      }
+    ]
+  },
+  "LLY": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Medium",
+    "prediction": "Combined new prescriptions for Mounjaro and Zepbound will increase in year two.",
+    "why": "Demand for diabetes and obesity treatment gives prescribers a continuing pool of new patients. Insurer preference for Novo products could limit Lilly's share.",
+    "disproof": "The two medicines together record no more new prescriptions in year two than in year one.",
+    "challenge": "An initial wave of patients who have waited for treatment could leave fewer new patients in year two, even as the number filling repeat prescriptions rises.",
+    "sources": [
+      {
+        "label": "LLY annual report · Competition and risks · 2026-02-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm"
+      },
+      {
+        "label": "Lilly September Form 10-Q · 2026-10-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm"
+      }
+    ]
+  },
+  "TSM": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Chip designers will increasingly reserve fabrication and advanced packaging together.",
+    "why": "A late packaging slot can delay a launch even when wafers arrive on time. One supplier gives designers a single schedule to manage.",
+    "disproof": "Major customers consistently move packaging to other vendors while keeping their wafer orders.",
+    "challenge": "A designer could reserve packaging capacity with several contractors to avoid tying its entire launch to one supplier’s schedule.",
+    "sources": [
+      {
+        "label": "Issuer 20-F · 2026-04-16",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      }
+    ]
+  },
+  "ASML": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Leading fabs will keep ordering EUV tools but stagger installations as utilisation changes.",
+    "why": "A qualified process is hard to replace. A fab can still delay the next machine until its existing lines fill.",
+    "disproof": "Customers replace EUV steps on their newest mass production lines.",
+    "challenge": "If buyers fear losing a delivery slot, they could install equipment ahead of need even while existing machines have spare capacity.",
+    "sources": [
+      {
+        "label": "Issuer 20-F · 2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+      }
+    ]
+  },
+  "SKHY": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Accelerator makers will seek a second qualified memory supplier before committing the next generation of orders.",
+    "why": "A shortage of one memory part can hold up a whole accelerator. That makes a backup valuable despite qualification costs.",
+    "disproof": "Leading buyers commit entire new designs to one supplier even after alternatives qualify.",
+    "challenge": "Could qualifying two memory suppliers delay the next chip launch? A buyer facing a tight deadline might commit to one and test a backup later.",
+    "sources": [
+      {
+        "label": "Issuer 424B4 · 2026-07-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm"
+      }
+    ]
+  },
+  "SNPS": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Teams will renew core design tools more consistently than they expand paid seats.",
+    "why": "Moving proven designs risks introducing errors. Budget owners can reuse existing seats across projects at lower risk.",
+    "disproof": "Seat growth matches project growth while established customers switch their core design tools.",
+    "challenge": "If several designs need testing at once, sharing licences could slow launches. Would teams buy more seats to avoid waiting for access?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm"
+      }
+    ]
+  },
+  "CDNS": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Verification teams will run more tests on familiar tools as chip designs get harder to check.",
+    "why": "Repeating a manufacturing run is expensive. Engineers can extend an existing test library faster than rebuilding it elsewhere.",
+    "disproof": "Verification workloads move to rival tools at repeat customers even as designs grow more complex.",
+    "challenge": "Engineers could cut repeated tests by selecting only those affected by each change. More complex designs might increase the time per test alone.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000016/cdns-20251231.htm"
+      }
+    ]
+  },
+  "MPWR": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Server builders will reorder power converters on existing designs but reopen bids for new platforms.",
+    "why": "Changing the power circuit midcycle risks reliability problems. A redesign gives engineers a natural chance to compare efficiency.",
+    "disproof": "New generations repeatedly reuse the same power design without competitive qualification.",
+    "challenge": "A server builder could carry a proven power circuit into a new platform to meet a launch deadline, leaving little time to evaluate other suppliers.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1280452/000143774926006113/mpwr20251231_10k.htm"
+      }
+    ]
+  },
+  "ARM": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Server adoption will spread first in workloads that operators can move without rewriting software.",
+    "why": "An operator can switch processors more readily when it controls the software and testing process.",
+    "disproof": "Third-party applications with heavy migration requirements lead sustained deployments.",
+    "challenge": "Operators may rewrite a few expensive workloads first if those changes save more computing costs than moving many smaller applications.",
+    "sources": [
+      {
+        "label": "Issuer 20-F · 2026-05-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm"
+      }
+    ]
+  },
+  "TXN": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Industrial customers will resume ordering familiar parts before committing to new designs.",
+    "why": "Once inventories run down, replenishing approved components avoids the delay of retesting an entire machine.",
+    "disproof": "Customers routinely switch suppliers when restocking existing production lines.",
+    "challenge": "A manufacturer could still have older parts in stock while it orders samples for the next model. What would exhaust that inventory before design work begins?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000059/txn-20251231.htm"
+      }
+    ]
+  },
+  "ADI": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Precision equipment makers will keep qualified converters through the next refresh of existing instruments.",
+    "why": "Changing a sensor interface can invalidate calibration work. A small saving on the part rarely covers that disruption.",
+    "disproof": "Instrument makers regularly change converters during minor refreshes without prolonged qualification.",
+    "challenge": "If a refresh already requires new sensors and recalibration, the customer could use the same testing period to switch converters at little extra cost.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-11-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm"
+      }
+    ]
+  },
+  "AAPL": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Households with several Apple devices will stay with the platform while stretching phone replacement cycles.",
+    "why": "A working phone still supports shared purchases and accessories. Families can defer upgrades without leaving the ecosystem.",
+    "disproof": "Multi-device households replace phones sooner across successive launches or switch platforms in large numbers.",
+    "challenge": "A household could pass older phones to family members and keep buying a new one every year. Longer device lives need not slow household purchases.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+      }
+    ]
+  },
+  "NET": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Existing delivery customers will add security services faster than they replace their entire security stack.",
+    "why": "Putting a traffic check on a network they already use is a smaller decision than replacing several specialist tools.",
+    "disproof": "New customers drive nearly all security adoption while delivery customers rarely add products.",
+    "challenge": "A customer may already get comparable security through a broader contract. Would faster setup justify paying two suppliers for overlapping coverage?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/cloud-20251231.htm"
+      }
+    ]
+  },
+  "ZS": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Large firms with complex access rules will retain specialist controls more often than smaller organisations.",
+    "why": "Rebuilding many exceptions makes a bundled alternative costly to deploy even when its licence looks cheaper.",
+    "disproof": "Customers with complex policies migrate to bundled access tools as readily as simpler firms.",
+    "challenge": "Large firms may have bigger teams to move complicated access rules to a bundled product. Would their potential licence savings cover that work?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-09-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000157/zs-20260731.htm"
+      }
+    ]
+  },
+  "OKTA": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 18,
+    "confidence": "Low",
+    "prediction": "Renewals will prove strongest at employers that run several software suites.",
+    "why": "A neutral sign-in layer lets an IT team change one application without redesigning access for the rest.",
+    "disproof": "Mixed-software customers cancel as often as customers concentrated on one suite.",
+    "challenge": "An employer could choose the sign-in tools included with its largest software suite if they support its other applications well enough.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-03-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+      }
+    ]
+  },
+  "NTSK": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Netskope will win repeat deployments mainly where firms need to inspect traffic across several cloud apps.",
+    "why": "A specialist earns its place if existing bundles fail the same policy test across applications.",
+    "disproof": "Customers report comparable coverage from existing suites and retire standalone inspection at renewal.",
+    "challenge": "A customer might standardize on fewer cloud applications after a trial, removing the need for separate inspection across several providers.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/2063196/000119312526135011/ck0002063196-20260131.htm"
+      }
+    ]
+  },
+  "SAIL": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Regulated employers will renew access governance tools even when they reduce employee seats.",
+    "why": "Audit teams still need a reliable record of who approved each permission after staff leave or change jobs.",
+    "disproof": "Large customers replace approval workflows with basic sign-in tools and still pass audits.",
+    "challenge": "A regulated employer could keep prior approval records in an archive and use tools bundled with its existing software for future reviews.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-03-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000003/sail-20260131.htm"
+      }
+    ]
+  },
+  "TSLA": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Fewer than half of outside factories that pilot Optimus will place a repeat paid order.",
+    "why": "A production manager needs reliable shifts without supervisors stepping in. A single stopped line could wipe out the savings from many successful tasks.",
+    "disproof": "At least half of independent pilot sites place another paid order. Exclude Tesla’s own factories. No disclosed pilots leave the test open.",
+    "challenge": "Factories could reorder robots for tasks away from production lines where a worker can take over without stopping a shift.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-01-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm"
+      }
+    ],
+    "basis": "Tesla described Optimus as a product in development in its 2025 annual report. This is a question about outside customers. An internal deployment cannot demonstrate their willingness to pay."
+  },
+  "EMR": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Plant operators will favour phased upgrades with their existing controls vendor.",
+    "why": "Keeping production running matters more than saving on a controller if a replacement requires retraining an entire shift.",
+    "disproof": "Operators repeatedly replace complete systems with competing products during routine maintenance.",
+    "challenge": "A scheduled plant shutdown could let operators replace the entire control system at once, especially if staff can train before work begins.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm"
+      }
+    ]
+  },
+  "DE": {
+    "asOf": "2026-12-22",
+    "category": "Cyclical",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Farmers will renew software more readily where they can verify input savings on their own fields.",
+    "why": "Fuel and fertiliser savings can be checked after harvest. A general promise of higher yields is harder to separate from weather.",
+    "disproof": "Renewals stay equally strong on farms that cannot document lower input use.",
+    "challenge": "A farmer could verify fuel savings yet cancel if the software fee exceeds those savings on a small farm. How many acres does it take to break even?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465926138268/de-20261101x10k.htm"
+      }
+    ]
+  },
+  "MDA.TO": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 36,
+    "confidence": "Low",
+    "prediction": "Follow-on satellite work will favour suppliers with hardware already proven in orbit.",
+    "why": "An operator adding identical satellites can avoid repeating qualification and reduce the chance of missing a launch window.",
+    "disproof": "Existing customers shift repeat batches to unproven suppliers despite on-time deliveries.",
+    "challenge": "A customer ordering a larger fleet could standardize its hardware so several suppliers qualify, then give more work to whoever can deliver fastest.",
+    "sources": [
+      {
+        "label": "Issuer 6-K · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926122961/tm2628958d1_ex99-1.htm"
+      }
+    ]
+  },
+  "VSAT": {
+    "asOf": "2026-12-22",
+    "category": "Turnaround",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Airlines will keep existing terminals in service longer than they retain the same vendor on new aircraft.",
+    "why": "Changing equipment can take an aircraft out of service. New deliveries remove much of that switching cost.",
+    "disproof": "Airlines replace working terminals early across entire fleets or consistently choose the incumbent for new planes.",
+    "challenge": "An airline could replace terminals during scheduled heavy maintenance to offer the same internet service across its existing fleet and new deliveries.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-05-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526248290/vsat-20260331.htm"
+      }
+    ]
+  },
+  "TRMB": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Survey crews will take familiar field software into their next project even when hardware purchases slow.",
+    "why": "Reusing project records and coordinate settings can prevent costly rework at handover.",
+    "disproof": "Repeat customers switch field software while keeping the same crews and instruments.",
+    "challenge": "A new project owner may require every contractor to use the same software to share survey records, limiting the crew’s choice of tools.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000015/trmb-20260102.htm"
+      }
+    ]
+  },
+  "GRMN": {
+    "asOf": "2026-12-22",
+    "category": "Stalwart",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Endurance users will keep buying dedicated devices more often than casual users.",
+    "why": "Battery life matters on a long outing. For short trips a phone can already cover much of the same need.",
+    "disproof": "Repeat purchases weaken most among long-distance users despite improved battery life.",
+    "challenge": "An endurance athlete may keep a durable device for years, while a casual user replaces a watch for new everyday features. How often does each group upgrade?",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-02-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526056028/grmn-20251227.htm"
+      }
+    ]
+  },
+  "ONDS": {
+    "asOf": "2026-12-22",
+    "category": "Fast grower",
+    "months": 24,
+    "confidence": "Low",
+    "prediction": "Customers will trial remote inspections at single sites faster than they commit to fleet rollouts.",
+    "why": "A buyer needs reliable operation and a repair plan at unattended sites before replacing routine human visits.",
+    "disproof": "Several unrelated customers reorder for multiple sites after reporting fewer manual visits.",
+    "challenge": "A customer with many identical sites could place one large order after a short trial if its own technicians can handle routine repairs.",
+    "sources": [
+      {
+        "label": "Issuer 10-K · 2026-03-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026035981/ea0282911-10k_ondas.htm"
+      }
+    ]
+  }
+}

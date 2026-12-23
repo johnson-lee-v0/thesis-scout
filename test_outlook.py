@@ -135,6 +135,12 @@ class ForwardTests(unittest.TestCase):
         data = json.dumps(doc, ensure_ascii=False, allow_nan=False).encode()
         guard.inspect("data.json", data)
         publish.validate(json.loads(data), self.now)
+        self.assertEqual(doc["forecasts"], v.load("forecasts.json"))
+        previous = doc.copy()
+        del previous["forecasts"]
+        publish.validate(previous, self.now)  # The last pre-forecast public edition.
+        with self.assertRaises(ValueError):
+            publish.validate(dict(doc, forecasts={}), self.now)
         self.assertEqual(doc["studies"], self.studies)
         self.assertEqual(doc["theses"], self.theses)
         for row in self.rows:
@@ -153,3 +159,22 @@ class ForwardTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 publish.validate(doc, self.now)
             dest[field] = original
+
+    def test_operating_views_require_full_coverage_and_valid_inputs(self):
+        views = v.load("forecasts.json")
+        universe = {c["ticker"] for c in self.rows + self.leads}
+        self.assertEqual(set(views), universe)
+        outlook.validate_forecasts(views, universe, self.now.date())
+        for key in ("NVDA", self.leads[0]["ticker"]):
+            missing = views.copy()
+            del missing[key]
+            with self.assertRaises(ValueError):
+                outlook.validate_forecasts(missing, universe, self.now.date())
+            for change in (dict(months=0), dict(months=61), dict(months=True),
+                           dict(asOf="2030-01-01"), dict(confidence="Buy"), dict(category="Buy"),
+                           dict(challenge=""), dict(sources=[]), dict(price=42),
+                           dict(disproof=views[key]["prediction"]),
+                           dict(sources=[dict(label="Unsafe", url="missing")])):
+                with self.subTest(key=key, change=change), self.assertRaises(ValueError):
+                    bad = {**views, key:dict(views[key], **change)}
+                    outlook.validate_forecasts(bad, universe, self.now.date())

@@ -113,3 +113,28 @@ def willingness(model, price, bridge, inputs, stats):
         out["last"] = [dict(day=r["day"],value=r.get(name) if positive(r.get(name)) else None)
                        for r in observations]
     return out
+
+
+# These describe the business economics. They never set an equity rating.
+CATEGORIES = {"Slow grower", "Stalwart", "Fast grower", "Cyclical", "Turnaround", "Asset play"}
+
+
+def validate_forecasts(forecasts, tickers, asof):
+    """Require a dated, sourced, independently challenged view for each issuer."""
+    require(isinstance(forecasts, dict) and set(forecasts) == set(tickers))
+    for view in forecasts.values():
+        require(isinstance(view, dict) and set(view) == {
+            "asOf", "category", "months", "confidence", "prediction", "why",
+            "challenge", "disproof", "sources"
+        } | ({"basis"} if "basis" in view else set()))
+        if "basis" in view:
+            require(sentence(view["basis"], 320))
+        require(sentence(view["asOf"], 10))
+        start = date.fromisoformat(view["asOf"])
+        require(start.isoformat() == view["asOf"] and start <= asof)
+        require(type(view["months"]) is int and 1 <= view["months"] <= 60)
+        require(view["category"] in CATEGORIES and view["confidence"] in {"Low", "Medium", "High"})
+        fields = [view[key] for key in ("prediction", "why", "challenge", "disproof")]
+        require(all(sentence(x, 280) for x in fields) and len(set(fields)) == 4)
+        links(view["sources"])
+        require(len({s["url"] for s in view["sources"]}) == len(view["sources"]))

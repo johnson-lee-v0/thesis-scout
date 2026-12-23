@@ -19,6 +19,7 @@ from urllib.parse import unquote, urlsplit
 WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
+    "research.json", "earlier.json", "variants.json", "alpaca_feed.py", "personal.py", "test_alpaca_feed.py",
     "theses.json", "studies.json", "briefs.json", "forecasts.json", "outlook.py", "test_outlook.py",
     "watch.json", "cases.json", "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
     "fundamentals.json", "valuation.py", "test_valuation.py",
@@ -119,6 +120,13 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    alpaca.markets api.alpaca.markets assets-ir.tesla.com cirpapple.substack.com data.alpaca.markets docs.alpaca.markets
+    investor.analog.com investor.asml.com investor.cadence.com investor.okta.com investor.ti.com investors.arm.com
+    ir.emerson.com ir.ondas.com ir.zscaler.com learn.microsoft.com mda.space media.monolithicpower.com
+    news.skhynix.com news.synopsys.com newsroom.arm.com newsroom.lufthansagroup.com ourbrand.asml.com paper-api.alpaca.markets
+    pr.tsmc.com s202.q4cdn.com s22.q4cdn.com s25.q4cdn.com www.apple.com www.bmwgroup.com
+    www.cloudflare.com www.deere.com www.emerson.com www.garmin.com www.netskope.com www.researchgate.net
+    www.tsmc.com www.viasat.com
     www.fda.gov www.moomoo.com blogs.nvidia.com www.ssga.com www.vaneck.com www.globalxetfs.com procureetfs.com www.rexshares.com
     www.novonordisk-us.com files.kff.org www.aboutamazon.com cloud.google.com spratings.spglobal.com
     www.uber.com zagdaily.com www.london.gov.uk yougov.com www.standard.co.uk www.reddit.com www.lyft.com waymo.com
@@ -199,6 +207,9 @@ def inspect(name, body):
     try:
         text = body.decode("utf-8")
         data = name.endswith(".json")
+        if name == "personal.py":
+            # Only the local read-only viewer may declare this exact loopback bind.
+            text = re.sub(r'(?m)^ADDRESS = "127[.]0[.]0[.]1"$', "", text)
         if name == ".github/workflows/daily.yml":
             text = re.sub(r"(?m)^ *persist-credentials[:] *false *$", "", text)
             text = re.sub(r"(?m)^([ ]*[a-z-]*token): *\$\{\{ *github\.token *\}\} *$", r"\1", text)
@@ -240,6 +251,8 @@ def scan(root, mode):
                         body = stream.read(LIMIT+1)
                         inspect(path, body)
                         if mode == "site":
+                            if path == "data.json":
+                                require(b"personalAsOf" not in body and b"discoveryPrices" not in body, "personal edition")
                             require(b"moomoo" not in body.lower() and b"privateConsensus" not in body,
                                     "unsupported public comparison")
                     except Blocked as exc:

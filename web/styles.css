@@ -781,3 +781,17 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 }
 
 .path-explainer .return-share {font-weight:620;color:var(--sea)!important}
+#quote-mode {display:inline-block;margin-top:6px;font-size:13px;color:#486059;text-underline-offset:3px}
+#pricing {scroll-margin-top:80px}
+.price-test,.change-note {padding:14px 17px;margin-top:18px;font-size:14px;border-radius:8px;line-height:1.55}
+.price-test{background:#f0f5f3}
+.change-note {border:1px solid #d7ded8;background:#fafbf8}
+.change-note h4,.price-test h4 {font-size:15px;color:#193d34;margin:0 0 5px}
+.change-note p,.price-test p {max-width:90ch;margin:5px 0}
+.change-note .change-line {font-weight:650;font-variant-numeric:tabular-nums;white-space:normal;color:#1d5143}
+.change-note .revisions,.decision-note .revisions {margin-top:10px;border:0;background:transparent;padding:0}
+.change-note summary,.decision-note summary {font-size:14px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.review-flag,.unresolved {margin-top:11px!important;font-size:14px;line-height:1.5;color:#714519!important;border-left:3px solid #c99350;padding-left:12px}
+.tracked .decision-note {margin-top:0}
+.tracked .personal-price {grid-column:1/-1;color:var(--sea)}
+@media(max-width:575px){.change-note,.price-test {padding:13px}.review-flag,.unresolved {font-size:13px}}

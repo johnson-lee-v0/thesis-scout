@@ -1,38 +1,29 @@
-"""Delayed public closes. A quote never revises a reviewed price, call or target.
+"""Public pricing. US quotes are reserved for the personal Alpaca view.
 
-The US input is AYUSHKHAIRE's CC0 daily CSV collection. Pin one publication for
-all names. The last row can be intraday, so gate on the publisher timestamp.
-TWSE publishes a daily closing report. Canadian names link to the exchange for
-verification and retain the dated review until an open quote source is available.
+A public build never reads credentials or republishes a private quote.
+Review prices retain the original dates. TWSE reports stay independent.
 """
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import csv
 from datetime import date, datetime, time, timedelta, timezone
-import io
 import json
 import math
 import re
-from threading import Event, Lock
-import time as clock
-from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 US = ZoneInfo("America/New_York")
 TAIWAN = ZoneInfo("Asia/Taipei")
 UTC = timezone.utc
-REPO = "AYUSHKHAIRE/all-stock-market-data-daily-updates"
-HF = "https://huggingface.co"
-CATALOGUE = f"{HF}/api/datasets/{REPO}"
-FILES = f"{HF}/datasets/{REPO}"
+ALPACA_DOCS = "https://docs.alpaca.markets/us/reference/stockbars"
 TWSE = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TMX = "https://money.tmx.com/en/quote/"
-PRICE_SOURCE = "AYUSHKHAIRE · Hugging Face"
+PRICE_SOURCE = "Alpaca · private SIP close"
 MAX_BYTES = 4_000_000
-MAX_SECONDS = 360
 # Published NYSE abbreviated sessions. Unknown future dates default to 4pm ET.
 SHORT = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
 REASONS = {
+    "personal": "Historical review only. US closes refresh privately through Alpaca.",
+    "listing": "No active tradable US listing confirmed. Check the successor before using a quote.",
+    "action": "Corporate action requires a fresh listing and share basis check.",
     "late": "Older than two weekdays",
     "report": "No completed session since the reviewed close",
     "missing": "Symbol missing from public coverage",
@@ -60,9 +51,7 @@ def _number(value):
 def _listing(company):
     symbol, unit = company["ticker"], company["currency"]
     if unit == "USD" and re.fullmatch(r"[A-Z][A-Z0-9]{0,8}(?:[.-][A-Z])?", symbol):
-        vendor = symbol.replace(".", "-")
-        path = f"{vendor[0]}/{vendor}.csv"
-        return PRICE_SOURCE, f"{FILES}/blob/main/{path}", path
+        return PRICE_SOURCE, ALPACA_DOCS, symbol
     if unit == "TWD" and re.fullmatch(r"[0-9]{4}\.TW", symbol):
         return "Taiwan Stock Exchange", TWSE, symbol[:-3]
     if unit == "CAD" and re.fullmatch(r"[A-Z][A-Z0-9-]{0,9}\.(?:TO|V)", symbol):
@@ -90,6 +79,14 @@ def _quote(company, status, reason="", day=None, price=None):
     return dict(status=status, reason=REASONS.get(reason, ""), price=price,
                 date=day.isoformat() if day else None, currency=company["currency"],
                 provider=vendor, url=url)
+
+
+def _review_only(company):
+    # Price and date remain solely in the immutable company review.
+    _listing(company)
+    return dict(status="review", reason=REASONS["personal"], price=None, date=None,
+                currency="USD", provider="Archived review",
+                url="https://github.com/johnson-lee-v0/thesis-scout/blob/main/reviews.json")
 
 
 def _checked(company, day, price, now):
@@ -121,11 +118,22 @@ def _validate_row(row, company, now):
     _require(row == normal)
 
 
-def validate(quotes, companies, now):
+def validate(quotes, companies, now, *, legacy=False):
     """Validate against the original snapshot timestamp, never the wall clock."""
     _require(isinstance(quotes, dict) and set(quotes) == {c["ticker"] for c in companies})
     for company in companies:
-        _validate_row(quotes[company["ticker"]], company, now)
+        row = quotes[company["ticker"]]
+        if company["currency"] == "USD":
+            if legacy and row.get("status") != "review":
+                # Accept only old-format US metadata on migration. No old US bar
+                # is EVER copied into the next edition or used to refresh a price.
+                _require(set(row) == set(_quote(company, "failed", "personal")) and row["currency"] == "USD")
+                _require(row["status"] in ("ok", "stale", "failed"))
+                _require(row["price"] is None if row["status"] == "failed" else _number(row["price"]))
+                continue
+            _require(row == _review_only(company))
+            continue
+        _validate_row(row, company, now)
     return True
 
 
@@ -135,63 +143,13 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def _get(url):
-    # No redirects. Requests are built only from a fixed catalogue or issuer code.
-    allowed = url in (CATALOGUE, TWSE) or re.fullmatch(
-        re.escape(f"{HF}/api/resolve-cache/datasets/{REPO}/")
-        + r"[a-f0-9]{40}/[A-Z]%2F[A-Z][A-Z0-9-]{0,10}\.csv", url)
-    _require(allowed)
+    _require(url == TWSE)
     req = Request(url, headers={"User-Agent": "ThesisScout/1.0 (+https://github.com/johnson-lee-v0/thesis-scout)"})
     with build_opener(_NoRedirect).open(req, timeout=12) as response:
         _require(response.status == 200 and response.geturl() == url)
         body = response.read(MAX_BYTES + 1)
         _require(0 < len(body) <= MAX_BYTES)
         return body
-
-
-def _snapshot(now):
-    doc = json.loads(_get(CATALOGUE))
-    _require(doc["id"] == REPO and doc["cardData"]["license"] == "cc0-1.0")
-    stamp = datetime.fromisoformat(doc["lastModified"].replace("Z", "+00:00"))
-    _require(stamp.tzinfo is not None and stamp <= now and re.fullmatch("[0-9a-f]{40}", doc["sha"]))
-    files = {f["rfilename"] for f in doc["siblings"]}
-    _require(files)
-    return (doc["sha"], stamp, files)
-
-
-def _us(company, payload, cutoff, now):
-    # A truncated, unfinished or missing last session cannot replace a reviewed price.
-    columns, *lines = payload.decode("utf-8-sig").splitlines()
-    names = columns.split(",")
-    _require(len(names) == 6 and set(names) == {"open", "high", "low", "close", "timestamp", "volume"})
-    anchor = date.fromisoformat(company["priceDate"])
-    _require(cutoff >= _close_time(anchor, "USD") + timedelta(minutes=30), "report")
-    # Only recent history is needed. An old review must be rebased explicitly.
-    rows = csv.DictReader(io.StringIO("\n".join([columns] + lines[-2048:])))
-    closes = []
-    for row in rows:
-        _require(None not in row and re.fullmatch(r"[0-9]{9,10}", row["timestamp"] or ""))
-        stamp = datetime.fromtimestamp(int(row["timestamp"]), US)
-        day = stamp.date()
-        if day < anchor:
-            continue
-        _require(day.weekday() < 5 and stamp.time() == time(9, 30))
-        _require(stamp <= cutoff)
-        if cutoff < _close_time(day, "USD") + timedelta(minutes=30):
-            continue
-        low, opening, close, high = [float(row[k]) for k in ("low", "open", "close", "high")]
-        _require(all(_number(n) for n in (low, opening, close, high)))
-        _require(low <= close <= high and low <= opening <= high and 0 < float(row["volume"]) < 1e13)
-        if closes:
-            previous, prior = closes[-1]
-            _require(previous < day)
-            _require(0.55 < close / prior < 1.8, "basis")
-        else:
-            # A split-adjusted history would not match the original reviewed close.
-            _require(day == anchor and abs(close - company["price"]) <= 0.011, "basis")
-        closes.append((day, close))
-    _require(closes, "report")
-    day, close = closes[-1]
-    return _checked(company, day, round(close, 4), now)
 
 
 def _tw(company, rows, now):
@@ -223,57 +181,25 @@ def _retain(company, old, new, asof):
 def collect(companies, previous, now=None):
     """Return one verified or explicitly unavailable price observation per listing."""
     now = now or datetime.now(UTC)
-    deadline = clock.monotonic() + MAX_SECONDS
     quotes = {}
-    stop = Event()
-    lock = Lock()
-    last = [0.0]
-
-    try:
-        snapshot = _snapshot(now) if any(c["currency"] == "USD" for c in companies) else None
-    except Exception:
-        snapshot = None
     try:
         taiwan = json.loads(_get(TWSE)) if any(c["currency"] == "TWD" for c in companies) else None
     except Exception:
         taiwan = None
-
-    def one(c):
-        try:
-            _, _, path = _listing(c)
-            if c["currency"] == "CAD":
-                return _quote(c, "failed", "canada")
-            _require(_number(c["price"]), "basis")
-            if c["currency"] == "TWD":
+    for company in companies:
+        symbol = company["ticker"]
+        if company["currency"] == "USD":
+            quotes[symbol] = _review_only(company)
+        elif company["currency"] == "CAD":
+            quotes[symbol] = _quote(company, "failed", "canada")
+        else:
+            try:
                 _require(taiwan is not None, "unavailable")
-                return _tw(c, taiwan, now)
-            _require(snapshot, "unavailable")
-            revision, cutoff, files = snapshot
-            _require(path in files, "missing")
-            _require(cutoff >= _close_time(date.fromisoformat(c["priceDate"]), "USD") + timedelta(minutes=30), "report")
-            with lock:
-                _require(not stop.is_set() and clock.monotonic() < deadline, "unavailable")
-                delay = last[0] + 0.45 - clock.monotonic()
-                if delay > 0:
-                    clock.sleep(delay)
-                last[0] = clock.monotonic()
-            url = f"{HF}/api/resolve-cache/datasets/{REPO}/{revision}/" + path.replace("/", "%2F")
-            return _us(c, _get(url), cutoff, now)
-        except HTTPError as exc:
-            if exc.code in (401, 403, 429):
-                stop.set()
-            exc.close()
-            return _quote(c, "failed", "unavailable")
-        except Rejected as exc:
-            return _quote(c, "failed", str(exc))
-        except Exception:
-            return _quote(c, "failed", "unavailable")
-
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = {pool.submit(one, c): c for c in companies}
-        for job in as_completed(jobs):
-            c = jobs[job]
-            symbol = c["ticker"]
-            quotes[symbol] = _retain(c, previous.get("market", {}).get(symbol), job.result(), previous.get("asOf"))
+                result = _tw(company, taiwan, now)
+            except Rejected as exc:
+                result = _quote(company, "failed", str(exc))
+            except Exception:
+                result = _quote(company, "failed", "unavailable")
+            quotes[symbol] = _retain(company, previous.get("market", {}).get(symbol), result, previous.get("asOf"))
     validate(quotes, companies, now)
     return quotes

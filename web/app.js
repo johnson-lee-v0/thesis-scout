@@ -81,6 +81,13 @@
   }
   function openTest(c){
     const v=factsFor(c), item=make('details','open-test');
+    const x=data.research[c.ticker];
+    if(x){
+      item.append(make('summary','',c.ticker+' · Operating test · Unrated'),
+        make('p','meta',stamp(x.asOf)+' to '+forecastWindow(x)),make('p','',x.view),make('p','',x.test),
+        anchor('See '+c.ticker+' evidence →','#review-'+c.ticker));
+      return item;
+    }
     const f=data.forecasts[c.ticker];
     const after=v.price.date>c.reviewDate;
     const level=v.audit.alert, reports=recent(c).length;
@@ -90,9 +97,15 @@
       make('p','meta','Business forecast · '+stamp(f.asOf)+' to '+forecastWindow(f)),
       make('p','',f.prediction),make('p','','Disproof · '+f.disproof),
       make('p','meta',c.decision+' · '+stamp(c.reviewDate)),make('p','',c.trigger));
+    if(data.briefs[c.ticker]){
+      const b=data.briefs[c.ticker];
+      item.append(note('Near-term prediction',b.judgment),note('What to test',b.test.body));
+    }
+    if(data.variants[c.ticker])item.append(make('p','',data.variants[c.ticker]));
+    if(data.earlier[c.ticker].testNote)item.append(make('p','unresolved',data.earlier[c.ticker].testNote));
     if(level)item.append(make('p','','Close '+money(v.price.price,c.currency)+' on '+stamp(v.price.date)+
       '. Review '+(c.decision==='Buy'?'above ':'at or below ')+money(level,c.currency)+'.'));
-    item.append(make('p','meta','Business outcome pending verification. A closing price only tests the price condition.'),
+    item.append(make('p','meta','A closing price only tests the price condition.'),
       anchor('See '+c.ticker+' evidence →','#review-'+c.ticker));
     return item;
   }
@@ -234,11 +247,75 @@
     return node;
   }
   function recent(c) {
-    if(!c.reviewDate)return [];
+    const reviewed=c.reviewDate||data.research[c.ticker]?.asOf;
+    if(!reviewed)return [];
     return data.events.filter(e => {
       if (!e.tickers.includes(c.ticker) || !e.published) return false;
-      return reportDay(e)>=c.reviewDate;
+      return reportDay(e)>=reviewed;
     });
+  }
+  function revisionSummary(c,v,expanded=false){
+    const before=data.earlier[c.ticker], now=v.model, a=before.model;
+    const box=make('section','change-note');
+    const cash=x=>money(x,c.currency);
+    const moved=c.target!==before.target, rerated=c.decision!==before.decision;
+    const sameQuote=before.priceDate===c.priceDate && before.price===c.price;
+    const title=moved?'Why the target changed':rerated?'Why the rating changed':'What the review changed';
+    const decision=rerated?before.decision+' → '+c.decision:c.decision+' unchanged';
+    const price=moved?'Target '+cash(before.target)+' → '+cash(c.target):c.target?'Target '+cash(c.target)+' unchanged':'No target';
+    box.append(make('h4','',title),make('p','change-line',decision+'   ·   '+price));
+    const when=sameQuote?'Both reviews used '+cash(c.price)+' from '+stamp(c.priceDate)+'.':
+      'The review prices were '+cash(before.price)+' and '+cash(c.price)+'.';
+    let why;
+    if(before.margin!=null){
+      const unit={'P/E':'net profit','P/FCF':'free cash flow','EV/EBITDA':'EBITDA'}[now.metric];
+      const equiv=before.margin/100*now.exit;
+      const change=c.target-before.target;
+      const impact=Math.abs(change)<0.005?'The method changed with no change in the target.':
+        'The revised assumptions '+(change>0?'added ':'removed ')+cash(Math.abs(change))+' per share.';
+      why='Forecast sales stayed at '+cash(a.basis)+' per share. The old model used '+mul(a.exit)+' sales. '+
+        'The new model assumes a '+before.margin+'% '+unit+' margin and '+mul(now.exit)+' '+now.metric+
+        ', equivalent to '+mul(equiv)+(now.metric==='EV/EBITDA'?' enterprise value to sales':' sales')+
+        (now.netDebtPerShare?(' before '+cash(Math.abs(now.netDebtPerShare))+(now.netDebtPerShare>0?' of net claims':' of net cash')):'')+'. '+impact;
+    }else if(!moved && rerated){
+      why='Scout changed its judgment without changing the target. The earlier test still needs its own evidence.';
+    }else if(moved){
+      why='Compare the original assumptions with the revised estimate below. The difference is a forecast revision.';
+    }else why='Neither the decision nor the target changed in this comparison.';
+    box.append(make('p','',when+' '+why));
+    if(before.testNote && expanded)box.append(make('p','unresolved',before.testNote));
+    else if(!before.testNote && (moved || rerated || before.trigger!==c.trigger))box.append(make('p','unresolved',
+      'No pass of the earlier test was documented in this change. A new assumption leaves the old test open.'));
+    const detail=expanded?box:panel('See the earlier condition and review records');
+    detail.append(note('Earlier test · '+stamp(before.reviewDate),before.trigger));
+    if(c.trigger!==before.trigger)detail.append(note('Revised test · '+stamp(c.reviewDate),c.trigger));
+    if(c.reviewDate===before.reviewDate){
+      detail.append(make('p','meta','Same review date. The order comes from the published versions. There is no intervening observation here that establishes a successful prediction.'));
+    }
+    if(c.reviewDate==='2026-12-22'){
+      const root='https://github.com/johnson-lee-v0/thesis-scout/blob/';
+      detail.append(listLinks([{label:'Earlier review · Dec 22, 4:38 pm Toronto',url:root+'e0e4a0a6bd/reviews.json'},
+        {label:'Revised model · Dec 22, 5:03 pm Toronto',url:root+'b2c14f0c7a/assumptions.json'}]));
+    }
+    if(!expanded)box.append(detail);
+    return box;
+  }
+  function priceHurdle(c,v) {
+    const a=v.model;
+    if(!a.metric || !a.exit || !a.basis)return null;
+    const required=(v.price.price+a.netDebtPerShare)/a.exit;
+    if(!(required>0))return null;
+    const measure={'P/E':'earnings','P/FCF':'free cash flow','P/S':'sales','EV/EBITDA':'EBITDA','EV/adj. EBITDA':'adjusted EBITDA'}[a.metric];
+    const diff=a.basis/required-1;
+    const extra=a.netDebtPerShare?' after accounting for net claims':'';
+    const cash=x=>money(x,c.currency);
+    const box=make('div','price-test');
+    box.append(make('h4','','What the price requires'),
+      make('p','','At Scout’s '+mul(a.exit)+' exit multiple, '+cash(v.price.price)+' on '+stamp(v.price.date)+
+        ' requires '+cash(required)+' of '+measure+' per share'+extra+'. The 12-month forecast is '+cash(a.basis)+
+        ' ('+pct(diff)+' versus that hurdle).'),
+      make('p','meta','This holds the multiple fixed. The market may be assuming a different multiple or a different outcome.'));
+    return box;
   }
   function history(c) {
     const revisions = make('ol', 'timeline');
@@ -246,7 +323,7 @@
     const dates = new Set();
     for (const h of records) {
       const date = h.date || h.reviewDate;
-      const key = [date, h.headline, h.decision, h.target, h.trigger, h.risk, h.valuation].join('|');
+      const key = [date, h.headline, h.decision, h.target, h.trigger, h.valuation].join('|');
       if (dates.has(key)) continue;
       dates.add(key);
       const row = make('li');
@@ -254,12 +331,18 @@
       const signal = make('p', 'revision');
       signal.append(badge(h.decision), h.headline);
       row.append(signal, make('p', 'meta', '12-month target ' + money(h.target, c.currency)));
+      if(h!==c && !h.valuation){
+        const prev=data.earlier[c.ticker];
+        if(h.date===prev.reviewDate && h.target===prev.target && prev.decision===h.decision)
+          row.append(note('Earlier condition',prev.trigger));
+        else row.append(make('p','meta','No valuation inputs were saved with this entry. The reason for any shift from here is unverified.'));
+      }
       if (h !== c && h.trigger)row.append(note('Then watching',h.trigger),note('Risk at review',h.risk),note('Valuation at review',h.valuation));
       if (h !== c) row.append(listLinks([h.origin, ...(h.evidence || [])].filter(Boolean)));
       revisions.append(row);
     }
     const section = make('details', 'revisions');
-    section.append(make('summary', '', 'Review history (' + dates.size + ')'), revisions);
+    section.append(make('summary', '', 'Review history (' + dates.size + ')'), revisionSummary(c,factsFor(c),true),make('p','meta','Targets are dated research estimates. Repeated wording edits are grouped. Share prices have a separate date.'), revisions);
     return section;
   }
   const namesFor = c => data.themes.filter(g => g.tickers.includes(c.ticker));
@@ -615,25 +698,27 @@
 
   // A company story and the quote snapshot have separate clocks.
   function reviewSummary(c,v) {
-    const f=data.forecasts[c.ticker], essay=data.briefs[c.ticker];
+    const study=data.research[c.ticker], f=study||data.forecasts[c.ticker], essay=data.briefs[c.ticker];
     const summary=make('summary','card-top'+(essay?' feature':''));
     const names=make('span','names'), view=make('span','forecast');
     const state=badge(c.decision);
     if(essay?.recheck){state.textContent='Prior '+c.decision+' · Under review';state.classList.add('rechecking');}
+    else if(c.decision==='Buy' && data.earlier[c.ticker].testNote)state.textContent='Buy · earlier test open';
     else if(v?.watch)state.textContent='Watch · '+watchNames[whyWait(v)];
     names.append(make('strong','symbol',c.ticker),make('span','company',c.company),state);
     const gist=make('span','reasoning');
     if(essay)gist.textContent=essay.hook;
+    else if(study)gist.textContent=study.view;
     else if(v?.watch){
       gist.append(v.watch.why);
       if(v.watch.reason==='Proof' && whyWait(v)==='Both')gist.append(' The displayed close also exceeds the target.');
     } else if(v)gist.append(make('strong','','Why skip · '),c.headline);
     else gist.textContent=f.why;
-    view.append(make('strong','prediction',essay?.heading||f.prediction),gist);
+    view.append(make('strong','prediction',essay?.heading||study?.heading||f.prediction),gist);
     const byline=make('span','forecast-meta');
-    const openLabel=make('span','open-label',essay?'Read the case':v?'See reasoning':'Explore the idea');
-    byline.append(openLabel,make('span','shut-label','Close'),make('span','',f.months+' months · '+f.confidence.toLowerCase()+' confidence'),
-      make('span','review-day',(v?'Reviewed ':'Added ')+stamp(c.reviewDate||c.asOf)));
+    const openLabel=make('span','open-label',essay?'Read the case':v?'See reasoning':'Read the research');
+    byline.append(openLabel,make('span','shut-label','Close'),make('span','',({NVDA:'Jan 2027 · medium confidence',HAS:'Q4 2026 · low confidence',META:'Q4 2026 · low confidence'})[c.ticker]||f.months+' months · '+f.confidence.toLowerCase()+' confidence'),
+      make('span','review-day','Reviewed '+stamp(study?.asOf||c.reviewDate||c.asOf)));
     summary.append(names,view,byline);
     if(essay){
       const template=el('art-'+c.ticker);
@@ -683,11 +768,14 @@
   function economics(c,v,story){
     const {price:p,model:a,screen:s}=v, cash=x=>money(x,c.currency);
     const box=make('div','economics');
-    const date=(p.source==='review'?'Review close':p.source==='stale'?'Older close':'Close')+' · '+stamp(p.date);
+    const date=(p.source==='review'?'Review price':p.source==='stale'?'Older close':'Close')+' · '+stamp(p.date);
     const baseline=make('div','baseline');
     baseline.append(cell(date,cash(p.price)),cell(story?.recheck?'Prior 12m target':'12m target',cash(c.target)),
       cell('Price return',pct(s.upside),null,s.upside>0?'positive':'negative'));
     box.append(baseline);
+    if(data.personalAsOf && c.currency==='USD'){
+      box.append(make('p','meta',p.source==='review'?data.market[c.ticker].reason:'US close · Alpaca SIP · '+stamp(p.date)));
+    }
     if(isEarlierQuote(v,c)){
       box.append(make('p','quote-caution',s.stale?'Dated inputs. Verify the quote and review before relying on this comparison.':
         'This comparison uses an earlier close. It can differ from the latest market price.'));
@@ -711,7 +799,7 @@
       const operating=flat-p.price, pricing=c.target-flat;
       const signed=x=>(x<0?'−':'+')+cash(Math.abs(x));
       const drivers=make('div','drivers');
-      drivers.append(cell('Business change',signed(operating)),cell('Multiple change',signed(pricing)));
+      drivers.append(cell('Forecast effect',signed(operating)),cell('Exit multiple effect',signed(pricing)));
       const unit={'P/FCF':'free cash flow','P/E':'earnings','P/S':'sales'}[a.metric]||'operating earnings';
       const heldText=make('p','', 'At the '+priorLabel+' '+mul(ratio)+' '+a.metric+', the forecast gives '+cash(flat)+' per share. '+
         (c.target>p.price&&flat<=p.price?'The upside requires a higher multiple.':
@@ -777,7 +865,7 @@
     if(story?.recheck && f.basis)intro.append(make('p','meta',f.basis));
     if(story){
       const entry=make('section','decision-note');
-      entry.append(make('h3','',story.recheck?'What needs another look':'Why Scout rated it a '+c.decision));
+      entry.append(make('h3','',story.recheck?'What needs another look':'What could surprise investors'));
       const verdict=make('p','',story.judgment);
       for(const i of story.judgmentRefs){
         const src=story.sources[i-1], ref=external('['+i+']',src.url);
@@ -787,7 +875,7 @@
       }
       entry.append(verdict);
       const multiple=referenceMultiple(v,story);
-      if(!story.recheck && multiple && c.target){
+      if(!story.recheck && multiple && c.target && c.decision==='Buy'){
         const held=multiple*v.model.basis-v.model.netDebtPerShare;
         const delta=c.target-held;
         const a=make('p','return-line');
@@ -799,6 +887,7 @@
         if(isEarlierQuote(v,c))a.append(' These figures use a dated close.');
         entry.append(a);
       }
+      if(data.earlier[c.ticker].testNote)entry.append(make('p','review-flag',data.earlier[c.ticker].testNote));
       wrap.append(entry);
       const need=authoredStep(story,'need',1,'The customer');
       const edge=authoredStep(story,'edge',2,'The advantage');
@@ -807,10 +896,13 @@
       wrap.append(need,edge,result);
     }else{
       const view=make('section','decision-note');
+      view.append(make('h3','','What could surprise investors'),make('p','',data.variants[c.ticker]),
+        make('p','return-line',stamp(f.asOf)+' to '+forecastWindow(f)+' · '+f.confidence.toLowerCase()+' confidence'));
+      if(data.earlier[c.ticker].testNote)view.append(make('p','review-flag',data.earlier[c.ticker].testNote));
+      wrap.append(view);
       const wait=v.watch?'Why Scout is waiting':'Why Scout passed';
       const rationale=c.review.startsWith(c.headline+' ')?c.review.slice(c.headline.length+1):c.review;
-      view.append(make('h3','',wait+' · '+stamp(c.reviewDate)),make('p','',rationale));
-      if(![c.headline,v.watch?.why,f.prediction,f.why].includes(rationale))wrap.append(view);
+      if(![c.headline,v.watch?.why,f.prediction,f.why].includes(rationale))view.append(panel(wait+' · '+stamp(c.reviewDate),make('p','',rationale)));
       const need=chapter(1,'The customer','Who pays and why',idea.points[0]);
       const edge=chapter(2,'The advantage','Why the customer might stay',idea.points[1]);
       edge.lastChild.append(intro);
@@ -826,7 +918,11 @@
     }
     const price=story?authoredStep(story,'price',4,'The valuation'):
       chapter(4,'The valuation',v.model.metric?'What justifies '+mul(v.model.exit)+' '+v.model.metric+'?':'Why the target is open',v.model.reason);
+    const hurdle=priceHurdle(c,v);
+    if(hurdle && !story?.recheck && !['NVDA','META'].includes(c.ticker))price.lastChild.append(hurdle);
     price.lastChild.append(economics(c,v,story));
+    const old=data.earlier[c.ticker];
+    if(old.target!==c.target||old.decision!==c.decision||old.testNote)price.lastChild.append(revisionSummary(c,v));
     const risk=story?authoredStep(story,'downside',5,c.decision==='Buy'?'The downside':'The other side'):
       chapter(5,'The other side','What could overturn the case',f.challenge);
     if(!story && c.risk!==f.challenge)risk.lastChild.append(make('p','',c.risk));
@@ -873,8 +969,7 @@
     if(v.inputs.intrinsic)valuation.append(make('p','meta','Separate cash-flow model at review · '+cash(v.inputs.intrinsic)));
     if(v.audit.alertNote)valuation.append(make('p','meta',v.audit.alertNote));
     refs.append(valuation);
-    const extra=window.privateQuotes?.detail(c.ticker,c.currency,c.target);
-    if(extra)refs.append(extra);
+
     const checks=data.cases.filter(x=>x.follow===c.ticker).sort((a,b)=>b.reviewed.localeCompare(a.reviewed));
     if(checks.length){
       const tests=panel('Thesis checks and supporting studies ('+checks.length+')');
@@ -926,7 +1021,9 @@
     return body;
   }
   function alertReached(c,v) {
+    if(!v)return false;
     const level=v.audit.alert;
+    if(v.price.source!=='ok'||v.price.date<=c.reviewDate||v.screen.stale)return false;
     return level>0 && (c.decision==='Buy'?v.price.price>level:v.price.price<=level);
   }
   function card(c) {
@@ -936,8 +1033,8 @@
     const summary=reviewSummary(c,v), updates=recent(c);
     const stats=make('span','main-metrics');
     const reached=alertReached(c,v);
-    const message=reached?(s.stale?'Verify close':'Review now'):(c.decision==='Buy'?'Research alert':'Price alert');
-    const dateLabel=(p.source==='review'?'Review close':p.source==='stale'?'Older close':'Close')+' · '+compactDay(p.date);
+    const message=isEarlierQuote(v,c)?'Verify close':reached?(s.stale?'Verify close':'Review now'):(c.decision==='Buy'?'Research alert':'Price alert');
+    const dateLabel=(p.source==='review'?'Review price':p.source==='stale'?'Older close':'Close')+' · '+compactDay(p.date);
     stats.append(cell(dateLabel,money(p.price,c.currency),null),
       cell('12m target',money(c.target,c.currency),pct(s.upside),s.upside>0?'gain':''),
       cell(c.decision==='Buy'?'Review above':'Reconsider at',money(v.audit.alert,c.currency),v.audit.alert?message:'Needs evidence',reached?'review-price reached':'review-price'));
@@ -946,7 +1043,7 @@
       const normalized=!!data.briefs[c.ticker]?.comparable;
       const shift=normalized&&current?a.exit/current-1:b.shift;
       const direction=normalized&&current?(Math.abs(shift)<=0.05?'Stable':shift>0?'Expansion':'Contraction'):b.direction;
-      stats.append(cell((current?'Current ':'Implied ')+a.metric,mul(current||b.implied),current?(normalized?'Normalized':'Trailing'):'On forecast'),
+      stats.append(cell((current?(p.source==='review'?'Review ':'Current '):'Implied ')+a.metric,mul(current||b.implied),current?(normalized?'Normalized':'Trailing'):'On forecast'),
         cell('Exit '+a.metric,mul(a.exit),direction+' '+pct(shift),'exit'));
     }else{
       const withheld=make('span','not-modeled');
@@ -976,8 +1073,7 @@
       footer.insertBefore(same,footer.firstChild);
     }
     numbers.append(footer);
-    const additional=window.privateQuotes?.summary(c.ticker,c.currency,c.target);
-    if(additional)numbers.append(additional);
+
     summary.append(numbers);
     box.append(summary);
     box.addEventListener('toggle',()=>{
@@ -1010,7 +1106,7 @@
       return branch;
     }
     groups=data.navigation.map(n=>resolve(n,null));
-    window.privateQuotes?.load(data);
+
     active=byTheme.get(current)||null;
   }
   function themeView(){
@@ -1075,7 +1171,8 @@
     const newer=rows.filter(c=>factsFor(c).price.date>c.reviewDate).length;
     const checked=news?.checkedTickers?.length||0, total=universe.length;
     el('edition-date').textContent='Research edition  /  '+stamp(isoDay.format(new Date(data.asOf)));
-    el('overview').textContent=rows.length+' companies reviewed across '+groups.length+' themes. '+data.prospects.length+' ETF discoveries await a rating.';
+    el('overview').textContent=rows.length+' rated companies and '+data.prospects.length+' unrated issuer studies across '+groups.length+' themes.';
+    el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf)+' · Restart the viewer to refresh closes.':'US prices are dated review snapshots. See how pricing works.';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
     el('coverage').textContent=verified+' delayed quotes verified. '+newer+' closes are from after the review day. Other prices may predate the review. '+checked+' of '+total+' names checked for news. '+(news?.missedTickers?.length?'Missed searches · '+news.missedTickers.join(', '):'');
     const missing=make('p','meta');
@@ -1111,9 +1208,10 @@
   function matches(c, filter) {
     const f=data.forecasts[c.ticker];
     const essay=data.briefs?.[c.ticker];
+    const detail=data.research[c.ticker]||{};
     const story=essay?[essay.heading,essay.hook,essay.judgment,...Object.values(essay).flatMap(x=>x?.body?[x.title,x.body]:[])]:[];
     return !filter||[c.ticker,c.company,c.theme,c.headline,c.origin?.label,c.fund,f.category,f.prediction,f.why,f.challenge,f.disproof,
-      ...data.theses[c.ticker].points,...story,
+      ...data.theses[c.ticker].points,...story,data.variants[c.ticker],...Object.values(detail).filter(x=>typeof x==='string'),
       ...[...byTheme.values()].filter(g=>g.tickers.includes(c.ticker)).map(g=>g.name)]
       .some(x=>x && x.toLowerCase().includes(filter));
   }
@@ -1137,7 +1235,7 @@
       const checks=data.cases.filter(c=>symbols.has(c.follow) &&
         (!filter||matching.has(c.follow)||[c.ticker,c.company,c.lead.title,c.observed].some(x=>x.toLowerCase().includes(filter)))&&
         (!updatesOnly||reportDay(c.lead)>=universe.find(row=>row.ticker===c.follow).reviewDate));
-      const pending=eligible.filter(c=>covered(c)&&matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
+      const pending=eligible.filter(c=>matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
       pending.sort((a,b)=>Number(alertReached(b,factsFor(b)))-Number(alertReached(a,factsFor(a)))||a.ticker.localeCompare(b.ticker));
       el('signals-summary').textContent=checks.length+' reviewed '+(checks.length===1?'event':'events')+' · '+pending.length+' current '+(pending.length===1?'test':'tests');
       el('stream').replaceChildren(...checks.map(thesisCheck));
@@ -1180,27 +1278,43 @@
   function trackedCard(c){
     const box=make('details','review tracked');
     box.id='review-'+c.ticker;
-    const summary=reviewSummary(c,null);
-    const info=window.privateQuotes?.summary(c.ticker,c.currency,null);
-    if(info)summary.append(info);
+    const x=data.research[c.ticker], summary=reviewSummary(c,null);
     const signals=data.events.filter(e=>e.tickers.includes(c.ticker));
+    const quote=data.discoveryPrices?.[c.ticker];
+    if(quote?.status==='ok')summary.append(make('span','meta personal-price',
+      money(quote.price,c.currency)+' · '+stamp(quote.date)+' · Private Alpaca SIP'));
     box.append(summary);
     box.addEventListener('toggle',()=>{
       if(!box.open && box.isConnected && location.hash==='#review-'+encodeURIComponent(c.ticker))
         window.history.replaceState(null,'',themeHash(active?.id));
       if(!box.open||box.children.length>1)return;
-      const body=make('div','dossier');
-      const source=make('div','links'), a=make('a','ticker-link',c.theme);
-      a.href=themeHash(c.theme);
-      source.append(a,external(c.fund+' holdings · '+stamp(c.asOf),c.url));
-      body.append(evidenceFirst(c),threePoints(c),note("Research lead · awaiting issuer review",c.reason),source);
-      const extra=window.privateQuotes?.detail(c.ticker,c.currency,null);
-      if(extra)body.append(extra);
+      const body=make('div','dossier'), flow=make('div','reading-path');
+      const question=make('section','decision-note');
+      question.append(make('h3','','What could surprise investors'),make('p','',x.surprise),
+        make('p','return-line','Operating forecast · '+stamp(x.asOf)+' to '+forecastWindow(x)+' · '+x.confidence.toLowerCase()+' confidence'));
+      if(quote && quote.status!=='ok')question.append(make('p','quote-caution',quote.reason));
+      flow.append(question, chapter(1,'The customer','Why a customer would pay',x.need),
+        chapter(2,'The evidence','What has already happened',x.evidence),
+        chapter(3,'The economics','What reaches the business',x.economics),
+        chapter(4,'The other side','What could overturn the forecast',x.challenge),
+        chapter(5,'The next test','How to score the prediction',x.test));
+      const refs=make('div','support');
+      const source=make('div','references');
+      x.sources.forEach(s=>source.append(external(s.label,s.url)));
+      refs.append(panel('Sources and filings ('+x.sources.length+')',source),
+        panel('Original ETF discovery · '+stamp(c.asOf),note(c.fund+' · '+c.theme,c.reason),external(c.fund+' holdings',c.url),
+          note('Initial hypothesis',data.forecasts[c.ticker].prediction),evidenceFirst(c)));
       if(signals.length){
         const stream=make('ol','substream');
         for(const e of signals)stream.append(signalLine(e,false));
-        body.append(stream);
+        refs.append(panel('Related reports ('+signals.length+')',stream));
       }
+      body.append(flow,make('p','meta','Unrated · The issuer research is complete. A named valuation, an anonymous estimate and an independent comparison are still needed for a rating.'),refs);
+      const links=make('div','links'), close=make('button','text-button','Close case ↑');
+      close.type='button';
+      close.addEventListener('click',()=>{box.open=false;summary.focus({preventScroll:true});box.scrollIntoView({block:'start'});});
+      links.append(anchor(c.theme,themeHash(c.theme)),anchor('Link to '+c.ticker+' case','#review-'+encodeURIComponent(c.ticker)),close);
+      body.append(links);
       box.append(body);
     });
     return box;
@@ -1317,7 +1431,7 @@
   function route() {
     const hash = location.hash;
     const example=data.cases.find(c=>hash===caseHash(c)||hash==='#case-'+c.ticker||(c.decision==='Retired'&&hash==='#review-'+c.ticker));
-    const how = !!example || hash === '#how' || hash === '#how-it-works' || hash === '#sources';
+    const how = !!example || hash === '#how' || hash === '#pricing' || hash === '#how-it-works' || hash === '#sources';
     el('how').hidden = !how;
     el('brief').hidden = how;
     const signals=hash==='#signals'||hash==='#checks';
@@ -1325,7 +1439,7 @@
     document.querySelector('.reviews').hidden=signals;
     el('compare-prices').hidden=signals;
     el('brief-title').textContent=signals?'Research signals':'Investment cases';
-    el('overview').hidden=signals;
+    el('overview').hidden=signals;el('quote-mode').hidden=signals;
     const tab=how?'how-tab':signals?'signals-tab':'brief-tab';
     for(const link of document.querySelectorAll('.mast nav a')){
       if(link.id===tab)link.setAttribute('aria-current','page');
@@ -1357,7 +1471,7 @@
       mode='checks';renderStream();window.scrollTo(0,0);return;
     }
     if(signals){mode='all';renderStream();}
-    if (hash === '#sources' || hash === '#content') {
+    if (hash === '#sources' || hash === '#pricing' || hash === '#content') {
       el(hash.slice(1)).scrollIntoView({block:'start'});
     } else {
       window.scrollTo(0, 0);
@@ -1376,7 +1490,7 @@
       if (!response.ok) throw new Error();
       const next = await response.json();
       if (![next.companies, next.sources, next.events, next.runs, next.cases].every(Array.isArray)) throw new Error();
-      if(!next.briefs||!next.forecasts || !next.theses || !next.studies || !next.materiality)throw new Error();
+      if(!next.research||!next.earlier||!next.variants||!next.briefs||!next.forecasts || !next.theses || !next.studies || !next.materiality)throw new Error();
       const first = !data;
       data = next;
       data.events.sort((a, b) => Date.parse(b.published || b.firstSeen) - Date.parse(a.published || a.firstSeen));

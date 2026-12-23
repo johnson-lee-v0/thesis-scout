@@ -1,0 +1,1940 @@
+{
+  "XPEL": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 42.36,
+    "trigger": "Recheck around US$30.50 with guidance intact, or on two quarters above 46% gross margin with positive cash after capital spending. Reject the recovery case if the ramp slips materially while US demand weakens.",
+    "price": 35.43,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 2.35311769,
+      "exit": 18,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "CPRT": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 35.43,
+    "trigger": "Revisit near US$28 or on two consecutive quarters of year-over-year growth in total US insurance units with recovering operating margin. Follow the combined business as well as legacy auctions.",
+    "price": 33.43,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 1.54033915,
+      "exit": 23,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "GRID.TO": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": null,
+    "trigger": "Revisit when orders exceed recognized adjusted sales for two quarters, recurring revenue keeps growing at double digits and trailing operating cash flow turns positive.",
+    "price": 4.38,
+    "priceDate": "2026-12-21",
+    "currency": "CAD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "VUL.V": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": null,
+    "trigger": "Monitor Vulcan first among the two salt names. Validate financing, royalty deductions and yearly corporate outflows before allocating. Treat both securities as a single project exposure.",
+    "price": 0.5,
+    "priceDate": "2026-12-21",
+    "currency": "CAD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "CBR.V": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": null,
+    "trigger": "Review Q1 2027 operating guidance, the first full production quarter and cash flow after gold debt service. Do not price in Phase 2 until its economics are published.",
+    "price": 1.14,
+    "priceDate": "2026-12-21",
+    "currency": "CAD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "IA": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 23.47,
+    "trigger": "Revisit closer to US$20 if annual free cash flow reaches at least half of adjusted EBITDA and net leverage falls below 2×. Confirm backlog converts to shipments without another margin step down.",
+    "price": 26.66,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "EV/adj. EBITDA",
+      "basis": 2.02456059,
+      "exit": 13.5,
+      "netDebtPerShare": 3.85700336
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "BBW": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 17.99,
+    "trigger": "Reopen if commercial revenue returns to growth, pretax margin recovers above 9% excluding special items, and free cash flow funds repurchases plus dividends over a full year.",
+    "price": 19.69,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 2.57066094,
+      "exit": 7,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "SALT.V": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": null,
+    "trigger": "Reconsider after binding financing discloses the equity cheque, new share count and debt terms, alongside enforceable offtake supporting the assumed sales mix.",
+    "price": 2.13,
+    "priceDate": "2026-12-21",
+    "currency": "CAD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "RDS.V": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": null,
+    "trigger": "Revisit if a commercial milling agreement and updated engineering support viable economics without a takeover.",
+    "price": 0.98,
+    "priceDate": "2026-12-21",
+    "currency": "CAD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "LMND": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": null,
+    "trigger": "Reopen after two profitable GAAP quarters with stable loss ratios, and review pet-specific pricing and claims separately.",
+    "price": 44.8,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "CLS": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 239.73,
+    "trigger": "Review entry at or below US$134.03 only if Q4 2026 revenue reaches $6.425B at an adjusted operating margin of at least 8.7% and FY26 company-defined free cash flow reaches $460M. Check FY27 working-capital needs again before acting.",
+    "price": 230.11,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 275.54990986,
+      "exit": 0.87,
+      "netDebtPerShare": 0
+    },
+    "margin": 6.0,
+    "testNote": null
+  },
+  "GLW": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 65.51,
+    "trigger": "Revisit near $55 if optical sales reach $10.5B over four quarters and free cash flow excluding the deposit and incentive line reaches 10% of sales. Monitor the $2B equity program, unused through September.",
+    "price": 105.59,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 23.39746288,
+      "exit": 2.8,
+      "netDebtPerShare": 0
+    },
+    "margin": 14.0,
+    "testNote": null
+  },
+  "CIEN": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 255.68,
+    "trigger": "Reconsider near $140 if FY27 sales reach $8.4B and operating cash exceeds 18% of sales without another major inventory charge.",
+    "price": 293.56,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 58.11,
+      "exit": 4.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 20.0,
+    "testNote": null
+  },
+  "FN": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 316.67,
+    "trigger": "Reconsider near $130 if trailing free cash flow margin reaches 6% and operating margin remains above 9.5%.",
+    "price": 375,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 166.67,
+      "exit": 1.9,
+      "netDebtPerShare": 0
+    },
+    "margin": 9.0,
+    "testNote": null
+  },
+  "LITE": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 560.0,
+    "trigger": "Reconsider if Marvell exceeds $153.06 with confirmed regulatory progress and Q2 sales exceed $1.6B with free cash flow above 10% of sales.",
+    "price": 688.78,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 80,
+      "exit": 7,
+      "netDebtPerShare": 0
+    },
+    "margin": 28.0,
+    "testNote": null
+  },
+  "COHR": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 247.5,
+    "trigger": "Reconsider after two consecutive quarters of positive free cash flow and a trailing free cash flow margin above 8%.",
+    "price": 284.54,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 45,
+      "exit": 5.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 21.0,
+    "testNote": null
+  },
+  "AAOI": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 28.51,
+    "trigger": "Reconsider after two consecutive quarters with disclosed capex, positive free cash flow and operating margins above 8%.",
+    "price": 34.4,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 10.8,
+      "exit": 2.64,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "AVGO": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 361.2,
+    "trigger": "Reconsider at $142 or below if quarterly free cash exceeds $13.7 billion and trailing free cash margin exceeds 42%.",
+    "price": 399.79,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 25.8,
+      "exit": 14,
+      "netDebtPerShare": 0
+    },
+    "margin": 40.0,
+    "testNote": null
+  },
+  "MRVL": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 156.75,
+    "trigger": "Reconsider below $45 if trailing free cash flow margin reaches 19% and quarterly data center sales grow at least 25% year over year.",
+    "price": 174.9,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 14.25,
+      "exit": 11,
+      "netDebtPerShare": 0
+    },
+    "margin": 18.0,
+    "testNote": null
+  },
+  "ANET": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 186.4,
+    "trigger": "Reconsider below $100 if reported capital spending confirms at least $4 of normalized annual equity cash per diluted share.",
+    "price": 230.67,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 11.65,
+      "exit": 16,
+      "netDebtPerShare": 0
+    },
+    "margin": 36.0,
+    "testNote": null
+  },
+  "CSCO": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 106.91,
+    "trigger": "Reconsider below $57 or after two consecutive quarters with trailing free cash flow above $20B and operating margin above 26%.",
+    "price": 131.5,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 18.09,
+      "exit": 5.91,
+      "netDebtPerShare": 0
+    },
+    "margin": 20.0,
+    "testNote": null
+  },
+  "QCOM": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 156.0,
+    "trigger": "Reassess when trailing free cash flow margin reaches 25% and revenue grows year over year for two consecutive quarters.",
+    "price": 165.15,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 40,
+      "exit": 3.9,
+      "netDebtPerShare": 0
+    },
+    "margin": 19.0,
+    "testNote": null
+  },
+  "NVDA": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 148.16,
+    "trigger": "Reassess at $75 or below with forecasts intact, or when trailing free cash flow margin reaches 44%.",
+    "price": 141.44,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 18.52,
+      "exit": 8,
+      "netDebtPerShare": 0
+    },
+    "margin": 40.0,
+    "testNote": "Neither earlier condition was met at review. The close was above $75 and trailing cash margin was 41.11%, below 44%. The Buy accepted a lower margin and paid more per dollar of forecast sales. The $145 alert now checks the upside limit."
+  },
+  "ORCL": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 116.0,
+    "trigger": "Reassess if H2 FY27 free cash outflow falls below $5B and stays below $15B excluding net customer advances.",
+    "price": 120.98,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 29,
+      "exit": 4,
+      "netDebtPerShare": 0
+    },
+    "margin": 48.0,
+    "testNote": null
+  },
+  "KR": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 65.13,
+    "trigger": "Reassess at $40 or below, or when trailing free cash flow margin reaches 1.92% with operating margin above 2.52%.",
+    "price": 67.39,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 260.5,
+      "exit": 0.25,
+      "netDebtPerShare": 0
+    },
+    "margin": 1.8,
+    "testNote": null
+  },
+  "LOW": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 223.38,
+    "trigger": "Review after two quarters of at least 2% comparable growth and trailing operating margin above 11.5% excluding tariff refunds.",
+    "price": 215.51,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 169.23,
+      "exit": 1.32,
+      "netDebtPerShare": 0
+    },
+    "margin": 13.0,
+    "testNote": null
+  },
+  "TGT": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 159.0,
+    "trigger": "Reassess below $115 or after two consecutive quarters with operating margins above 6% and trailing free cash margins above 4%.",
+    "price": 159.19,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 248.43,
+      "exit": 0.64,
+      "netDebtPerShare": 0
+    },
+    "margin": 4.1,
+    "testNote": null
+  },
+  "GD": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 367.95,
+    "trigger": "Reconsider Watch at $265 or below if trailing free cash flow margin exceeds 8% and operating margin exceeds 10%.",
+    "price": 374.88,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 216.44,
+      "exit": 1.7,
+      "netDebtPerShare": 0
+    },
+    "margin": 9.0,
+    "testNote": null
+  },
+  "LHX": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 251.71,
+    "trigger": "Reassess below $217 or when trailing operating margin exceeds 12% alongside free cash flow above $3.6 billion.",
+    "price": 272.31,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 129.08,
+      "exit": 1.95,
+      "netDebtPerShare": 0
+    },
+    "margin": 13.0,
+    "testNote": null
+  },
+  "LMT": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 565.93,
+    "trigger": "Reconsider below $500 if trailing free cash flow margin exceeds 9.2% and operating margin reaches 12.4%.",
+    "price": 609.81,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 349.34,
+      "exit": 1.62,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "HAS": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 129.94,
+    "trigger": "Revisit below $104 if tabletop sales grow at least 10% year over year and Wizards earns a 40% operating margin excluding tariff refunds.",
+    "price": 117.9,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 39.3772419,
+      "exit": 3.3,
+      "netDebtPerShare": 0
+    },
+    "margin": 20.0,
+    "testNote": "The Buy dropped the previous entry discipline. The $117.90 review quote was above $104 and even above the new $115 review ceiling. The target never increased. Recheck the price and repeat orders before relying on that call."
+  },
+  "NTES": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 101.05,
+    "trigger": "Revisit below $85 after two quarters of at least 5% games growth with operating cash flow above attributable profit in both.",
+    "price": 107.09,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 7.21752,
+      "exit": 14,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "BMY": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 54.0,
+    "trigger": "Reassess at a trailing free cash flow margin of 22% with quarterly sales growth above 3%, or below $33 if cash flow holds.",
+    "price": 55.75,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 24.77,
+      "exit": 2.18,
+      "netDebtPerShare": 0
+    },
+    "margin": 17.0,
+    "testNote": null
+  },
+  "CVX": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 172.14,
+    "trigger": "Reconsider below $128 if trailing free cash flow margins exceed 9% for two consecutive quarters and operating cash covers capex.",
+    "price": 204.29,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 118.72,
+      "exit": 1.45,
+      "netDebtPerShare": 0
+    },
+    "margin": 12.0,
+    "testNote": null
+  },
+  "EOG": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 132.44,
+    "trigger": "Reassess at $84 or below with trailing operating cash above $13.5 billion and verified annual capex below $6.7 billion.",
+    "price": 143.57,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 56.6,
+      "exit": 2.34,
+      "netDebtPerShare": 0
+    },
+    "margin": 48.0,
+    "testNote": null
+  },
+  "OXY": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 45.29,
+    "trigger": "Reassess below $28 or after two consecutive quarters with trailing free cash flow above $6B and debt below $11B.",
+    "price": 50.98,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 24.48,
+      "exit": 1.85,
+      "netDebtPerShare": 0
+    },
+    "margin": 16.0,
+    "testNote": null
+  },
+  "XOM": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 140.18,
+    "trigger": "Reassess below $120 if trailing cash after property additions exceeds $40B and quarterly production recovers year over year.",
+    "price": 146.9,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 98.02823099,
+      "exit": 1.43,
+      "netDebtPerShare": 0
+    },
+    "margin": 11.0,
+    "testNote": null
+  },
+  "CRM": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 169.4,
+    "trigger": "Reassess at $119 or below, or after two consecutive quarters with at least 10% annual sales growth and trailing free cash flow margin above 32%.",
+    "price": 155.35,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 60.5,
+      "exit": 2.8,
+      "netDebtPerShare": 0
+    },
+    "margin": 18.5,
+    "testNote": null
+  },
+  "CTSH": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 63.83,
+    "trigger": "Revisit after two quarters of positive bookings growth and at least 3% constant-currency sales growth excluding acquisitions.",
+    "price": 57.7,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 51.06,
+      "exit": 1.25,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "NOW": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 83.75,
+    "trigger": "Reassess if quarterly operating margin exceeds 13% with at least 15% annual sales growth, or the closing price falls below $54.",
+    "price": 78.59,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 16.75,
+      "exit": 5,
+      "netDebtPerShare": 0
+    },
+    "margin": 23.0,
+    "testNote": null
+  },
+  "BKNG": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 172.85,
+    "trigger": "Revisit when room nights grow at least 5% and marketing falls below 26% of adjusted revenue in the same quarter.",
+    "price": 146.09,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 40.67,
+      "exit": 4.25,
+      "netDebtPerShare": 0
+    },
+    "margin": 29.0,
+    "testNote": null
+  },
+  "UBER": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 75.14,
+    "trigger": "Revisit below $55 if trailing cash margin excluding insurance reserve increases exceeds 15% and post-deal net debt stays below twice annual adjusted EBITDA.",
+    "price": 58.3,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 31.30954818,
+      "exit": 2.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 15.0,
+    "testNote": null
+  },
+  "ANT": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": null,
+    "trigger": "Reassess when a filing confirms Class A and N totals and potential dilution, and two consecutive quarters show positive operating margins and positive cash flow after capex and equipment prepayments. Trailing cash flow on that basis was $3.053B.",
+    "price": 131.4,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "ETN": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 330.65,
+    "trigger": "Revisit below $265 with electrical orders at least 1.1× sales and trailing free cash margin above 12%. Recalculate if the Mobility separation slips beyond March 2027.",
+    "price": 315.24,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 88.17210811,
+      "exit": 3.75,
+      "netDebtPerShare": 0
+    },
+    "margin": 12.5,
+    "testNote": null
+  },
+  "VRT": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 218.83,
+    "trigger": "Review after Q4 if sales clear $4.41B and GAAP operating margin holds above 22% with operating cash less capex above $700M.",
+    "price": 181.13,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 46.56,
+      "exit": 4.7,
+      "netDebtPerShare": 0
+    },
+    "margin": 24.0,
+    "testNote": null
+  },
+  "UNH": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 356.8,
+    "trigger": "Require two consecutive quarters at 6% operating margin or better and trailing operating cash above $25B.",
+    "price": 338.88,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 22.3,
+      "exit": 16,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "FDS": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 316.8,
+    "trigger": "Revisit below $271 with guidance intact, where both estimates clear the 3.75% cash hurdle, or if growth and sustained margins lift both estimates. Check subscription retention and compensation costs first.",
+    "price": 303.49,
+    "priceDate": "2026-12-18",
+    "currency": "USD",
+    "model": {
+      "metric": "P/E",
+      "basis": 17.6,
+      "exit": 18,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "SMWB": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 7.8,
+    "trigger": "Revisit at $6.50 or below with at least 104% net retention and an 8% trailing free cash flow margin before management’s add-backs. Move to Skip if overall net retention falls below 100% for two quarters or customers above $100,000 fall below 450.",
+    "price": 7.35,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 3.74826262,
+      "exit": 2.08,
+      "netDebtPerShare": 0
+    },
+    "margin": 8.0,
+    "testNote": null
+  },
+  "VRSK": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 215.8,
+    "trigger": "Revisit below $180 if organic subscription growth stays at least 7% at constant currency and trailing cash flow after capital spending exceeds $1.1 billion. Move to Skip after two quarters below 5% organic subscription growth or if net debt rises above $4.5 billion while buybacks exceed cash generation.",
+    "price": 206.86,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 26.44641326,
+      "exit": 8.16,
+      "netDebtPerShare": 0
+    },
+    "margin": 34.0,
+    "testNote": null
+  },
+  "NXPI": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 277.16,
+    "trigger": "Revisit at Q4 revenue of at least $3.85B, channel inventory at or below ten weeks and GAAP gross margin above 58%.",
+    "price": 252.66,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 62.99,
+      "exit": 4.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 23.0,
+    "testNote": null
+  },
+  "MU": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 828.2,
+    "trigger": "Check Q2 FY27 sales above $63.61B and stable realized DRAM prices. Reconsider Buy at $404 or below if cash forecasts hold.",
+    "price": 800,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 202,
+      "exit": 4.1,
+      "netDebtPerShare": 0
+    },
+    "margin": 60.0,
+    "testNote": null
+  },
+  "SNDK": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 90.0,
+    "trigger": "Reassess below $49 with forecasts intact or after two consecutive quarters above 40% free cash flow margin with stable realized NAND prices.",
+    "price": 91.85,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 25,
+      "exit": 3.6,
+      "netDebtPerShare": 0
+    },
+    "margin": 49.0,
+    "testNote": null
+  },
+  "NTAP": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 172.48,
+    "trigger": "Reconsider below $135 if trailing free cash flow margin stays at least 24% and quarterly support revenue holds or grows year over year.",
+    "price": 198.4,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 43.12,
+      "exit": 4,
+      "netDebtPerShare": 0
+    },
+    "margin": 23.0,
+    "testNote": null
+  },
+  "HPE": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 32.45,
+    "trigger": "Reconsider below $28 if trailing free cash flow exceeds $3bn and operating margins exceed 8% for two consecutive quarters.",
+    "price": 48.46,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 35.66,
+      "exit": 0.91,
+      "netDebtPerShare": 0
+    },
+    "margin": 15.0,
+    "testNote": null
+  },
+  "CEG": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 212.35,
+    "trigger": "Reassess below $190 if trailing cash after capex reaches 8% of sales and pro forma revenue grows at least 3%.",
+    "price": 252.0,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 106.17632843,
+      "exit": 2,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "GEV": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 585.6,
+    "trigger": "Reconsider below $365 if trailing operating margin reaches 11% and annual free cash flow exceeds $5bn for two consecutive years.",
+    "price": 822.17,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 183,
+      "exit": 3.2,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "VST": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 119.66,
+    "trigger": "Reconsider after two consecutive quarters with trailing cash after capex above $4.2B and flat or falling net debt.",
+    "price": 148.9,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 62,
+      "exit": 1.93,
+      "netDebtPerShare": 0
+    },
+    "margin": 30.0,
+    "testNote": "The old model still needs a new check against the acquired fleet, spending and hedges. A signed contract alone cannot satisfy the two-quarter cash test."
+  },
+  "CAT": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 535.38,
+    "trigger": "Reassess at $219 or below if trailing free cash flow margin exceeds 14% and operating margin remains at least 16.5%.",
+    "price": 581.44,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 178.46,
+      "exit": 3,
+      "netDebtPerShare": 0
+    },
+    "margin": 14.0,
+    "testNote": null
+  },
+  "CMI": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 422.55,
+    "trigger": "Reassess at $227 or below, or when trailing free cash flow exceeds $4.5 billion and operating margin exceeds 15%.",
+    "price": 440.11,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 272.61,
+      "exit": 1.55,
+      "netDebtPerShare": 0
+    },
+    "margin": 9.0,
+    "testNote": null
+  },
+  "AEP": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 110.31,
+    "trigger": "Revisit below $100 if the trailing construction funding gap narrows below $3B and diluted EPS resumes year-over-year growth.",
+    "price": 121.53,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 45.96420526,
+      "exit": 2.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 15.0,
+    "testNote": null
+  },
+  "DUK": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 122.67,
+    "trigger": "Revisit below $110 if trailing operating cash covers at least 80% of capital spending and continuing EPS grows 5%.",
+    "price": 123.92,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 45.09953291,
+      "exit": 2.72,
+      "netDebtPerShare": 0
+    },
+    "margin": 16.0,
+    "testNote": null
+  },
+  "2049.TW": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 263.31,
+    "trigger": "Revisit below NT$220 after two quarters at or above 13% attributable margin and a repeat order for miniature rails.",
+    "price": 291.5,
+    "priceDate": "2026-12-16",
+    "currency": "TWD",
+    "model": {
+      "metric": "P/E",
+      "basis": 12.5386,
+      "exit": 21,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "CGNX": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 43.92,
+    "trigger": "Reassess below $37 if core sales grow at least 8% and trailing free cash margin stays above 23% after integration.",
+    "price": 47.37,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 7.63771211,
+      "exit": 5.75,
+      "netDebtPerShare": 0
+    },
+    "margin": 23.0,
+    "testNote": null
+  },
+  "ISRG": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 415.55,
+    "trigger": "Revisit below $350 if da Vinci procedures grow at least 13% year over year and cases per system hold steady or rise. Track the settlement payment separately.",
+    "price": 407.17,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 37.7089251,
+      "exit": 11.02,
+      "netDebtPerShare": 0
+    },
+    "margin": 29.0,
+    "testNote": null
+  },
+  "LRCX": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 171.12,
+    "trigger": "Reconsider at $90 or below if trailing free cash flow margin remains at least 25% and operating margin exceeds 32%.",
+    "price": 191.13,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 23,
+      "exit": 7.44,
+      "netDebtPerShare": 0
+    },
+    "margin": 30.0,
+    "testNote": null
+  },
+  "ONTO": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 187.46,
+    "trigger": "Reassess when trailing free cash flow margin reaches 22% and quarterly operating margin exceeds 20% for two consecutive quarters.",
+    "price": 183.84,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 28.84,
+      "exit": 6.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 17.0,
+    "testNote": null
+  },
+  "PL": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 9.02,
+    "trigger": "Revisit below $7.25 with two quarters of positive free cash flow after software and a gross margin of at least 58%. Require the separate cash flow valuation.",
+    "price": 11.8,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 1.33489397,
+      "exit": 6.76,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "ICE": {
+    "reviewDate": "2026-12-17",
+    "decision": "Watch",
+    "target": 187.34,
+    "trigger": "Revisit if Q4 recurring revenue grows at least 7% and FY26 CFO less equipment and software exceeds $4.5B, then check post-deal leverage against the 3x goal.",
+    "price": 173.59,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 27.55,
+      "exit": 6.8,
+      "netDebtPerShare": 0
+    },
+    "margin": 35.0,
+    "testNote": null
+  },
+  "NVO": {
+    "reviewDate": "2026-12-16",
+    "decision": "Watch",
+    "target": 38.46,
+    "trigger": "Revisit below $32 if adjusted sales grow at least 3% at constant exchange rates for two consecutive quarters and annual free cash flow reaches DKK 65B.",
+    "price": 39.61,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 10.17422063,
+      "exit": 3.78,
+      "netDebtPerShare": 0
+    },
+    "margin": 21.0,
+    "testNote": null
+  },
+  "AMD": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 345.56,
+    "trigger": "Reconsider Watch if trailing P/S falls below 10x and trailing free cash flow margin reaches 20%.",
+    "price": 504.94,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 32.91,
+      "exit": 10.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 21.0,
+    "testNote": null
+  },
+  "AMZN": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 263.9,
+    "trigger": "Reconsider after two consecutive quarters with trailing free cash flow margin above 8% and operating margin above 13%.",
+    "price": 269.62,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 81.2,
+      "exit": 3.25,
+      "netDebtPerShare": 0
+    },
+    "margin": 23.0,
+    "testNote": null
+  },
+  "APLD": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 11.34,
+    "trigger": "Reconsider when project financing is verified and operating cash covers at least 50% of capex for two consecutive quarters.",
+    "price": 11.38,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 3.91,
+      "exit": 2.9,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "CRWV": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 52.0,
+    "trigger": "Reconsider if operating cash covers at least 80% of capex and operating margin exceeds 10% for two consecutive quarters.",
+    "price": 54.86,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 26,
+      "exit": 2,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "COST": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 985.4,
+    "trigger": "Reconsider Watch below $465 if trailing free cash flow margin exceeds 2.85% and worldwide renewals remain at least 90%.",
+    "price": 1030.56,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 758,
+      "exit": 1.3,
+      "netDebtPerShare": 0
+    },
+    "margin": 3.1,
+    "testNote": "The price used by both reviews was $1,030.56, far above the old $465 condition. The change to Watch came with a lower target. Neither the model nor the alert proves a member renewed."
+  },
+  "DG": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 140.08,
+    "trigger": "Reassess if trailing free cash flow margin reaches 4.15% and operating margin exceeds 6%, or the price falls below $98.",
+    "price": 138.99,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 206,
+      "exit": 0.68,
+      "netDebtPerShare": 0
+    },
+    "margin": 3.7,
+    "testNote": null
+  },
+  "WMT": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 100.3,
+    "trigger": "Reconsider at $49 or below if trailing free cash flow margin exceeds 2.5% for two consecutive quarters.",
+    "price": 121.66,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 97.38,
+      "exit": 1.03,
+      "netDebtPerShare": 0
+    },
+    "margin": 2.9,
+    "testNote": null
+  },
+  "CRWD": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 45.3,
+    "trigger": "Revisit below $38 if organic recurring revenue grows at least 24% and free cash flow less stock compensation exceeds 12% of sales for two quarters. Rebuild the combined share count at closing.",
+    "price": 235.13,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 6.83185856,
+      "exit": 6.63,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "FTNT": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 104.16,
+    "trigger": "Revisit below $90 with at least 13% service growth and product gross margin above 64% for two quarters.",
+    "price": 174.13,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 12.39989058,
+      "exit": 8.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 30.0,
+    "testNote": null
+  },
+  "PANW": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 97.28,
+    "trigger": "Reopen below $83 if Network & AI Security grows at least 18% and subscription and support gross margin returns to 70%.",
+    "price": 455.27,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 18.01527759,
+      "exit": 5.4,
+      "netDebtPerShare": 0
+    },
+    "margin": 18.0,
+    "testNote": null
+  },
+  "NOC": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 562.48,
+    "trigger": "Reconsider Watch below $390 if trailing free cash flow margin exceeds 8% and operating margin reaches 11% for two consecutive quarters.",
+    "price": 566.83,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 316,
+      "exit": 1.78,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "RTX": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 161.48,
+    "trigger": "Reconsider Watch below $110 if trailing free cash flow margin stays at least 9% and operating margin exceeds 11%.",
+    "price": 205.41,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 73.4,
+      "exit": 2.2,
+      "netDebtPerShare": 0
+    },
+    "margin": 16.0,
+    "testNote": null
+  },
+  "FNKO": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 5.58,
+    "trigger": "Reopen below $5 when trailing adjusted EBITDA excluding tariff benefits exceeds $95M and net debt falls below $140M.",
+    "price": 6.97,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 16.70563532,
+      "exit": 0.334,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "AVAV": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 101.6,
+    "trigger": "Revisit below $80 if trailing operating cash covers equipment and capitalized software, with Autonomous Systems adjusted EBITDA margin above 16%.",
+    "price": 123.46,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 45.35515093,
+      "exit": 2.24,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "KTOS": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 23.34,
+    "trigger": "Revisit below $18 with unmanned bookings above sales for two quarters and a segment operating margin of at least 5%.",
+    "price": 31.53,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 10.37225869,
+      "exit": 2.25,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "RCAT": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": null,
+    "trigger": "Revisit below $1.40 after two quarters above $30M in sales and 20% gross margin each, with at least 12 months of liquidity after the proposed tender.",
+    "price": 1.825,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "ABBV": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 253.63,
+    "trigger": "Reconsider Watch below $135 if trailing free cash flow margin exceeds 28% and annual sales growth exceeds 5%.",
+    "price": 287.33,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 39.02,
+      "exit": 6.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 27.0,
+    "testNote": null
+  },
+  "MRK": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 129.49,
+    "trigger": "Reconsider at $80 or below if trailing free cash flow exceeds $14.7B and non-Keytruda sales grow for two consecutive quarters.",
+    "price": 136.08,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 28.15,
+      "exit": 4.6,
+      "netDebtPerShare": 0
+    },
+    "margin": 20.0,
+    "testNote": null
+  },
+  "PFE": {
+    "reviewDate": "2026-12-22",
+    "decision": "Watch",
+    "target": 23.6,
+    "trigger": "Reassess after two consecutive quarters of sales growth above 3% year over year and trailing free cash flow margin above 18%.",
+    "price": 26.11,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 10.35,
+      "exit": 2.28,
+      "netDebtPerShare": 0
+    },
+    "margin": 17.0,
+    "testNote": null
+  },
+  "COP": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 120.33,
+    "trigger": "Reconsider at $83 or below if reported annual cash flow after capex reaches $8.60 per diluted share without additional borrowing.",
+    "price": 132.37,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 57.3,
+      "exit": 2.1,
+      "netDebtPerShare": 0
+    },
+    "margin": 15.0,
+    "testNote": null
+  },
+  "IBM": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 233.71,
+    "trigger": "Reconsider below $200 if trailing free cash flow margin exceeds 19.76% and quarterly sales growth stays at least 4% year over year.",
+    "price": 281.44,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 75.39,
+      "exit": 3.1,
+      "netDebtPerShare": 0
+    },
+    "margin": 19.0,
+    "testNote": null
+  },
+  "MSFT": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 417.6,
+    "trigger": "Reconsider if trailing free cash flow margin exceeds 25% for two consecutive quarters and the price falls below updated intrinsic value.",
+    "price": 458.76,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 52.2,
+      "exit": 8,
+      "netDebtPerShare": 0
+    },
+    "margin": 37.0,
+    "testNote": "The 17.31% trailing cash margin in the earlier review fell short of 25%. Switching to Watch did not supply either of the two required quarters."
+  },
+  "GOOGL": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 262.16,
+    "trigger": "Reconsider if trailing free cash flow margin exceeds 15% for two consecutive quarters and capex grows more slowly than revenue.",
+    "price": 290.16,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 42.49,
+      "exit": 6.17,
+      "netDebtPerShare": 0
+    },
+    "margin": 28.0,
+    "testNote": "The earlier cash margin was 4.19%, short of the 15% test. The stock moved to Watch even though Scout lowered the estimate. Two qualifying quarters still require evidence."
+  },
+  "META": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 669.11,
+    "trigger": "Reconsider at $385 or below if trailing free cash flow margin exceeds 18% and operating margin exceeds 35% for two consecutive quarters.",
+    "price": 722.49,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 102.94,
+      "exit": 6.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 29.0,
+    "testNote": "Q3 missed both operating tests. The $385 price condition was replaced with a screening alert at $572.18, the new target divided by 1.20. There was no successful retest. The model behind the earlier $540.63 estimate was not preserved, so the first $128.48 rise remains unexplained."
+  },
+  "MTSI": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 236.28,
+    "trigger": "Reconsider at $102 or below if annual revenue growth exceeds 15% and free cash flow margin remains above 20%.",
+    "price": 265.71,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 19.69,
+      "exit": 12,
+      "netDebtPerShare": 0
+    },
+    "margin": 21.0,
+    "testNote": null
+  },
+  "PWR": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 582.9,
+    "trigger": "Revisit below $510 with more than $28B of contracted work due within a year and annual free cash margin of at least 6.5%.",
+    "price": 606.01,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 298.92330925,
+      "exit": 1.95,
+      "netDebtPerShare": 0
+    },
+    "margin": 6.5,
+    "testNote": null
+  },
+  "MCO": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 455.56,
+    "trigger": "Move to Watch below $385 if Analytics annualized recurring revenue grows at least 8% and ratings transaction revenue stops falling year over year. Keep on Skip if Analytics recurring revenue growth falls below 5% for two quarters or ratings transaction revenue declines 10%.",
+    "price": 464.01,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 50.06140139,
+      "exit": 9.1,
+      "netDebtPerShare": 0
+    },
+    "margin": 35.0,
+    "testNote": null
+  },
+  "TRU": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 71.86,
+    "trigger": "Revisit below $60 with at least 6% organic constant-currency sales growth and an adjusted EBITDA margin of 36% or better. Keep on Skip if Q4 organic growth at constant currency falls below 3% or net debt exceeds $5 billion.",
+    "price": 69.97,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 28.1814376,
+      "exit": 2.55,
+      "netDebtPerShare": 0
+    },
+    "margin": 17.0,
+    "testNote": null
+  },
+  "AMAT": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 289.36,
+    "trigger": "Reconsider below $140 if trailing free cash flow margin reaches 20% and operating margin exceeds 29% for two consecutive quarters.",
+    "price": 317.75,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 45.93,
+      "exit": 6.3,
+      "netDebtPerShare": 0
+    },
+    "margin": 27.0,
+    "testNote": null
+  },
+  "KLAC": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 119.41,
+    "trigger": "Reconsider at $92 or below if trailing free cash flow margin exceeds 27% and annual sales growth remains above 10%.",
+    "price": 147.04,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 12.235,
+      "exit": 9.76,
+      "netDebtPerShare": 0
+    },
+    "margin": 34.0,
+    "testNote": null
+  },
+  "TER": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 230.21,
+    "trigger": "Reconsider Watch below $100 if trailing free cash flow exceeds $1 billion and operating margin stays above 25%.",
+    "price": 244.31,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 34.88,
+      "exit": 6.6,
+      "netDebtPerShare": 0
+    },
+    "margin": 25.0,
+    "testNote": null
+  },
+  "STX": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 387.6,
+    "trigger": "Reconsider at $167 or below if trailing free cash flow margin exceeds 20% and quarterly operating margin exceeds 30%.",
+    "price": 611.68,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 64.6,
+      "exit": 6,
+      "netDebtPerShare": 0
+    },
+    "margin": 24.0,
+    "testNote": null
+  },
+  "WDC": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 252.84,
+    "trigger": "Reconsider Watch below $120 if trailing free cash flow margin exceeds 25% at two consecutive quarter ends.",
+    "price": 366.45,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 42.14,
+      "exit": 6,
+      "netDebtPerShare": 0
+    },
+    "margin": 24.0,
+    "testNote": null
+  },
+  "CALX": {
+    "reviewDate": "2026-12-21",
+    "decision": "Watch",
+    "target": 33.78,
+    "trigger": "Reassess after two consecutive quarters with trailing free cash flow margin above 8% and operating margin above 7%.",
+    "price": 36.05,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 19.3,
+      "exit": 1.75,
+      "netDebtPerShare": 0
+    },
+    "margin": 6.0,
+    "testNote": null
+  },
+  "BE": {
+    "reviewDate": "2026-12-22",
+    "decision": "Skip",
+    "target": 109.08,
+    "trigger": "Reconsider at $48 or below if trailing free cash margin exceeds 10% and Oracle confirms its contracted 1.2 GW remains on schedule.",
+    "price": 210.72,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 18.18,
+      "exit": 6,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "GNRC": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 203.53,
+    "trigger": "Reconsider below $105 if trailing free cash flow exceeds $450 million and operating margin reaches 12%.",
+    "price": 228.43,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 81.41,
+      "exit": 2.5,
+      "netDebtPerShare": 0
+    },
+    "margin": 16.0,
+    "testNote": null
+  },
+  "NRG": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 86.39,
+    "trigger": "Reconsider if trailing free cash flow exceeds $2.2 billion for two consecutive quarters with stable or falling debt.",
+    "price": 109.08,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 163,
+      "exit": 0.53,
+      "netDebtPerShare": 0
+    },
+    "margin": 13.0,
+    "testNote": null
+  },
+  "AGLT": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": null,
+    "trigger": "Reassess after two quarters of paid Digit 5 deployments with positive gross profit, disclosed active units and realized fees, plus at least 12 months of funded operating cash needs.",
+    "price": 10.28,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": null,
+      "basis": null,
+      "exit": null,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "NOVT": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 83.28,
+    "trigger": "Revisit below $70 if Robotics and Automation sales grow at least 10% and trailing free cash margin reaches 14% after financing costs.",
+    "price": 129.35,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 30.17341242,
+      "exit": 2.76,
+      "netDebtPerShare": 0
+    },
+    "margin": 12.0,
+    "testNote": null
+  },
+  "PRCT": {
+    "reviewDate": "2026-12-16",
+    "decision": "Skip",
+    "target": 14.42,
+    "trigger": "Revisit below $12 if Q4 revenue reaches $114.1M and US cases reach 15,300 with handpiece shipments within 5% of procedures. Require quarterly operating losses below 15% of sales.",
+    "price": 28.48,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 7.20945208,
+      "exit": 2,
+      "netDebtPerShare": 0
+    },
+    "margin": 10.0,
+    "testNote": null
+  },
+  "SYM": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 10.16,
+    "trigger": "Revisit below $9 if quarterly operating margin reaches 8% and expected FY2027 revenue from contracted orders remains above $3.5B.",
+    "price": 31.41,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 5.77510673,
+      "exit": 1.76,
+      "netDebtPerShare": 0
+    },
+    "margin": 8.0,
+    "testNote": null
+  },
+  "ASTS": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 7.49,
+    "trigger": "Revisit below $6 if at least 45 satellites are operating and AST reports two quarters of at least $25 million in usage-based carrier revenue each. Keep at Skip if FY2026 revenue misses $150 million, or if economic shares exceed 430 million before positive operating cash flow.",
+    "price": 23.02,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 0.45990766,
+      "exit": 16.29,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "RKLB": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 14.79,
+    "trigger": "Revisit below $12 after a successful Neutron flight and two combined quarters of positive cash flow after equipment purchases.",
+    "price": 53.79,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 2.67935709,
+      "exit": 5.52,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "SPCX": {
+    "reviewDate": "2026-12-17",
+    "decision": "Skip",
+    "target": 46.01,
+    "trigger": "Revisit below $37 after two quarters in which operating cash exceeds capital spending and finance lease principal payments, with connectivity operating margin above 40%.",
+    "price": 147.21,
+    "priceDate": "2026-12-16",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 4.16762313,
+      "exit": 11.04,
+      "netDebtPerShare": 0
+    },
+    "margin": null,
+    "testNote": null
+  },
+  "LLY": {
+    "reviewDate": "2026-12-21",
+    "decision": "Skip",
+    "target": 1365.24,
+    "trigger": "Reconsider below $485 if annual free cash flow reaches $24 per diluted share and annual sales growth exceeds 20%.",
+    "price": 1314.47,
+    "priceDate": "2026-12-21",
+    "currency": "USD",
+    "model": {
+      "metric": "P/S",
+      "basis": 113.77,
+      "exit": 12,
+      "netDebtPerShare": 0
+    },
+    "margin": 32.0,
+    "testNote": null
+  }
+}

@@ -137,6 +137,9 @@ class ForwardTests(unittest.TestCase):
         publish.validate(json.loads(data), self.now)
         self.assertEqual(doc["forecasts"], v.load("forecasts.json"))
         previous = doc.copy()
+        for field in ("earlier", "variants", "research"):
+            del previous[field]
+        publish.validate(previous, self.now)
         del previous["briefs"]
         publish.validate(previous, self.now)
         del previous["forecasts"]
@@ -210,3 +213,64 @@ class ForwardTests(unittest.TestCase):
         for k, bear in (("HAS", 93.72), ("NVDA", 103.96)):
             stress = data[k]["stress"]
             self.assertAlmostEqual(stress["basis"] * stress["multiple"], bear, places=2)
+
+    def test_issuer_studies_cannot_assign_prices_or_ratings(self):
+        research = v.load("research.json")
+        key, item = next(iter(research.items()))
+        outlook.validate_research(research, self.leads, self.now.date())
+        for edit in [dict(target=200), dict(decision="Buy"), dict(months=61),
+                     dict(test="Next results"), dict(sources=item["sources"][:1]),
+                     dict(asOf="2027-01-01"), dict(surprise=item["evidence"])]:
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                outlook.validate_research({**research, key:dict(item, **edit)}, self.leads, self.now.date())
+
+    def test_meta_change_has_same_sales_and_independent_prior_condition(self):
+        before, models = v.load("earlier.json"), v.load("assumptions.json")
+        variants, stories = v.load("variants.json"), v.load("briefs.json")
+        old = before["META"]
+        self.assertAlmostEqual(old["model"]["basis"] * old["model"]["exit"], 669.11)
+        self.assertAlmostEqual(models["META"]["exit"]*old["margin"]/100, 6.67)
+        self.assertIn("$385", old["trigger"])
+        outlook.validate_changes(before, variants, self.rows, models, stories)
+        for edit in [dict(target=500), dict(margin=30), dict(currency="CAD"), dict(trigger="")]:
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                outlook.validate_changes(dict(before,META=dict(old,**edit)), variants, self.rows, models, stories)
+
+    def test_no_silent_rewrite_of_original_trigger(self):
+        models = v.load("assumptions.json")
+        old = v.load("earlier.json")
+        prior = dict(earlier=old, companies=self.rows,
+                     valuations={k:dict(model=a) for k,a in models.items()})
+        outlook.require_revision(prior, deepcopy(prior))
+        for field, value in [("decision", "Skip"), ("trigger", "Drop this test."), ("target", 10)]:
+            new = deepcopy(prior)
+            c = next(x for x in new["companies"] if x["ticker"] == "META")
+            c[field] = value
+            with self.assertRaises(ValueError):
+                outlook.require_revision(prior, new)
+
+    def test_private_prices_never_cross_publication_boundary(self):
+        import personal
+        source = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
+                                "2026-12-22T12:00:00Z", self.now, self.rows, self.now)
+        feeds = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(self.now))
+                 for k,s in monitor.SOURCES.items()]
+        with patch.object(market, "_get", side_effect=OSError), patch.object(
+                monitor, "collect", return_value=dict(events=[source], sources=feeds)):
+            doc = publish.edition(deepcopy(self.rows), {}, self.now, research=True)
+
+        def mocked(rows, now, live=False):
+            return {r["ticker"]:market._quote(r, "ok", day=now.date(), price=r.get("price", 50)+1) for r in rows}
+        with patch.object(personal.alpaca_feed, "collect", side_effect=mocked):
+            local = personal.overlay(doc, self.now)
+        self.assertEqual(local["discoveryPrices"]["AAPL"]["price"], 51)
+        self.assertNotIn("MDA.TO", local["discoveryPrices"])
+        self.assertEqual(local["valuations"]["META"]["price"]["price"], 723.49)
+        self.assertEqual(doc["valuations"]["META"]["price"]["price"], 722.49)
+        self.assertEqual(doc["companies"],local["companies"])
+        self.assertNotEqual(doc["valuations"]["META"]["price"]["ratios"]["pe"],local["valuations"]["META"]["price"]["ratios"]["pe"])
+        self.assertEqual(doc["valuations"]["META"]["model"],local["valuations"]["META"]["model"])
+        with self.assertRaises(ValueError):
+            publish.validate(local,self.now)
+        with self.assertRaises(ValueError):
+            publish.validate(dict(doc,market=local["market"]),self.now)

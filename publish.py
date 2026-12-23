@@ -94,7 +94,8 @@ def validate(document, now):
     version4 = version3 | {"theses", "studies", "materiality"}
     version5 = version4 | {"forecasts"}
     version6 = version5 | {"briefs"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6)
+    version7 = version6 | {"earlier", "research", "variants"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -102,7 +103,7 @@ def validate(document, now):
     validate_companies(document["companies"], stamp)
     symbols = {c["ticker"] for c in document["companies"]}
     if rich:
-        market.validate(document["market"], document["companies"], stamp)
+        market.validate(document["market"], document["companies"], stamp, legacy="earlier" not in document)
         check(set(document["valuations"]) == symbols)
         check({k for g in document["themes"] for k in g["tickers"]} == symbols)
     if "prospects" in document:
@@ -120,6 +121,9 @@ def validate(document, now):
     if "briefs" in document:
         models = {k: item["model"] for k, item in document["valuations"].items()}
         outlook.validate_briefs(document["briefs"], document["companies"], models)
+    if "earlier" in document:
+        outlook.validate_research(document["research"], document["prospects"], stamp.date())
+        outlook.validate_changes(document["earlier"], document["variants"], document["companies"], models, document["briefs"])
     if "forecasts" in document:
         outlook.validate_forecasts(document["forecasts"], symbols, stamp.date())
     if "theses" in document:
@@ -244,6 +248,8 @@ def edition(companies, prior, now, run_url=None, *, research=False):
     runs = [run] + [r for r in prior.get("runs", []) if r["asOf"] != stamp][:29]
     doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs, **extra)
     validate(doc, now)
+    if research:
+        outlook.require_revision(prior, doc)
     return doc
 
 

@@ -4,7 +4,7 @@
 [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how) ·
 [Check runs](https://github.com/johnson-lee-v0/thesis-scout/actions)
 
-The public research notebook follows 137 companies across six broad themes. Prices are delayed closes or dated review prices. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
+The public research notebook follows 137 companies across six broad themes. The public edition uses historical review prices for US and Canadian companies. The personal edition can refresh US prices through Alpaca. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
 
 ## What runs automatically
 
@@ -33,6 +33,24 @@ The [five illustrations by Market Circus](https://x.com/marketcircushq/status/21
 | Turnaround | Customer recovery and financing runway | Funding runs out before the recovery pays for itself |
 | Asset play | Ownership, realistic buyers and claims on proceeds | Delays, debt or dilution consume the value |
 
+## What could surprise investors
+
+The operating forecast starts with a result that has yet to be published. Keep already-announced orders, guidance and deployments in the evidence. Show who pays next, which cost or cash receipt can change and how much it matters. Give a time window, confidence, the strongest rival explanation and a result that would overturn the call. Use public evidence only. Never seek confidential information.
+
+A useful comparison can be the last reported rate, the midpoint of guidance, observed comparable behaviour or a defensible consensus estimate dated before the forecast. Name that comparison. A valuation hurdle is conditional on the assumed exit multiple. A hurdle alone cannot establish consensus or demonstrate mispricing.
+
+- [Nvidia](https://johnson-lee-v0.github.io/thesis-scout/#review-NVDA) compares receipts to new invoices, adjusts for a longer quarter and predicts a cash margin. The announced deployment supplies background.
+- [Meta](https://johnson-lee-v0.github.io/thesis-scout/#review-META) tests a profit recovery and a separate cash shortfall. Reconcile capital spending, lease principal and one-time costs before comparing margins.
+- [Deere](https://johnson-lee-v0.github.io/thesis-scout/#review-DE) tests whether an annual licence lets the busiest farmers use the system more while paying less per acre. We do not know the mix of contracts sold.
+
+The 23 ETF discoveries now have separate issuer studies in [research.json](research.json) with observations, predictions, rival checks, unit economics and dated tests. The ETF and the initial forecast remain available as provenance. Unrated means the valuation checks remain open. The other companies use [briefs.json](briefs.json) or an incremental operating hypothesis in [variants.json](variants.json), tied to their forecast horizon, confidence, sources and disproof. Neither a study nor a new forecast grants a rating.
+
+## Why a target changed
+
+[Earlier inputs](earlier.json) reconstruct the [first issuer model](https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bd/assumptions.json) and [earlier test](https://github.com/johnson-lee-v0/thesis-scout/blob/e0e4a0a6bd/reviews.json) before the [December 22 revision](https://github.com/johnson-lee-v0/thesis-scout/blob/b2c14f0c7a/assumptions.json). File timestamps establish the order of changes. They do not establish when information first became available to investors. Of the 114 continuing issuers, 62 targets and 34 decisions changed at identical review prices. Any earlier imported target without its calculation remains unexplained.
+
+Before revising a decision, target, model or trigger, carry the outgoing price, dates, rating, target, trigger and model into earlier.json. Write a fresh testNote explaining whether a dated outcome met, challenged or left the old condition open. Explain any replacement of an entry test or change in risk tolerance. Record dates, units and sources. Only populate margin for a verified conversion from unchanged per-share sales to profit, cash or EBITDA. The builder checks the prior edition, the old calculation and the conversion. Additional evidence is required to mark a prior concern resolved. The original record remains in review history and Git.
+
 ## How to prepare a research update
 
 1. **Act as the owner.** Give the business analyst an isolated brief with products, users and public operating evidence. Withhold share prices, valuation models, ratings and previous conclusions. Explain the problem, frequency of use, budget owner, switching costs and alternatives. Look for customer accounts, demonstrations, procurement records, reviews, competitor offers and observed payments. Separate anecdotes, pilots and waitlists from repeat paid use. For renewals, look at account retention, seats, usage, contract terms and spend separately.
@@ -59,7 +77,21 @@ Keep the three underlying points in theses.json dated to the review or research 
 
 ## How to read the numbers
 
-Daily US closes come from [AYUSHKHAIRE’s dataset](https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates) and Taiwan closes from [TWSE](https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL). Canadian listings retain the dated review price and provide a link to TMX. The site shows the actual price date. A stale quote or failed check never advances that date.
+US public cards use frozen review snapshots with the original dates, including any older price embedded in that review. A historical quote never triggers a fresh price alert. A price change is separate from a change in a forecast. Taiwan uses [TWSE](https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL) and Canadian listings link to TMX. The public build does not read credentials or fetch US prices from a third-party repository.
+
+## Personal Alpaca view
+
+Run from a current checkout with Python 3.11 or later. Supply APCA_API_KEY_ID and APCA_API_SECRET_KEY to the process using your own environment manager. Never put values in the repository, browser, URLs, screenshots or messages. The command defaults to the paper API catalogue. Add `--live` only for credentials issued for the live catalogue. Both modes make read-only market and instrument requests. They never access balances, positions or orders.
+
+```sh
+python3 -B personal.py
+```
+
+The command opens a private in-memory view on the same machine. Stop with Ctrl+C. Run it again for a new snapshot. The app reads the published research, checks it against the checkout, then uses the [Alpaca SIP daily bars API](https://docs.alpaca.markets/us/reference/stockbars) for the last completed US session after a 30-minute buffer. The calendar covers early closes. Listing status, exchange, tradability, [corporate actions](https://docs.alpaca.markets/us/reference/corporateactions-1), date, currency, volume and bar consistency are checked before use. Corporate action reporting can lag. Confirm the issuer’s official terms and rebase the affected review before using a changed listing. A missing, blocked or questionable bar cannot trigger a fresh alert. No substitute feed or IEX-only trade replaces a SIP close.
+
+The public edition never includes these personal results. [Alpaca restricts redistribution](https://alpaca.markets/support/redistribute-alpaca-api). If a user has no market data access the hosted research remains readable. A local refresh recalculates multiples, comparisons and alert eligibility while retaining the original dated decisions and review history.
+
+## Valuation comparisons
 
 P/E uses earnings per share, with the supporting method shown beside the financial inputs. P/S and P/B scale with the price. EV/EBITDA holds net debt and other claims constant and needs EBITDA per share to update. Where no comparable trailing denominator exists, both prices use the same forecast. A change within 5% is stable. Larger moves are expansion or contraction.
 

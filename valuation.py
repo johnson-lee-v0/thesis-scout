@@ -258,6 +258,9 @@ def build(rows, quotes, now):
     outlook.validate_forecasts(forecasts, theses, now.date())
     briefs = load("briefs.json")
     outlook.validate_briefs(briefs, rows, models)
+    research, earlier, variants = (load(name + ".json") for name in ("research", "earlier", "variants"))
+    outlook.validate_research(research, directory["prospects"], now.date())
+    outlook.validate_changes(earlier, variants, rows, models, briefs)
     reviews = load("checks.json")
     require(set(reviews) == set(facts))
     for c in rows:
@@ -278,7 +281,7 @@ def build(rows, quotes, now):
         output[k] = dict(willingness=outlook.willingness(a, price, b, f, stats[k]),
                          audit=reviews[k], watch=watch.get(k), price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=b,
                          screen=screen(company, f, price, comparison, now.date()))
-    return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
+    return dict(research=research, earlier=earlier, variants=variants, themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
                 navigation=directory["navigation"], cases=cases, theses=theses, studies=studies, forecasts=forecasts, briefs=briefs,
                 materiality={key:outlook.london(s["scale"],next(c["target"] for c in cases if c["lead"]["id"]==key))
                              for key,s in studies.items() if "scale" in s})

@@ -1,0 +1,651 @@
+{
+  "TSM": {
+    "heading": "Can TSMC earn more from each chip even if wafer growth slows?",
+    "view": "I expect chip designers to keep more assembly work with TSMC to protect their launch dates. Through September 2027, I expect products other than wafers to exceed 17% of its nine-month sales, up from 16.3% a year earlier.",
+    "confidence": "Medium",
+    "months": 9,
+    "need": "A finished processor still needs fast links to memory. TSMC’s CoWoS packaging puts both side by side. A designer using the same supplier for fabrication and packaging has fewer handoffs to manage when a design changes.",
+    "evidence": "In Q3 2026, wafer sales rose 42% year over year to NT$1.22 trillion. Other products rose 113% to NT$274.5B, lifting their share from 13.0% to 18.4%. This category includes more than packaging, so it cannot tell us how many buyers purchased both services.",
+    "economics": "At Q3 wafer sales, keeping last year’s 13.03% mix would imply roughly NT$183B of other sales. The NT$92B difference is about 6% of total sales, before costs. TSMC’s planned US$22.6B Texas factory also needs paying wafer customers, regardless of who assembles their chips.",
+    "surprise": "Forecasting sales from wafer production alone could miss extra work on each shipment. Applying the group’s 66.4% gross margin to the extra work could overstate earnings because TSMC doesn’t disclose the margin on that work.",
+    "challenge": "A designer can keep TSMC’s leading manufacturing process while hiring a separate packaging specialist to avoid a queue. The new Texas plan covers wafer fabrication, so it gives us no evidence of a combined order.",
+    "test": "At Q4 2026 results, divide other product revenue by total sales and look for customer examples of combined orders. A share of 17% or less for the first nine months of 2027 would miss my forecast. I would also reconsider the explanation if customers move packaging elsewhere.",
+    "sources": [
+      {
+        "label": "TSMC · Q3 results and gross margin · 2026-10-15",
+        "url": "https://pr.tsmc.com/english/news/3346"
+      },
+      {
+        "label": "TSMC · Q3 accounts, note 20 on product sales · 2026-11-13",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
+      },
+      {
+        "label": "TSMC · How advanced packaging works · 2026-12-15",
+        "url": "https://www.tsmc.com/english/intelligence-revolution-leadership-silicon"
+      },
+      {
+        "label": "TSMC · Proposed Texas factory · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000878/a20261217.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "ASML": {
+    "heading": "Who gets paid when a chip factory can’t wait for another machine?",
+    "view": "I expect factories to buy enough upgrades to keep ASML’s service and upgrade sales above €3B per quarter on average in the first half of 2027. An extra wafer processed today is valuable when the queue for a new machine is long.",
+    "confidence": "Medium",
+    "months": 6,
+    "need": "A factory can buy a machine that prints chip patterns or speed up one it already owns. ASML upgraded existing NXE:3800E machines to the same specification as new deliveries. That gives the factory more output without qualifying another supplier.",
+    "evidence": "Q3 2026 service and upgrade sales reached €3.29B, up from €1.96B a year earlier. They accounted for 28% of sales. The first two quarters averaged €2.62B. ASML attributed its better-than-expected gross margin partly to customers paying for productivity upgrades.",
+    "economics": "Reaching €6B over six months would add €751M to the first half of 2026’s €5.25B in this business. At the group’s nine-month gross margin of 55%, that would mean roughly €413M more gross profit if machine sales held steady. ASML doesn’t disclose the upgrade margin separately.",
+    "surprise": "Counting only new machine deliveries misses a second way ASML earns money from a full factory. I would assign less value to this growth if upgrades merely bring spending forward and reduce later equipment purchases.",
+    "challenge": "Customers could book machines well ahead of need to secure delivery. A fully upgraded machine also has fewer improvements left to buy, and a factory with spare capacity can decline both options.",
+    "test": "Check service and upgrade sales in Q4 2026 and again at June 2027 results. A first-half total of €6B or less would miss the forecast. If customers defer new machines, compare combined gross profit before crediting the upgrades.",
+    "sources": [
+      {
+        "label": "ASML · 2025 annual report, machine upgrades on page 17 · 2026-02-25",
+        "url": "https://ourbrand.asml.com/m/8ab959d4926657b/original/asml-2025-annual-report-strategic-report-section.pdf-1"
+      },
+      {
+        "label": "ASML · Q3 results and demand for upgrades · 2026-10-14",
+        "url": "https://investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026"
+      },
+      {
+        "label": "ASML · Quarterly sales and gross profit · 2026-10-14",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "SKHY": {
+    "heading": "Can memory buyers secure supply without locking in peak prices?",
+    "view": "I expect AI chip designers to qualify competing memory suppliers and push for lower prices as new capacity opens. My forecast is that SK hynix’s operating margin slips below 75% in at least one quarter of 2027 even if customers keep their volume commitments.",
+    "confidence": "Low",
+    "months": 12,
+    "need": "A missing stack of high-bandwidth memory can delay a whole AI processor. SK hynix can already ship HBM4 at scale. A buyer needs time to test a replacement alongside its processor, making a proven supplier valuable at launch.",
+    "evidence": "In Q3 2026, sales rose from ₩79.3 trillion to ₩104.6 trillion sequentially. Operating profit rose from ₩60.5 trillion to ₩83.3 trillion. Fourteen customers have signed agreements covering over half of 2027–28 production capacity, with prices that can move inside negotiated ranges.",
+    "economics": "At Q3 sales, five points of operating margin equal ₩5.23 trillion of quarterly operating profit. That illustrates how much a modest loss of pricing power or higher factory costs could matter. The figures cover the company, including conventional memory. Each US depositary share represents one tenth of a Korean common share.",
+    "surprise": "A long order book can protect shipments while profits fall. Treating contracted volume as guaranteed earnings would make the current 80% operating margin look more durable than the agreements show.",
+    "challenge": "Micron has sent next-generation HBM4E samples to several buyers but says its 2027 HBM supply is already sold out. A second supplier with no spare output gives buyers little immediate bargaining power. Sampling also falls short of winning production orders.",
+    "test": "In Q4 2026 results, check whether HBM4 overtakes HBM3E in both sales and volume as management expected. Track competing production orders and price changes through 2027. Four quarters at or above 75% would disprove the margin call, and cost overruns alone would not prove buyer leverage.",
+    "sources": [
+      {
+        "label": "SK hynix · US depositary shares and competition · 2026-07-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm"
+      },
+      {
+        "label": "SK hynix · Q3 results and contract terms · 2026-10-28",
+        "url": "https://news.skhynix.com/en/q3-2026-business-results/"
+      },
+      {
+        "label": "Micron · HBM availability and sampling, slide 10 · 2026-12-17",
+        "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "SNPS": {
+    "heading": "How much of a $14B order book has a product attached?",
+    "view": "I expect design teams to commit budgets to Synopsys while delaying the choice of extra software until projects start. By October 2027, I expect its backlog excluding flexible spending commitments to grow less than 10% from $9.9B.",
+    "confidence": "Medium",
+    "months": 10,
+    "need": "Changing design software mid-project means rechecking whether the chip works. A team can keep its existing tools, then choose between new licences and Ansys simulation work as it discovers where the design fails. Synopsys lets customers commit money before choosing specific products.",
+    "evidence": "From October 2025 to October 2026, total backlog grew from $11.4B to $14B. Flexible spending commitments rose from $2B to $4.1B, accounting for about 81% of the increase. The rest grew from $9.4B to $9.9B, or 5.3%. The flexible commitments are binding.",
+    "economics": "Synopsys expects to record about 42% of the $9.9B as revenue over the next year, roughly $4.16B before flexible orders or new sales. A five-point delay in that conversion would shift about $495M of sales into later periods. Cash timing depends on when the customer must pay.",
+    "surprise": "Extending headline backlog growth to licence sales would overstate the evidence for additional paid users. Stronger renewals could still support cash flow if buyers use their budgets for higher-value simulation work.",
+    "challenge": "Several chip projects running at once could force immediate purchases to avoid engineers waiting for a shared licence. Cadence reported a 20% year-over-year increase in core design software and hardware revenue in Q3, evidence that competing suppliers can win expansion budgets.",
+    "test": "Check the flexible balance in the filing for the quarter ending January 2027. At October 2027, a backlog of $10.89B or more after excluding flexible commitments would beat my forecast. Check actual sales as well, since faster delivery can reduce backlog even when demand is strong.",
+    "sources": [
+      {
+        "label": "Cadence · Q3 core design revenue · 2026-10-26",
+        "url": "https://investor.cadence.com/news/news-details/2026/Cadence-Reports-Third-Quarter-2026-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Synopsys · FY2026 results and Ansys contribution · 2026-12-08",
+        "url": "https://news.synopsys.com/2026-12-08-Synopsys-Posts-Financial-Results-for-Fourth-Quarter-and-Fiscal-Year-2026"
+      },
+      {
+        "label": "Synopsys · FY2026 annual report, flexible spending and backlog · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "CDNS": {
+    "heading": "What will a chip team pay to avoid waiting for a test?",
+    "view": "I expect engineers to buy extra testing capacity before they add permanent software licences. Through September 2027, I expect recurring sales to grow by at least 10% year over year yet supply less than 80% of Cadence’s nine-month revenue.",
+    "confidence": "Medium",
+    "months": 9,
+    "need": "A late design error can force another manufacturing run. Cadence lets engineers test chips on dedicated machines or rent time in its cloud. Teams can use their existing tests and buy capacity for the weeks before a launch, when several projects may need it at once.",
+    "evidence": "Q3 2026 recurring revenue grew 18% year over year, yet its share fell from 82% to 79%. Hardware sales set a record. For the first nine months the recurring share fell from 81% to 78%. That measure also counts maintenance and hardware leases, so it cannot isolate software renewals.",
+    "economics": "Q3 sales grew $294.5M year over year, yet operating profit rose just $3.3M. Hardware costs rose $18.5M. Acquisition costs, donations and product mix also weighed on margins. At $1.63B of quarterly sales, recovering two percentage points of operating margin would add about $33M of operating profit.",
+    "surprise": "More testing can mean more sales but less profit per dollar. Machines cost more to deliver than software, and a customer that buys extra hardware this year might have spare capacity next year.",
+    "challenge": "Renting cloud capacity or improving test selection could replace a customer’s next machine purchase. If customers choose long leases, Cadence could also earn more recurring revenue than my forecast assumes, even with strong hardware demand.",
+    "test": "Check the recurring share and hardware expenses at Q4 2026. At September 2027, compare nine-month recurring sales with roughly $3.66B a year earlier, calculated from the rounded 78% share of $4.69B. Growth below 10% or a share of 80% or more would challenge the prediction.",
+    "sources": [
+      {
+        "label": "Cadence · Hardware and recurring revenue · 2026-10-26",
+        "url": "https://investor.cadence.com/news/news-details/2026/Cadence-Reports-Third-Quarter-2026-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Cadence · Q3 accounts, revenue mix and costs · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "MPWR": {
+    "heading": "Will Monolithic Power keep more profit as servers need more power?",
+    "view": "I expect custom server designers to buy more complete power modules to save engineering time. By Q3 2027 I expect enterprise data sales above $600M for the quarter, but company gross margin below 57% as customers negotiate prices on larger orders.",
+    "confidence": "Medium",
+    "months": 9,
+    "need": "A chip drawing more current needs steady power in a very small space. A server builder can buy individual components and test the circuit itself, or use a preassembled module. Monolithic already sells these modules to custom chip customers, giving it a head start when buyers scale an existing design.",
+    "evidence": "Enterprise data sales rose from $191.5M in Q3 2025 to $506.7M in Q3 2026. They accounted for 68% of the company’s sales increase. Group gross margin rose only from 55.1% to 55.4%. One distributor handled 32% of sales, so shipments alone tell us little about repeat purchases by a particular cloud provider.",
+    "economics": "Reaching $600M requires 18.4% growth in enterprise data sales. The extra $93M would produce about $52M in quarterly gross profit at the current group margin, before engineering costs. If a module replaces individual chips that Monolithic used to sell, only the difference counts as incremental revenue.",
+    "surprise": "A module can sell for more because it includes more components. Extrapolating the higher selling price into a lasting increase in profit margin could overstate earnings.",
+    "challenge": "A large server maker can qualify a second supplier or build a cheaper circuit when it redesigns the board. The opposite risk is that scarce engineering time makes buyers pay more per module. Management says the change in product mix already helped gross margin.",
+    "test": "At Q4 2026, compare enterprise data sales with distributor concentration and inventory. In Q3 2027, sales at or below $600M or gross margin of 57% or higher would miss my forecast. Look for evidence of repeat orders on the next server generation before attributing growth to loyalty.",
+    "sources": [
+      {
+        "label": "Monolithic Power · Q3 call on custom chips and modules · 2026-10-29",
+        "url": "https://media.monolithicpower.com/investor-relations/events/Monolithic_Power_Systems_Inc_Q3_2026_Earnings_Call_Transcript.pdf"
+      },
+      {
+        "label": "Monolithic Power · Q3 sales by market and manufacturing costs · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026069440/mpwr-20260930.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "ARM": {
+    "heading": "Can Arm make more money by competing with its own customers?",
+    "view": "I expect cloud operators without a large chip design team to buy finished processors while the biggest platforms keep their own designs. By September 2027 I expect Arm’s quarterly gross profit to exceed $1.401B even as gross margin falls below 95%.",
+    "confidence": "Low",
+    "months": 9,
+    "need": "Buying a ready-made processor spares a cloud operator years of design work. Existing Arm software makes the switch easier for services the operator controls. Amazon and Google already design Arm-based chips, giving them a reason to keep paying royalties instead of buying finished processors.",
+    "evidence": "In the September 2026 quarter, data center royalties doubled year over year but total royalties rose just 8%, from $620M to $670M. Licensing and other sales rose from $515M to $773M. Arm had processor orders, while first commercial deliveries were still expected in the quarter ending March 2027.",
+    "economics": "In Arm’s illustration, a $1,000 chip generates $500 gross profit if Arm sells it, versus $50 to $100 in royalties if a partner does. Replacing a partner sale adds $400 to $450 before development costs and cash tied up in inventory. The example uses assumed prices and margins.",
+    "surprise": "A fall from September’s 97% gross margin could coexist with higher earnings. I would pay less per dollar of chip sales than per dollar of royalty revenue because Arm must now finance manufacturing and carry unsold stock.",
+    "challenge": "Meta helped design this processor to work alongside its own AI accelerator. Even platforms with in-house teams could buy finished chips for some jobs. That partnership does not establish paid deliveries, and Arm’s quarterly research spending already rose $166M year over year.",
+    "test": "Check for actual processor revenue by March 2027 and separate it from licence fees. In the September 2027 quarter, gross profit no higher than the prior $1.401B or margin at least 95% would challenge the call. Check repeat buyers and inventory before crediting lasting adoption.",
+    "sources": [
+      {
+        "label": "Arm · Illustrative chip economics, slide 43 · 2026-03-24",
+        "url": "https://investors.arm.com/static-files/34ad9773-4d2e-4c6a-aa10-f5490e6e3fba"
+      },
+      {
+        "label": "Arm · Meta’s role in developing the processor · 2026-03-24",
+        "url": "https://newsroom.arm.com/news/arm-agi-cpu-launch"
+      },
+      {
+        "label": "Arm · September quarter shareholder letter · 2026-11-04",
+        "url": "https://investors.arm.com/static-files/0b5baa2e-fc47-4d05-b724-e49de7bd4356"
+      },
+      {
+        "label": "Arm · September quarter financial statements · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000142/arm-20260930.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "TXN": {
+    "heading": "Can Texas Instruments keep the cash even after factory incentives fade?",
+    "view": "I expect industrial buyers to keep paying for reliable deliveries of familiar components. In the year to September 2027, I expect Texas Instruments to retain more than 30 cents per sales dollar after factory spending and excluding direct US chip grants and related tax credits.",
+    "confidence": "Medium",
+    "months": 9,
+    "need": "A missing low-cost chip can stop an expensive production line. Buying an already approved part saves the manufacturer another round of testing. TI can draw on inventory and its own large factories. It estimates that using larger wafers cuts production cost per chip by about 40%.",
+    "evidence": "TI said industrial sales rose more than 40% year over year in Q3 2026. Company gross margin rose from 57.4% to 64.2%. Trailing free cash flow increased from $2.42B to $8.42B, including $1.10B of direct incentives in the latest year. The figures do not isolate restocking from new demand.",
+    "economics": "For the year to September 2026, subtract $2.58B of capital spending and $469M of chip tax credits from $9.90B of operating cash. That leaves $6.85B, or 33.0% of sales, versus 10.3% a year earlier. At current sales, roughly $620M of extra annual spending would erase the cushion above 30%.",
+    "surprise": "Lower factory spending explains $2.24B of the $6.01B reported cash improvement. Treating all of it as repeatable demand would overstate future cash growth. The stronger margin after stripping out incentives still makes the recovery worth testing.",
+    "challenge": "Manufacturers could stock up to avoid shortages, then stop ordering. Factories would spread the same fixed costs over fewer chips. The proposed Silicon Labs acquisition could also raise interest costs and complicate the comparison.",
+    "test": "Check industrial orders, inventory days and capacity spending at Q4 2026. By September 2027, a trailing cash margin of 30% or less on the same basis would miss the forecast. If Silicon Labs closes, separate its cash flows and financing where disclosed before drawing conclusions about the existing factories.",
+    "sources": [
+      {
+        "label": "Texas Instruments · Q3 results and free cash flow definition · 2026-10-21",
+        "url": "https://investor.ti.com/node/38631"
+      },
+      {
+        "label": "Texas Instruments · Q3 call on industrial orders and supply · 2026-10-21",
+        "url": "https://investor.ti.com/static-files/b012c095-ee25-4280-970f-728ceed4af7b"
+      },
+      {
+        "label": "Texas Instruments · Q3 accounts and chip incentives, page 24 · 2026-10-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/txn-20260930.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "EMR": {
+    "heading": "Can Emerson keep the customer when a plant shuts down for repairs?",
+    "view": "I expect plant operators to spread upgrades over several shutdowns. That should keep Emerson’s underlying Control Systems & Software sales growing 5–8% in fiscal 2027 even if new projects slow.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "A refinery has a narrow window to change controls and train operators before restarting. A supplier that already knows the site can replace one part at a time. Emerson has supported Azerbaijan’s SOCAR for over 30 years, including training its staff.",
+    "evidence": "Control Systems & Software sales rose from $4.33B to $4.58B in the year to September 2026. Underlying growth was 5% for the year and 14% in the last quarter. Power and life sciences helped, while renewal timing held back full-year growth.",
+    "economics": "At last year’s exchange rates and with the same businesses, 5–8% growth adds roughly $229M–$366M of annual sales, or 1.2–1.9% of Emerson’s total. If the extra work earns the division’s 22.7% segment margin, that adds about $52M–$83M of profit before interest and tax. Cash comes later if customers pay by milestone.",
+    "surprise": "Repeating the latest quarter’s 14% growth for a full year would imply $641M of added sales. I would give more credit for durable service work than for a rush of large projects, but less credit for near-term profit growth.",
+    "challenge": "A long planned outage gives a rival such as Honeywell time to install a different system and train staff. Even a longstanding customer can defer work. SOCAR’s December 17 agreement only sets out areas to explore, with no disclosed purchase commitment.",
+    "test": "Check underlying Control Systems & Software growth in the quarter ending December 2026. Two consecutive quarters below 5% would weaken the case. At September 2027, compare full-year growth with 5–8% and look for paid work on existing plants before attributing gains to loyalty.",
+    "sources": [
+      {
+        "label": "Emerson · FY2026 sales and segment profit · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000049/a2026q4release_ex991.htm"
+      },
+      {
+        "label": "Emerson · Full-year demand and renewal timing · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm"
+      },
+      {
+        "label": "Emerson · Segment growth and outlook · 2026-11-04",
+        "url": "https://ir.emerson.com/_assets/_8bbca33accc7f530a632dbdb898eac19/emerson/db/938/10253/presentation/Emerson_2026_Q4_and_Full_Year_Earnings_Presentation.pdf"
+      },
+      {
+        "label": "Emerson · Scope of SOCAR agreement · 2026-12-17",
+        "url": "https://www.emerson.com/en/corporate/news/2026/emerson-and-socar-extend-strategic-relationship"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "DE": {
+    "heading": "What happens when Deere’s best customers stop paying by the acre?",
+    "view": "I expect farmers to put See & Spray to work across more than 7 million US and Canadian acres in 2027. Repeated passes make the annual license attractive, so I expect license revenue per acre to fall even as use grows.",
+    "confidence": "Low",
+    "months": 12,
+    "need": "A farmer can check the spray map and the herbicide bill before renewing. Deere’s cameras let the operator skip patches without weeds. The farmer needs enough chemical savings to cover both the license and the extra cost of the machine.",
+    "evidence": "Deere reported roughly 30% more US and Canadian acres in 2026 than the 5 million in 2025, implying about 6.5 million. Its 12 million global figure includes Brazil and Australia. Acres measure use, and Deere did not disclose paid renewals.",
+    "economics": "At US list prices, $28,000 for a year equals $5 on each of 5,600 acres left unsprayed. At 8,000 such acres, the annual plan saves the grower $12,000 versus paying by the acre. Deere gives up that potential fee income if the grower would have paid for every pass.",
+    "surprise": "Acreage could grow quickly while fee income barely moves. Even 1,000 extra annual licenses at full price would total $28M before discounts or lost per-acre fees, just 0.06% of Deere’s $47.7B in FY2026 sales and revenues.",
+    "challenge": "Conventional spraying can still win. A study using 2023–24 US data found that the average herbicide spend needed to justify the Premium machine exceeded $27 per hectare per application. Heavy weed cover also cuts the number of acres a farmer can skip.",
+    "test": "At FY2027 results, check comparable US and Canadian acres against 7 million. Rising fees per acre for the same users would disprove the pricing call. Without a license mix or collected fees, leave it open even if use beats the forecast.",
+    "sources": [
+      {
+        "label": "Deere · Q4 discussion of acres and sprayer orders · 2026-11-25",
+        "url": "https://s22.q4cdn.com/253594569/files/content_files/DE-4Q26-Transcript.pdf"
+      },
+      {
+        "label": "Deere · US license terms checked · 2026-12-22",
+        "url": "https://www.deere.com/en-us/products-solutions/technology-solutions/precision-ag-technology/getting-started-see-spray"
+      },
+      {
+        "label": "Avent and colleagues · Field economics · 2026-02-28",
+        "url": "https://www.researchgate.net/publication/401356551"
+      },
+      {
+        "label": "Deere · FY2026 results · 2026-11-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465926131741/de-ex99d1.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "MDA.TO": {
+    "heading": "Will satellite operators order replacements as fast as MDA ships?",
+    "view": "I expect operators to expand proven fleets with MDA, yet I expect new orders at its pre-acquisition businesses to fall short of sales over the next two quarters. A factory can speed up faster than a customer can finance its next fleet.",
+    "confidence": "Low",
+    "months": 6,
+    "need": "Reusing an existing design reduces the engineering needed to add spacecraft. In August, Telesat’s funded fleet grew by 69, but MDA already had 198 under contract. Only 27 were additional units for MDA, bringing the total to 225.",
+    "evidence": "In Q3 2026 MDA booked C$444.2M against C$498.1M of sales, up from C$174.2M against C$409.8M a year before. Even with most of Telesat’s C$474M expansion due in Q3 bookings, orders covered only 89 cents per dollar sold.",
+    "economics": "At that pace, two more quarters would consume about C$108M of existing orders, nearly 3% of the C$3.95B September backlog. Idle production lines could eventually hurt margins. Q3 free cash flow rose from negative C$36.7M to positive C$61.6M, helped by working capital and lower spending on equipment.",
+    "surprise": "Dividing the C$474M by 27 would overstate the price of a new satellite. Telesat also ordered changes to existing units and parts. I would pay less for apparent growth if it comes from buying order books while the original business runs down its own.",
+    "challenge": "A single large follow-on order could erase the gap. MDA also bought Blue Canyon on November 27 and control of CLS on December 15. Those acquisitions bring new capabilities and will complicate comparisons with September.",
+    "test": "At Q4 2026 and Q1 2027 results, compare cumulative new orders with sales after removing both acquired businesses on each side. Coverage of 100% or more would overturn the forecast. If MDA discloses only combined figures, the original-business test stays open.",
+    "sources": [
+      {
+        "label": "MDA Space · Telesat order scope · 2026-08-04",
+        "url": "https://mda.space/article/mda-space-awarded-474-million-to-expand-the-telesat-lightspeed-leo-constellation/"
+      },
+      {
+        "label": "MDA Space · Q3 cash and order movements · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926122961/tm2628958d1_ex99-5.htm"
+      },
+      {
+        "label": "MDA Space · Blue Canyon completion · 2026-11-27",
+        "url": "https://mda.space/article/mda-space-completes-acquisition-of-blue-canyon-technologies"
+      },
+      {
+        "label": "MDA Space · CLS completion · 2026-12-15",
+        "url": "https://mda.space/article/mda-space-completes-acquisition-of-collecte-localisation-satellites-cls"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "VSAT": {
+    "heading": "Can Viasat sell more airline Wi-Fi without giving up sales on the ground?",
+    "view": "I expect airlines to add enough Viasat service to keep aviation revenue growing through September 2027. I also expect the annual increase in aviation sales to fall short of the revenue lost in fixed and maritime services over that period.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "An airline wants reliable video on a crowded flight without repeatedly taking aircraft out of service. Viasat can move satellite coverage along the flight path. In December, STARLUX confirmed all 39 aircraft in service had the upgrade. That does not establish 39 new customers or a higher fee.",
+    "evidence": "From September 2025 to September 2026 active commercial aircraft rose from about 4,250 to 4,490. In the September quarter, aviation services added $25.1M year over year while fixed services and other lost $35.2M and maritime lost $8.9M. Viasat shifted scarce capacity from US home internet to aircraft.",
+    "economics": "Covering those two declines alone required $44.1M more aviation revenue, almost 15% of the prior $301M quarterly base. The $19M gap equaled 1.6% of group sales. Profit depends on what the airline pays for extra usage after network costs.",
+    "surprise": "Fuller planes and more video can raise network costs faster than revenue if airlines negotiate fixed fees. I would give a lower earnings multiple to traffic growth that fails to generate extra cash after satellite spending.",
+    "challenge": "Two new satellites entered service and could let Viasat serve both markets at once. But airlines can switch entire fleets during maintenance. Lufthansa put Starlink on a long-haul flight in December and plans retrofits. This illustrates competition without proving Viasat lost those planes.",
+    "test": "Start with the December 2026 quarter. Over the four quarters through September 2027 sum each service line’s year-over-year sales change. Flat or falling aviation sales, or aviation gains large enough to cover both declines, would overturn the forecast.",
+    "sources": [
+      {
+        "label": "Viasat · Q2 FY2027 shareholder letter · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526449775/d179648dex992.htm"
+      },
+      {
+        "label": "Viasat · Service revenue and aircraft in use · 2026-11-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526452035/vsat-20260930.htm"
+      },
+      {
+        "label": "Viasat and STARLUX · Fleet upgrade · 2026-12-10",
+        "url": "https://www.viasat.com/news/latest-news/aviation/2026/starlux-has-faster-wi-fi-with-viasat-amara/"
+      },
+      {
+        "label": "Lufthansa Group · Starlink rollout · 2026-12-17",
+        "url": "https://newsroom.lufthansagroup.com/en/lufthansa-group-wi-fi-powered-by-starlink-takes-off-on-long-haul-flights"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "TRMB": {
+    "heading": "Will survey crews keep paying when the next job starts?",
+    "view": "I expect contractors to reuse field records and coordinate settings on new projects. That should lift annualized recurring revenue in Field Systems by 4–7% by September 2027, well below the growth I expect from Trimble’s construction office software.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "A crew that sets out a road from the wrong design can lose days undoing the work. Keeping familiar software linked to instruments and the project office reduces that risk. The incentive is strongest when the same contractor handles both measurement and construction.",
+    "evidence": "In Q3 2026, annualized recurring revenue rose to $407M from $386M a year earlier in Field Systems, versus $1.64B from $1.42B in construction design and operations. Excluding currency and business changes, growth was 5% and 13% respectively. Neither figure isolates renewals.",
+    "economics": "Five percent growth on $407M adds about $20M of annualized contracts. That is just 1% of the roughly $2.04B recurring base left after subtracting $520M of transportation contracts from $2.56B. Contract value becomes cash only as customers pay.",
+    "surprise": "Removing a slower business can make the company’s growth rate look stronger even if survey crews renew at the same rate. I would reserve a higher multiple for better retention or more paying users within the remaining businesses.",
+    "challenge": "A project owner can mandate a competing design system and force a whole team to switch. Trimble agreed December 15 to sell Transportation & Logistics for $2.2B. The deals still require closing, so the expected $2.1B in after-tax cash cannot yet fund buybacks.",
+    "test": "At Q4 2026 results, separate any move to discontinued operations from lost subscriptions. By Q3 2027, look for $423M–$435M of Field Systems recurring revenue on the same basis and faster growth in design and operations. Below $423M would challenge the retention argument.",
+    "sources": [
+      {
+        "label": "Trimble · Q3 results and recurring revenue · 2026-11-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000119/a2026q3-8kex991.htm"
+      },
+      {
+        "label": "Trimble · Recurring revenue by segment · 2026-11-04",
+        "url": "https://s202.q4cdn.com/922416715/files/doc_financials/2026/q3/Trimble-Q3-26-Earnings-Presentation.pdf"
+      },
+      {
+        "label": "Trimble · Transportation sale agreements · 2026-12-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000125/trimbletodivesttlpressrele.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "GRMN": {
+    "heading": "Can a watch last too long for Garmin’s own good?",
+    "view": "I expect hikers and runners to keep choosing dedicated watches for long trips but wait longer between upgrades. I expect Outdoor sales growth below 10% over the next four reported quarters, with an operating margin above 30% as premium buyers stay loyal.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "A hiker wants directions on a trip without having to stop and recharge. Dedicated navigation and long battery life matter most on remote trails. A buyer whose older watch already lasts a whole trip has little reason to upgrade. Battery estimates depend heavily on settings.",
+    "evidence": "Adventure watches helped Q3 2026 Outdoor sales reach $597M from $498M a year earlier, up 20% in the fēnix 9 launch quarter. Sales for the first nine months rose just 5%. Garmin reported neither upgrade frequency nor repeat purchases by endurance athletes.",
+    "economics": "At the quarter’s 39% Outdoor operating margin, each 5% change in segment sales is worth about $12M of operating profit if margins hold. That is roughly 2% of Garmin’s $612M quarterly operating profit. Discounts would hurt twice if they also cut margins.",
+    "surprise": "A long battery life can protect the price of each watch while reducing how many replacements Garmin sells. I would expect lower earnings growth than the launch quarter suggests even if competitors win few existing users.",
+    "challenge": "Apple says its Ultra 4 can track up to 25 hours of outdoor exercise with full GPS and heart rate tracking. That may be enough for many runners. A rival taking share would put both sales and margins at risk, unlike a longer upgrade cycle alone.",
+    "test": "Check Q4 2026 holiday margins first. For the four quarters through Q3 2027, compare total Outdoor sales with the prior four quarters and divide segment operating profit by sales. Double-digit growth or a margin of 30% or less would invalidate the forecast.",
+    "sources": [
+      {
+        "label": "Garmin · fēnix 9 battery conditions and pricing · 2026-08-25",
+        "url": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/garmin-expands-its-flagship-performance-smartwatch-lineup-with-fenix9-and-fenix9-pro/"
+      },
+      {
+        "label": "Apple · Ultra 4 tracking modes · 2026-09-09",
+        "url": "https://www.apple.com/newsroom/2026/09/apple-unveils-apple-watch-ultra-4/"
+      },
+      {
+        "label": "Garmin · Q3 segment sales and profitability · 2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526435066/grmn-ex99_1.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "ONDS": {
+    "heading": "Can repeat inspection work pay for Ondas’s expansion?",
+    "view": "I expect utilities to renew inspection work, but I doubt Ondas will cover company-wide costs by Q3 2027 on management’s adjusted earnings measure. Customers can add sites gradually while Ondas pays for new factories and teams upfront.",
+    "confidence": "Low",
+    "months": 12,
+    "need": "A utility needs to compare a damaged line with earlier images and send a crew to the right tower. Cyberhawk links inspections to an asset’s history. After more than a decade working with SSE, it won a three-year service agreement and renewed its software. That is one customer, with no disclosed contract value.",
+    "evidence": "Sales doubled from $83.8M in Q2 2026 to $167.5M in Q3, while gross profit barely moved from $36.1M to $36.5M. Even after company adjustments, gross margin fell from 50.4% to 34.8%. Ondas cited early production problems in precision weapons, a different business from utility inspections.",
+    "economics": "At a 34.8% adjusted gross margin, covering $118.7M of quarterly adjusted cash operating costs takes roughly $341M in sales. Even $275M, one quarter of management’s $1.1B 2027 minimum sales goal, needs a 43.2% margin at those costs. This estimates cost coverage, which can differ from adjusted earnings and operating cash.",
+    "surprise": "Ondas used $278M in operating cash over nine months versus $26M a year earlier. Buying more businesses can lift sales and dilute shareholders before margins recover. The December 9 Aran Defense purchase included about 5 million new Ondas shares.",
+    "challenge": "The strongest case against my view is that production waste falls as orders repeat. The earlier 50.4% adjusted margin would clear the hurdle. On the other hand, a utility can train its own crews or order only occasional inspections.",
+    "test": "Check Q4 2026 adjusted gross margin against 34.8% and track cash tied up in inventory. Company-wide adjusted earnings before interest, taxes, depreciation and amortization of zero or better in Q3 2027 would disprove the call. Profit in selected divisions alone would leave it open.",
+    "sources": [
+      {
+        "label": "Ondas · SSE contract and software renewal · 2026-09-28",
+        "url": "https://ir.ondas.com/press-releases/detail/330/ondas-cyberhawktm-secures-multi-year-agreement-for-sse"
+      },
+      {
+        "label": "Ondas · Q3 margins and break-even plan · 2026-11-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526457088/onds-ex99_1.htm"
+      },
+      {
+        "label": "Ondas · Nine-month cash flow · 2026-11-12",
+        "url": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526458517/onds-20260930.htm"
+      },
+      {
+        "label": "Ondas · Aran Defense purchase and issuance · 2026-12-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026127885/ea0314774-8k_ondas.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "AAPL": {
+    "heading": "What does Apple earn when families delay an upgrade?",
+    "view": "I expect Services to add more gross profit than all of Apple’s hardware combined in fiscal 2027. A family can keep old phones, add more photos and keep paying for storage long after a carrier subsidy ends.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "Switching one family member to another phone leaves everyone else sharing purchases, photos and subscriptions on Apple devices. Paying for storage is easier than moving those files, while delaying an upgrade saves the household much more.",
+    "evidence": "In the year ended September 26, 2026, products added $26.77B of gross profit versus $11.63B from Services. Pro models lifted phone sales and tariff refunds helped hardware margins. CIRP found 39% of surveyed buyers had kept their old phone for at least three years, but that sample excludes people still waiting to buy.",
+    "economics": "At the 2026 Services margin of 76.2%, 10% sales growth on $123.3B adds about $9.4B of gross profit. At a 39.3% hardware margin, Apple needs $23.9B of extra product sales, or roughly 6.7% growth, to match it. Marketing, tax and supplier payments still affect how much cash remains.",
+    "surprise": "Extrapolating last year’s 21% iPhone sales gain puts most of the weight on new devices. I expect slower hardware sales but a richer mix of services to cushion earnings even if people keep their phones longer.",
+    "challenge": "Apple’s new iPhone Duo could prompt families to pass down older phones and buy premium models sooner. Advertising also helped Services grow, so a strong quarter there would tell us little about whether families bought more storage.",
+    "test": "Compare the increase in gross profit dollars for each category at the December 2026 quarter, then at the September 2027 year end. If products add at least as much gross profit as Services for the year, the forecast fails. Check replacement surveys separately for the household explanation.",
+    "sources": [
+      {
+        "label": "Apple · FY2026 product and Services margins · 2026-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+      },
+      {
+        "label": "Apple · September results and launch lineup · 2026-11-02",
+        "url": "https://www.apple.com/ca/newsroom/2026/11/apple-reports-fourth-quarter-results/"
+      },
+      {
+        "label": "CIRP · Age of phones replaced by buyers · 2026-05-27",
+        "url": "https://cirpapple.substack.com/p/are-fast-upgraders-renting-their"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "ADI": {
+    "heading": "Can a chipmaker keep its margins when orders cool?",
+    "view": "I expect industrial sales growth to slow below 20% in fiscal 2027 while Analog Devices keeps at least 65 cents of gross profit per sales dollar. Equipment makers can delay an order much more easily than they can replace a part that sets the accuracy of their instruments.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "A laboratory instrument turns a tiny electrical signal into a digital reading. Replacing the converter can mean checking accuracy across temperatures and recalibrating the instrument. Analog Devices already helps design that measurement system, which should protect its place on existing models.",
+    "evidence": "In the year to October 2026 industrial sales grew from $4.93B to $7.45B, led by instruments, aerospace and defense. Company gross margin rose from 61.5% to 67.4%. Management attributes the gain mainly to busier factories and the sales mix, leaving the price customers paid for specific parts unclear.",
+    "economics": "At $15.18B of annual sales, each percentage point of gross margin is worth about $152M of gross profit before overhead and tax. Falling to 65% would cost roughly $364M at unchanged volume and prices. Slower orders could also tie up cash in inventory.",
+    "surprise": "A repeat of 51% industrial growth would overstate what repeat design wins can deliver. I would pay less for each dollar of earnings if the margin gains disappear as factories slow, even if customers keep the same converters.",
+    "challenge": "Distributors accounted for 57% of 2026 sales. They could have bought ahead of customer demand. A major instrument redesign also gives a rival converter a chance to qualify while the buyer is already redoing the tests.",
+    "test": "Check industrial sales and reported gross margin for the January 2027 quarter. At the October 2027 year end, growth of 20% or more would disprove the slowdown call. Gross margin below 65% would disprove the resilience call. Customer design wins would help separate prices from factory utilization.",
+    "sources": [
+      {
+        "label": "Analog Devices · FY2026 end markets, channels and manufacturing · 2026-11-24",
+        "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm"
+      },
+      {
+        "label": "Analog Devices · Fourth quarter and annual financial results · 2026-11-24",
+        "url": "https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "NET": {
+    "heading": "Can one huge customer make Cloudflare less profitable per dollar?",
+    "view": "I expect Cloudflare’s reported gross margin to fall below 70% for at least one quarter in the second half of 2027. A buyer reserving dedicated servers can fill a large order without giving Cloudflare the freedom to share spare capacity with other customers.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "An AI provider needs processors to run the many ordinary software tasks behind an AI request. Cloudflare already designs servers and runs a global network, but this buyer wants its own capacity. If the buyer cancels, finding another user on similar terms could be difficult.",
+    "evidence": "In Q3 2026 revenue grew 39%, yet gross margin fell from 74.0% to 71.2% and free cash flow rose just $7.1M to $82.1M. On December 10 Cloudflare signed a roughly $7.9B computing contract, disclosed December 14 alongside a separate cloud services commitment above $750M. Neither proves other customers bought more security tools.",
+    "economics": "At a 71.2% gross margin, $7.9B in fees allows about $2.28B in direct costs. That roughly matches the estimated $2.3B investment. Recovering it over seven years per delivery leaves little room for power and rent. This cash hurdle differs from the timing of depreciation.",
+    "surprise": "Applying the old margin to the new sales would overstate gross profit if a single buyer captures most of the efficiency gains. I would value these dedicated servers below the existing shared network until the returns are visible.",
+    "challenge": "The agreement passes some hardware price changes through to the buyer. Low operating costs and equipment that retains value after the contract could improve the return. On the other hand, a late delivery can delay fees and trigger discounts.",
+    "test": "Look for customer acceptance of the first 45% of capacity around June 2027 and check cash spending against the $2.3B plan. Margins of at least 70% in both Q3 and Q4 2027 would overturn my forecast. If delivery slips, the project’s steady profit margin remains untested.",
+    "sources": [
+      {
+        "label": "Cloudflare · Form 8-K on costs, credits and delivery · 2026-12-14",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000063/cloud-20261210.htm"
+      },
+      {
+        "label": "Cloudflare · Terms of the two commitments · 2026-12-14",
+        "url": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-86-billion-agreement-with-leading-ai-company/"
+      },
+      {
+        "label": "Cloudflare · Third quarter margins and free cash flow · 2026-11-05",
+        "url": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-third-quarter-2026-financial-results/"
+      },
+      {
+        "label": "Cloudflare · Third quarter customer metrics · 2026-11-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/cloud-20260930.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "ZS": {
+    "heading": "Will customers buy more protection or negotiate a bigger discount?",
+    "view": "If the acquisition closes on schedule, I expect fewer than one in four of the roughly 8,000 Zscaler customers without CrowdStrike to pay for its Falcon products within two years of closing. Signing one agreement is easier than replacing software on every computer.",
+    "confidence": "Low",
+    "months": 42,
+    "need": "Zscaler controls access to applications, while CrowdStrike protects devices. Joining the two could make it easier to block a compromised laptop. A network team may want that protection, but the team that manages laptops still has to test the change and retire an existing contract.",
+    "evidence": "Annual recurring revenue rose from $3.20B to $3.88B in the year to October 2026. Free cash flow for the quarter barely moved, from $413.3M to $416.5M. On November 23 the companies announced a conditional exchange of 1.135 CrowdStrike shares per Zscaler share. Zscaler withdrew its guidance.",
+    "economics": "CrowdStrike expects $1B of extra annualized revenue across both businesses by month 30. Suppose 2,000 of these companies buy Falcon by month 24. To supply half the goal by month 30, each must spend another $250,000 a year after discounts. Cash collection and implementation costs still matter.",
+    "surprise": "CrowdStrike says larger commitments earn bigger discounts. Customers could use more tools without raising the total bill much, leaving less extra profit than a count of new product subscriptions suggests.",
+    "challenge": "More than 2,000 customers already use both suppliers. Their experience with existing integrations could speed adoption, and a buyer that can retire several contracts may willingly spend more with the combined company.",
+    "test": "Check shareholder and regulatory approvals through January 2028. The companies expect a close in the second half of CrowdStrike’s fiscal 2028. Only after closing, track paid conversions under CRWD for 24 months. A quarter or more would disprove the forecast. Cancellation or missing customer data leaves it untested.",
+    "sources": [
+      {
+        "label": "CrowdStrike and Zscaler · Transaction terms and sales assumptions · 2026-11-23",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000110465926130785/tm2630454d1_ex99-1.htm"
+      },
+      {
+        "label": "Zscaler · Fiscal Q1 results and guidance withdrawal · 2026-11-23",
+        "url": "https://ir.zscaler.com/node/16806"
+      },
+      {
+        "label": "Zscaler · December 16 customer discussion filed with the SEC · 2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000286/zscrwdcustomerwebinar121626.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "OKTA": {
+    "heading": "When does a company pay twice for employee sign-in?",
+    "view": "I expect existing Okta customers to spend at least 10% more in annual contract value by October 2027, after cancellations. Using several software suppliers gives an employer a reason to add access controls through Okta even when its main software supplier offers employee sign-in.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "When a contractor leaves, an employer needs to remove access to payroll, email and cloud accounts together. Okta has more than 7,000 integrations, including Microsoft 365, Workday and AWS. Connecting a new application to rules that already work is easier than rebuilding the rules across three suppliers.",
+    "evidence": "By October 2026 the same customer group had turned each $100 of annual contracts into $109, versus $106 a year earlier. Customers above $100,000 of annual contract value grew from 5,030 to 5,370. That supports expansion but leaves the software mix of renewing customers unknown.",
+    "economics": "Quarterly subscription sales rose from $724M to $819M while direct costs slipped from $147M to $146M. That added $96M of gross profit. At the latest 82% subscription margin, each extra $10M of recognized subscription sales adds about $8.2M before overhead. Quarterly free cash flow rose only $14M to $225M.",
+    "surprise": "A modest increase in customer spending could lift operating earnings faster than revenue if support costs stay nearly flat. I would want to see collections follow before paying more for those earnings.",
+    "challenge": "Microsoft Entra can also connect applications outside Microsoft. A company standardizing on one suite might cancel Okta, and purchases by a few big employers could obscure cancellations elsewhere.",
+    "test": "Check the January 2027 renewal season, then compare October 2027 dollar-based net retention with 110%. A lower reading disproves the spending call. Seek disclosure on mixed-software employers before attributing a gain to those customers.",
+    "sources": [
+      {
+        "label": "Okta · Q3 customer counts and retention calculation · 2026-12-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000087/okta-20261031.htm"
+      },
+      {
+        "label": "Okta · Q3 subscription costs and cash flows · 2026-12-01",
+        "url": "https://investor.okta.com/news-and-events/news-releases/news-details/2026/Okta-Announces-Third-Quarter-Fiscal-Year-2027-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Okta · Product integrations and competitors · 2026-03-05",
+        "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/overview-application-gallery",
+        "label": "Microsoft · Entra integrations with competing applications · 2026-01-09"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "NTSK": {
+    "heading": "Will a customer expand Netskope beyond the first risky app?",
+    "view": "I expect new customers to contribute more than half of Netskope’s increase in annual recurring revenue through October 2027. Firms will pay to protect their most sensitive cloud applications, then hesitate to extend a second set of security tools to every employee.",
+    "confidence": "Low",
+    "months": 12,
+    "need": "A bank may let staff use a corporate AI account while blocking customer files sent to a personal account on the same site. Netskope can distinguish the two in real time. Its advantage is strongest when employees juggle several cloud providers and the bank wants one rule to work across them.",
+    "evidence": "Annual recurring revenue grew 27% to $960M by October 2026. Existing customers turned each $100 into $114 after cancellations and upgrades, down from $118 a year earlier. Existing buyers supplied about 14 of the 27 growth points. The rounded rates leave it unclear which group contributed more.",
+    "economics": "One point of expansion on $960M is $9.6M in annual contract value. At 12% expansion, new customers must bring in more than $115.2M to supply over half of growth. Securing those contracts takes sales effort. Q3 free cash flow reached $25.1M, but the $70.7M operating loss included $58.8M of stock compensation.",
+    "surprise": "Repeating 27% growth with more spending on new accounts could leave less profit per contract. Last year’s large listing-related stock awards also flatter the improvement in reported losses.",
+    "challenge": "A customer could add more cloud applications or extend controls to automated agents using the same policies. That could make expansion cheaper than winning a new buyer. Netskope can count expired contracts still under negotiation, so the reported rate alone cannot establish paid renewal.",
+    "test": "Review January 2027 retention and repeat the calculation in October 2027. If total recurring growth is positive and the gain from existing customers is at least half of it, the forecast fails. Exclude acquisitions and allow for rounded percentages before drawing a conclusion.",
+    "sources": [
+      {
+        "label": "Netskope · Q3 retention, stock compensation and contract definitions · 2026-12-02",
+        "url": "https://www.sec.gov/Archives/edgar/data/2063196/000119312526485434/ntsk-20261031.htm"
+      },
+      {
+        "label": "Netskope · Q3 recurring revenue and free cash flow · 2026-12-02",
+        "url": "https://www.netskope.com/press-releases/netskope-announces-strong-third-quarter-fiscal-2027-financial-results"
+      },
+      {
+        "label": "Netskope · Personal and corporate account controls · 2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/2063196/000119312526135011/ck0002063196-20260131.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "SAIL": {
+    "heading": "Will fewer employees mean fewer million-dollar access contracts?",
+    "view": "I expect at least 300 customers to spend over $1M each in annual recurring contract value by October 2027, up from about 255. Banks and insurers can cut jobs while still needing to show who approved access for contractors, software accounts and automated agents.",
+    "confidence": "Medium",
+    "months": 12,
+    "need": "An auditor can ask who let a former contractor read a client file and when that permission ended. SailPoint connects approval records and removal rules across applications. Rebuilding that history is a bigger obstacle to switching than replacing a login screen.",
+    "evidence": "In the year to October 2026 the number of customers above $1M grew from about 195 to 255, while total customers grew only from 3,170 to 3,335. Existing subscription customers spent 13% more after churn, down from 14%. The filing does not isolate firms cutting jobs.",
+    "economics": "Reaching 300 requires a net gain of about 45 large accounts. A contract rising from $990,000 to $1.01M adds only $20,000. In the nine months to October, $137M of operating cash less $20.3M of equipment and software spending left $116.7M, versus a $5.7M shortfall a year earlier. Acquisitions used another $118.2M, net of cash acquired.",
+    "surprise": "A 37% rise in cloud contract value can include customers shifting off older products. I expect large accounts to grow, but a premium based on that 37% alone would overstate future earnings if migrations replace existing bills.",
+    "challenge": "An employer can archive old approvals and use its software suite for future audits. SailPoint can also count expired contracts during renewal talks. Its quarterly operating loss widened from $42M to $58M even as contract values rose.",
+    "test": "At January 2027 results, check the new currency conversion method against recast prior periods. Fewer than 300 accounts over $1M in October 2027 on a comparable basis would defeat the forecast. Check cash collections and renewals before attributing gains to new workloads.",
+    "sources": [
+      {
+        "label": "SailPoint · Q3 customer tiers, cash flows and retention · 2026-12-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000023/sail-20261031.htm"
+      },
+      {
+        "label": "SailPoint · Q3 results and currency changes · 2026-12-08",
+        "url": "https://www.sec.gov/Archives/edgar/data/2030781/000162828026077803/sailpointinc-20261031x991x.htm"
+      },
+      {
+        "label": "SailPoint · Identity approvals and access removal · 2026-03-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000003/sail-20260131.htm"
+      }
+    ],
+    "asOf": "2026-12-22"
+  },
+  "TSLA": {
+    "heading": "Will a factory that tries Optimus order a second robot?",
+    "view": "I expect fewer than half of independent factories that finish an Optimus pilot by December 22, 2028 to place a paid follow-up order within a year. On a production line, even a few unscheduled stops can make a cheaper robot more expensive than a dedicated machine.",
+    "confidence": "Low",
+    "months": 36,
+    "need": "A plant with changing products may prefer a robot that reuses human workstations over rebuilding the line for every new model. Tesla can test those tasks inside its own factories. An outside buyer still has to pay for supervision, integration and downtime.",
+    "evidence": "Tesla reported that Fremont began producing Optimus in Q3 2026. Across Tesla, quarterly capital spending rose from $2.25B to $4.73B year over year and free cash flow fell from $3.99B to $1.53B. Tesla did not isolate robot spending or a paid reorder rate. Talks to combine with SpaceX ended December 7.",
+    "economics": "BMW’s separate Figure 02 pilot logged about 1,250 hours over ten months. At that workload every $10,000 in deployment costs requires $8 of net savings per operating hour to recover in ten months. For scale, matching 1% of Tesla’s $28.05B quarterly sales would take about $280M of external revenue. I assign no sales to internal pilots.",
+    "surprise": "Robots leaving Fremont could absorb cash well before a customer saves money. I would give production counts little weight in a valuation until outside orders repeat without heavy service costs.",
+    "challenge": "BMW says Figure 02 moved over 90,000 parts. That shows a narrow repetitive task can support real use. Away from the main line, a factory might tolerate interruptions and reorder sooner. BMW’s experience concerns another supplier and reveals no Tesla demand.",
+    "test": "Check the December 2026 quarter for identified customers, completed pilots and paid deliveries. Track each independent site for a year after its pilot through December 22, 2029. A reorder rate of at least half disproves the call. Without a reliable count of completed pilots the result stays open.",
+    "sources": [
+      {
+        "label": "Tesla · Q3 manufacturing and cash flow update · 2026-10-21",
+        "url": "https://assets-ir.tesla.com/tesla-contents/IR/TSLA-Q3-2026-Update.pdf"
+      },
+      {
+        "label": "Tesla · Q3 Form 10-Q on development spending · 2026-10-22",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm"
+      },
+      {
+        "label": "Tesla · Form 8-K ending SpaceX discussions · 2026-12-07",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm"
+      },
+      {
+        "label": "BMW · Figure 02 pilot hours and components moved · 2026-09-21",
+        "url": "https://www.bmwgroup.com/en/news/general/2026/humanoid-robot-in-leipzig.html"
+      }
+    ],
+    "asOf": "2026-12-22"
+  }
+}

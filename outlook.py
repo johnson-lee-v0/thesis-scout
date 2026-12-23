@@ -194,3 +194,74 @@ def validate_briefs(briefs, rows, models):
         require(model["metric"] and positive(story["target"]))
         residual = stress["basis"] * stress["multiple"] - model["netDebtPerShare"]
         require(0 < residual < story["target"])
+
+
+def validate_research(research, prospects, asof):
+    """A researched lead must still have no investment decision or price target."""
+    leads = {p["ticker"]: p["asOf"] for p in prospects}
+    require(isinstance(research, dict) and set(research) == set(leads))
+    fields = {"view", "need", "evidence", "economics", "challenge", "surprise", "test"}
+    for k, x in research.items():
+        require(set(x) == fields | {"asOf", "heading", "months", "confidence", "sources"})
+        require(sentence(x["heading"], 125) and type(x["months"]) is int and 1 <= x["months"] <= 60)
+        require(x["confidence"] in {"Low", "Medium", "High"})
+        require(date.fromisoformat(leads[k]) <= date.fromisoformat(x["asOf"]) <= asof)
+        require(all(sentence(x[f], 620) for f in fields) and len(set(x[f] for f in fields)) == len(fields))
+        require(re.search(r"20[0-9]{2}", x["test"]) and re.search(r"[0-9]", x["economics"]))
+        links(x["sources"])
+        require(2 <= len(x["sources"]) == len({s["url"] for s in x["sources"]}))
+        for s in x["sources"]:
+            require(re.search(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}$", s["label"]))
+            require(date.fromisoformat(s["label"][-10:]) <= date.fromisoformat(x["asOf"]))
+
+
+def validate_changes(earlier, variants, rows, models, briefs):
+    require(isinstance(earlier, dict) and isinstance(variants, dict))
+    require(set(earlier) == {c["ticker"] for c in rows})
+    require(set(variants) == set(earlier) - set(briefs))
+    require(all(sentence(x, 330) for x in variants.values()) and len(set(variants.values())) == len(variants))
+    for c in rows:
+        k = c["ticker"]
+        old = earlier[k]
+        require(set(old) == {"decision", "reviewDate", "priceDate", "price", "currency", "target",
+                             "model", "margin", "trigger", "testNote"})
+        require(old["decision"] in ("Buy", "Watch", "Skip") and old["currency"] == c["currency"])
+        require(date.fromisoformat(old["priceDate"]) <= date.fromisoformat(old["reviewDate"])
+                <= date.fromisoformat(c["reviewDate"]))
+        require(sentence(old["trigger"], 1200) and positive(old["price"]))
+        require(old["testNote"] is None or sentence(old["testNote"], 650))
+        a, b = old["model"], models[k]
+        require(set(a) == {"metric", "basis", "exit", "netDebtPerShare"})
+        if a["metric"] is not None:
+            require(a["metric"] in ("P/S", "P/FCF", "P/E", "EV/EBITDA", "EV/adj. EBITDA"))
+            require(positive(a["basis"]) and positive(a["exit"]) and positive(old["target"]))
+            require(abs(a["basis"] * a["exit"] - a["netDebtPerShare"] - old["target"]) <= .0051)
+        else:
+            require(old["target"] is None)
+        if old["margin"] is not None:
+            require(a["metric"] == "P/S" and b["metric"] in {"P/FCF", "P/E", "EV/EBITDA"})
+            require(positive(old["margin"]) and old["margin"] <= 100)
+            require(abs(a["basis"]*old["margin"]/100 - b["basis"]) < .00005)
+
+
+def require_revision(prior, current):
+    """A new thesis test never silently takes the place of an earlier condition."""
+    if "earlier" not in prior:
+        return
+    past = {c["ticker"]: c for c in prior["companies"]}
+    for c in current["companies"]:
+        k = c["ticker"]
+        if k not in past:
+            continue
+        before = past[k]
+        model = prior["valuations"][k]["model"]
+        new = current["valuations"][k]["model"]
+        fields = ("decision", "target", "trigger")
+        moved = any(c[key] != before[key] for key in fields) or model != new
+        rec = current["earlier"][k]
+        if moved:
+            require(rec["testNote"] and rec["testNote"] != prior["earlier"][k]["testNote"])
+            require(all(before[f] == rec[f] for f in fields + ("reviewDate", "price", "priceDate", "currency")))
+            require(all(model[f] == rec["model"][f] for f in rec["model"]))
+        else:
+            require(all(rec[f] == prior["earlier"][k][f] for f in rec if f != "testNote"))

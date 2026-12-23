@@ -68,6 +68,15 @@
     if(!r.band)return r.wait==='Proof'?'Valuation inputs':'Price and valuation inputs';
     return watchNames[r.wait];
   }
+  function constantMultiple(t){
+    const r=record(t),b=data.notebook[t];
+    const m=b.model||r.named||data.valuations[t]?.model;
+    const base=r.named?.base??b.base, forecast=b.model?.forecast??m?.basis;
+    const claims=r.named?.claims??b.claims??0;
+    const mark=(r.previous||r).price;
+    if(!(base>0&&mark>0&&forecast>0))return null;
+    return (forecast*(mark+claims)/base-claims)/mark-1;
+  }
   function entryRisk(t,r,b){
     if(!r.band||!(r.price>0)){
       const reason=make('div','entry-hold');
@@ -111,6 +120,27 @@
     result.append(make('p','entry-judgment',message),rows,detail);
     return result;
   }
+  function opposingView(t){
+    const z=data.outlooks.reassessment?.challenges?.[t];
+    if(!z)return null;
+    const box=note('The strongest objection',z.challenge);
+    if(z.url)box.append(external(z.label,z.url));
+    return box;
+  }
+  function repeatCheck(t,r,b){
+    const check=b.recheck,k=check?.blind;
+    if(!k)return null;
+    const label='Independent valuation check · '+stamp(data.outlooks.reassessment.date);
+    const result=panel(label);
+    if(Number.isFinite(check.sensitivity)){
+      const forecast=b.base*(1+k.growth/100);
+      const old=record(t).previous||record(t);
+      result.append(make('p','',k.metric+' · '+money(forecast,r.currency)+' per share × '+figure(k.exit)+'×'+(b.claims?' less '+money(b.claims,r.currency)+' in net claims per share':'')+' = '+money(check.sensitivity,r.currency)+'. '+(check.belowAll?'The mark was below all three estimates.':'The three estimates did not all exceed the mark.')),
+        make('p','meta','Compared with '+money(old.price,old.currency)+' on '+stamp(old.priceDate)+'. '+k.confidence+' confidence. '+(k.sharedForecast?'The operating forecast is shared. Only the multiple varies. ':'')+'This sensitivity leaves the original range intact.'));
+    }else result.append(make('p','','The independent analyst withheld an estimate.'));
+    result.append(make('p','',k.reason),make('p','',k.caveat),make('p','meta','The analyst saw rounded business ratios without identifiers, prior calls or prices and reported no recognition. '+(k.additionalReview?'This case received an additional individual check.':'This was a systematic comparison.')));
+    return result;
+  }
   function entryCase(c,inIndex=false){
     const t=c.ticker,r=effective(c),b=data.notebook[t],x=entryFor(t);
     if(!x)return null;
@@ -119,21 +149,33 @@
     const horizon=({NVDA:'January 2027',HAS:'Q4 2026',META:'Q4 2026'})[t]||(f?'Through '+forecastWindow(f):'12–24 months');
     const level=(({NVDA:'medium',HAS:'low',META:'low'})[t]||f?.confidence||b.confidence||'Unspecified').toLowerCase();
     area.append(make('div','eyebrow','Before the next report · '+stamp(data.outlooks.entry.asOf)),
-      make('h3','',x.screen?x.signal:x.view),make('p','meta',horizon+' · '+level+' confidence in the business forecast'));
+      make('h3','',x.view),make('p','meta',horizon+' · '+level+' confidence in the business forecast'));
     if(x.read)area.append(make('p','entry-read',x.read));
     const columns=make('div','entry-signals');
-    columns.append(note(x.screen?'What I expect':'What to look for early',x.screen?x.view:x.signal),note('What could break the case',x.breaks));
+    const opposite=opposingView(t);
+    columns.append(opposite||note('What could break the case',x.breaks),note('Early operating test',x.signal));
     area.append(columns);
-    if(x.whyNow&&inIndex)area.append(make('p','entry-reason',x.whyNow));
+    if(opposite)area.append(note('What would change my mind',x.breaks));
+    if(x.whyNow&&(inIndex||!priorities().includes(t)||topicFilter()==='crosscheck'))area.append(make('p','entry-reason',x.whyNow));
     area.append(entryRisk(t,r,b));
+    const check=repeatCheck(t,r,b);
+    if(check)area.append(check);
+    if(r.previous){
+      const signoff=data.outlooks.reassessment.signed[t],v=signoff.reconciliation;
+      area.append(note('Why the rating changed',v.whyNow),note('Downside',v.loss),note('Why the models differ',v.disagreement),note('Exit test',v.exitRule),
+        listLinks([...r.priceSources,...signoff.named.sources.map(url=>({label:'Named valuation source',url})),...v.sources.map(url=>({label:'Independent check',url}))]));
+    }
     const refs=make('div','links');
     if(b.latest?.[1]&&b.cik){
       const acc=b.latest[1];
       refs.append(external('Filing · '+stamp(b.filed),'https://www.sec.gov/Archives/edgar/data/'+b.cik+'/'+acc.replaceAll('-','')+'/'+acc+'-index.htm'));
     }
     const sources=data.outlooks.focus[t]?.sources||f?.sources||r.named?.sources||[];
-    for(const z of sources.slice(0,2))refs.append(external(z.label,z.url));
-    const original=panel('Original test and sources · '+stamp(r.asOf),
+    const known=new Set();
+    for(const z of [...(x.sources||[]),...sources.slice(0,2)])if(!known.has(z.url)){
+      refs.append(external(z.label,z.url));known.add(z.url);
+    }
+    const original=panel('Original test and sources · '+stamp((r.previous||r).asOf),
       make('p','',r.next),make('p','meta','The early signal is something to investigate. Only a matched result can settle the original test. A price alert alone prompts a review.'),refs);
     area.append(original);
     return area;
@@ -797,7 +839,7 @@
     const summary=make('summary','card-top'+(essay||c.ticker==='TSM'?' feature':''));
     const names=make('span','names'), view=make('span','forecast');
     const state=badge(c.decision);
-    if(effective(c)?.named){const wait=effective(c).wait;if(wait)state.textContent='Watch · '+watchLabel(effective(c));}
+    if(effective(c)?.named||effective(c)?.previous){const wait=effective(c).wait;if(wait)state.textContent='Watch · '+watchLabel(effective(c));}
     else if(c.decision==='Buy' && data.earlier[c.ticker].testNote)state.textContent='Buy · earlier test open';
     else if(v?.watch)state.textContent='Watch · '+watchLabel(effective(c));
     names.append(make('strong','symbol',c.ticker),make('span','company',c.company),state);
@@ -1205,7 +1247,7 @@
     const current=active?.id;
     universe=data.companies.concat(data.prospects).map(c=>{
       const r=effective(c);
-      return r.named?{...c,decision:r.decision,target:r.target,reviewDate:r.asOf,trigger:r.next,currency:r.currency}:c;
+      return r.named||r.previous?{...c,decision:r.decision,target:r.target,reviewDate:r.asOf,trigger:r.next,currency:r.currency}:c;
     });
     directoryByTicker=new Map(universe.map(c=>[c.ticker,c]));
     for(const row of data.indexScan.rows){
@@ -1291,6 +1333,7 @@
     if(write && location.hash!==themeHash(name))window.history.pushState(null,'',themeHash(name));
     renderMatches();
   }
+  const newsCases=()=>companies.filter(c=>!c.leadOnly||c.discovery);
   function coverage(){
     const rows=data.companies, news=publishers.get('news');
     const verified=rows.filter(c=>data.market[c.ticker].status==='ok').length;
@@ -1300,7 +1343,7 @@
     el('overview').textContent=total+' rated companies and '+(companies.length-total)+' new research cases. Open a card for the evidence, risks and next test.';
     el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf)+' · Restart the viewer to refresh closes.':'Dated prices include fund marks. How to read the figures →';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
-    el('coverage').textContent=verified+' delayed quotes verified. '+newer+' closes are from after the review day. Other prices may predate the review. '+checked+' of '+total+' companies checked for news.';
+    el('coverage').textContent=verified+' delayed quotes verified. '+newer+' closes are from after the review day. Other prices may predate the review. '+checked+' of '+newsCases().length+' companies checked for news.';
     const missing=make('p','meta');
     missing.textContent='Review prices or older quotes · '+rows.filter(c=>data.market[c.ticker].status!=='ok').map(c=>c.ticker).join(', ');
     el('price-gaps').replaceChildren(missing);
@@ -1359,7 +1402,7 @@
     const source = el('source-filter').value;
     const filter = query();
     const restrict = etfOnly || selected !== 'All' || el('business-type').value || active || focusFilter || updatesOnly || topicFilter();
-    const eligible = universe.filter(c => inScope(c) && watchMatches(c) && (selected === 'All' || selected === c.decision));
+    const eligible = newsCases().filter(c => inScope(c) && watchMatches(c) && (selected === 'All' || selected === c.decision));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
     const desk=el('decisions-log');
@@ -1375,7 +1418,7 @@
       const checks=data.cases.filter(c=>symbols.has(c.follow) &&
         (!filter||matching.has(c.follow)||[c.ticker,c.company,c.lead.title,c.observed].some(x=>x.toLowerCase().includes(filter)))&&
         (!updatesOnly||reportDay(c.lead)>=universe.find(row=>row.ticker===c.follow).reviewDate));
-      const pending=eligible.filter(c=>matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
+      const pending=eligible.filter(c=>!c.leadOnly&&matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
       pending.sort((a,b)=>Number(alertReached(b,factsFor(b)))-Number(alertReached(a,factsFor(a)))||a.ticker.localeCompare(b.ticker));
       el('signals-summary').textContent=checks.length+' reviewed '+(checks.length===1?'event':'events')+' · '+pending.length+' current '+(pending.length===1?'test':'tests');
       el('stream').replaceChildren(...checks.map(thesisCheck));
@@ -1419,6 +1462,7 @@
   const record=t=>data.decisions[t];
   const effective=c=>{
     const r=record(c.ticker);
+    if(r?.previous)return r;
     if(!r?.named&&!c.indexOnly){
       const p=data.valuations[c.ticker]?.price;
       return p && r?{...r,price:p.price,priceDate:p.date,wait:r.wait==='Proof' && (whyWait(data.valuations[c.ticker])==='Both'||p.price>r.band?.[0])?'Both':r.wait}:r;
@@ -1428,7 +1472,7 @@
       wait:r.wait==='Proof' && q.price>(r.band?.[0]??r.target) && r.target?'Both':r.wait}:r;
   };
   function priceTag(r){
-    return (r.personal?'Alpaca SIP':r.currency==='CAD'?'TMX':'Fund mark')+' · '+compactDay(r.priceDate);
+    return (r.previous?'Verified close':r.personal?'Alpaca SIP':r.currency==='CAD'?'TMX':'Fund mark')+' · '+compactDay(r.priceDate);
   }
   const tradeoff=r=>r.target ? r.target/r.price-1 : null;
   const priceRatio=r=>(r.price+r.named.claims)/r.named.base;
@@ -1543,7 +1587,7 @@
       highlights.append(anchor('Worth reviewing before results →','#early'));
       for(const t of priorities().slice(0,3))highlights.append(anchor(t,'#review-'+t));
     }
-    highlights.append(anchor('Industry research →','#research'));
+    highlights.append(anchor('Nasdaq-100 →','#nasdaq100'),anchor('Below three estimates →','#crosscheck'),anchor('Industry research →','#research'));
   }
 
   const indexMatch=r=>r.tickers.find(t=>record(t))||({'GOOG':'GOOGL','BRK.B':'BRK-B'})[r.tickers[0]];
@@ -1560,7 +1604,7 @@
     const counts=rows.filter(r=>r.growth!=null).length;
     const s=el('index-meta');
     s.replaceChildren(make('p','meta',counts+' matched sales comparisons · SEC filings through '+i.filingDates[0]+' ('+i.filingStatus+') · Holdings check '+i.ivvDate+' ('+i.rosterStatus+')'),
-      panel('How to read this screen and check its sources',make('p','','The December 21 SPY holdings were matched to IVV and grouped by SEC issuer identifier. Each company counts once. An index place alone carries no rating. The 410 additions use a systematic first review. Each has a separate operating view and skeptical test. None qualifies for a new Buy from that screen alone. A holdings change requires review.'),
+      panel('How to read this screen and check its sources',make('p','','The December 21 SPY holdings were matched to IVV and grouped by SEC issuer identifier. Each company counts once. An index place alone carries no rating. The 410 additions use a systematic first review. Each has a separate operating view and skeptical test. A Buy can precede earnings once the full issuer review supports it. A holdings change requires review.'),
         make('p','','Reported US GAAP quarters in the Q3 2026 SEC frame versus the same frame a year earlier. Actual dates vary by issuer. A dash indicates missing or incompatible data. Margin means operating profit divided by sales. One-off gains, changes in business mix and later splits can distort results. No price ratios use these figures.'),
         make('p','','The filing check runs twice a day and covers earnings, significant events and selected transaction forms for '+i.filingDates.join(', ')+'. Filing dates are distinct from event dates. Open the filing to check the business impact.'),
         listLinks([...i.sources,{label:'S&P · December changes',url:'https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf#page=1'}])));
@@ -1709,7 +1753,8 @@
   const isExact=(t,q)=>aliases.get(q.toUpperCase())===t;
   function industrySetup(){
     const src=data.outlooks, menu=el('industry-filter'), previous=menu.value;
-    const topics=new Set();
+    const topics=new Set(),nd=src.nasdaq100;
+    const roster=new Map((nd?.rows||[]).map(row=>[row.ticker,row]));
     researchByTicker=new Map();
     aliases=new Map();
     companies=[...universe];
@@ -1720,7 +1765,27 @@
         companies.push(c);directoryByTicker.set(ticker,c);
       }
     }
+    if(nd){
+      for(const [ticker,x] of Object.entries(nd.cases)){
+        const c={ticker,company:roster.get(ticker).name,leadOnly:true,discovery:x,reviewDate:nd.date};
+        companies.push(c);directoryByTicker.set(ticker,c);
+      }
+      const compared=Object.keys(data.notebook).filter(t=>data.notebook[t].recheck?.belowAll);
+      const gaining=compared.filter(t=>constantMultiple(t)>0).length;
+      el('check-intro').replaceChildren(make('strong','',compared.length+' dated marks below all three estimates. '),
+        document.createTextNode('At the original multiple, the named forecasts imply gains for '+gaining+' companies. The other '+(compared.length-gaining)+' need investors to pay more per dollar of business performance or the business to beat the forecast. The default order shows the highest returns at a flat multiple first. These are historical comparisons, excluding dividends. '),anchor('How the estimates work →','#how'));
+      const listed=src.reassessment.listing;
+      el('listing-check').replaceChildren(panel('Listing and price checks · '+stamp(listed.date),
+        make('p','',listed.listed.length+' U.S. share classes matched the symbol directory and showed no halt at 11:32 a.m. Toronto. This snapshot cannot establish split history, current trading status or an official close.'),
+        listLinks([{label:'Nasdaq Trader directory',url:listed.sources.listing.url},{label:'SEC identifiers',url:listed.sources.issuer.url},
+          {label:'Nasdaq Trader · halts',url:listed.sources.halts[0].url},{label:'NYSE · halts',url:listed.sources.halts[1].url}])));
+      el('roster-intro').replaceChildren(make('strong','','Nasdaq-100 · '+stamp(nd.date)+' '),
+        document.createTextNode(nd.rows.length+' companies across '+nd.shareCount+' share classes. '+Object.keys(nd.cases).length+' new business forecasts appear under All. The rating filters show only companies with a dated investment decision.'),
+        panel('Membership and sources',make('p','','Matched Nasdaq’s list with the prior day’s QQQ holdings. Alphabet appears once. Changes effective '+stamp(nd.effective)+' added '+nd.added.join(', ')+' and removed '+nd.removed.join(', ')+'.'),listLinks(nd.sources)));
+    }
     for(const c of companies){
+      c.ndx=roster.has(c.ticker);
+      for(const symbol of roster.get(c.ticker)?.tickers||[])aliases.set(symbol,c.ticker);
       for(const symbol of c.indexRow?.tickers||[c.ticker])aliases.set(symbol,c.ticker);
       if(/^0\d+[.]HK$/.test(c.ticker))aliases.set(c.ticker.slice(1),c.ticker);
     }
@@ -1739,18 +1804,20 @@
       }
     }));
     for(const c of companies){
-      if(c.leadOnly)c.theme=refsFor(c.ticker)[0]?.g.industry;
+      if(c.leadOnly)c.theme=c.discovery?'Nasdaq-100':refsFor(c.ticker)[0]?.g.industry;
       const single=src.names[c.ticker];
-      c.topics=[...Object.values(entryFor(c.ticker)||{}),single?.name,single?.angle,single?.view,...refsFor(c.ticker).flatMap(({item,g,why})=>
+      c.topics=[...Object.values(entryFor(c.ticker)||c.discovery||{}),single?.name,single?.angle,single?.view,...refsFor(c.ticker).flatMap(({item,g,why})=>
         [item.author,g.industry,g.topic,why||g.view])].filter(Boolean).join(' ').toLowerCase();
     }
-    menu.replaceChildren(new Option('All topics',''),new Option('Early review','early'),new Option('Recent research','research'),
+    menu.replaceChildren(new Option('All topics',''),new Option('Early review','early'),new Option('Nasdaq-100','nasdaq100'),new Option('Below three estimates','crosscheck'),new Option('Recent research','research'),
       new Option('New companies','leads'),...Array.from(topics).sort().map(v=>new Option(v,v)));
     if([...menu.options].some(o=>o.value===previous))menu.value=previous;
   }
   function topicMatch(c){
     const topic=topicFilter();
     if(!topic)return true;
+    if(topic==='nasdaq100')return c.ndx;
+    if(topic==='crosscheck')return !!data.notebook[c.ticker]?.recheck?.belowAll;
     if(topic==='early')return priorities().includes(c.ticker);
     if(topic==='leads')return !!c.leadOnly;
     return refsFor(c.ticker).some(({g})=>topic==='research'||topic===g.industry);
@@ -1758,8 +1825,16 @@
   function evidenceFor(c){
     const t=c.ticker,src=data.outlooks,single=src.names[t];
     const refs=[...refsFor(t)].sort((a,b)=>Number(a.g.industry!==topicFilter())-Number(b.g.industry!==topicFilter())||Number(!!a.why)-Number(!!b.why));
-    if(!refs.length)return null;
+    const x=c.discovery;
+    if(!refs.length&&!x)return null;
     const area=make('section','company-evidence');
+    if(x){
+      area.append(make('div','eyebrow','Business forecast · '+x.months+' months · '+x.confidence.toLowerCase()+' confidence'),
+        note('What we know',x.read),opposingView(t),note('Test the forecast',x.signal),note('What would change my mind',x.breaks),
+        listLinks(x.sources),make('p','meta','Discovery only. A current price and independent valuations are still missing.'));
+      return area;
+    }
+    if(c.leadOnly&&opposingView(t))area.append(opposingView(t));
     if(single){
       area.append(make('div','eyebrow','Scout’s company assessment · '+stamp(src.date)),
         make('p','',single.view),external(single.label,single.url));
@@ -1840,11 +1915,11 @@
     }
     const group=c.leadOnly?c.theme:b.group;
     names.append(make('span','case-sector',group));
-    view.append(make('strong','prediction',c.leadOnly?single.angle:b.case));
-    if(!c.leadOnly)view.append(make('span','reasoning',data.outlooks.focus[t]?.view||b.view));
+    view.append(make('strong','prediction',c.leadOnly?(c.discovery?.view||single.angle):b.case));
+    if(!c.leadOnly)view.append(make('span','reasoning',entryFor(t)?.view||data.outlooks.focus[t]?.view||b.view));
     meta.append(make('span','open-label',c.leadOnly?'Read the evidence':'Read the case'),make('span','shut-label','Close'),
-      make('span','',c.leadOnly?'Industry research':'12–24 months · '+b.confidence.toLowerCase()+' confidence'),
-      make('span','review-day','Reviewed '+stamp(r?.asOf||data.outlooks.date)));
+      make('span','',c.discovery?c.discovery.months+' months · '+c.discovery.confidence.toLowerCase()+' confidence':c.leadOnly?'Industry research':'12–24 months · '+b.confidence.toLowerCase()+' confidence'),
+      make('span','review-day','Reviewed '+stamp(r?.asOf||c.reviewDate||data.outlooks.date)));
     summary.append(names,view,meta);box.append(summary);
     box.addEventListener('toggle',()=>{
       if(!box.open){
@@ -1853,7 +1928,13 @@
       }
       if(box.children.length>1)return;
       const body=make('div','dossier');
-      if(c.leadOnly)body.append(evidenceFor(c));
+      if(c.leadOnly){
+        body.append(evidenceFor(c));
+        if(c.discovery){
+          const items=recent(c);
+          if(items.length)body.append(panel('Reports to verify',...items.map(e=>signalLine(e,false))));
+        }
+      }
       else body.append(notebook(c,true),filingView(c.indexRow));
       const links=make('div','links'), close=make('button','text-button','Close case ↑');
       close.type='button';
@@ -1892,7 +1973,12 @@
       const info=entryFor(t);
       if(info){
         const forecast=summary.querySelector('.forecast');
-        if(priorities().includes(t)){
+        if(topicFilter()==='crosscheck'){
+          const change=constantMultiple(t);
+          const text='Same starting multiple · '+pct(change)+' modeled price return. '+(change>0?'Growth per share supports some upside.':'A gain requires a higher multiple or a better operating result.');
+          forecast.querySelector('.call-short')?.remove();
+          forecast.append(make('span','call-short timing-preview',text));
+        }else if(priorities().includes(t)){
           const take=make('span','call-short timing-preview',info.whyNow);
           forecast.querySelector('.call-short')?.remove();
           forecast.append(take);
@@ -1903,6 +1989,8 @@
         });
       }
       const r=effective(c),line=make('span','case-quote');
+      const reviewed=summary.querySelector('.review-day');
+      if(reviewed)reviewed.textContent='Rating · '+stamp(r.asOf);
       line.append(make('span','',r.price>0?money(r.price,r.currency)+' · '+compactDay(r.priceDate):'Price unavailable'),
         make('span','',r.band?'12m range '+rangeText(r):'Range withheld'));
       summary.querySelector('.forecast-meta').append(line);
@@ -2180,7 +2268,7 @@
     const filter=query();
     el('origins').setAttribute('aria-pressed',String(etfOnly));
     themeView();
-    const listing=el('signals').hidden?companies:universe;
+    const listing=el('signals').hidden?companies:newsCases();
     const scope=listing.filter(c=>topicMatch(c)&&categoryMatch(c) && (!active||active.tickers.includes(c.ticker)) && matches(c,filter));
     const eligible=scope.filter(inScope);
     el('discount-filter').textContent='Below peers & history · '+scope.filter(isDiscount).length;
@@ -2193,6 +2281,8 @@
     el('discount-filter').setAttribute('aria-pressed',String(focusFilter==='discount'));
     const found=updatesOnly?affected:eligible;
     el('watch-filter').hidden=selected!=='Watch';
+    el('roster-intro').hidden=topicFilter()!=='nasdaq100'||!el('signals').hidden;
+    el('check-intro').hidden=topicFilter()!=='crosscheck'||!el('signals').hidden;
     el('entry-intro').hidden=topicFilter()!=='early'||!el('signals').hidden;
     const displayed=found.filter(c=>watchMatches(c)&&(selected==='All'||c.decision===selected));
     function rank(c){
@@ -2204,6 +2294,7 @@
       const v=factsFor(c),r=effective(c),u=(r?.named?tradeoff(r):v?.screen.upside)??-200;
       if(el('sort').value==='upside')return r.band&&r.price>0?r.band[0]/r.price-1:-Infinity;
       if(el('sort').value==='news')return data.events.filter(e=>e.tickers.includes(c.ticker)).length;
+      if(topicFilter()==='crosscheck')return constantMultiple(c.ticker);
       if(topicFilter()==='early')return -priorities().indexOf(c.ticker);
       if(priorities().includes(c.ticker))return 920-priorities().indexOf(c.ticker);
       if(c.indexOnly)return (r.decision==='Buy'?1050:r.decision==='Watch'?410:-100)+c.indexRow.weight;
@@ -2224,7 +2315,7 @@
       button.setAttribute('aria-pressed', String(value === selected));
       button.replaceChildren(value, make('span', '', count));
     }
-    el('matched').textContent = displayed.length + ' of ' + (active?active.tickers.length:listing.length);
+    el('matched').textContent = displayed.length + ' of ' + (topicFilter()?listing.filter(topicMatch).length:active?active.tickers.length:listing.length);
     const extra=[etfOnly,focusFilter,updatesOnly,el('business-type').value,el('sort').value!=='priority'].filter(Boolean).length;
     el('refine').querySelector('span').textContent=extra?'Filters ('+extra+')':'Filters';
     el('matched').parentElement.hidden=!(filter||active||extra||topicFilter()||selected!=='All');
@@ -2330,8 +2421,8 @@
     if(hash.startsWith('#theme-')){
       const group=[...byTheme.keys()].find(name=>themeHash(name)===hash);
       if(group)setTheme(group,false);
-    }else if(hash==='#brief'||hash==='#research'||hash==='#early'||(!hash&&(topicFilter()||active))){
-      setTheme('',false,hash==='#early'?'early':hash==='#research'?'research':'');
+    }else if(hash==='#brief'||hash==='#research'||hash==='#early'||hash==='#nasdaq100'||hash==='#crosscheck'||(!hash&&(topicFilter()||active))){
+      setTheme('',false,['#early','#research','#nasdaq100','#crosscheck'].includes(hash)?hash.slice(1):'');
     }
     if(hash.startsWith('#review-')){
       const symbol=aliases.get(hash.slice(8).toUpperCase());
@@ -2406,7 +2497,7 @@
       selected='All';etfOnly=false;focusFilter='';updatesOnly=false;
       active=null;el('business-type').value='';el('watch-filter').value='';
     }
-    if(el('signals').hidden)window.history.replaceState(null,'',['research','early'].includes(topicFilter())?'#'+topicFilter():themeHash(active?.id));
+    if(el('signals').hidden)window.history.replaceState(null,'',['research','early','nasdaq100','crosscheck'].includes(topicFilter())?'#'+topicFilter():themeHash(active?.id));
     renderMatches();
   });
   el('watch-filter').addEventListener('change',()=>{visible=size;renderMatches();});

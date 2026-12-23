@@ -104,7 +104,9 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(set(approved), {r["ticker"] for r in issued + leads})
         companies = json.loads((root / "sp500.json").read_text())["rows"]
         approved.update(json.loads((root / "indexqueries.json").read_text())["queries"])
-        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads} | {r["tickers"][0] for r in companies})
+        roster=json.loads((root / "outlooks.json").read_text())["nasdaq100"]
+        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads} |
+                         {r["tickers"][0] for r in companies} | {r["ticker"] for r in roster["rows"]})
         actual = []
         for key, url in m._requests():
             if key != "news":

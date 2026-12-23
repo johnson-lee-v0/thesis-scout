@@ -1036,8 +1036,8 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 }
 
 /* The timing judgment belongs above the valuation work. */
-#entry-intro {font-size:14px;line-height:1.5;max-width:86ch;padding:12px 0;color:var(--muted)}
-#entry-intro strong {color:var(--ink)}
+#roster-intro, #check-intro, #entry-intro {font-size:14px;line-height:1.5;max-width:86ch;padding:12px 0;color:var(--muted)}
+#roster-intro strong, #check-intro strong, #entry-intro strong {color:var(--ink)}
 .entry-case {margin:14px 0 6px;padding:21px 23px;background:#f6f8f5;border:1px solid var(--line);border-radius:10px;min-width:0;line-height:1.5;font-size:15px;color:var(--ink);text-align:left;white-space:normal;overflow-wrap:anywhere}
 .entry-case h3 {font:500 clamp(20px,2vw,23px)/1.27 Georgia,serif;max-width:68ch;letter-spacing:-.015em;margin:6px 0}
 .entry-case .eyebrow {margin:0;color:var(--sea);font-size:11px}

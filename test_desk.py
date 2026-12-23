@@ -35,6 +35,21 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual(self.doc["decisions"]["TSM"]["band"], [413.42,465.68])
         self.assertEqual(self.doc["decisions"]["DECK"]["band"], [90,137.83])
 
+    def test_all_companies_challenged(self):
+        doc = self.doc
+        src = doc["outlooks"]
+        ndx, rerun = src["nasdaq100"],src["reassessment"]
+        self.assertEqual(len(rerun["challenges"]),601)
+        self.assertEqual(len(ndx["cases"]),10)
+        self.assertEqual(sum(r["sp500"] for r in ndx["rows"]),85)
+        self.assertEqual(len(rerun["packets"]),410)
+        self.assertEqual(sum("sensitivity" in b["recheck"] for b in doc["notebook"].values()),373)
+        self.assertTrue(all(not r.get("previous") for r in doc["decisions"].values()))
+        bad = deepcopy(doc)
+        bad["notebook"]["UBER"]["recheck"]["sensitivity"] += 1
+        with self.assertRaises(ValueError):
+            desk.validate_pass(bad,self.when)
+
     def test_industry_links(self):
         src = self.doc["outlooks"]
         rated = set(self.doc["decisions"])
@@ -86,3 +101,47 @@ class NotebookTests(unittest.TestCase):
             doc["decisions"][t]["band"] = [0,100]
             with self.assertRaises(ValueError):
                 desk.validate(doc, self.when)
+
+
+class ReviewPathTests(unittest.TestCase):
+    def setUp(self):
+        self.case = dict(view="Customers will replace shoes in stores.", falsifier="Reorders require heavy discounts.")
+        self.when = datetime(2026,12,23,tzinfo=timezone.utc).date()
+        self.prior = dict(asOf="2026-12-21", currency="USD", price=80, target=90, band=[90,100],
+                          alert=75, decision="Watch", wait="Proof", next="Q1 2027 order test")
+        src = "https://www.sec.gov/"
+        basis = dict(period="FY27", unit="USD per diluted share", method="Normalized EPS",
+                     claims=0, sources=[src])
+        self.review = dict(asOf="2026-12-23",decision="Buy",
+            close=dict(date="2026-12-22", price=81, regular=True, verified=True, tradable=True,
+                       source=src, actions=src, currency="USD"),
+            named=dict(basis, reviewer="first", forecast=7.5, exit=12),
+            blind=dict(basis, reviewer="second", forecast=10, exit=10, recognized=False, isolated=True),
+            reconciliation=dict(basis, **self.case, reviewer="third", latestSession="2026-12-22",
+                basisChecked=True, actionsChecked=True, verified=True,
+                whyNow="Replacement orders can protect full-price volume.",
+                loss="A shift in mix could cost one dollar of earnings.",
+                disagreement="The second view assigns a higher margin to stores.",
+                exitRule="Exit if reorders require clearance prices."))
+
+    def test_can_buy_above_alert_before_report(self):
+        approved = desk.decide(self.prior,self.review,self.case,self.when)
+        self.assertEqual(approved["decision"],"Buy")
+        self.assertEqual(approved["previous"],self.prior)
+        self.assertEqual(approved["next"],"Q1 2027 order test")
+        self.assertGreater(approved["price"],approved["alert"])
+        self.assertIs(desk.decide(self.prior,None,self.case,self.when),self.prior)
+
+    def test_waiting_and_alert_only_are_not_evidence(self):
+        for section, field, value in (("close","verified",False),("close","tradable",False),
+                ("close","date","2026-12-18"),("close","currency","CAD"),
+                ("reconciliation","actionsChecked",False),("named","forecast",8),
+                ("blind","recognized",True),("blind","isolated",False),("blind","reviewer","first"),
+                ("reconciliation","latestSession","2026-12-21"),("reconciliation","view","Changed forecast")):
+            bad=deepcopy(self.review)
+            bad[section][field]=value
+            with self.assertRaises(ValueError):
+                desk.decide(self.prior,bad,self.case,self.when)
+        with self.assertRaises(ValueError):
+            desk.thesis(dict(view="Wait for confirmation at the next release.", signal=self.case["view"],
+                             breaks=self.case["falsifier"]), dict(challenge=self.case["view"]))

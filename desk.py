@@ -118,7 +118,122 @@ def watch_reason(price, band):
     return "Both" if band and price > band[0] else "Proof"
 
 
+
+def thesis(x, challenge):
+    """Business first. No quote, target, rating or subsequent outcome enters this pass."""
+    import re
+    for text in (x["view"], x["signal"], x["breaks"], challenge["challenge"]):
+        check(isinstance(text, str) and len(text.strip()) > 24)
+    check(not re.search(r"\b(wait (?:until|for (?:proof|confirmation|evidence))|revisit (?:if|once|when)|need confirmation)\b", x["view"], re.I))
+    return dict(view=x["view"], contrary=challenge["challenge"], early=x["signal"], falsifier=x["breaks"])
+
+
+def economics(c, b, blind):
+    """Separate per-share growth from repricing. Use historical marks only."""
+    out = {}
+    if not c.get("band") or not c.get("price"):
+        return out
+    if blind and blind["exit"] is not None and not blind["recognized"]:
+        est = round(b["base"] * (1 + blind["growth"]/100) * blind["exit"] - b["claims"], 2)
+        out["sensitivity"] = est
+        out["belowAll"] = c["price"] < min(c["band"][0], est)
+    return out
+
+
+def decide(prior, record, case, stamp):
+    """Retain a screen unless a complete independent issuer review supersedes it.
+
+    Neither crossing the alert nor reporting the forecast outcome is a prerequisite.
+    A new target requires a separate rebuild of the underlying valuations.
+    """
+    if record is None:
+        return prior
+    n, b, v, q = (record[k] for k in ("named", "blind", "reconciliation", "close"))
+    day = date.fromisoformat(record["asOf"])
+    check(date.fromisoformat(prior["asOf"]) <= day <= stamp)
+    check(date.fromisoformat(q["date"]) <= day and q["date"] == v["latestSession"])
+    check(q["currency"] == prior["currency"] and q["price"] > 0 and math.isfinite(q["price"]))
+    check(q["regular"] is True and q["verified"] is True and q["tradable"] is True)
+    check(q["source"].startswith("https://") and q["actions"].startswith("https://"))
+    check(len({k["reviewer"] for k in (n,b,v) if k["reviewer"]}) == 3)
+    check(b["recognized"] is False and b["isolated"] is True and prior.get("band"))
+    check(n["period"] == b["period"] == v["period"] and v["period"])
+    check(n["unit"] == b["unit"] == v["unit"] and v["unit"])
+    for side in (n,b):
+        check(side["forecast"] > 0 and side["exit"] > 0 and side["method"].strip())
+    check(n["sources"] and v["sources"] and all(u.startswith("https://") for u in n["sources"]+v["sources"]))
+    named, anon = [round(k["forecast"] * k["exit"] - k["claims"], 2) for k in (n,b)]
+    check(named == prior["target"] and sorted([named, anon]) == prior["band"])
+    check(v["verified"] is True and v["actionsChecked"] is True and v["basisChecked"] is True)
+    check(all(isinstance(v[k], str) and len(v[k].strip()) > 24 for k in ("whyNow","loss","disagreement","exitRule")))
+    check(v["view"] == case["view"] and v["falsifier"] == case["falsifier"])
+    rating = record["decision"]
+    check(rating in ("Buy","Watch","Skip"))
+    wait = record.get("wait")
+    check(wait in ("Both","Price","Proof") if rating == "Watch" else wait is None)
+    if rating == "Watch" and q["price"] > prior["band"][0]:
+        check(wait in ("Both","Price"))
+    return dict(prior, previous=prior, decision=rating, asOf=record["asOf"], wait=wait,
+                price=q["price"], priceDate=q["date"], why=v["whyNow"], priceSources=[dict(label="Official close",url=q["source"]),
+                    dict(label="Listing and corporate actions",url=q["actions"])])
+
+
+def run_cases(src):
+    # Build and challenge the operating forecasts before consulting the valuation.
+    checks = src["reassessment"]["challenges"]
+    items = {**src["entry"]["cases"], **src["nasdaq100"]["cases"]}
+    return {t:thesis(x, checks[t]) for t,x in items.items()}
+
+
+def review_all(doc, cases):
+    import recheck
+    src = doc["outlooks"]
+    rerun = src["reassessment"]
+    ratios = valuation.load("ratios.json")
+    for t, c in doc["decisions"].items():
+        b = doc["notebook"][t]
+        i = rerun["packets"].get(t)
+        blind = recheck.value(i,ratios[t]) if i else None
+        b["recheck"] = dict(economics(c,b,blind), blind=blind)
+        doc["decisions"][t] = decide(c,rerun["signed"].get(t),cases[t],date.fromisoformat(rerun["date"]))
+
+
+def validate_pass(doc, stamp):
+    import recheck
+    src = doc["outlooks"]
+    ndx, run = src["nasdaq100"], src["reassessment"]
+    calls = doc["decisions"]
+    rows = ndx["rows"]
+    issuers = {r["ticker"] for r in rows}
+    symbols = [s for r in rows for s in r["tickers"]]
+    check(len(issuers) == len({r["cik"] for r in rows}) == len(rows) == 100)
+    check(len(set(symbols)) == len(symbols) == ndx["shareCount"])
+    check(all(r["ticker"] in r["tickers"] for r in rows))
+    check(set(ndx["cases"]) == issuers - set(calls) - set(src["names"]))
+    check(ndx["announcement"] <= ndx["effective"] <= ndx["date"] <= run["date"])
+    check(date.fromisoformat(run["date"]) <= stamp.date() and run["date"] == src["entry"]["asOf"])
+    check(set(run["signed"]) <= set(calls))
+    check(set(run["challenges"]) == issuers | set(src["names"]) | set(calls))
+    check(all(len(x["challenge"].strip()) > 24 for x in run["challenges"].values()))
+    for t, x in ndx["cases"].items():
+        check(0 < x["months"] <= 60 and x["read"] and x["confidence"] and x["sources"])
+        check(all(s["url"].startswith("https://") and s["label"] for s in x["sources"]))
+    cases = run_cases(src)
+    ratios = valuation.load("ratios.json")
+    codes = run["packets"]
+    check(set(codes.values()) == {f"X{i:04d}" for i in range(1,len(codes)+1)})
+    check(set(codes) <= set(calls) & set(ratios))
+    for t, c in calls.items():
+        b = doc["notebook"][t]
+        prior = c.get("previous",c)
+        check("previous" not in prior)
+        blind = recheck.value(codes[t],ratios[t]) if t in codes else None
+        check(b["recheck"] == dict(economics(prior,b,blind), blind=blind))
+        check(c == decide(prior,run["signed"].get(t),cases[t],date.fromisoformat(run["date"])))
+
+
 def calc(doc, notes, sources):
+    cases = run_cases(sources) if "reassessment" in sources else None
     calls = doc["decisions"]
     tickers = {r["tickers"][0] for r in doc["indexScan"]["rows"]}
     check(notes.keys() == tickers | set(calls))
@@ -159,6 +274,8 @@ def calc(doc, notes, sources):
         elif c["decision"] == "Watch" and c["band"] and c["price"] > c["band"][0] and c["wait"] == "Proof":
             c["wait"] = "Both"
     doc.update(notebook=notes, outlooks=sources)
+    if cases:
+        review_all(doc, cases)
 
 
 def extend(doc):
@@ -196,14 +313,18 @@ def validate_entry(entry, notes, calls, stamp):
         check(all(isinstance(item.get(k), str) and item[k].strip()
                   for k in ("view", "signal", "breaks")))
         if t in priority:
-            check(item.get("whyNow") and calls[t]["decision"] == "Watch")
+            check(item.get("whyNow"))
         c = calls[t]
-        if notes[t].get("model") and c["decision"] == "Watch":
+        if "previous" not in c and notes[t].get("model") and c["decision"] == "Watch":
             check(c["wait"] == watch_reason(c["price"], c.get("band")))
 
 
 def validate(doc, stamp):
     notes, src = doc["notebook"], doc["outlooks"]
+    if "reassessment" in src:
+        validate_pass(doc, stamp)
+    else:
+        check(all("previous" not in c for c in doc["decisions"].values()))
     if "entry" in src:  # Retain validation of older editions and their original explanations.
         validate_entry(src["entry"], notes, doc["decisions"], stamp)
     for t in src.get("pauses", []):
@@ -221,6 +342,7 @@ def validate(doc, stamp):
               for _, a, b, actual, u, v in records) for records in src["guides"].values()))
     for t, r in notes.items():
         c = doc["decisions"][t]
+        c = c.get("previous", c)
         if t in index:
             check(all(r.get(k) for k in ("case", "view", "challenge", "test", "confidence", "latest", "filed")))
             check(r["group"] in src["groups"] and len(r["annual"]) <= 5)

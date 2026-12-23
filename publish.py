@@ -143,6 +143,7 @@ def validate(document, now):
         indexscan.validate(document["indexScan"], stamp)
         if "notebook" in document:
             symbols |= set(document["notebook"])
+            symbols |= set(document["outlooks"].get("nasdaq100",{}).get("cases",{}))
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -259,6 +260,7 @@ def validate_decisions(doc, stamp):
             check(r["wait"] in ("Price", "Both"))
         if ticker in extra:
             continue
+        r = r.get("previous",r)
         if "named" not in r:
             c = legacy.get(ticker)
             check(c and (r["decision"], r["asOf"], r["target"]) == (c["decision"], c["reviewDate"], c["target"]))

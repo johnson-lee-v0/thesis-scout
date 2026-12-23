@@ -28,7 +28,7 @@ SOURCE = {"web/" + name for name in WEB} | {
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
     "README.md", ".gitignore",
 }
-SOURCE |= {"ratios.json", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
+SOURCE |= {"ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
 LIMIT = 8 * 1024 * 1024
 
 
@@ -141,7 +141,7 @@ HOSTS = frozenset("""
     investors.onespan.com investors.yext.com ir.manutd.com nicholasmugalli.substack.com pbs.twimg.com
     s27.q4cdn.com sbgi.net www.binance.com www.blackrock.com www.citriniresearch.com
     www.goldmansachs.com www.intel.com www.mediatek.com www.ubs.com
-    www.spglobal.com www.ishares.com www.nasdaqtrader.com filecache.investorroom.com mda-en.investorroom.com
+    www.spglobal.com www.ishares.com www.nasdaqtrader.com api.nasdaq.com www.nasdaq.com indexes.nasdaq.com www.nyse.com investors.intuit.com filecache.investorroom.com mda-en.investorroom.com
     situational-awareness.ai www.berkshirehathaway.com ai-2027.com www.oaktreecapital.com finance.yahoo.com investor.vistracorp.com
     alpaca.markets api.alpaca.markets assets-ir.tesla.com cirpapple.substack.com data.alpaca.markets docs.alpaca.markets
     investor.analog.com investor.asml.com investor.cadence.com investor.okta.com investor.ti.com investors.arm.com

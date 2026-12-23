@@ -1,0 +1,3401 @@
+{
+ "2330": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2330.TW",
+   "growth": 36.434,
+   "exit": 21,
+   "stressGrowth": 0.29,
+   "stressExit": 15,
+   "bridge": "Two-nanometer production was 8% of Q3 wafer revenue. I expect more designs to move over as factories improve yields, with overseas depreciation absorbing some savings. I estimate FY26 sales at NT$5,593.7bn using the midpoint of Q4 sales guidance. For FY27 I model +24% sales and 56.5% operating margin versus 59.05% in nine months. Use the nine-month ratio of parent earnings to operating profit (88.7%) on 25,932.4m shares.",
+   "multipleWhy": "I would pay less than the median of five year-end readings of 25.33× because TSMC must build expensive capacity overseas. Its process lead still deserves more than UMC’s 12.69×.",
+   "stress": "Designers divert packaging to ASE and leave new lines underused. Model +3% FY27 sales, 50% operating margin.",
+   "exitRule": "Exit if Q2 2027 operating margin falls below 52% and packaging growth trails wafer sales.",
+   "reason": "I would own the combined wafer and packaging service before full utilization. Losing weeks on a chip launch costs a buyer more than the likely savings from splitting the order. The risk is paying for factories before buyers commit.",
+   "sources": [
+    {
+     "label": "TSMC · Q3 node mix and Q4 guidance",
+     "date": "2026-10-15",
+     "url": "https://pr.tsmc.com/english/news/3346"
+    },
+    {
+     "label": "TWSE · November 2026 company sales · 2330",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    },
+    {
+     "date": "2026-11-13",
+     "label": "TSMC · consolidated report",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 33.1,
+   "exit": 24,
+   "method": "Sales growth rose from 45% to 60% in the latest month. I allow 27% growth above the annualized nine-month pace and ease net margin to 51.5%, since operating costs take just 7.8 points of revenue. A 36% return on book with 1.4× leverage supports 24×.",
+   "risk": "New capacity costs or weaker pricing could cut the 66.8% gross margin before added volume fills capacity.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2330.TW",
+   "currency": "TWD",
+   "price": 2145.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Buy",
+   "wait": null,
+   "alert": 2430.0,
+   "why": "I would buy the Taiwan share. A designer trying to ship on schedule has a reason to pay TSMC for both the wafer and the finished package. Earnings can carry the return even if investors pay a little less per dollar of profit.",
+   "rule": "Both models expect a similar increase in profit. I favor 21× over 24× because overseas factories cost money before they run full. I would keep buying only while leading chips move to the next process without a sustained yield problem.",
+   "cashReview": "Operating cash rose from NT$1,549.47bn to NT$2,402.12bn, or 118% of net income. After NT$1,289.97bn of equipment and property purchases, NT$1,112.15bn remained. That gives TSMC room to fund the next process while customers qualify designs."
+  },
+  "financials": {
+   "net": 2042923054.0,
+   "parent": 2042106112.0,
+   "bv": 269.85,
+   "equity": 6997901424.0,
+   "assets": 10052887514.0,
+   "gross": 2603984766.0,
+   "nonop": 159254586.0,
+   "ca": 5084925495.0,
+   "cl": 1967745043.0
+  }
+ },
+ "2454": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2454.TW",
+   "growth": 79.094,
+   "exit": 30,
+   "stressGrowth": 31.229,
+   "stressExit": 21,
+   "bridge": "I add the NT$215.95bn Q4 guidance midpoint to NT$469.39bn of sales through September. Assume US$2.8bn of 2026 accelerators including management’s US$2.5bn Q4 plan. Hold other sales flat and model US$14bn of 2027 accelerators against the US$16bn goal at NT$31.7 per dollar. Apply a 19% operating margin versus 15.52% in nine months, add NT$14bn other income and retain 84% after tax and minorities on 1.597bn shares.",
+   "multipleWhy": "Repeat designs deserve a premium to MediaTek’s 20.83× median of five year-end readings. I would pay 30× until there is a second independent source of design orders.",
+   "stress": "A customer brings the follow-on design in-house while payroll remains high. US$9bn of accelerators and a 16% operating margin replace the base inputs.",
+   "exitRule": "Abandon the reuse case if first-half 2027 research spending grows faster than sales and operating margin remains below 17%.",
+   "reason": "I expect more profit per engineer as the first custom processor scales. At 60× trailing earnings, even my large volume increase needs a second generation to arrive without another major redesign.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 company sales · 2454",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    },
+    {
+     "label": "MediaTek · Q3 discussion, pages 9 and 12",
+     "date": "2026-10-30",
+     "url": "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 7.7,
+   "exit": 16.5,
+   "method": "With a 46.3% gross margin but only 15.5% operating margin, a pickup in sales could spread overhead over more units. I lift operating profit 17% above the nine-month pace, tempering one month of 50% sales growth, and retain half the 18% nonoperating contribution. A 21% return on book supports 16.5×.",
+   "risk": "If higher marketing or development spending is necessary to sustain the latest demand, operating profit could lag sales.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2454.TW",
+   "currency": "TWD",
+   "price": 3730.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 2580.0,
+   "why": "I expect accelerator shipments to grow much faster than phones. At 60× trailing profit the investor still takes most of the risk if custom chips generate lower fees or arrive a quarter late.",
+   "rule": "Recent sales understate the new accelerator business, while the named case already gives it a large first full year. I would buy closer to the alert if repeat designs can earn a high-teens operating margin.",
+   "alternative": {
+    "case": "named",
+    "exit": 20.83,
+    "reason": "At the five-year median, successful chip shipments earn no sustained design premium. The blind model lacks the new accelerator ramp, so I use the named volume forecast at this lower multiple."
+   }
+  },
+  "financials": {
+   "net": 77180219.0,
+   "parent": 76371063.0,
+   "bv": 291.41,
+   "equity": 465426806.0,
+   "assets": 966504916.0,
+   "gross": 217211357.0,
+   "nonop": 15693240.0,
+   "ca": 546741373.0,
+   "cl": 341215439.0
+  }
+ },
+ "2317": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2317.TW",
+   "growth": 33.102,
+   "exit": 12.5,
+   "stressGrowth": -12.644,
+   "stressExit": 9.5,
+   "bridge": "Q3 operating profit grew 64% against 46% sales growth. More factory testing saves on installation, but I expect buyers to reclaim part of the saving when contracts reset. I estimate FY26 sales at NT$11,370.6bn using 90% of November for December. For FY27 I model +17% sales and 3.55% operating margin versus 3.73% in nine months. Use the nine-month ratio of parent earnings to operating profit (65.6%) on 14,074.3m shares.",
+   "multipleWhy": "I allow a premium to Quanta’s 11.69× for purchasing scale. Low margins and chip inventory limit the premium relative to the 11.24× median of five year-end readings.",
+   "stress": "Quanta cuts assembly fees and buyers delay acceptance after Foxconn has bought the parts. Model -6% FY27 sales, 2.9% operating margin.",
+   "exitRule": "Drop the case if first-half 2027 operating margin falls below 3.2% and inventory days rise by ten or more year over year.",
+   "reason": "The business should earn more per rack even after customers negotiate down prices. A larger discount would compensate for inventory financing and the risk that costly chip purchases merely inflate sales.",
+   "sources": [
+    {
+     "label": "Foxconn · Q3 results and rack shipments",
+     "date": "2026-11-12",
+     "url": "https://www.foxconn.com/en-us/press-center/press-releases/latest-news/2154"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 23.2,
+   "exit": 13.5,
+   "method": "The 40% sales gain and 50% latest month support sales 19% above the nine-month pace. I allow 2.3% parent net margin against 2.4%, maintaining an 86% profit share. Gross margin of just 6.1% and a 12% book return despite 3.1× leverage warrant 13.5×.",
+   "risk": "Price concessions of half a percentage point could erase much of the forecast earnings increase.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2317.TW",
+   "currency": "TWD",
+   "price": 225.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 207.0,
+   "why": "I expect Foxconn to sell more factory-tested racks. With operating profit under four cents per sales dollar, one bad contract on parts or warranty costs can absorb the benefit.",
+   "rule": "The estimates converge because faster profit growth offsets a lower multiple. I would buy at this price if installation savings accrue to Foxconn through service fees or better payment terms. Neither is assured by rack volumes.",
+   "alternative": {
+    "case": "named",
+    "exit": 11.24,
+    "reason": "Both valuations land near the same price for different reasons. I also price the named profit at the five-year median to reflect the risk of customers taking back assembly savings."
+   }
+  },
+  "financials": {
+   "net": 217913014.0,
+   "parent": 187416909.0,
+   "bv": 140.66,
+   "equity": 1979712446.0,
+   "assets": 6194099176.0,
+   "gross": 467027173.0,
+   "nonop": 1807472.0,
+   "ca": 4883730580.0,
+   "cl": 3471717442.0
+  }
+ },
+ "2308": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2308.TW",
+   "growth": 44.941,
+   "exit": 27,
+   "stressGrowth": -4.538,
+   "stressExit": 21,
+   "bridge": "I expect higher-voltage racks to lift sales more slowly than this year’s 36.9% through November. Selling controls with power equipment should spread engineering costs over more products. I estimate FY26 sales at NT$758.3bn using 100% of November for December. For FY27 I model +23% sales and 17.8% operating margin versus 16.97% in nine months. Use the nine-month ratio of parent earnings to operating profit (75.5%) on 2,597.5m shares.",
+   "multipleWhy": "Integrated power and control contracts warrant more than Lite-On’s 21.57×. I would pay slightly above Delta’s 25.53× historical median because qualified designs can be reused.",
+   "stress": "Buyers standardize power shelves and buy cooling from another supplier. Model +3% FY27 sales, 14% operating margin.",
+   "exitRule": "Drop the integration premium if there are no volume deliveries by Q2 2027 and gross margin falls below 33% versus 35.47% through September.",
+   "reason": "I expect buyers to pay Delta to handle system failures because diagnosing separate suppliers costs time. The shares already require a premium, and a customer can still split the order before deployment.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 2308",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 30.1,
+   "exit": 18,
+   "method": "The two sales readings of 35% and 40% support 21% more revenue than the annualized nine months. I let overhead absorption offset softer nonoperating income, giving 12.9% net margin at a 90% parent share. A 27% book return and 1.7× current coverage warrant 18×.",
+   "risk": "Growth concentrated in less fully owned businesses would reduce how much of the operating improvement reaches shareholders.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2308.TW",
+   "currency": "TWD",
+   "price": 1060.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 910.0,
+   "why": "I prefer Delta’s ability to sell a complete power system over a stand-alone part. At this price even good sales growth can leave shareholders behind if controls are purchased separately.",
+   "rule": "The blind case prices a component maker. The named premium requires a system sale with fewer installation failures. I would buy nearer the alert while Delta is still winning the controls as well as the power hardware."
+  },
+  "financials": {
+   "net": 77061840.0,
+   "parent": 69185826.0,
+   "bv": 122.5,
+   "equity": 318197309.0,
+   "assets": 835660191.0,
+   "gross": 191423455.0,
+   "nonop": 8151455.0,
+   "ca": 553072192.0,
+   "cl": 323465621.0
+  }
+ },
+ "3711": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3711.TW",
+   "growth": 66.23,
+   "exit": 21,
+   "stressGrowth": -0.052,
+   "stressExit": 14,
+   "bridge": "Q3 test equipment outlays of US$1.067bn exceeded packaging spend. I expect higher utilization to raise margins, though testing fell from 19% to 17% of division sales sequentially. I estimate FY26 sales at NT$887.6bn using 100% of November for December. For FY27 I model +25% sales and 13.3% operating margin versus 11.79% in nine months. Use the nine-month ratio of parent earnings to operating profit (86.7%) on 4,415.4m shares.",
+   "multipleWhy": "I would pay near the 21.63× year-end 2024 multiple for recurring test work, above the 15.27× median. The 30.96× peak assumes too little risk from depreciation.",
+   "stress": "TSMC bundles testing or better production yields reduce the number of paid steps as new machines depreciate. Model +2% FY27 sales, 9.8% operating margin.",
+   "exitRule": "Exit if testing stays at or below 17% of assembly and test division sales in Q2 2027 while its operating margin falls year over year.",
+   "reason": "Testing each piece before assembly saves the customer the cost of discarding a complete processor. I expect test demand to persist but still want a lower price for the risk that equipment sits idle.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 company sales · 3711",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    },
+    {
+     "label": "ASE · Q3 results",
+     "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326016324/dp255760_6k.htm",
+     "date": "2026-10-29"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 28.7,
+   "exit": 16,
+   "method": "The latest 60% sales jump reinforces 35% year-to-date growth. I assume sales 24% above the annualized nine months but lower the parent margin to 9.8% as part of the 6% nonoperating contribution fades. Earnings of 18% of book with 2.9× leverage and 1.2× current coverage merit 16×.",
+   "risk": "Large new orders may require cash outlays well ahead of collections, raising interest expense.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3711.TW",
+   "currency": "TWD",
+   "price": 530.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 390.0,
+   "why": "ASE can win when designers want an alternative to their foundry for packaging. The immediate cash goes into testers. Losing a few high-volume orders would leave expensive machines idle.",
+   "rule": "The named case assumes a much faster rise in machine use than the blind one. I would accept the premium near the alert if test hours per package rise enough to cover depreciation."
+  },
+  "financials": {
+   "net": 63935974.0,
+   "parent": 62193359.0,
+   "bv": 95.76,
+   "equity": 422833718.0,
+   "assets": 1244785061.0,
+   "gross": 128931477.0,
+   "nonop": 4802935.0,
+   "ca": 419467488.0,
+   "cl": 362876812.0
+  }
+ },
+ "2881": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2881.TW",
+   "growth": 7.031,
+   "exit": 1.42,
+   "stressGrowth": -6.063,
+   "stressExit": 1.05,
+   "bridge": "Nine-month EPS of NT$8.80 annualizes to 13.7% of September book of NT$85.91. I discount repeatable earnings for hedging costs. The NT$122.74bn gain moved from reserves into retained earnings creates no second increase in equity. Through Dec 2027 I use 12.5% annual ROE × 15/12 × 45% retained, plus a 0% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "Bank distribution supports a modest premium to Cathay at 1.36×. The 1.43× historical median is a better guide than the best year for realizing portfolio gains.",
+   "stress": "FX hedging becomes expensive while falling markets reduce accumulated reserves. At 7% ROE with the same 55% payout and a -10% mark on opening equity, book falls to NT$80.70 per share.",
+   "exitRule": "Exit if both insurance service profit and banking fee income decline year over year in the nine months to September 2027.",
+   "reason": "Existing bank clients should lower the cost of renewing policies. I would pay less because the stock gives limited protection against a reversal of investment gains.",
+   "sources": [
+    {
+     "label": "Fubon · nine-month results",
+     "date": "2026-12-02",
+     "url": "https://www.fubon.com/financialholdings/news/news_1261207_610047.htm"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 6,
+   "exit": 1.13,
+   "method": "With insurance obligations at 33% of assets and loans at 28%, I use 11.5% recurring ROE and retain half for 15 months. I deduct 1.2% of book for potential valuation losses after comprehensive income reached 399% of profit. A 10.5% equity cost and 3% long-run growth imply 1.13×.",
+   "risk": "If assets reprice more sharply than insurance liabilities, a small yield move could remove several points of book value.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2881.TW",
+   "currency": "TWD",
+   "price": 128.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 104.0,
+   "why": "Cross-selling insurance to bank customers lowers distribution costs. I doubt that saving can cover another expensive year of currency hedging at a premium to book.",
+   "rule": "The two book forecasts are close. Most of the gap is how much to pay for insurance earnings. I would buy nearer book if recurring spreads could cover hedging without reserve transfers."
+  },
+  "financials": {
+   "net": 127844919.0,
+   "parent": 127238282.0,
+   "bv": 85.91,
+   "equity": 1340894648.0,
+   "assets": 14006133971.0,
+   "income": 243118326.0,
+   "comp": 507801620.0
+  }
+ },
+ "2891": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2891.TW",
+   "growth": 7.187,
+   "exit": 1.64,
+   "stressGrowth": -0.4,
+   "stressExit": 1.18,
+   "bridge": "Nine-month EPS of NT$3.18 annualizes to 11.7% of September book of NT$36.15. I expect overseas servicing and payment fees to outlast commissions earned in strong markets. I exclude the transfer of equity gains between reserves. Through Dec 2027 I use 12.5% annual ROE × 15/12 × 46% retained, plus a 0% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "I would pay above Mega’s 1.53× for overseas deposits and payment fees. The 2024 year-end observation of 1.63× is defensible if credit losses stay contained.",
+   "stress": "A few overseas loans default and global banks win the associated treasury accounts. At 8% ROE with the same 54% payout and a -5% mark on opening equity, book falls to NT$36.01 per share.",
+   "exitRule": "Exit if overseas pretax profit falls in the nine months to September 2027 and credit costs rise at least 20 basis points year over year.",
+   "reason": "Borrowers operating several plants need reliable payroll and supplier payments. I expect those transactions to retain deposits, but higher credit costs could consume most of the premium at this price.",
+   "sources": [
+    {
+     "label": "CTBC · third-quarter briefing",
+     "date": "2026-11-30",
+     "url": "https://www.ctbcholding.com/content/dam/twhoo/file/news/2026/20261130.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5,
+   "exit": 1.07,
+   "method": "Loans of 45% of assets provide an earnings base alongside 18% insurance obligations. I retain 45% of an 11% ROE for 15 months and subtract 1.2 points of book for potential valuation losses given comprehensive income of 434% of profit. A sustainable 10.5% ROE, 10% equity cost and 3% growth imply 1.07×.",
+   "risk": "At 14.2× leverage, a decline in securities values could offset retained profits even without higher credit losses.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2891.TW",
+   "currency": "TWD",
+   "price": 55.1,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Price",
+   "alert": 47.0,
+   "why": "I expect corporate payments and payroll deposits to stick because replacing those links disrupts customers. The return at this price depends on investors paying a premium despite insurance exposure.",
+   "rule": "I favor the named premium for recurring fees, but the blind case shows the cost of treating investment gains as recurring. Near the alert I would buy if the deposit advantage remains intact."
+  },
+  "financials": {
+   "net": 64678841.0,
+   "parent": 63236968.0,
+   "bv": 36.15,
+   "equity": 729440973.0,
+   "assets": 10367179018.0,
+   "income": 182377224.0,
+   "comp": 274738095.0
+  }
+ },
+ "2303": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2303.TW",
+   "growth": -19.797,
+   "exit": 13,
+   "stressGrowth": -55.669,
+   "stressExit": 9,
+   "bridge": "Q3 factories were already 92% utilized. I allow a little specialty pricing and assume most of the NT$36.87bn in nine-month nonoperating gains does not recur. I estimate FY26 sales at NT$279.1bn using 100% of November for December. For FY27 I model +8% sales and 23% operating margin versus 21.99% in nine months. Use NT$5bn of other income versus NT$36.87bn in nine months. Assume 91.6% of pretax profit reaches shareholders as in nine months, over 12,539.5m shares.",
+   "multipleWhy": "Specialty processes justify paying above the 10.4× historical median. Mature designs leave much less pricing power than TSMC has at 21.83×.",
+   "stress": "New mature-node factories underbid UMC and existing customers reset prices. Model -8% FY27 sales, 16% operating margin and NT$0bn of other income.",
+   "exitRule": "Abandon the pricing concern if Q2 2027 unit prices rise at similar utilization and operating margin clears 26%.",
+   "reason": "Customers will avoid retesting old designs, keeping lines busy. That protects volume better than profit. The apparent bargain depends heavily on income outside manufacturing.",
+   "sources": [
+    {
+     "label": "UMC · Q3 results",
+     "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526434992/umc-ex99.htm",
+     "date": "2026-10-28"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": -1.6,
+   "exit": 14,
+   "method": "At unchanged tax rates, I grow operating income by 14% above its nine-month pace on 15% sales growth but keep only 45% of the nonoperating contribution. That removes most of the benefit from replacing a weak fourth quarter. Low leverage merits 14× given that 45% of pretax profit is outside operations.",
+   "risk": "Recurring investment or affiliate earnings could make the nonoperating haircut too severe.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2303.TW",
+   "currency": "TWD",
+   "price": 85.9,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 59.0,
+   "why": "I would pass. With most machines already occupied, another order adds less profit than a headline about factory demand suggests. Recent earnings also depend heavily on income outside production.",
+   "rule": "The blind estimate carries more trailing earnings forward. I strip out most nonoperating gains. I would reconsider at a lower price only if specialty chips could support higher wafer prices without a large factory expansion."
+  },
+  "financials": {
+   "net": 74729928.0,
+   "parent": 74865383.0,
+   "bv": 37.55,
+   "equity": 470916768.0,
+   "assets": 675785677.0,
+   "gross": 65345803.0,
+   "nonop": 36871951.0,
+   "ca": 238898324.0,
+   "cl": 72968194.0
+  }
+ },
+ "1303": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "1303.TW",
+   "growth": 5.482,
+   "exit": 14,
+   "stressGrowth": -56.89,
+   "stressExit": 9.5,
+   "bridge": "Price accounted for NT$1.75bn of November’s NT$1.89bn sequential electronics gain. I expect higher prices to lift operating profit but model roughly half the annualized nine-month nonoperating contribution as memory profits cool. I estimate FY26 sales at NT$359.0bn using 100% of November for December. For FY27 I model +12% sales and 16% operating margin versus 13.47% in nine months. Use NT$41bn of other income versus NT$60.67bn in nine months. Assume 84.9% of pretax profit reaches shareholders as in nine months, over 7,930.8m shares.",
+   "multipleWhy": "Specialty materials warrant more than the 8.91× and 11.22× profitable-cycle observations. Two readings above 70× when earnings were thin make the four-point median misleading.",
+   "stress": "Customers qualify a competing laminate while commodity chemicals and memory margins weaken together. Model -7% FY27 sales, 9% operating margin and NT$13bn of other income.",
+   "exitRule": "Reverse the caution if volume contributes more than price for three consecutive months in H1 2027 and group operating margin clears 18%.",
+   "reason": "Qualified materials are scarce, but most of the recent improvement came from price. I would not pay today’s multiple for a mixture of temporary scarcity and volatile affiliate earnings.",
+   "sources": [
+    {
+     "label": "Nan Ya · November sales bridge",
+     "date": "2026-12-08",
+     "url": "https://www.npc.com.tw/npcfile/public/revenue/20261210164109990.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": -14.9,
+   "exit": 13.5,
+   "method": "Nonoperating items provide 65% of pretax profit and net margin exceeds gross margin. I retain only 35% of those items while growing operations 29% above the nine-month pace on faster sales. The 13.5% operating margin and low leverage warrant 13.5× once earnings are adjusted.",
+   "risk": "If nonoperating income consists of recurring affiliate profits, the reduction could substantially understate sustainable earnings.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "1303.TW",
+   "currency": "TWD",
+   "price": 191.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 125.0,
+   "why": "Electronics materials have a promising customer base, but much of the group’s profit comes from outside its own operations. A memory downturn could hit both its investments and its customers.",
+   "rule": "Even the stronger named operating recovery falls short at this price. I would reconsider if volume overtook price as the source of growth and the materials plants could fund investment internally."
+  },
+  "financials": {
+   "net": 82361934.0,
+   "parent": 79840503.0,
+   "bv": 67.22,
+   "equity": 533092358.0,
+   "assets": 782493589.0,
+   "gross": 47406927.0,
+   "nonop": 60672872.0,
+   "ca": 230266204.0,
+   "cl": 114870369.0
+  }
+ },
+ "2383": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2383.TW",
+   "growth": 78.197,
+   "exit": 24,
+   "stressGrowth": -8.382,
+   "stressExit": 16,
+   "bridge": "November sales were NT$26.51bn. My 2027 estimate implies about NT$24.8bn a month, allowing occasional weaker orders and some costs for new lines. I estimate FY26 sales at NT$218.7bn using 100% of November for December. For FY27 I model +36% sales and 26% operating margin versus 27.30% in nine months. Use the nine-month ratio of parent earnings to operating profit (77.1%) on 358.3m shares.",
+   "multipleWhy": "I would pay roughly the 23.93× historical median for a material customers must requalify. This case allows the current 36.31× to fall sharply.",
+   "stress": "Panasonic wins a second qualification or optical links displace premium copper layers. Unused equipment magnifies the effect. Model +1% FY27 sales, 18% operating margin.",
+   "exitRule": "Exit if H1 2027 gross margin falls below 30% from 34.47% through September and inventory days rise by more than ten year over year.",
+   "reason": "I expect board makers to keep the approved recipe to protect shipment dates. A year running below November’s sales pace can still support a higher value. The largest risk is one early order disguising weaker repeat demand.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 company sales · 2383",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    },
+    {
+     "date": "2026-10-28",
+     "label": "Elite Material · Q3 announcement",
+     "url": "https://www.emctw.com/zh-TW/investors_news/detail/2026102801/3"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 61,
+   "exit": 20,
+   "method": "The 125% year-to-date sales gain accelerated to 230% in the latest month. I assume sales 50% above the nine-month pace and lower net margin to 19% for expansion costs. All pretax profit comes from operations and the 46% book return supports 20× despite a 1.5 current ratio.",
+   "risk": "A major customer postponing orders could leave newly added production capacity underused.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2383.TW",
+   "currency": "TWD",
+   "price": 3390.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 2800.0,
+   "why": "I expect Elite Material to keep premium laminate designs because a substitution can force a costly board redesign. At 36×, new lines need to run well almost immediately. The cash absorbed by receivables makes that a costly bet.",
+   "rule": "I give the named case more credit for repeat qualifications. The margin loss if new lines produce scrap makes the risk too large at today’s price. Near the alert I could buy before the ramp is complete if existing designs carry forward.",
+   "cashReview": "Operations generated NT$12.29bn, up from NT$5.63bn, but just 41% of net profit. Equipment and property purchases absorbed NT$16.88bn. Receivables used NT$44.07bn. I would revisit collections before underwriting the next capacity increase."
+  },
+  "financials": {
+   "net": 29709539.0,
+   "parent": 29713011.0,
+   "bv": 205.03,
+   "equity": 73468253.0,
+   "assets": 193742980.0,
+   "gross": 48682931.0,
+   "nonop": 134137.0,
+   "ca": 141325615.0,
+   "cl": 92975838.0
+  }
+ },
+ "2882": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2882.TW",
+   "growth": 5.933,
+   "exit": 1.3,
+   "stressGrowth": -8.475,
+   "stressExit": 0.95,
+   "bridge": "Nine-month EPS of NT$6.94 annualizes to 13.2% of September book of NT$70.28. I expect lower acquisition costs through bank branches but allow for more expensive currency hedges. Insurance accounting changed in 2026, reducing comparability with prior EPS. Through Dec 2027 I use 11.8% annual ROE × 15/12 × 47% retained, plus a -1% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "Bank distribution deserves more than the median of five year-end readings of 1.20×. I would still pay below Fubon’s 1.49× given the risk that asset and liability values move apart.",
+   "stress": "A stronger Taiwan dollar raises hedging costs while competing deposits pull savers away from policies. At 6% ROE with the same 53% payout and a -12% mark on opening equity, book falls to NT$64.32 per share.",
+   "exitRule": "Exit if H1 2027 new policy profit margins fall year over year and acquisition costs per premium rise.",
+   "reason": "Existing savers are promising customers for income protection. The selling cost advantage seems too small to cover a severe change in exchange rates at today’s price.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 2882",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5.1,
+   "exit": 0.94,
+   "method": "Insurance obligations of 47% of assets and 13.1× leverage make book value sensitive to market moves. I retain 55% of an 11% ROE over 15 months and allow a 2.5-point reversal after comprehensive income reached 492% of profit. At an 11.5% equity cost and 3% growth, I use 0.94×.",
+   "risk": "An unexpected increase in policy surrenders could force asset sales while valuations are depressed.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2882.TW",
+   "currency": "TWD",
+   "price": 95.9,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 75.0,
+   "why": "I expect Cathay to sell more policies through its branches. Lower commissions help, but currency hedges and asset values can move shareholder equity more than the selling savings.",
+   "rule": "Similar book growth produces different values because the blind model charges more for risk. I would buy near book if recurring insurance earnings could cover hedges without relying on investment gains."
+  },
+  "financials": {
+   "net": 105358387.0,
+   "parent": 105500874.0,
+   "bv": 70.28,
+   "equity": 1138657662.0,
+   "assets": 14906745192.0,
+   "income": 236200602.0,
+   "comp": 518833619.0
+  }
+ },
+ "2382": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2382.TW",
+   "growth": 20.816,
+   "exit": 11.5,
+   "stressGrowth": -22.857,
+   "stressExit": 8.5,
+   "bridge": "A 4.86% nine-month gross margin leaves little room for holding costly chips. I use about 4.10bn September shares after treasury stock versus 3.91bn implied by nine-month EPS. I estimate FY26 sales at NT$4,055.1bn using 100% of November for December. For FY27 I model +18% sales and 2.9% operating margin versus 3.02% in nine months. Use the nine-month ratio of parent earnings to operating profit (87.5%) on 4,099.5m shares.",
+   "multipleWhy": "I would pay near the 11.06× year-end 2021 level and less than Foxconn’s 13.64×. Financing a customer’s inventory deserves a discount even if reported revenue doubles.",
+   "stress": "Customers delay final acceptance after Quanta buys parts, forcing it to pay interest and discount older equipment. Model -5% FY27 sales, 2.3% operating margin.",
+   "exitRule": "Exit if H1 2027 operating cash flow is negative and inventory plus receivables less payables rises faster than sales.",
+   "reason": "Cloud buyers should keep ordering larger systems, but the time between buying components and collecting payment can consume the assembly fee. Customer advances would reduce that risk.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 2382",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 34.4,
+   "exit": 13.5,
+   "method": "Even with sales up 100% year to date, I limit further growth above the nine-month pace to 36% given 1.1× current coverage. I reduce parent margin to 2.35% for funding costs. The 29% return on book depends on 6.7× leverage and a 3% operating margin, limiting the multiple to 13.5×.",
+   "risk": "A customer delaying payment could force expensive borrowing or a receivable write-down large enough to offset volume gains.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2382.TW",
+   "currency": "TWD",
+   "price": 286.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 241.0,
+   "why": "I like the demand for finished racks, but Quanta has to finance expensive parts while it earns roughly three cents of operating profit per sales dollar. I prefer a supplier that gets paid earlier.",
+   "rule": "The blind model extrapolates the jump in sales. The named estimate allows for more shares and thinner margins. I would buy at the close if customer prepayments or customer-owned chips limited the cash tied up in each shipment."
+  },
+  "financials": {
+   "net": 78727811.0,
+   "parent": 78265833.0,
+   "bv": 83.95,
+   "equity": 344161669.0,
+   "assets": 2306024713.0,
+   "gross": 143800264.0,
+   "nonop": 6511240.0,
+   "ca": 2155083575.0,
+   "cl": 1874740046.0
+  }
+ },
+ "2345": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2345.TW",
+   "growth": 40.445,
+   "exit": 21.5,
+   "stressGrowth": -21.415,
+   "stressExit": 15,
+   "bridge": "I expect demand for faster switches to outweigh a lower hardware fee. I include all 10m proposed shares above September’s 558.9m after the Dec 4 ex-rights date, with no credit for cash proceeds. I estimate FY26 sales at NT$424.3bn using 100% of November for December. For FY27 I model +29% sales and 13.3% operating margin versus 14.14% in nine months. Use the nine-month ratio of parent earnings to operating profit (80.2%) on 568.9m shares.",
+   "multipleWhy": "Software belongs to the buyer, so I would pay well below the 31.94× median. A premium to the 17.81× low reflects the cost of missing a network rollout.",
+   "stress": "Arista wins integrated deployments or buyers shift repeat orders to cheaper factories. Model -4% FY27 sales, 10% operating margin.",
+   "exitRule": "Exit if Q2 2027 gross margin falls below 16% against 18.79% through September and gross profit growth falls below 10% year over year.",
+   "reason": "The customer can switch suppliers eventually, but a delayed switch delivery leaves expensive processors idle. I expect speed to win enough early orders to offset dilution and weaker pricing.",
+   "sources": [
+    {
+     "date": "2026-11-12",
+     "label": "Accton · consolidated cash flows",
+     "url": "https://www.accton.com/wp-content/uploads/2026/11/Accton-Financial-Reports-2026Q3-CH.pdf"
+    },
+    {
+     "label": "TWSE · November 2026 company sales · 2345",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 42.7,
+   "exit": 20,
+   "method": "I use 40% sales growth above the nine-month pace following 70% year-to-date and 110% latest growth. Net margin falls to 10.8% because there is little overhead left to absorb against an 18.8% gross margin. The 50% book return merits 20× despite 2.8× leverage.",
+   "risk": "A less profitable order mix could expand sales while compressing the margin on each shipment.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2345.TW",
+   "currency": "TWD",
+   "price": 1660.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 1450.0,
+   "why": "I expect enough repeat switch orders to lift profit, even with dilution. The reason I would hold off at this price is how much of the new business Accton must finance itself. Its inventory build alone exceeded nine-month profit.",
+   "rule": "Both models reward fast shipments. I would buy before cash flow turns positive if committed customer purchases or prepayments cover enough inventory to limit the financing gap. Another round of equity funding would erode the upside.",
+   "cashReview": "Operating cash fell from positive NT$24.76bn to negative NT$19.30bn against NT$32.45bn in profit. Cash after equipment purchases was negative NT$25.43bn. Inventory used NT$59.39bn. Releasing 43% of that build would cover the gap if other items held steady. Check inventory and customer collections at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 32445201.0,
+   "parent": 32468214.0,
+   "bv": 146.74,
+   "equity": 82013742.0,
+   "assets": 228712646.0,
+   "gross": 53807840.0,
+   "nonop": 643878.0,
+   "ca": 202523462.0,
+   "cl": 138504394.0
+  }
+ },
+ "2887": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2887.TW",
+   "growth": 6.875,
+   "exit": 1.18,
+   "stressGrowth": -4.25,
+   "stressExit": 0.87,
+   "bridge": "Nine-month EPS of NT$2.47 annualizes to 12.2% of September book of NT$27.07. I discount the partial-year earnings run rate for customer attrition and systems costs. The planned January bank merger is inside a group that already combined in 2025. Through Dec 2027 I use 10.5% annual ROE × 15/12 × 60% retained, plus a -1% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "With no comparable five-year history for this combined group, I pay below Cathay’s 1.36× for conversion risk, but above 1× for the prospect of eliminating duplicate costs.",
+   "stress": "Depositors move to CTBC and higher promotional rates absorb back-office savings. At 5% ROE with the same 40% payout and a -8% mark on opening equity, book falls to NT$25.92 per share.",
+   "exitRule": "Check completion on Jan 1, 2027. Drop the savings case if June deposits fall more than 5% from the combined pre-merger level while expenses fail to fall.",
+   "reason": "I expect eliminating duplicate systems to save real money in 2027. Some customers already banked with both companies, limiting new fees. The price leaves too little protection for a difficult migration.",
+   "sources": [
+    {
+     "label": "Taishin Shin Kong · integration update",
+     "date": "2026-11-27",
+     "url": "https://www.tsholdings.com.tw/tsh/news/latest/1795771537524/"
+    },
+    {
+     "label": "TS Financial · planned bank merger",
+     "url": "https://www.tsholdings.com.tw/tsh/relations/major/1786525500000/",
+     "date": "2026-08-12"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5.8,
+   "exit": 0.97,
+   "method": "Loans are 32% of assets and insurance obligations are 35%. I retain 52% of a 10.5% ROE over 15 months and deduct 1 point for possible reversals after comprehensive income reached 319% of profit. A 10.75% required return and 3% growth justify 0.97×.",
+   "risk": "Changes in hedging costs or the gap between asset and liability maturities could erode investment spreads and available capital.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2887.TW",
+   "currency": "TWD",
+   "price": 31.3,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 26.0,
+   "why": "I expect more savings from closing duplicate branches than from selling new insurance policies. Customers can move deposits during the systems change just when the bank needs cheap funding.",
+   "rule": "The parent merger is already in book value. I would pay near book for retained deposits and payroll savings, with no credit for another acquisition gain."
+  },
+  "financials": {
+   "net": 64169576.0,
+   "parent": 64116290.0,
+   "bv": 27.07,
+   "equity": 717681770.0,
+   "assets": 9352853956.0,
+   "income": 145209701.0,
+   "comp": 204306992.0
+  }
+ },
+ "3037": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3037.TW",
+   "growth": 23.697,
+   "exit": 25,
+   "stressGrowth": -46.046,
+   "stressExit": 16,
+   "bridge": "Better panel yields should spread depreciation over more saleable substrates. I retain only about a quarter of annualized nonoperating income and use the higher September share count. I estimate FY26 sales at NT$191.5bn using 100% of November for December. For FY27 I model +27% sales and 18% operating margin versus 14.99% in nine months. Use NT$5bn of other income versus NT$15.10bn in nine months. Assume 80.5% of pretax profit reaches shareholders as in nine months, over 1,643.0m shares.",
+   "multipleWhy": "I would pay less than Nan Ya PCB at 39.55× and the 27.06× historical median while rising depreciation competes with yield gains.",
+   "stress": "Competitors add capacity as defects on larger panels drive down the number of saleable units per run. Model +1% FY27 sales, 11% operating margin and NT$0bn of other income.",
+   "exitRule": "Exit if nine-month 2027 operating margin falls below 14% while sales and depreciation both increase.",
+   "reason": "Customers must buy larger substrates as chips expand, creating a real capacity advantage. My estimate requires better yields and the remaining risk comes from overstating repeatable investment gains.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 3037",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 16,
+   "exit": 15.5,
+   "method": "Sales acceleration from 45% to 70% supports 32% more operating income than the nine-month pace. I keep 45% of the nonoperating contribution, which accounted for 43% of pretax profit. A 15% operating margin and 2.4× current coverage support 15.5× on the adjusted earnings.",
+   "risk": "The nonoperating gain may be entirely nonrecurring, leaving the parent net margin well below the recent 21.2%.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3037.TW",
+   "currency": "TWD",
+   "price": 586.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 400.0,
+   "why": "I expect large chip packages to consume more of each panel. If yield falls, Unimicron buys more material per sale while depreciation rises. Income outside production flatters current earnings.",
+   "rule": "The blind case assigns a much lower multiple. I would pay a premium near the alert if more usable boards per batch could cover the new depreciation without asset gains."
+  },
+  "financials": {
+   "net": 29143315.0,
+   "parent": 28209851.0,
+   "bv": 108.24,
+   "equity": 177832637.0,
+   "assets": 399844428.0,
+   "gross": 32553648.0,
+   "nonop": 15102357.0,
+   "ca": 232945011.0,
+   "cl": 95939239.0
+  }
+ },
+ "3017": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3017.TW",
+   "growth": 34.496,
+   "exit": 22,
+   "stressGrowth": -21.271,
+   "stressExit": 14,
+   "bridge": "November sales growth of 38.8% trailed 61.9% through November. I model slower growth as liquid plates replace some existing cooling parts. I use about 394.5m shares implied by September parent equity per share. I estimate FY26 sales at NT$227.6bn using 100% of November for December. For FY27 I model +23% sales and 25% operating margin versus 26.93% in nine months. Use the nine-month ratio of parent earnings to operating profit (68.6%) on 394.5m shares.",
+   "multipleWhy": "Standard plate designs could draw rival bids. I pay below the 27.36× historical median but above the two early readings near 11× because cooling per rack should rise.",
+   "stress": "A leak triggers expensive replacement work and customers mandate interchangeable components. Model +0% FY27 sales, 18% operating margin.",
+   "exitRule": "Exit if H2 2027 production deliveries for power components fail to materialize and gross margin falls below 28% from 32.18% in nine months.",
+   "reason": "I expect liquid cooling to spread to power equipment, but a supplier can lose the old fan sale at the same time. I want more upside for the chance customers capture the extra value.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 3017",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 26.2,
+   "exit": 18.5,
+   "method": "The latest sales gain slowed to 40% from a 60% year-to-date pace. I assume sales 20% above the annualized nine months and a 17.8% net margin after allowing for the 92% parent share. A 26.9% operating margin supports 18.5×, discounted because 3.5× leverage helps deliver the 53% return on book.",
+   "risk": "A production slowdown could leave fixed costs and short-term borrowings high while revenue drops.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3017.TW",
+   "currency": "TWD",
+   "price": 2345.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 1930.0,
+   "why": "I expect liquid cooling to lift revenue per server, but part of it replaces existing hardware. A second supplier could leave Asia Vital with more assembly work and less profit per rack.",
+   "rule": "The named estimate assumes that cooling expertise deserves a premium. I would buy at a smaller premium if installation work and replacement parts stayed with the original supplier."
+  },
+  "financials": {
+   "net": 31539005.0,
+   "parent": 29046726.0,
+   "bv": 170.53,
+   "equity": 67268504.0,
+   "assets": 232498518.0,
+   "gross": 50606235.0,
+   "nonop": 313976.0,
+   "ca": 178798569.0,
+   "cl": 141761548.0
+  }
+ },
+ "2885": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2885.TW",
+   "growth": 7.313,
+   "exit": 1.51,
+   "stressGrowth": -1.063,
+   "stressExit": 1.08,
+   "bridge": "Nine-month EPS of NT$3.96 annualizes to 17.9% of September book of NT$29.45. I reduce the recent pace because commissions fluctuate with turnover and a larger passive fund may earn less per invested dollar. I attribute no fixed portion of group EPS to 0050. Through Dec 2027 I use 13% annual ROE × 15/12 × 45% retained, plus a 0% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "I allow more than the 1.26× historical median for repeat contributions, while the highest of five prior year-end readings was 1.59×. Paying 2× would require exceptional brokerage profits to persist.",
+   "stress": "Lower trading activity and falling prices reduce commissions and management fees together. At 7% ROE with the same 55% payout and a -5% mark on opening equity, book falls to NT$29.14 per share.",
+   "exitRule": "Reconsider the bearish view if in H1 2027 management fee income grows more than 15% despite lower brokerage commissions and positive net creations persist.",
+   "reason": "Monthly contributions should make fund income more dependable. A high share price still places too much weight on commissions earned during a strong year for trading.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 2885",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 7.6,
+   "exit": 1.4,
+   "method": "Only 32% of assets are loans, and 94% of profit belongs to the parent. I temper the 16% book return to a recurring parent ROE of 13.5%, retain 45% for 15 months and exclude additional unrealized gains. A 10.5% equity cost and 3% perpetual growth support 1.40×.",
+   "risk": "A reversal in trading or fee income could matter more than credit quality given the limited loan exposure.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2885.TW",
+   "currency": "TWD",
+   "price": 58.9,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 39.0,
+   "why": "I expect more savings to move into passive funds. Yuanta can gather assets and still earn less per dollar if fees fall. At twice book, a normal year for trading commissions is a serious risk.",
+   "rule": "Neither return-on-equity estimate supports the current premium. I would reconsider if recurring net fees replaced the profit lost in a slower trading market."
+  },
+  "financials": {
+   "net": 58668887.0,
+   "parent": 54959402.0,
+   "bv": 29.45,
+   "equity": 408292254.0,
+   "assets": 5223935289.0,
+   "income": 153673577.0,
+   "comp": 93954842.0
+  }
+ },
+ "2412": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2412.TW",
+   "growth": 9.356,
+   "exit": 25.5,
+   "stressGrowth": -7.875,
+   "stressExit": 22,
+   "bridge": "Q3 postpaid revenue per user excluding connected devices rose just 2% to NT$573. I assume similar price gains plus more enterprise services, with some dilution from lower-margin projects. I estimate FY26 sales at NT$259.4bn using 100% of November for December. For FY27 I model +4% sales and 21.7% operating margin versus 22.09% in nine months. Use the nine-month ratio of parent earnings to operating profit (79.0%) on 7,757.4m shares.",
+   "multipleWhy": "I allow a premium to Taiwan Mobile’s 23× and Far EasTone’s 24.52× for fixed and mobile bundling. The 25.6× own median is a better anchor than today’s 31.65×.",
+   "stress": "Rivals bundle discounted phones and entertainment, forcing Chunghwa to increase retention spending. Model -2% FY27 sales, 19.4% operating margin.",
+   "exitRule": "Retire the slow-growth thesis if Q3 2027 postpaid revenue per user excluding IoT clears NT$600 without higher churn or selling costs per subscriber.",
+   "reason": "Selling faster plans to existing households is efficient, but I doubt customers will pay enough per upgrade to sustain the current premium over other operators.",
+   "sources": [
+    {
+     "label": "Chunghwa · third-quarter results",
+     "date": "2026-11-04",
+     "url": "https://www.cht.com.tw/home/eshop/-/media/web/pdf/investors/shareholder-services/en/ir-calendar-en/20261104/cht-operating-results-for-3q26-en1104.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 11.3,
+   "exit": 15.5,
+   "method": "Both sales measures rose 10%, and 78% of EPS came in nine months. I carry a steady 17.5% parent margin on 7% more sales than that pace. A 22.1% operating margin, minimal nonoperating income and 1.4× leverage support 15.5×, tempered by an 11% return on book.",
+   "risk": "If new investment takes longer to generate revenue, the low return on book could persist even at healthy reported margins.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2412.TW",
+   "currency": "TWD",
+   "price": 172.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 125.0,
+   "why": "Chunghwa should keep customers who need reliable connectivity, but its modest price increases have to fund network upgrades. I would pass at more than 30× earnings.",
+   "rule": "I give recurring subscriptions more credit than the blind model. Even that premium is too expensive. I would revisit if business services increased cash after equipment purchases faster than subscriber revenue."
+  },
+  "financials": {
+   "net": 34758892.0,
+   "parent": 32972846.0,
+   "bv": 48.75,
+   "equity": 378183193.0,
+   "assets": 526767864.0,
+   "gross": 71664906.0,
+   "nonop": 936192.0,
+   "ca": 119514249.0,
+   "cl": 87845293.0
+  }
+ },
+ "2884": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2884.TW",
+   "growth": 7.337,
+   "exit": 1.65,
+   "stressGrowth": -2.65,
+   "stressExit": 1.2,
+   "bridge": "Nine-month EPS of NT$1.99 annualizes to 13.5% of September book of NT$19.69. I reduce the run rate because nine months included only one month of Mercuries Life. September book already reflects about 1.532bn new shares, so I apply no further acquisition dilution. Through Dec 2027 I use 11.5% annual ROE × 15/12 × 58% retained, plus a -1% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "Branch distribution merits a premium to CTBC’s 1.52×. I discount the 1.85× own median because much of that history predates the acquired insurer’s capital needs.",
+   "stress": "New policies displace third-party commissions and insurance losses absorb capital that the bank could have lent. At 6% ROE with the same 42% payout and a -7% mark on opening equity, book falls to NT$19.17 per share.",
+   "exitRule": "Exit if September 2027 insurance profit fails to cover lost bank commissions and the group requires another common equity injection.",
+   "reason": "Advisers know their depositors well enough to sell protection, but a policy written inside the group also brings claims risk. I want compensation for the capital that risk consumes.",
+   "sources": [
+    {
+     "label": "E.SUN · consolidated Q3 report, page 103",
+     "date": "2026-11-16",
+     "url": "https://www.esunbank.com/zh-tw/-/media/ESUNFHC/Files/Investor-Relations/Financials/Financial-Reports/ESUNFHC/zh_TW/2026/FHC_26Q3_con.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 7.9,
+   "exit": 1.13,
+   "method": "Loans are 45% of assets and insurance obligations 16%. I temper the 12% book return to 11.5% and retain 55% over 15 months to support 19.1× leverage. Comprehensive income near profit permits a flat valuation reserve. A 10.5% cost of equity and 3% growth give 1.13×.",
+   "risk": "With just over 5% parent equity to assets, unexpected provisions could require new shares at an unfavorable price.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2884.TW",
+   "currency": "TWD",
+   "price": 38.05,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 28.0,
+   "why": "I expect E.SUN to sell more insurance to existing bank customers. The acquisition also puts more risk behind every share, and the bank starts at nearly twice reported book.",
+   "rule": "The models agree on book growth. I would pay closer to the bank comparison if the acquired policies cover their cost of capital. The September share issue is already in the starting book."
+  },
+  "financials": {
+   "net": 32622606.0,
+   "parent": 32569277.0,
+   "bv": 19.69,
+   "equity": 349027815.0,
+   "assets": 6650471092.0,
+   "income": 81834377.0,
+   "comp": 37456179.0
+  }
+ },
+ "2357": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2357.TW",
+   "growth": 3.066,
+   "exit": 10.2,
+   "stressGrowth": -40.36,
+   "stressExit": 7,
+   "bridge": "ASUS said Q3 server sales doubled and higher-value PCs made up more than 65% of PC sales. I still model markdowns and retain only about half the annualized nine-month other income. I estimate FY26 sales at NT$1,042.2bn using 100% of November for December. For FY27 I model +9% sales and 6.85% operating margin versus 7.56% in nine months. Use NT$7.5bn of other income versus NT$11.35bn in nine months. Assume 74.8% of pretax profit reaches shareholders as in nine months, over 742.8m shares.",
+   "multipleWhy": "I lean below the 11.7× median as inventory losses can absorb premium gaming margins. The 2023 reading of 44.46× is an unreliable guide when earnings are low.",
+   "stress": "Component costs stay elevated just as consumers delay upgrades and competing laptops force markdowns. Model -9% FY27 sales, 5.1% operating margin and NT$1bn of other income.",
+   "exitRule": "Exit if H1 2027 inventory days rise by more than 15 year over year and consolidated gross margin falls below 14%.",
+   "reason": "The server business can cushion slower consumer upgrades. The discount looks real, but operating income is sensitive to markdowns and a repeat of investment income is uncertain.",
+   "sources": [
+    {
+     "label": "ASUS · co-CEO on Q3 server and PC mix",
+     "date": "2026-11-16",
+     "url": "https://press.asus.com/blog/asus-co-ceo-cnbc-q3-ai-servers-agentic-ai-gallop-robot"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 22.8,
+   "exit": 14.5,
+   "method": "Both sales measures are up 40%. I lift operating profit 23% above its annualized nine-month pace but retain just 60% of the 17% nonoperating component, holding the parent share at 92%. A 7.6% operating margin and 3× leverage restrain the rating to 14.5× despite an 18% book return.",
+   "risk": "A rise in input costs could squeeze operating margins if contracts delay passing the increase to buyers.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2357.TW",
+   "currency": "TWD",
+   "price": 790.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 705.0,
+   "why": "ASUS benefits when PC buyers trade up, yet server sales can leave the company financing costly parts. The low earnings multiple may be compensation for inventory risk.",
+   "rule": "I favor the named case because it normalizes nonoperating income. I would buy at this price if premium products could sell through without increasing inventory days or promotional spending.",
+   "alternative": {
+    "case": "blind",
+    "exit": 11.7,
+    "reason": "I keep the faster blind earnings path but pay the five-year median for it. PC inventory risk makes a further premium hard to defend."
+   }
+  },
+  "financials": {
+   "net": 54724064.0,
+   "parent": 50475863.0,
+   "bv": 473.19,
+   "equity": 351470032.0,
+   "assets": 1070327300.0,
+   "gross": 120692891.0,
+   "nonop": 11352511.0,
+   "ca": 819465921.0,
+   "cl": 659075258.0
+  }
+ },
+ "3443": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3443.TW",
+   "growth": 86.197,
+   "exit": 47,
+   "stressGrowth": -6.73,
+   "stressExit": 28,
+   "bridge": "November sales of NT$8.60bn imply an annual pace near NT$103bn. I model slightly more in 2027 because finished chip orders should scale, while wafer costs dilute margin. I estimate FY26 sales at NT$69.7bn using 100% of November for December. For FY27 I model +53% sales and 12.8% operating margin versus 13.72% in nine months. Use the nine-month ratio of parent earnings to operating profit (90.4%) on 134.0m shares.",
+   "multipleWhy": "Manufacturing bills inflate turnover without adding comparable design fees. I pay below the 54.97× historical median even allowing for attractive follow-on projects.",
+   "stress": "A large client takes its next design in-house and leaves only the less profitable production orders. Model +9% FY27 sales, 9% operating margin.",
+   "exitRule": "Retire this view if H1 2027 engineering fee growth beats finished-chip sales growth and operating margin clears 17%.",
+   "reason": "I expect finished-chip sales to rise quickly. At 135× earnings, buyers need much more design profit per project than a surge in wafer sales alone can provide.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 company sales · 3443",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+     "date": "2026-12-17"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 44.1,
+   "exit": 19,
+   "method": "Sales more than doubled in both periods. I model another 38% over the annualized nine-month pace but reduce net margin to 11.7% as financing and production costs rise. A 42% return on book earns a premium, capped at 19× by 2.9× assets to equity and a 1.4 current ratio.",
+   "risk": "If customers take longer to pay, the business could need fresh equity to finance growth.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3443.TW",
+   "currency": "TWD",
+   "price": 6700.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 3200.0,
+   "why": "I expect custom chip projects to scale, but passing a wafer bill through to a customer creates far less profit than a new design fee. Even rapid earnings growth leaves too much dependence on the next large win.",
+   "rule": "The blind model misses the value of a repeat design. Even with that advantage the named estimate is below the close. I would revisit if another major customer committed to paying for multiple chip generations.",
+   "alternative": {
+    "case": "blind",
+    "exit": 29.84,
+    "reason": "I allow slower blind growth, priced at the lowest of five annual observations. Even that low point gives more credit for design fees than the anonymous model does."
+   }
+  },
+  "financials": {
+   "net": 5473445.0,
+   "parent": 5473445.0,
+   "bv": 117.38,
+   "equity": 15730625.0,
+   "assets": 46268108.0,
+   "gross": 9967659.0,
+   "nonop": 254548.0,
+   "ca": 42895860.0,
+   "cl": 30143905.0
+  }
+ },
+ "2327": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2327.TW",
+   "growth": 35.126,
+   "exit": 16,
+   "stressGrowth": -21.885,
+   "stressExit": 10.5,
+   "bridge": "High-specification parts should offset some channel restocking. I keep margin close to the nine-month result, using the NT$2.50 par shares already reflected in the 2026 filing. I estimate FY26 sales at NT$185.8bn using 100% of November for December. For FY27 I model +17% sales and 27.5% operating margin versus 27.21% in nine months. Use the nine-month ratio of parent earnings to operating profit (81.7%) on 2,059.3m shares.",
+   "multipleWhy": "I allow more than the 13.33× own median for higher-specification parts but less than the 23.15× recent high because distributors can build excess stock.",
+   "stress": "Murata qualifies equivalent capacitors as distributors cut replenishment orders. Model -7% FY27 sales, 20% operating margin.",
+   "exitRule": "Exit if H1 2027 gross margin drops below 36% from 39.32% through September and inventory days increase by at least ten year over year.",
+   "reason": "I think more components per processor will survive the current shortage. I would pay less until the price leaves room for distributors selling down their stock.",
+   "sources": [
+    {
+     "label": "TWSE · November sales extract for 2327",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 31,
+   "exit": 18.5,
+   "method": "A 40% sales increase and 50% latest month support sales 22% above the nine-month pace. I reduce net margin slightly to 21.8% for growth funding. A 27.2% operating margin and only 5% of pretax profit outside operations merit 18.5×, tempered by a 1.3 current ratio.",
+   "risk": "Growing inventories or slower receivables collection could tie up the cash needed to sustain expansion.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2327.TW",
+   "currency": "TWD",
+   "price": 339.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Price",
+   "alert": 288.0,
+   "why": "I expect customers to keep specifying Yageo’s higher-grade components where failure is expensive. Restocking orders can look just like new demand, so I want a better purchase price.",
+   "rule": "Both estimates allow substantial profit growth. I would buy nearer the alert if distributors were selling the upgraded parts through to customers at stable prices."
+  },
+  "financials": {
+   "net": 29516204.0,
+   "parent": 29399962.0,
+   "bv": 92.26,
+   "equity": 189982771.0,
+   "assets": 439094245.0,
+   "gross": 51965997.0,
+   "nonop": 1801118.0,
+   "ca": 209680983.0,
+   "cl": 159724059.0
+  }
+ },
+ "2886": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2886.TW",
+   "growth": 4.594,
+   "exit": 1.47,
+   "stressGrowth": 0.062,
+   "stressExit": 1.16,
+   "bridge": "Nine-month EPS of NT$2.21 annualizes to 10.7% of September book of NT$27.53. I assume modest fee gains as Mega arranges more large loans, with limited balance-sheet expansion if it distributes loan shares to other banks. Through Dec 2027 I use 10.5% annual ROE × 15/12 × 35% retained, plus a 0% change in book from asset and currency marks, with no new shares.",
+   "multipleWhy": "An arranger franchise earns a premium to book. I would pay slightly below CTBC’s 1.52× and Mega’s own 1.55× median for a lower underlying return on equity.",
+   "stress": "Rivals undercut fees and syndicate members require Mega to retain a larger portion of each loan. Assume 7% ROE, a 65% payout and a -3% mark on opening book.",
+   "exitRule": "Exit if H1 2027 syndication fees fall year over year and risk-weighted assets rise more than 8%.",
+   "reason": "Exporters need funding commitments before they break ground. Mega can earn fees by arranging loans, but additional lending dilutes that benefit if it cannot place enough of the risk elsewhere.",
+   "sources": [
+    {
+     "label": "Mega · first-half operating presentation",
+     "date": "2026-08-27",
+     "url": "https://www.megaholdings.com.tw/upload/41/2026082717362460685.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5,
+   "exit": 1.17,
+   "method": "Half of assets are loans, with no reported insurance obligations. At 13.7× leverage I assume distributions can absorb 60% of a 10% ROE and book gains outside earnings level off. Retaining the balance for 15 months gives 5% book growth. A 9% required return and 3% growth justify 1.17×.",
+   "risk": "Losses on the nonloan half of assets could erode the capital advantage suggested by lower leverage.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2886.TW",
+   "currency": "TWD",
+   "price": 42.2,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 34.0,
+   "why": "I expect Mega to keep large corporate relationships by arranging loans with other banks. The fees may grow faster than assets, but the recurring return is still modest for the price.",
+   "rule": "The valuation gap mainly reflects how much to pay for the franchise. I would buy closer to book if arranging loans creates repeat fees without requiring Mega to hold more credit risk."
+  },
+  "financials": {
+   "net": 32848286.0,
+   "parent": 32848286.0,
+   "bv": 27.53,
+   "equity": 408313817.0,
+   "assets": 5611286553.0,
+   "income": 71076533.0,
+   "comp": 42218915.0
+  }
+ },
+ "6669": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "6669.TW",
+   "growth": 42.286,
+   "exit": 13.5,
+   "stressGrowth": -21.775,
+   "stressExit": 9.5,
+   "bridge": "Q3 operating margin reached 7.5%. I model some fee pressure despite repeat orders. Nine-month EPS of NT$94.04 already reflects the stock distribution. I allow for 584.3m September shares versus 557.7m implied by nine-month earnings. I estimate FY26 sales at NT$1,497.5bn using 100% of November for December. For FY27 I model +22% sales and 6.9% operating margin versus 7.09% in nine months. Use the nine-month ratio of parent earnings to operating profit (74.8%) on 584.3m shares.",
+   "multipleWhy": "I value repeat design work above Quanta’s 11.69×, near Foxconn’s 13.64× and far below Wiwynn’s 22.24× historical median for customer concentration.",
+   "stress": "A cloud buyer shifts repeat orders to Quanta before Wiwynn recovers its engineering expense. Model -11% FY27 sales, 5.2% operating margin.",
+   "exitRule": "Exit if H1 2027 operating expenses and receivables both grow faster than operating profit and operating margin drops below 6%.",
+   "reason": "I expect customers to reorder directly because changing the factory risks another round of testing. Even a modest margin decline leaves room for per-share growth. Losing one large buyer is the main risk.",
+   "sources": [
+    {
+     "label": "Wiwynn · Q3 results, ex-rights basis, updated Nov 20",
+     "date": "2026-11-09",
+     "url": "https://www.wiwynn.com/news/wiwynn-reports-third-quarter-2026-financial-results"
+    },
+    {
+     "date": "2026-11-09",
+     "label": "Wiwynn · cash flows and receivables",
+     "url": "https://www.wiwynn.com/hubfs/Investors/Financial_Report/2026Q3_WYHQ_FS_CH.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 32,
+   "exit": 15,
+   "method": "Sales grew 55% and then 80% in the latest month. I model 29% more sales than the nine-month pace and allow net margin to ease to 4.9% as financing costs rise. A 35% return on book supports 15× after a discount for 3.7× leverage and just 8.6% gross margin.",
+   "risk": "Even a modest supplier price increase would cut deeply into profit if sales prices were fixed.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "6669.TW",
+   "currency": "TWD",
+   "price": 1625.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 1450.0,
+   "why": "I expect Wiwynn to win repeat builds because switching factories forces a new round of tests. But it is effectively financing a few huge customers. That concentration makes the cash deficit harder to unwind than a normal inventory build.",
+   "rule": "Both estimates allow for good profit growth. I would buy at this price if customer deposits or enforceable reimbursement terms limited cash tied up in components. A stronger income statement alone would leave that risk open.",
+   "cashReview": "Operating cash deteriorated from negative NT$12.99bn to negative NT$56.84bn. Equipment purchases took the deficit to NT$67.99bn, before equipment deposits. Inventory used NT$170.30bn. Other receivables include procurement arrangements. Three customers accounted for 85.79% of trade receivables. Check supplier financing and collections at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 52447797.0,
+   "parent": 52447797.0,
+   "bv": 321.78,
+   "equity": 188025502.0,
+   "assets": 689600265.0,
+   "gross": 85197319.0,
+   "nonop": -2801894.0,
+   "ca": 641591652.0,
+   "cl": 487559273.0
+  }
+ },
+ "3231": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3231.TW",
+   "growth": 20.046,
+   "exit": 9.6,
+   "stressGrowth": -45.599,
+   "stressExit": 7.2,
+   "bridge": "I estimate FY26 sales of NT$4,331bn by adding 85% of November to January–November. For FY27 I use 16% growth, 2.3% net margin versus 2.57% in nine months and a 53% parent claim versus NT$42.86bn of NT$74.25bn, or 57.7%. Divide by 3.430bn September shares versus 3.165bn implied by nine-month EPS.",
+   "multipleWhy": "I value Wistron below Quanta’s 11.69× for the uncertainty of turning profits in partly owned businesses into parent cash. I already deduct minority earnings in EPS.",
+   "stress": "A wholly owned line loses volume while financing expenses rise and a subsidiary keeps most of its cash for expansion. Use an 11% sales decline, a 1.6% group net margin and 45% of profit reaching the parent.",
+   "exitRule": "Exit if the parent share of consolidated earnings falls below 50% in H1 2027 without stronger cash distributions to the parent.",
+   "reason": "Group server sales should keep expanding. The benefit per share depends on which subsidiary wins and what reaches the parent. Owning Wiwynn separately would duplicate part of the exposure.",
+   "sources": [
+    {
+     "label": "Wistron · Q3 board results and parent earnings",
+     "date": "2026-11-11",
+     "url": "https://www.wistron.com/en/Newsroom/2026-11-11"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 46.3,
+   "exit": 13.5,
+   "method": "Nine months already account for 91% of EPS. With sales doubling, I assume 34% more revenue than the annualized pace but only 1.35% parent margin, holding the 58% parent share. Assets at 6.7× parent equity and a nonoperating loss of 15% of pretax profit limit the multiple to 13.5×.",
+   "risk": "If most incremental orders accrue to partly owned subsidiaries, parent earnings may capture much less than 58% of the gain.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3231.TW",
+   "currency": "TWD",
+   "price": 148.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 132.0,
+   "why": "I expect Wistron to ship substantially more servers. Much of the profit belongs to outside holders of its subsidiaries. I prefer owning Wiwynn directly to paying for the same growth twice.",
+   "rule": "The blind estimate gives more credit to group growth. The named parent profit and larger share count are more useful. I would buy Wistron at this price if the parent could keep more of the profit without funding another share issue.",
+   "alternative": {
+    "case": "blind",
+    "exit": 9.6,
+    "reason": "To isolate how much of the dispute comes from parent earnings, I apply the same parent-level discount to the faster blind growth forecast."
+   }
+  },
+  "financials": {
+   "net": 74251274.0,
+   "parent": 42859883.0,
+   "bv": 77.75,
+   "equity": 266658076.0,
+   "assets": 1790351901.0,
+   "gross": 162557954.0,
+   "nonop": -14195992.0,
+   "ca": 1588788301.0,
+   "cl": 1324967937.0
+  }
+ },
+ "6446": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "6446.TW",
+   "growth": 59.555,
+   "exit": 41,
+   "stressGrowth": -4.161,
+   "stressExit": 29,
+   "bridge": "November group revenue was NT$3.14bn. I assume NT$3.25bn a month in FY27, just above that pace as prescriptions replace initial stocking. NT$18.43 Jan–Sep EPS × NT$39bn sales / NT$19.74bn reported × 96% for launch costs at constant shares. The new indication’s incremental sales remain unknown.",
+   "multipleWhy": "41× exceeds the 2025 close of 32.59× for a second use of an existing therapy. With just two observations I would discount today’s 60.47× until repeat payment is more predictable.",
+   "stress": "Insurers restrict early use and patients switch to oral anagrelide. Lower net prices compound launch costs.",
+   "exitRule": "Reassess in June 2027 if six-month paid refills trail half of eligible US starts and net sales stall. Missing cohort figures leave the test open.",
+   "reason": "Specialists can move patients who failed prior treatment onto Besremi quickly. I expect slower expansion beyond them because the trial population was narrower than the approved market. Coverage and paid refills are the weak links.",
+   "sources": [
+    {
+     "label": "US FDA · Besremi indication and clinical evidence",
+     "date": "2026-08-31",
+     "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-treatment-essential-thrombocythemia"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 48.9,
+   "exit": 26,
+   "method": "Nine months annualize to 112. Sales nearly doubled, so I assume 28% more sales than that pace. A 93.6% gross margin allows a modest rise in net margin to 40% as overhead grows more slowly. Low leverage and a 22% return on book support 26×.",
+   "risk": "One large contract could explain the sales surge. Losing it would expose the 51-point gap between gross and operating margins.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "6446.TW",
+   "currency": "TWD",
+   "price": 1325.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 1020.0,
+   "why": "An additional use for Besremi gives specialists a reason to start treatment. I expect slower uptake outside prior treatment failures. A prescription only creates lasting value if the insurer pays for the next refill.",
+   "rule": "The named premium assumes repeat use. The blind model treats initial orders as less durable. I would buy at a lower price if covered patients have a practical reason to stay on treatment after the first fill."
+  },
+  "financials": {
+   "net": 7602895.0,
+   "parent": 7602895.0,
+   "bv": 98.74,
+   "equity": 40921927.0,
+   "assets": 49159910.0,
+   "gross": 18474804.0,
+   "nonop": 415480.0,
+   "ca": 35929408.0,
+   "cl": 7185353.0
+  }
+ },
+ "2883": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2883.TW",
+   "growth": 3.844,
+   "exit": 1.05,
+   "stressGrowth": -4.0,
+   "stressExit": 0.84,
+   "bridge": "Jan–Sep EPS was NT$2.26. KGI attributed the 75% November revenue drop to lower investment income, so I discount the annualized nine-month return. Trailing EPS is 9.9% of September book. From NT$27.11 per share, I model 15 months at 9.5% annual ROE × 45% retention less 1.5% of starting book for valuation reserves and no dilution. That adds 3.84% by Dec 2027.",
+   "multipleWhy": "1.05× stays near the five-print median of 1.03×. A trading-sensitive earnings mix deserves less than Cathay at 1.36×.",
+   "stress": "Weak issuance cuts commissions while bond and currency moves erode life reserves.",
+   "exitRule": "By September 2027 abandon the fee-growth thesis if net wealth outflows coincide with falling recurring fees even as underwriting grows.",
+   "reason": "I expect brokerage clients to keep some proceeds with KGI. Recurring fees should be too small to smooth investment income from the life portfolio over the coming year.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 revenue, December 17 extract",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 3.9,
+   "exit": 0.81,
+   "method": "Insurance obligations are 42% of assets and loans only 12%. I keep half of a normalized 9.5% ROE over 15 months and reserve 2 points of book for reversals after comprehensive income reached 486% of profit. With an 11% required return and 3% steady growth, that ROE supports 0.81×.",
+   "risk": "Policy guarantees or mismatched asset and liability durations could prolong weak spreads and reduce distributable capital.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2883.TW",
+   "currency": "TWD",
+   "price": 28.4,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 23.0,
+   "why": "KGI can keep some customers’ proceeds in fee-paying accounts. Investment returns on the much larger insurance portfolio can still overwhelm those fees. I want the stock below book to take that risk.",
+   "rule": "The two estimates agree that book grows slowly. I favor the lower valuation until recurring fees can absorb a weaker investment year. Net inflows at a discount to book would make this attractive."
+  },
+  "financials": {
+   "net": 38940435.0,
+   "parent": 38930594.0,
+   "bv": 27.11,
+   "equity": 503149187.0,
+   "assets": 4628232222.0,
+   "income": 91800606.0,
+   "comp": 189239554.0
+  }
+ },
+ "2890": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2890.TW",
+   "growth": 8.719,
+   "exit": 1.78,
+   "stressGrowth": -1.0,
+   "stressExit": 1.28,
+   "bridge": "Jan–Sep annualized ROE reached 18.32%. I remove roughly three points for peak brokerage activity and the acquired bank comparison. Trailing EPS is 15.3% of September book. From NT$18.95 per share, I model 15 months at 15.5% annual ROE × 45% retention with flat valuation reserves and no dilution. That adds 8.72% by Dec 2027.",
+   "multipleWhy": "1.78× pays more than Mega’s 1.53× for higher returns but less than E.SUN’s 1.93× because trading balances can leave quickly. It already exceeds every sampled year-end.",
+   "stress": "Brokerage volumes retreat, money funds take deposits and wholesale funding erases the benefit of scale.",
+   "exitRule": "Exit the funding thesis if first-half 2027 organic low-cost deposit share falls and funding costs rise despite stable rates.",
+   "reason": "Customers leave cash between trades, which should fund loans more cheaply. A good result still depends on keeping those balances when market turnover slows and higher-yielding funds compete.",
+   "sources": [
+    {
+     "label": "SinoPac · nine-month earnings and annualized ROE",
+     "date": "2026-11-23",
+     "url": "https://www.sinopac.com/investors/20211210153457585149/20211210153458742624/20261116153220374765.html"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 8.2,
+   "exit": 1.77,
+   "method": "Loans are 52% of assets and comprehensive income is 103% of profit. I use 14.5% recurring ROE, close to the 15% book return, retaining 45% for 15 months with no new valuation gains. At 14.8× leverage, a 9.5% equity cost and 3% steady growth give 1.77×.",
+   "risk": "If the high return reflects exceptionally low provisions, a normal credit cycle could compress both book growth and the premium to book.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2890.TW",
+   "currency": "TWD",
+   "price": 32.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Price",
+   "alert": 29.0,
+   "why": "I expect active clients to leave cash with SinoPac between trades. This gives the bank a cheap funding source even if commissions slow. A little less enthusiasm for brokerage earnings would make the price attractive.",
+   "rule": "Both models support a premium to book. I would buy around the alert while core deposits hold up. Moving idle cash to higher-yielding funds would remove the funding edge."
+  },
+  "financials": {
+   "net": 36948576.0,
+   "parent": 36858172.0,
+   "bv": 18.95,
+   "equity": 280097515.0,
+   "assets": 4157844834.0,
+   "income": 83824122.0,
+   "comp": 38008857.0
+  }
+ },
+ "2301": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2301.TW",
+   "growth": 44.78,
+   "exit": 21,
+   "stressGrowth": -6.973,
+   "stressExit": 16,
+   "bridge": "October and November sales averaged 23% above the first nine months’ pace. I assume a further 5% as rack volume grows. Q3 operating margin reached 15.1%. I trim the contribution from NT$3.18bn of nine-month nonoperating income. For FY27 I scale Jan–Sep 2026 EPS of NT$8.08 by 4/3, lift sales 29% from that annual pace and use 14.8% operating margin versus 13.65%. I cut EPS per dollar of operating profit by 6%.",
+   "multipleWhy": "21× sits above the five-print median of 18.03× for richer power content. It stays below Delta at 31.83× because buyers can still split orders.",
+   "stress": "Delta wins the full design, leaving LITEON lower-margin supply orders and spare capacity.",
+   "exitRule": "Reverse if Q1 2027 cloud mix rises but gross margin falls at least two percentage points year over year and operating margin slips below 13%.",
+   "reason": "I expect operators to buy backup batteries alongside rack power supplies to reduce qualification work. LITEON can win more of each rack without matching Delta’s entire product range. Independent sourcing of batteries is the central risk.",
+   "sources": [
+    {
+     "label": "LITEON · Q3 margin and cloud growth",
+     "date": "2026-10-30",
+     "url": "https://www.liteon.com/en/news/press-center/content/quarterly-third-eps-2026"
+    },
+    {
+     "date": "2026-12-03",
+     "label": "LITEON · Q3 consolidated statements, pp. 8–9",
+     "url": "https://www.liteon.com/en/download/quarterly-reports"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 26.1,
+   "exit": 17,
+   "method": "The increase from 30% year-to-date sales growth to 50% in the latest month supports 22% more operating profit than the nine-month pace. I keep 60% of the 13% nonoperating component. At 23% earnings to book, 17× recognizes growth while allowing for only 1.3× current coverage.",
+   "risk": "If the recent nonoperating gains reverse into losses, the assumed rise in operating income may barely cover the swing.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2301.TW",
+   "currency": "TWD",
+   "price": 211.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Buy",
+   "wait": null,
+   "alert": 244.0,
+   "why": "I would buy LITEON early. Operators have a reason to qualify power supplies and backup batteries together because a failed handoff takes an entire rack offline. A modest increase in profit per rack can pay for the risk.",
+   "rule": "The blind estimate is near the close. At the blind 17× multiple the named earnings still imply about NT$241. I accept a temporary inventory build given the recent sales pace. Two more quarters of borrowing to fund unsold stock would reverse my call.",
+   "cashReview": "Operating cash fell to NT$1.20bn from NT$8.43bn against NT$18.34bn of profit. Equipment purchases of NT$13.14bn left a NT$11.95bn deficit. Inventory took NT$32.25bn. Releasing 37% of that cash would fill the gap if nothing else changed. Check working capital at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 18343436.0,
+   "parent": 18320590.0,
+   "bv": 42.95,
+   "equity": 97453074.0,
+   "assets": 264741080.0,
+   "gross": 38618088.0,
+   "nonop": 3178797.0,
+   "ca": 203065164.0,
+   "cl": 159338782.0
+  }
+ },
+ "3653": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3653.TW",
+   "growth": 51.945,
+   "exit": 50,
+   "stressGrowth": 0.746,
+   "stressExit": 34,
+   "bridge": "October–November revenue ran 33% above the Jan–Sep monthly average. More complex lids add another 4–5% to this pace, but tighter tolerances consume the savings from higher output. For FY27 I scale Jan–Sep 2026 EPS of NT$45.03 by 4/3, lift sales 39% from that annual pace and use 36% operating margin versus 36.22%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "50× is near the 48.69× five-print median. The last two year-ends above 77× imply longer exclusivity than I expect.",
+   "stress": "A new cooling design removes the lid on a leading platform and excess tooling depresses utilization.",
+   "exitRule": "Reopen the case in Q3 2027 if gross margin clears 49% on higher volumes and new package designs retain the lid.",
+   "reason": "Tighter tolerances should reward Jentech on today’s packages. I doubt the price premium survives a second qualified supplier or a design that cools the die directly. The stock requires both growth and a lasting shortage.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 revenue, December 17 extract",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 46.1,
+   "exit": 24.5,
+   "method": "I give more weight to 55% year-to-date sales growth than to one month at 100%. Sales 31% above the nine-month pace and a 30.5% net margin lift earnings from an annualized 109. A 30% return on book, little leverage and only 3% nonoperating income warrant 24.5×.",
+   "risk": "An unusually large shipment could have pulled demand forward, leaving fewer repeat orders in 2027.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3653.TW",
+   "currency": "TWD",
+   "price": 4945.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 3200.0,
+   "why": "Precision lids matter today, but direct cooling could remove a step customers currently pay Jentech to perform. At over 90× earnings the stock needs the part to remain scarce through several design cycles.",
+   "rule": "Both models allow strong growth. Neither justifies the current multiple. I would reconsider if a new cooling design keeps the lid and the company holds its gross margin as competitors qualify."
+  },
+  "financials": {
+   "net": 6631751.0,
+   "parent": 6607391.0,
+   "bv": 183.1,
+   "equity": 26953050.0,
+   "assets": 34479595.0,
+   "gross": 10365169.0,
+   "nonop": 215749.0,
+   "ca": 23891072.0,
+   "cl": 6823614.0
+  }
+ },
+ "1216": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "1216.TW",
+   "growth": 8.478,
+   "exit": 20.5,
+   "stressGrowth": -9.972,
+   "stressExit": 17,
+   "bridge": "Jan–Nov revenue rose 4.5%. Repeat that over the five-quarter gap on trailing NT$4.22 EPS, scaling operating margin from 5.78% in Jan–Sep to 6.0% as waste falls. This assumes unchanged attribution to parent owners and no incremental investment gains.",
+   "multipleWhy": "20.5× sits below the 21.91× historical median. Stable repeat purchases support a recovery from 18.29×, but labor costs limit the margin gain.",
+   "stress": "FamilyMart discounts meals. More frequent deliveries increase labor expense without lowering spoilage.",
+   "exitRule": "Drop the efficiency thesis if June 2027 food and retail margins both decline year over year while inventory days increase.",
+   "reason": "I expect denser delivery routes to cut waste faster than competitors can match fresh-meal availability. Franchisees and suppliers may keep most savings. The upside looks useful but modest at today’s price.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 revenue, December 17 extract",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5.8,
+   "exit": 11.5,
+   "method": "Sales rose just 5% year to date, so I grow operating profit 6% above the nine-month pace and keep 40% of the 24% nonoperating component at an unchanged 69% parent share. A 5.8% operating margin, 5.3× leverage and 0.9× current coverage warrant 11.5×.",
+   "risk": "Increased refinancing costs could absorb the entire earnings gain, especially if cash remains in partly owned subsidiaries.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "1216.TW",
+   "currency": "TWD",
+   "price": 77.2,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 65.0,
+   "why": "I expect more prepared meals to sell before expiry on dense delivery routes. With franchisees sharing the savings and group margins below 6%, the profit left for the parent is uncertain.",
+   "rule": "I would pay more than the blind estimate for repeat shopping, but less than the named case if savings stay with stores. I would buy nearer the alert if fewer write-offs raised the parent’s recurring margin."
+  },
+  "financials": {
+   "net": 30638624.0,
+   "parent": 21006463.0,
+   "bv": 25.45,
+   "equity": 144615280.0,
+   "assets": 765704990.0,
+   "gross": 179610228.0,
+   "nonop": 9583896.0,
+   "ca": 264105782.0,
+   "cl": 301324944.0
+  }
+ },
+ "2395": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2395.TW",
+   "growth": 41.334,
+   "exit": 32,
+   "stressGrowth": -11.388,
+   "stressExit": 24,
+   "bridge": "October–November sales ran 31% above the Jan–Sep average. I retain most of that step, with slight overhead leverage because Q3 gross profit grew more slowly than sales even as operating profit rose 151%. For FY27 I scale Jan–Sep 2026 EPS of NT$16.21 by 4/3, lift sales 28% from that annual pace and use 20% operating margin versus 19.82%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "32× exceeds the historical median of 28.77× for reusable designs. The current 41.42× is above every year-end in the sample and leaves little room for price competition.",
+   "stress": "Integrators reuse the software with lower-cost boards. Engineering work becomes customer-specific and fixed costs rise.",
+   "exitRule": "Reassess at H1 2027 if selling and engineering expense grows faster than sales and gross margin falls year over year.",
+   "reason": "Repeat factory installations should spread application engineering over more boards. Hardware substitutions are still feasible when customers own the software. The stock already needs repeat orders to carry most of today’s growth.",
+   "sources": [
+    {
+     "date": "2026-10-29",
+     "label": "Advantech · Q3 results",
+     "url": "https://www.advantech.com/en-us/resources/news/advantech-reports-3q26-eps-of-nt715"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 39.2,
+   "exit": 20.5,
+   "method": "I allow 35% more operating income than the nine-month pace after sales growth accelerated from 55% to 100%. I retain 65% of the 11% nonoperating component. A 27% return on book with only 1.6× leverage supports 20.5×, with room to spread overhead across more sales.",
+   "risk": "The latest sales spike could be an early delivery of orders that would otherwise have shipped in 2027.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2395.TW",
+   "currency": "TWD",
+   "price": 818.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 610.0,
+   "why": "Advantech can reuse an industrial computer design across several factories. Customers that control the software can also move it to a cheaper board. At 41× earnings I see too little reward for that risk.",
+   "rule": "The earnings estimates are similar. I would pay closer to the named premium only when a repeat installation requires much less engineering work than the first."
+  },
+  "financials": {
+   "net": 14022722.0,
+   "parent": 14069915.0,
+   "bv": 72.07,
+   "equity": 62660962.0,
+   "assets": 98984999.0,
+   "gross": 29721128.0,
+   "nonop": 1908486.0,
+   "ca": 61089289.0,
+   "cl": 31377876.0
+  }
+ },
+ "2892": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2892.TW",
+   "growth": 4.94,
+   "exit": 1.49,
+   "stressGrowth": -2.0,
+   "stressExit": 1.19,
+   "bridge": "NT$1.82 of nine-month EPS annualizes to about 11.3% of September equity. I reserve nearly one point for higher provisions on export borrowers. Trailing EPS is 10.2% of September book. From NT$21.50 per share, I model 15 months at 10.4% annual ROE × 38% retention with flat valuation reserves and no dilution. That adds 4.94% by Dec 2027.",
+   "multipleWhy": "1.49× is close to its 1.50× median and Mega at 1.53×. A renewal advantage alone does not warrant a premium for accelerating growth.",
+   "stress": "Export orders weaken and quick renewals delay recognition of bad debts. Provisions consume retained profit.",
+   "exitRule": "In June 2027 reconsider if overdue small-business balances outgrow loans and provisions rise enough to lower bank profit year over year.",
+   "reason": "First Bank’s borrower records should speed credit renewals. I expect that advantage to preserve borrowers more readily than spreads, since rival banks can undercut pricing on good exporters.",
+   "sources": [
+    {
+     "label": "First Financial · shareholder meeting",
+     "date": "2026-06-18",
+     "url": "https://www.firstholding.com.tw/sites/firstholding/1742537605233"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5.6,
+   "exit": 1.08,
+   "method": "Loans represent 57% of assets and insurance obligations only 2%. I hold ROE at 10%, retain 45% over 15 months for growth at 17.4× leverage and assume no further valuation gains. A 9.5% equity cost and 3% long-run growth support 1.08×.",
+   "risk": "Faster repricing of deposits than loans would reduce interest spreads and the small excess return above the cost of equity.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2892.TW",
+   "currency": "TWD",
+   "price": 33.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 26.0,
+   "why": "I expect First Bank to keep small exporters because it knows their payment records. Better borrowers are also the easiest for another bank to win with a lower rate. Growth in loans alone adds little value.",
+   "rule": "The models differ on what recurring lending relationships are worth. Near the alert I would buy if lower credit losses can protect profit when renewal spreads fall."
+  },
+  "financials": {
+   "net": 26224824.0,
+   "parent": 26224824.0,
+   "bv": 21.5,
+   "equity": 309109752.0,
+   "assets": 5385769202.0,
+   "income": 62616993.0,
+   "comp": 38924730.0
+  }
+ },
+ "2408": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2408.TW",
+   "growth": -5.866,
+   "exit": 6.2,
+   "stressGrowth": -66.471,
+   "stressExit": 4.8,
+   "bridge": "Start from NT$133.649bn Q3 sales × 4. FY27 assumes 8% more bits at 38% lower prices and a 46% net margin versus 65.6% in Q3. Divide by 3.45bn Q3 shares, above the 3.325bn nine-month average. I assume no full new fab contribution.",
+   "multipleWhy": "6.2× allows some recovery from 5.69× as earnings normalize but stays below Winbond’s 6.70× because commodity prices reset faster. Only two historical observations were profitable enough to quote.",
+   "stress": "Customers destock while competing suppliers release capacity. Prices approach cash cost as new equipment spending begins.",
+   "exitRule": "Abandon the speed of my price-reset forecast if Q1 2027 bits rise sequentially with firm pricing and gross margin still above 80%.",
+   "reason": "I expect customers to defer purchases as suppliers restore conventional DRAM output. Recent price spikes concealed lower bit shipments. Continued diversion of rival capacity to high-bandwidth memory is the strongest argument against normalization.",
+   "sources": [
+    {
+     "date": "2026-10-12",
+     "label": "Nanya Technology · Q3 results",
+     "url": "https://www.nanya.com/Content/InvestorCalendar/6729_20261012_Press%20Release_NTC%203Q26%20Financial%20Report.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 38.6,
+   "exit": 15,
+   "method": "With only 3% of trailing EPS from the prior fourth quarter, annualized earnings already reach 129. I assume sales 38% above that pace as growth slows from 560% to 370%, and reduce net margin to 48% from 61.8%. An exceptional 43% book return supports 15× despite substantial risk that peak pricing fades.",
+   "risk": "If customers are building temporary inventories, a reversal could hit shipment volumes and the 80.4% gross margin together.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2408.TW",
+   "currency": "TWD",
+   "price": 288.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Price",
+   "alert": 218.0,
+   "why": "I expect DRAM prices to soften before the next large increase in output. The 5.69× multiple looks cheap precisely because recent prices soared while the company shipped fewer bits.",
+   "rule": "The blind model rewards peak margins twice through earnings and the multiple. I would buy at a lower price while supply remains constrained, using through-cycle earnings and leaving new factory output out of the case.",
+   "alternative": {
+    "case": "blind",
+    "exit": 5.69,
+    "reason": "If memory pricing stays strong, I would keep the current multiple on the faster blind earnings. Paying 15× at the same time would turn peak pricing into a permanent assumption."
+   }
+  },
+  "financials": {
+   "net": 163876933.0,
+   "parent": 163878695.0,
+   "bv": 118.99,
+   "equity": 410553249.0,
+   "assets": 509574525.0,
+   "gross": 213417452.0,
+   "nonop": 5547518.0,
+   "ca": 378756591.0,
+   "cl": 75403940.0
+  }
+ },
+ "3008": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3008.TW",
+   "growth": 5.655,
+   "exit": 18,
+   "stressGrowth": -22.761,
+   "stressExit": 13,
+   "bridge": "Jan–Nov sales rose just 0.3%. For FY27 I give upgraded lenses 7% sales growth over the Sep 2026 trailing year and raise operating margin from the nine-month 35% to 36%. Scale NT$173.49 trailing EPS accordingly, then haircut 4% for variable nonoperating income.",
+   "multipleWhy": "18× exceeds the 16.08× median for a richer lens mix. The Dec 22 price implies 23.95×, above all five prior year-ends despite near-flat reported sales.",
+   "stress": "A second supplier takes the easier designs. Largan bears the development cost and expensive scrap on the remaining lenses.",
+   "exitRule": "Reverse if Q3 2027 sales grow over 15% year over year and gross margin rises during the new handset ramp.",
+   "reason": "I expect handset vendors to qualify another lens maker before a better lens mix lifts Largan’s margins materially. Assembly precision protects the top design, yet one premium model cannot carry the whole factory.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 3008 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": -10.8,
+   "exit": 15,
+   "method": "The last quarter of the prior year produced 30% of trailing EPS, a demanding comparison given flat sales and a 10% latest decline. I model 1% sales growth over the nine-month pace and 33.7% net margin as some nonoperating income fades. A 5.2 current ratio and 35% operating margin support 15× despite a 12% book return.",
+   "risk": "If the prior fourth quarter reflects regular seasonal demand, annualizing the weaker nine months understates profits.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3008.TW",
+   "currency": "TWD",
+   "price": 4155.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 2650.0,
+   "why": "More sophisticated lenses can win the premium phone, but suppliers need broad volume to fill precision production lines. I doubt that one flagship model can restore Largan’s pricing power across the range.",
+   "rule": "Both estimates discount the current multiple. I would return if more than one handset vendor adopted the expensive lens and the volume gain lifted gross profit after tooling costs."
+  },
+  "financials": {
+   "net": 16165465.0,
+   "parent": 15975633.0,
+   "bv": 1462.73,
+   "equity": 191322917.0,
+   "assets": 221362243.0,
+   "gross": 21039356.0,
+   "nonop": 3783779.0,
+   "ca": 145894333.0,
+   "cl": 27818764.0
+  }
+ },
+ "2880": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2880.TW",
+   "growth": 5.1,
+   "exit": 1.65,
+   "stressGrowth": -2.0,
+   "stressExit": 1.32,
+   "bridge": "The foreign spread narrowed 39 basis points to 2.25% in a year, versus a decline of two basis points locally. I assume that pressure removes about one point of group ROE. Trailing EPS is 13.1% of September book. From NT$17.93 per share, I model 15 months at 12% annual ROE × 34% retention with flat valuation reserves and no dilution. That adds 5.10% by Dec 2027.",
+   "multipleWhy": "1.65× matches the historical median and still pays a small premium to Mega at 1.53×. At 1.94× investors need funding costs to improve much sooner.",
+   "stress": "Rival lenders keep cutting dollar loan spreads. Depositors demand higher rates and securities losses reduce capital.",
+   "exitRule": "Reopen if the foreign spread rebounds above 2.50% by March 2027 with growing net interest income.",
+   "reason": "I expect foreign-currency loan yields to adjust before deposit costs. Strong local relationships protect deposits but cannot force exporters to take a less competitive dollar loan.",
+   "sources": [
+    {
+     "label": "Hua Nan · third-quarter bank spreads",
+     "date": "2026-11-26",
+     "url": "https://www.hnfhc.com.tw/uploads/file/20261126101100842561.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 7.3,
+   "exit": 1.41,
+   "method": "With 58% of assets in loans and 18.7× leverage, I reduce the observed 13% book return to 12.5% through the cycle. I retain 47% over 15 months and assign no further gains outside profit. A 9.75% equity cost and 3% long-run growth imply 1.41×.",
+   "risk": "A concentrated loan book could turn a small rise in defaults into a material hit to parent capital.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2880.TW",
+   "currency": "TWD",
+   "price": 34.8,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 26.0,
+   "why": "Hua Nan’s exporter relationships are valuable. They cannot prevent borrowers refinancing dollar loans elsewhere, and overseas spreads have narrowed. I would pass at almost twice book.",
+   "rule": "Even a relatively favorable retention assumption leaves the stock expensive. I would reconsider if the bank restored the foreign lending spread without buying deposits at higher rates."
+  },
+  "financials": {
+   "net": 26367296.0,
+   "parent": 26367091.0,
+   "bv": 17.93,
+   "equity": 251972225.0,
+   "assets": 4706062835.0,
+   "income": 61792379.0,
+   "comp": 34348814.0
+  }
+ },
+ "2360": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2360.TW",
+   "growth": 32.968,
+   "exit": 23,
+   "stressGrowth": -21.109,
+   "stressExit": 16,
+   "bridge": "October–November sales averaged 20% above Jan–Sep. I add just 3% to that pace for production orders, assign no revenue to the lab announcement and trim NT$1.75bn of nine-month nonoperating support. For FY27 I scale Jan–Sep 2026 EPS of NT$34.61 by 4/3, lift sales 24% from that annual pace and use 39% operating margin versus 39.72%. I cut EPS per dollar of operating profit by 4%.",
+   "multipleWhy": "23× approximates Hon. Precision at 23.10× and the historical 22.33× median. Revenue can grow without investors paying for a permanent equipment shortage.",
+   "stress": "Customers reuse lab equipment in production and stretch payment terms after taking delivery. Factory utilization falls.",
+   "exitRule": "Reverse at H1 2027 if equipment revenue contracts year over year or receivables outgrow sales by 20 points with weakening operating cash.",
+   "reason": "More powerful supplies should force manufacturers to add test capacity because each station must absorb more energy under load. Chroma’s lab installation reduces the engineering risk of the next order. Sharing test stations could still delay that order.",
+   "sources": [
+    {
+     "label": "Chroma · high-power test installation",
+     "date": "2026-09-09",
+     "url": "https://www.chromaate.com/en/newsroom/news1204"
+    },
+    {
+     "date": "2026-11-17",
+     "label": "Chroma · Q3 consolidated statements, pp. 8–9",
+     "url": "https://www.chromaate.com/en/investors/financial_reports"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 53.4,
+   "exit": 24,
+   "method": "Sales more than doubled in both periods but the latest gain eased to 110%. I model 43% more sales than the nine-month pace and 32% parent margin as the 9% nonoperating contribution fades. A 39.7% operating margin and 45% return on book at 1.7× leverage merit 24×.",
+   "risk": "If buyers qualify competing suppliers, pressure on both market share and the 59.8% gross margin could outlast the sales slowdown.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2360.TW",
+   "currency": "TWD",
+   "price": 952.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Buy",
+   "wait": null,
+   "alert": 1100.0,
+   "why": "I would buy Chroma because a higher-power rack takes more energy to test under load. Once a shared test station delays deliveries, buying another can be cheaper than leaving a shipment idle.",
+   "rule": "The installation proves capability. I give it no separate sales value. The lower named estimate already assumes slower growth and slightly lower margins. The thesis works if repeat production orders turn into cash rather than a backlog of unpaid bills.",
+   "cashReview": "Operating cash rose to NT$6.21bn from NT$2.86bn. It covered 41% of profit. After NT$0.36bn of equipment purchases and NT$1.01bn of project prepayments, NT$4.83bn remained. Receivables used NT$10.23bn. Check collections at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 14958185.0,
+   "parent": 14634137.0,
+   "bv": 91.05,
+   "equity": 38566133.0,
+   "assets": 66528460.0,
+   "gross": 25917440.0,
+   "nonop": 1754939.0,
+   "ca": 43657240.0,
+   "cl": 21565237.0
+  }
+ },
+ "2344": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2344.TW",
+   "growth": 23.489,
+   "exit": 6.7,
+   "stressGrowth": -48.462,
+   "stressExit": 4.8,
+   "bridge": "Q3 customized memory was 58% of sales. I cut annualized Q3 group sales 20% and parent margin from 43.0% to 34% as scarcity eases. FY27 EPS equals NT$7.58 × 4 × 0.80 × 34/43 at unchanged Q3 share count.",
+   "multipleWhy": "Hold at 6.70×, a modest premium to Nanya at 5.69× for longer design lives. The three available year-end earnings multiples swing from 4.70× to 77.89× across the cycle.",
+   "stress": "Customers redesign boards as soon as supply improves. Both older memory prices and factory utilization fall.",
+   "exitRule": "Reject the retention thesis if customized memory sales decline faster than flash for two quarters to June 2027 and gross margin drops below 55%.",
+   "reason": "I expect lengthy customer qualifications to keep older memory in production through 2027 even as prices fall. This protects volumes more reliably than profit. A buyer redesign that removes the older part is the key risk.",
+   "sources": [
+    {
+     "label": "Winbond · third-quarter mix and attributable profit",
+     "date": "2026-11-03",
+     "url": "https://www.winbond.com/hq/about-winbond/news-and-events/news/news00593.html"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 68.5,
+   "exit": 19,
+   "method": "Nine months generated 99% of trailing EPS, so the annualized base is already 132. With sales up 200% and the latest month up 250%, I allow a further 52% sales gain and a 32.5% net margin. A 34% book return and 1.5× leverage support 19× given the risk of slower growth at this scale.",
+   "risk": "A temporary order backlog could explain much of the growth. New orders may fall below current deliveries.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2344.TW",
+   "currency": "TWD",
+   "price": 104.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 89.0,
+   "why": "I expect Winbond to keep specialty memory designs longer than commodity producers keep high prices. The opportunity is real, but losing one mature design can strand a line that customers have already qualified.",
+   "rule": "The blind estimate assumes recent scarcity persists. I would buy at this price if long-lived designs can protect factory utilization after buyers stop building inventories. A low trailing P/E alone cannot distinguish the two.",
+   "alternative": {
+    "case": "blind",
+    "exit": 5.69,
+    "reason": "I value the stronger blind profit path at Nanya’s current multiple. That tests sustained scarcity without also assuming a threefold increase in the price of each dollar of earnings."
+   }
+  },
+  "financials": {
+   "net": 69454895.0,
+   "parent": 69853242.0,
+   "bv": 46.04,
+   "equity": 217320411.0,
+   "assets": 336300892.0,
+   "gross": 118160992.0,
+   "nonop": 1254472.0,
+   "ca": 184042559.0,
+   "cl": 73617487.0
+  }
+ },
+ "2059": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2059.TW",
+   "growth": 23.582,
+   "exit": 18.5,
+   "stressGrowth": -28.323,
+   "stressExit": 12,
+   "bridge": "November revenue was flat sequentially despite 175% annual growth. I hold sales around the Oct–Nov pace, 22% above the first nine months, and assume discounts remove nine points of unusually high operating margin. For FY27 I scale Jan–Sep 2026 EPS of NT$233.75 by 4/3, lift sales 21% from that annual pace and use 71% operating margin versus 80.05%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "18.5× remains below the 30.90× median because launch margins magnify the earnings denominator. It still credits requalification costs on existing platforms.",
+   "stress": "Initial sales filled customer warehouses. Standardized rails allow a second supplier to bid down renewal prices.",
+   "exitRule": "Reject repeat-order economics if Q1 2027 revenue falls over 15% from Q4 and gross margin also declines sequentially.",
+   "reason": "It is expensive to qualify a replacement rail after a rack is designed. That supports repeat shipments. I expect buyers to negotiate away part of the launch premium once safety specifications become common.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 2059 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 44.2,
+   "exit": 21,
+   "method": "Sales grew 170% in both periods. I project 45% above the latest nine-month pace but cut net margin to 57.5% from 66.3% to allow for weaker pricing. A 57% return on book at 1.3× leverage deserves a premium, capped at 21× because an 80% operating margin leaves little scope for cost savings.",
+   "risk": "The sales gain could reflect temporary scarcity. More supply could reduce selling prices faster than volumes increase.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2059.TW",
+   "currency": "TWD",
+   "price": 5470.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 4480.0,
+   "why": "King Slide should keep rail orders when operators duplicate a rack. I doubt it can keep an 80% operating margin once competing rails pass the same safety tests.",
+   "rule": "I favor the named haircut to margin. I would buy at this price if the second generation reuses the mechanism and repeat-order discounts remain smaller than the manufacturing savings."
+  },
+  "financials": {
+   "net": 22276063.0,
+   "parent": 22276063.0,
+   "bv": 477.02,
+   "equity": 45458292.0,
+   "assets": 56856717.0,
+   "gross": 29000157.0,
+   "nonop": 1206914.0,
+   "ca": 51111441.0,
+   "cl": 9829256.0
+  }
+ },
+ "2603": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2603.TW",
+   "growth": -12.419,
+   "exit": 6.5,
+   "stressGrowth": -70.031,
+   "stressExit": 4.4,
+   "bridge": "October and November sales averaged 39% above Jan–Sep. For FY27 I retain only 8% over the NT$338.45bn nine-month annualized pace. Apply 17% operating margin versus 23.7%, keep 84% after tax and other claims, and divide by 2.165bn shares implied by nine-month parent earnings.",
+   "multipleWhy": "6.5× is higher than the 4.39× median because the model already strips out most windfall freight profit. I still expect contraction from 7.07× as new slots compete.",
+   "stress": "Freight prices fall quickly while charter costs and fuel commitments remain fixed. Profit per loaded box shrinks.",
+   "exitRule": "Reopen by June 2027 if revenue per loaded container rises year over year and operating margin exceeds 24% despite stable fuel costs.",
+   "reason": "I expect annual freight contracts to reset below the autumn spot spike. Rival vessels can absorb demand once routes normalize. Persistent congestion could keep scarce shipping slots profitable much longer.",
+   "sources": [
+    {
+     "label": "TWSE · November 2026 revenue, December 17 extract",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 26.7,
+   "exit": 15.5,
+   "method": "I put more weight on the 25% year-to-date sales gain than one month at 80%. Sales 18% above the nine-month pace at a 19% net margin allow for pricing pressure and a smaller nonoperating contribution. A 23.7% operating margin supports 15.5×, restrained by a 13% return on book.",
+   "risk": "If demand is seasonal, both the weak prior fourth quarter and the strong latest month could recur without lasting growth.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2603.TW",
+   "currency": "TWD",
+   "price": 259.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 150.0,
+   "why": "Customers pay heavily for a guaranteed slot during disruptions. Evergreen has little control over how long the shortage lasts. I expect extra ships and shorter routes to erode the next contract rate.",
+   "rule": "The blind multiple treats strong spot earnings like steady contracts. I would reconsider only at a lower price with freight contracts that cover ship ownership and fuel through a weaker market.",
+   "alternative": {
+    "case": "blind",
+    "exit": 4.39,
+    "reason": "If the stronger freight earnings persist, I use the five-year median on that profit. A 15.5× multiple has no support in those five observations."
+   }
+  },
+  "financials": {
+   "net": 72104094.0,
+   "parent": 70952535.0,
+   "bv": 281.15,
+   "equity": 608693522.0,
+   "assets": 1015923632.0,
+   "gross": 93843734.0,
+   "nonop": 5048266.0,
+   "ca": 306874273.0,
+   "cl": 156996462.0
+  }
+ },
+ "5880": {
+  "named": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "5880.TW",
+   "growth": 3.32,
+   "exit": 1.34,
+   "stressGrowth": -1.5,
+   "stressExit": 1.1,
+   "bridge": "Loan growth exceeded deposit growth by 1.50 percentage points in September. I keep returns near trailing levels as better credit quality offsets dearer marginal funding. Trailing EPS is 8.4% of September book. From NT$18.27 per share, I model 15 months at 8.3% annual ROE × 32% retention with flat valuation reserves and no dilution. That adds 3.32% by Dec 2027.",
+   "multipleWhy": "1.34× falls short of First Financial’s 1.53× and the bank’s own 1.48× median. Retaining capital at just over 8% returns creates limited value per share.",
+   "stress": "Term deposits reprice upward while delayed repayments rise among small borrowers.",
+   "exitRule": "Reconsider if deposits outgrow loans by June 2027 and net interest margin improves year over year without higher arrears.",
+   "reason": "I expect the branch network to retain small firms, but policy lending gives borrowers bargaining power. Cheap funding is scarcer than loan demand. Guarantees could limit credit losses more than I assume.",
+   "sources": [
+    {
+     "label": "Taiwan Cooperative · third-quarter release",
+     "date": "2026-11-30",
+     "url": "https://www.tcfhc.com.tw/news/message/news/2026/025-1151130"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 5.5,
+   "exit": 0.74,
+   "method": "I keep the 8% parent return on book and assume 55% retention for 15 months, given 18.9× leverage and loans at 59% of assets. I exclude further changes in reserves outside earnings. The subpar return versus a 9.75% equity cost gives 0.74× at 3% steady growth.",
+   "risk": "More costly funding or rising provisions could push the already thin return on assets below the level needed to support distributions.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/B",
+   "period": "Dec 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "5880.TW",
+   "currency": "TWD",
+   "price": 24.8,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 18.0,
+   "why": "Taiwan Cooperative can retain small borrowers, but the cost of funding the next loan is rising faster than its deposit base. I expect little improvement in shareholder returns.",
+   "rule": "The blind model treats low returns as a reason to pay below book. I would move closer to the named estimate if deposits could fund loan growth without more expensive wholesale borrowing."
+  },
+  "financials": {
+   "net": 20249284.0,
+   "parent": 19608106.0,
+   "bv": 18.27,
+   "equity": 293597451.0,
+   "assets": 5544988388.0,
+   "income": 53814460.0,
+   "comp": 27271174.0
+  }
+ },
+ "1301": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "1301.TW",
+   "growth": -0.751,
+   "exit": 15,
+   "stressGrowth": -79.543,
+   "stressExit": 9,
+   "bridge": "Jan–Sep operations lost NT$2.63bn against NT$22.17bn outside operations. FY27 assumes NT$133.54bn sales × 4/3 × 1.05 at 2% operating margin, plus half annualized nonoperating income. Retain 90% after tax and divide by 6.362bn implied shares. Affiliate income recurrence is uncertain.",
+   "multipleWhy": "15× gives credit for a recovery above the two low-double-digit or lower year-end readings. The 176× outlier came from a thin denominator and provides little guidance.",
+   "stress": "Regional oversupply keeps spreads below conversion costs while affiliate distributions weaken. The stock can lose its positive earnings multiple.",
+   "exitRule": "Revisit at Q1 2027 if resin profit per tonne turns positive with rising shipments and the operating margin exceeds 3%.",
+   "reason": "I doubt resin producers can hold price increases while customers can switch to cheaper regional supply. Affiliate income can support the dividend but says little about the next tonne of resin sold.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 1301 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": -58.6,
+   "exit": 60,
+   "method": "Flat sales and a 2% operating loss make recurring income uncertain. Keeping 35% of nonoperating earnings against an unchanged operating loss leaves about a 3.9% net margin versus 14.7%, applied to the annualized 156. At 2% trailing earnings to book, 60× the reduced EPS represents about 0.50× book, allowing for liquid assets and continuing losses.",
+   "risk": "If the gain came from a single disposal, operating losses could consume the remaining income and leave no positive EPS.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "1301.TW",
+   "currency": "TWD",
+   "price": 58.6,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 31.0,
+   "why": "The plants lost money in the first nine months. Affiliate gains can fund a dividend, but customers still have cheaper resin alternatives. I would not count on a durable recovery in resin prices.",
+   "rule": "A high multiple on very little recurring profit creates a misleading blind valuation. I would revisit if resin margins turned positive on higher volumes while affiliate income fell.",
+   "alternative": {
+    "case": "blind",
+    "exit": 15.0,
+    "reason": "I apply the same recovery multiple to the lower blind earnings. A 60× multiple would reward the loss of affiliate profit."
+   }
+  },
+  "financials": {
+   "net": 19659664.0,
+   "parent": 19659664.0,
+   "bv": 106.93,
+   "equity": 680705902.0,
+   "assets": 859181298.0,
+   "gross": 6563197.0,
+   "nonop": 22170963.0,
+   "ca": 404953558.0,
+   "cl": 95792161.0
+  }
+ },
+ "2368": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "2368.TW",
+   "growth": 36.674,
+   "exit": 20,
+   "stressGrowth": -25.039,
+   "stressExit": 14,
+   "bridge": "Gross margin rose from 32.5% to 36.33% in Jan–Sep. October–November sales averaged 20% above that period. I assume 3% more than the recent pace and allow nearly a point of operating margin for new-line scrap. For FY27 I scale Jan–Sep 2026 EPS of NT$28.41 by 4/3, lift sales 24% from that annual pace and use 27% operating margin versus 27.82%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "20× is just under the 21.56× median. I discount Unimicron at 30.33× because complex boards and chip substrates have different product cycles and customers may claim the yield savings.",
+   "stress": "New lines produce more scrap. Customers qualify another supplier and inventories absorb cash faster than profit rises.",
+   "exitRule": "Exit if H1 2027 gross margin falls below 33% and inventory grows at least ten points faster than sales year over year.",
+   "reason": "I expect fewer costly late-stage board failures as repeat builds move through the same process. Customers avoid another qualification cycle and Gold Circuit should keep part of the savings. Rising unfinished inventory would signal the opposite.",
+   "sources": [
+    {
+     "label": "Gold Circuit · November 12 analyst presentation index",
+     "date": "2026-11-12",
+     "url": "https://www.gce.com.tw/legal.html"
+    },
+    {
+     "date": "2026-11-12",
+     "label": "Gold Circuit · Q3 consolidated statements, pp. 7–8",
+     "url": "https://www.gce.com.tw/financial.html"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 49.6,
+   "exit": 21,
+   "method": "Both sales measures grew 70% and operations generated more than all pretax profit. I hold the 20% parent margin on 32% more sales than the nine-month pace, assuming extra borrowing absorbs any scale savings. A 33% book return and 27.8% operating margin justify 21×.",
+   "risk": "If additional production requires substantial upfront spending, depreciation and financing charges could arrive before the revenue.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "2368.TW",
+   "currency": "TWD",
+   "price": 646.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Buy",
+   "wait": null,
+   "alert": 755.0,
+   "why": "I would buy Gold Circuit. A faulty board discovered late can delay a whole server shipment. Customers have a reason to repeat a proven layout, and fewer rejected boards should lift the profit on each repeat run.",
+   "rule": "The named estimate allows for scrap and slower growth than the blind case. It still works at a similar multiple. The call depends on repeat production reducing defects before new equipment absorbs the savings.",
+   "cashReview": "Operations generated NT$13.27bn versus NT$1.84bn a year earlier, about 91% of profit. NT$4.64bn remained after equipment purchases. Trade and other payables supplied NT$15.22bn. Losing a third of that supplier funding would erase this surplus. Check payment days at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 14652778.0,
+   "parent": 14652778.0,
+   "bv": 101.29,
+   "equity": 53410563.0,
+   "assets": 111105361.0,
+   "gross": 26578313.0,
+   "nonop": -453048.0,
+   "ca": 82741474.0,
+   "cl": 46200227.0
+  }
+ },
+ "3665": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3665.TW",
+   "growth": 38.962,
+   "exit": 20,
+   "stressGrowth": -28.522,
+   "stressExit": 14,
+   "bridge": "Q3 operating margin rose to 20.52% from 17.22% in Q2. October–November sales averaged 43% above Jan–Sep. I discount that pace by 6% for initial stocking and allow a small margin decline for custom inventory and added assembly work. For FY27 I scale Jan–Sep 2026 EPS of NT$48.77 by 4/3, lift sales 34% from that annual pace and use 17.5% operating margin versus 17.83%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "20× is above the 16.97× historical median for greater computing content but far below the last two year-ends above 33×. Working capital makes sales growth less valuable.",
+   "stress": "A new rack design strands customer-specific inventory. Customers stretch payments while suppliers still want cash.",
+   "exitRule": "Exit if inventories and receivables both grow more than 15 points faster than gross profit in H1 2027 and operating cash turns negative.",
+   "reason": "Rack builders can save assembly time by ordering a tested wiring set. I expect more revenue per rack to outweigh customization costs. A permanent shift to standard power bars would break that logic.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 3665 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    },
+    {
+     "date": "2026-12-16",
+     "label": "BizLink · Q3 statements, cash flows and Note 6(35)",
+     "url": "https://www.bizlinktech.com/financial-information"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 38.8,
+   "exit": 18,
+   "method": "Sales rose 45% and accelerated to 70% in the latest month. I assume 27% more sales than the nine-month pace and a modest rise to 13.8% net margin as overhead grows more slowly. A 2.1 current ratio and operating earnings above pretax profit support 18× on an 18% return on book.",
+   "risk": "If growth requires proportionate hiring or additional facilities, the projected margin improvement may disappear.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3665.TW",
+   "currency": "TWD",
+   "price": 1265.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 1090.0,
+   "why": "A tested wiring set saves a rack builder time. I expect more of those sales, but buying suppliers accounts for a large part of the apparent growth. At today’s price I favor Gold Circuit’s stronger cash conversion.",
+   "rule": "Both forecasts imply similar earnings. Neither model fully tests the return on the acquisition spending. I would buy at this price if repeat orders could lift cash per share after interest without another acquisition.",
+   "cashReview": "Operating cash fell to NT$3.40bn from NT$4.06bn. Just NT$0.77bn remained after equipment purchases, before facility prepayments and NT$27.37bn of net acquisition spending. On a constant ownership basis, nine-month sales would have been NT$84.86bn versus NT$72.02bn reported. The named 34% sales uplift implies about 14% beyond that larger base. Check acquisition cash returns at the 2026 annual filing."
+  },
+  "financials": {
+   "net": 9548441.0,
+   "parent": 9548937.0,
+   "bv": 335.7,
+   "equity": 66998838.0,
+   "assets": 129925072.0,
+   "gross": 22224727.0,
+   "nonop": -387716.0,
+   "ca": 69233763.0,
+   "cl": 32623260.0
+  }
+ },
+ "4958": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "4958.TW",
+   "growth": 30.04,
+   "exit": 21,
+   "stressGrowth": -30.905,
+   "stressExit": 14,
+   "bridge": "FY27 sales at 95% of four times Q3 revenue of NT$64.624bn allow for handset seasonality. I cut parent margin from 6.96% to 6% for ramp costs. Divide by 1.118bn shares inferred from Q3 parent profit of NT$4.496bn and NT$4.02 EPS. Consolidated profit was NT$6.916bn.",
+   "multipleWhy": "21× is above all five year-end readings as server orders diversify earnings. Unimicron at 30.33× looks too generous while capital spending absorbs the benefit.",
+   "stress": "Server and handset orders peak together. Underused new lines increase depreciation in the slower months.",
+   "exitRule": "Reject the seasonal offset if Q1 2027 sales fall further sequentially than a year earlier and H1 operating cash less equipment purchases deteriorates.",
+   "reason": "I expect server orders to fill some quiet handset months, but a substrate line cannot simply absorb idle phone-board work. Growth helps shareholders only if new machinery earns more than its financing and minority partners’ share.",
+   "sources": [
+    {
+     "label": "Zhen Ding · consolidated and attributable Q3 results",
+     "date": "2026-11-10",
+     "url": "https://www.zdtco.com/upload/2026_11_102/20261110081745k0bzpn4BC1.pdf"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 23.9,
+   "exit": 13,
+   "method": "Sales grew 25% and accelerated to 40%. I allow 20% above the nine-month pace with a slight gain to 5.5% net margin, keeping the parent share at 66%. The low 7% earnings yield on book limits the multiple to 13×, close to book after forecast growth.",
+   "risk": "Subsidiary ownership and local dividend restrictions could leave parent shareholders with little cash from the faster growth.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "4958.TW",
+   "currency": "TWD",
+   "price": 278.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 190.0,
+   "why": "Zhen Ding can fill some quiet phone months with server orders, but it needs different machinery to do so. Other shareholders in the subsidiaries take a significant share of the improvement.",
+   "rule": "The named case already puts the stock near the close. I would buy nearer the blind estimate if new equipment can cover its financing cost with cash attributable to parent owners."
+  },
+  "financials": {
+   "net": 12689885.0,
+   "parent": 8313288.0,
+   "bv": 147.9,
+   "equity": 167566693.0,
+   "assets": 402768320.0,
+   "gross": 37911040.0,
+   "nonop": 375246.0,
+   "ca": 192894904.0,
+   "cl": 113306047.0
+  }
+ },
+ "4904": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "4904.TW",
+   "growth": 5.723,
+   "exit": 23.5,
+   "stressGrowth": -11.967,
+   "stressExit": 19.5,
+   "bridge": "Through November 2026 EPS was NT$3.84. Annualize by 12/11 and add 5.5% for FY27 at flat shares. That trails the 7% EBITDA gain because handset sales helped revenue grow 10.2% and I allow for subsidies and depreciation.",
+   "multipleWhy": "23.5× is near the five-print median of 23.79× and Taiwan Mobile’s 23×. Device-led growth gives little reason to approach Chunghwa at 31.65×.",
+   "stress": "Competitors match offers and customers switch at renewal. Higher device spending buys no durable service premium.",
+   "exitRule": "Upgrade the operating assumption if Q1 2027 postpaid service revenue per user and operating margin both rise year over year without higher churn.",
+   "reason": "Phone upgrades should lift plan revenue, but I expect part of the gain to go back into handset subsidies. Low churn helps only if customers remain after their promotion ends.",
+   "sources": [
+    {
+     "label": "Far EasTone · unaudited November and year-to-date figures",
+     "date": "2026-12-10",
+     "url": "https://corporate.fetnet.net/content/corp/en/LatestNews/NewsReleases.html"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 9.4,
+   "exit": 16.5,
+   "method": "Both sales readings show 10% growth and nine months contributed 76% of trailing EPS. I assume sales 8% above that pace at a steady 13.2% parent margin. The 17.2% operating margin and 17% book return merit 16.5×, with limited room for a premium given 0.9 current coverage.",
+   "risk": "Shorter supplier terms could create a cash shortfall even if reported margins hold.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "4904.TW",
+   "currency": "TWD",
+   "price": 102.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 82.0,
+   "why": "Customers value a new handset, but Far EasTone can give much of the plan upgrade back as a subsidy. I expect better retention to produce only modest incremental profit.",
+   "rule": "I value subscription continuity more than the blind model does. I would buy at a smaller premium if the higher monthly fee survives the handset promotion and churn remains low."
+  },
+  "financials": {
+   "net": 11680596.0,
+   "parent": 11391950.0,
+   "bv": 24.91,
+   "equity": 89857830.0,
+   "assets": 187244499.0,
+   "gross": 27317230.0,
+   "nonop": -273724.0,
+   "ca": 41256841.0,
+   "cl": 45891070.0
+  }
+ },
+ "3045": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "3045.TW",
+   "growth": 10.825,
+   "exit": 23.5,
+   "stressGrowth": -10.182,
+   "stressExit": 19,
+   "bridge": "Exclude November’s disposal gain. Annualize Jan–Sep NT$4.26 EPS and add 3.5% underlying growth. SYSTEX earned NT$2.009bn for its owners in nine months. Apply 4/3 × 49.16% newly tendered × 50% left after assumed financing and integration costs / 3.04bn Taiwan Mobile shares. This adds NT$0.22, excluding the old stake.",
+   "multipleWhy": "23.5× is about one turn below Far EasTone’s 24.52×. I stay below Taiwan Mobile’s 24.62× historical median for integration risk.",
+   "stress": "Customers split connectivity and IT support contracts. Resale revenue adds receivables while financing costs consume the incremental profit.",
+   "exitRule": "Reject the deal benefit at Q2 2027 if enterprise profit after financing is flat year over year and collections lag sales.",
+   "reason": "Enterprise customers may prefer a single vendor for connectivity and support. I expect hardware resale to arrive before recurring contracts. Financing and minority ownership limit how much group revenue reaches each shareholder.",
+   "sources": [
+    {
+     "label": "Taiwan Mobile · SYSTEX tender and ownership split",
+     "date": "2026-11-06",
+     "url": "https://english.taiwanmobile.com/about/news/pressReleases_20261112_101954.html"
+    },
+    {
+     "label": "Taiwan Mobile · November consolidation and disposal gains",
+     "date": "2026-12-10",
+     "url": "https://english.taiwanmobile.com/investor/operationalStatus/IRNewsRelease_20261210_160709.html"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 11.6,
+   "exit": 14.5,
+   "method": "The latest 20% sales gain supports 10% above the nine-month pace. I keep the parent share at 92% and allow net margin to slip to 8.6% for funding costs. A 19% return on book supports 14.5× after a discount for the 0.5 current ratio.",
+   "risk": "The maturity schedule is unknown. Refinancing short-term obligations at higher rates would directly reduce parent earnings.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "3045.TW",
+   "currency": "TWD",
+   "price": 126.5,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 106.0,
+   "why": "Taiwan Mobile can sell support to companies that already buy its connections. I expect a hardware sale to come first. The support contract is what would justify paying more for the combined business.",
+   "rule": "The models agree on earnings growth. I would pay the named subscription multiple only on recurring service profit after deal financing. A lower price could absorb a slower shift away from resale."
+  },
+  "financials": {
+   "net": 14049111.0,
+   "parent": 12948847.0,
+   "bv": 29.04,
+   "equity": 88892278.0,
+   "assets": 238742978.0,
+   "gross": 32546311.0,
+   "nonop": -454133.0,
+   "ca": 43795030.0,
+   "cl": 79704873.0
+  }
+ },
+ "7769": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "7769.TW",
+   "growth": 21.767,
+   "exit": 21.5,
+   "stressGrowth": -28.991,
+   "stressExit": 15,
+   "bridge": "October–November revenue averaged 16% above Jan–Sep and November was nearly flat sequentially. I carry this pace forward with a small volume gain and allow two points of margin for competing upgrades. For FY27 I scale Jan–Sep 2026 EPS of NT$93.47 by 4/3, lift sales 17% from that annual pace and use 47% operating margin versus 49.34%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "21.5× sits below Chroma at 23.47× because reuse can depress handler orders faster than testing volumes. A single historical 67.66× print is a poor anchor.",
+   "stress": "Customers shorten test times or reuse existing stations. Factory utilization falls while service staff remain on payroll.",
+   "exitRule": "Reject if Q2 2027 equipment sales fall year over year despite rising customer test volumes and gross margin contracts.",
+   "reason": "Hotter chips require tighter temperature control during testing. I expect more equipment per line, although customers can retrofit older handlers and spread the cost over additional batches.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 7769 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 39.1,
+   "exit": 25,
+   "method": "Growth eased from 90% year to date to 70% in the latest month. I allow 33% more sales than the nine-month pace and a 39.5% net margin as pricing eases. A 49.3% operating margin and 32% book return on only 1.3× leverage support 25×.",
+   "risk": "A competing product could narrow pricing premiums faster than the model allows.",
+   "confidence": "Medium"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "7769.TW",
+   "currency": "TWD",
+   "price": 2635.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Proof",
+   "alert": 2160.0,
+   "why": "I expect hotter chips to need tighter temperature control during tests. If a retrofit handles the extra heat, customers can keep their old machines and Hon. Precision earns much less on each upgrade.",
+   "rule": "The blind case assumes more demand for new handlers. I favor the named slower path. I would buy at this price if parallel testing required new machines at more than one customer."
+  },
+  "financials": {
+   "net": 16817098.0,
+   "parent": 16817108.0,
+   "bv": 351.4,
+   "equity": 63227879.0,
+   "assets": 81367301.0,
+   "gross": 22988337.0,
+   "nonop": 1017049.0,
+   "ca": 71229025.0,
+   "cl": 17770181.0
+  }
+ },
+ "8046": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "8046.TW",
+   "growth": 65.259,
+   "exit": 27,
+   "stressGrowth": -23.942,
+   "stressExit": 18,
+   "bridge": "October–November sales ran 42% above Jan–Sep. I keep most of that step but cap operating margin improvement near one point to allow for scrap and depreciation. For FY27 I scale Jan–Sep 2026 EPS of NT$10.63 by 4/3, lift sales 38% from that annual pace and use 22% operating margin versus 20.85%. I hold EPS per dollar of operating profit flat.",
+   "multipleWhy": "27× is close to Zhen Ding’s 27.49× and below Unimicron at 30.33×. Prior P/E readings above 90× reflect depressed earnings, so a historical average would overvalue a recovery.",
+   "stress": "Warping wastes high-value panels late in production. Inventory rises and customers divert orders before yields recover.",
+   "exitRule": "Drop the area thesis if Q1 2027 revenue grows while gross margin falls year over year and inventory grows ten points faster than sales.",
+   "reason": "Large chip packages consume more substrate area. I expect useful output to grow more slowly because warping and rework cost more on larger panels. Unimicron could capture orders by delivering more good panels per batch.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 8046 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 35.1,
+   "exit": 16.5,
+   "method": "Sales up 50% year to date with a 90% latest month support 26% growth above the nine-month pace. Only 3.3 points separate gross and operating margins, so I assume limited cost savings and 15.8% net margin. A 3.9 current ratio and 1.3× leverage support 16.5× despite a 15% book return.",
+   "risk": "The small expense base provides little protection if an unfavorable sales mix lowers gross margin.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "8046.TW",
+   "currency": "TWD",
+   "price": 494.0,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Watch",
+   "wait": "Both",
+   "alert": 342.0,
+   "why": "Larger packages use more substrate area, but a warped panel wastes more material too. At almost 40× profit the business needs more usable output as well as more orders.",
+   "rule": "The named case assumes better yields. I would pay a premium near the alert if saleable panels per batch improved faster than equipment depreciation and scrap costs."
+  },
+  "financials": {
+   "net": 6868147.0,
+   "parent": 6868147.0,
+   "bv": 81.79,
+   "equity": 52851949.0,
+   "assets": 68699858.0,
+   "gross": 9931948.0,
+   "nonop": 453136.0,
+   "ca": 34044902.0,
+   "cl": 8663680.0
+  }
+ },
+ "6505": {
+  "named": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Issuer analyst",
+   "symbol": "6505.TW",
+   "growth": -33.222,
+   "exit": 11,
+   "stressGrowth": -77.695,
+   "stressExit": 8,
+   "bridge": "The company attributed November’s 53% sales jump chiefly to higher prices. I assume FY27 sales of NT$588.63bn × 4/3 × 1.03, a 7.5% operating margin versus 13.5% in Jan–Sep, no nonoperating gains and 20% tax. Divide by 9.53bn implied shares.",
+   "multipleWhy": "11× allows modest expansion from 9.67× as earnings fall. Even the lowest five-year observation, 17.56×, risks capitalizing profits too generously when fuel spreads are uncertain.",
+   "stress": "New export supplies depress fuel prices while high-cost crude remains in stock. Refining spreads shrink and inventory consumes operating cash.",
+   "exitRule": "Reverse if Q1 2027 refining profit per barrel rises sequentially while inventories release cash and throughput holds up.",
+   "reason": "I expect refiners to pay for crude before they collect higher fuel prices. That can drain cash even while revenue climbs. A sustained shortage of regional refining capacity is the clearest counterargument.",
+   "sources": [
+    {
+     "date": "2026-12-17",
+     "label": "TWSE · 6505 November 2026 revenue",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ]
+  },
+  "blind": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Anonymous fundamentals analyst",
+   "isolated": true,
+   "recognized": false,
+   "growth": 24,
+   "exit": 14.5,
+   "method": "The prior fourth quarter contributed only 7% of EPS. Sales 15% above the annualized pace of the latest nine months would lift earnings, but I normalize net margin to 10% since only 1.4 points separate gross and operating margins. A strong current ratio of 7.1 offsets a modest 13% book return at 14.5×.",
+   "risk": "If the apparent liquidity consists of slow-moving inventory, lower selling prices could cause write-downs.",
+   "confidence": "Low"
+  },
+  "audit": {
+   "metric": "P/E",
+   "period": "FY 2027",
+   "reviewer": "Independent reconciliation",
+   "symbol": "6505.TW",
+   "currency": "TWD",
+   "price": 73.7,
+   "priceDate": "2026-12-22",
+   "asOf": "2026-12-23",
+   "horizon": "2027-12-22",
+   "listingChecked": true,
+   "actionsChecked": true,
+   "basisChecked": true,
+   "decision": "Skip",
+   "wait": null,
+   "alert": 44.0,
+   "why": "A rise in crude costs can raise billed sales while absorbing cash before customers pay. I expect refining margins to retreat as more fuel reaches the market, so low trailing P/E offers little protection.",
+   "rule": "The blind model rewards rising sales without observing the crude cost. I would revisit if profit per barrel improved while inventory released cash, even with flat fuel prices.",
+   "alternative": {
+    "case": "blind",
+    "exit": 9.67,
+    "reason": "I keep the blind upside in profit but use the current multiple. If refining spreads stay unusually high, a simultaneous valuation premium would double-count the benefit."
+   }
+  },
+  "financials": {
+   "net": 67467170.0,
+   "parent": 67474478.0,
+   "bv": 57.95,
+   "equity": 552023234.0,
+   "assets": 638193400.0,
+   "gross": 87752372.0,
+   "nonop": 4898389.0,
+   "ca": 468782457.0,
+   "cl": 66065330.0
+  }
+ }
+}

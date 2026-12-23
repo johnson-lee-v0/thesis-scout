@@ -5,6 +5,7 @@ import re
 from zoneinfo import ZoneInfo
 
 import monitor
+import twrating
 import valuation
 
 
@@ -61,6 +62,7 @@ def compare(book, now):
 
 def add(doc, now, online=False):
     book = valuation.load("taiwan50.json")
+    book["decisions"] = twrating.build(book)
     book["roster"] = dict(status="snapshot", date=book["asOf"], added=[], removed=[], weights={})
     if online:
         try:
@@ -72,7 +74,7 @@ def add(doc, now, online=False):
 
 
 def validate(book, previous, now):
-    """Return unique news symbols without giving discoveries a decision."""
+    """Keep issuer identifiers distinct from listing-specific decisions."""
     check(book["fund"]=="0050" and book["currency"]=="TWD" and book["sources"][0]["url"]==ISSUER)
     check(book["priceDate"]=="2026-12-22" and book["asOf"]==book["reviewed"]=="2026-12-23")
     check(date.fromisoformat(book["reviewed"]) <= now.astimezone(ZoneInfo("America/Toronto")).date())
@@ -110,4 +112,7 @@ def validate(book, previous, now):
         check(status["status"]==("changed" if status["added"] else "matched"))
         if status["date"]==book["asOf"]:
             check(live=={r["code"]:r["weight"] for r in rows})
+    # The prior Pages edition may predate local valuations.
+    if "decisions" in book:
+        check(book["decisions"] == twrating.build(book))
     return tickers

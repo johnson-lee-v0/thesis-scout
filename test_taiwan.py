@@ -60,3 +60,42 @@ class TaiwanTests(unittest.TestCase):
         with patch.object(taiwan.monitor,"_fetch_once",return_value=later):
             delta=taiwan.compare(self.book,NOW)
         self.assertEqual((delta["status"],delta["added"],delta["removed"]),("changed",["2449"],["1301"]))
+
+    def test_listing_ratings(self):
+        decisions=self.book["decisions"]
+        self.assertEqual(set(decisions),{r["code"] for r in self.book["rows"]})
+        self.assertEqual(decisions["2330"]["symbol"],"2330.TW")
+        self.assertEqual(decisions["3711"]["symbol"],"3711.TW")
+        for r in self.book["rows"]:
+            d=decisions[r["code"]]
+            self.assertEqual((d["currency"],d["price"],d["priceDate"]),("TWD",r["close22"],"2026-12-22"))
+            self.assertIn(d["decision"],{"Buy","Watch","Skip"})
+            self.assertEqual(d["band"],sorted([d["named"]["value"],d["second"]["value"]]))
+            self.assertEqual(d["own"]["n"],len(r["history"]))
+            self.assertEqual(d["peer"]["n"],len(r["peers"]))
+            self.assertIs(d["blind"]["recognized"],False)
+            if r["metric"]=="P/B":
+                self.assertEqual(d["base"],d["financials"]["bv"])
+            if d["decision"]=="Watch" and d["price"]>d["band"][0]:
+                self.assertIn(d["wait"],{"Price","Both"})
+
+    def test_ratings_cannot_drift(self):
+        for field,new in (("price",347.09),("currency","USD"),("band",[1,2]),("decision","Review")):
+            book=deepcopy(self.book)
+            book["decisions"]["2330"][field]=new
+            with self.assertRaises(ValueError):
+                taiwan.validate(book,self.existing,NOW)
+
+    def test_independence(self):
+        import twrating
+        source=twrating.valuation.load("twreviews.json")
+        for field,v in (("recognized",True),("isolated",False),("reviewer",source["2330"]["named"]["reviewer"])):
+            bad=deepcopy(source)
+            bad["2330"]["blind"][field]=v
+            with patch.object(twrating.valuation,"load",return_value=bad):
+                with self.assertRaises(ValueError):
+                    twrating.build(self.book)
+        del source["2330"]
+        with patch.object(twrating.valuation,"load",return_value=source):
+            with self.assertRaises(ValueError):
+                twrating.build(self.book)

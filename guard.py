@@ -28,7 +28,7 @@ SOURCE = {"web/" + name for name in WEB} | {
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
     "README.md", ".gitignore",
 }
-SOURCE |= {"taiwan.py", "taiwan50.json", "test_taiwan.py", "closing.py", "closing.json", "ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
+SOURCE |= {"twrating.py", "twreviews.json", "taiwan.py", "taiwan50.json", "test_taiwan.py", "closing.py", "closing.json", "ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
 LIMIT = 8 * 1024 * 1024
 
 
@@ -80,7 +80,7 @@ PRIVATE = re.compile(r"""(?ix)
 URL = re.compile(r"""(?i)\b(?:https?|file|ftp|ssh|data|javascript):(?:/{2}|[^\s"'{}<>])[^\s"'<>\x60]*""")
 ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2}))")
 OPAQUE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/_=-]{32,}(?![A-Za-z0-9+/])")
-WORD = r"(?:B2B|[A-Za-z]{1,20}|\d{1,8}|[A-Za-z]{1,3}\d{1,4}|\d{1,4}[A-Za-z]{1,3})"
+WORD = r"(?:[0-9]{4}Q[1-4]|B2B|[A-Za-z]{1,20}|\d{1,8}|[A-Za-z]{1,3}\d{1,4}|\d{1,4}[A-Za-z]{1,3})"
 HEADLINE = re.compile(rf"(?<=/)(?:{WORD}[-_]){{3,}}{WORD}(?=[/.]|$)")
 # A feed article ID is an opaque public identifier, only on Google's RSS path.
 NEWS_ID = re.compile(r"https[:]//news\.google\.com/rss/articles/[A-Za-z0-9_=-]+")
@@ -122,6 +122,8 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    www.liteon.com www.bizlinktech.com press.asus.com www.foxconn.com www.wistron.com www.accton.com
+    corporate.fetnet.net www.wiwynn.com www.winbond.com www.emctw.com
     chartexchange.com investors.fico.com ir.asteralabs.com ir.expediagroup.com ir.medline.com
     newsroom.paypal-corp.com newsroom.servicenow.com quickbooks.intuit.com vantagescore.com
     www.bookingholdings.com www.cmcsa.com www.ferrovial.com www.fhfa.gov www.hud.gov www.proshares.com

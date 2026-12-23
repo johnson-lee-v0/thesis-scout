@@ -1100,3 +1100,8 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 @media(max-width:650px){
   #cards.compare-prices .tw-screen {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+#brief:has(#tw-intro:not([hidden])) :is(#invitation,#spotlight,#compact-themes,#business-type) {display:none}
+#tw-overview>.links {justify-content:flex-start;margin:6px 0 10px;gap:4px 14px}
+#tw-overview>.links .case-link {white-space:normal}
+#tw-overview .revisions {margin-top:6px}
+#tw-intro {padding-block:10px}

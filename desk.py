@@ -149,6 +149,28 @@ def extend(doc):
     calc(doc, *deepcopy(inputs()))
 
 
+def validate_research(src, rated):
+    """Keep a source mention distinct from Scout's own industry comparisons."""
+    groups = {(i, j): group for i, row in enumerate(src["readings"][:-1])
+              for j, group in enumerate(row["groups"])}
+    subjects = set(src["names"])
+    check(all(item.get("angle") for item in src["names"].values()))
+    assigned = set()
+    for key, group in groups.items():
+        symbols = group["tickers"]
+        check(group.get("industry") and len(symbols) == len(set(symbols)))
+        check(set(symbols) <= rated | subjects)
+        assigned.update((key, t) for t in symbols)
+    check(subjects <= {t for _, t in assigned})
+    for x in src["applications"]:
+        key = x["reading"], x["group"]
+        check(key in groups and x["why"] and x["tickers"])
+        for t in x["tickers"]:
+            check(t in rated and (key, t) not in assigned)
+            assigned.add((key, t))
+    check(set(groups) == {key for key, _ in assigned})
+
+
 def validate(doc, stamp):
     notes, src = doc["notebook"], doc["outlooks"]
     for t in src.get("pauses", []):
@@ -158,6 +180,8 @@ def validate(doc, stamp):
     check(len(src["readings"]) == 6 and date.fromisoformat(src["date"]) <= stamp.date())
     leads = {t for row in src["readings"][0]["groups"] for t in row["tickers"]}
     check(len(leads) == 46 and set(src["names"]) == leads | {"ASX", "2454.TW"})
+    if "applications" in src:  # Earlier editions predate the industry links.
+        validate_research(src, set(notes))
     check(len(src["directory"]) == 54 and sum(bool(x["url"]) for x in src["directory"]) == 50)
     check(all(item["url"].startswith("https://") and item["label"] and item["view"] for item in src["names"].values()))
     check(all(len(records) == 5 and all(0 < a <= b and actual > 0 and u and v

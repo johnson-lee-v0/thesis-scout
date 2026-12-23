@@ -35,6 +35,19 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual(self.doc["decisions"]["TSM"]["band"], [413.42,465.68])
         self.assertEqual(self.doc["decisions"]["DECK"]["band"], [90,137.83])
 
+    def test_industry_links(self):
+        src = self.doc["outlooks"]
+        rated = set(self.doc["decisions"])
+        self.assertEqual(len(set(src["names"]) - rated), 44)
+        self.assertEqual(len(set(src["names"]) | rated), 591)
+        desk.validate_research(src, rated)
+        for patch in ({"reading": -1}, {"group": 99}, {"tickers": ["UNKNOWN"]},
+                      {"tickers": ["APP"]}, {"tickers": ["META", "META"]}, {"why": ""}):
+            amended = deepcopy(src)
+            amended["applications"][0].update(patch)
+            with self.assertRaises(ValueError):
+                desk.validate_research(amended, rated)
+
     def test_require_blind_disclosure(self):
         for status in (True, None, "no"):
             with self.assertRaises(ValueError):

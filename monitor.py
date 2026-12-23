@@ -209,13 +209,13 @@ def _fetch(url):
 
 # Only the pre-approved query map can create network requests. Company notes,
 # reviewer text, prior snapshots and matched headlines never enter a search.
-def _public_queries(body):
-    guard.inspect("themes.json", body)
+def _public_queries(body, name="themes.json"):
+    guard.inspect(name, body)
     terms = json.loads(body)["queries"]
-    if not isinstance(terms, dict) or not terms or len(terms) > 240:
+    if not isinstance(terms, dict) or not terms or len(terms) > 500:
         raise ValueError
     for ticker, name in terms.items():
-        if (not re.fullmatch(r"[A-Z0-9]{1,8}(?:\.(?:V|TW|TO))?", ticker)
+        if (not re.fullmatch(r"[A-Z0-9]{1,8}(?:\.(?:V|TW|TO|B))?", ticker)
                 or not isinstance(name, str) or name != name.strip()
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 '&-]{1,59}", name)
                 or re.search(r"\b(?:OR|AND|NOT|NEAR)\b", name)
@@ -227,6 +227,12 @@ def _public_queries(body):
 
 
 NEWS_TERMS = _public_queries(Path(__file__).with_name("themes.json").read_bytes())
+
+
+INDEX_TERMS = _public_queries(Path(__file__).with_name("indexqueries.json").read_bytes(), "indexqueries.json")
+if INDEX_TERMS.keys() & NEWS_TERMS.keys():
+    raise ValueError("Duplicate issuer")
+NEWS_TERMS.update(INDEX_TERMS)
 
 
 def _news_requests():
@@ -373,8 +379,11 @@ STX TRU UNH VRSK VRT WDC WMT XOM
 """.split())
 
 
+NAMES.update({"SMCI": r"Supermicro", "BKNG": r"Booking[.]com", "KO": r"Coca-Cola(?! Euro)",
+              "BRK.B": r"Berkshire Hathaway", "P": r"Pure Storage", "MMM": r"3M (?:stock|shares|reports)"})
+
 def _patterns(ticker, name):
-    names = [re.escape(name)]
+    names = [re.escape(name) + (r"(?! Freight)" if ticker == "FDX" else "")]
     if ticker in NAMES:
         names.append(NAMES[ticker])
     company = re.compile(r"(?<!\w)(?:" + "|".join(names) + r")(?!\w)", re.I)
@@ -384,7 +393,7 @@ def _patterns(ticker, name):
         aliases.append(r"\b" + symbol)
     if ticker == "GOOGL":
         aliases.append(r"\bGOOG")
-    if "." in ticker:
+    if "." in ticker and not ticker.endswith(".B"):
         exchange = {"V": "TSXV", "TO": "TSX", "TW": "TWSE"}[ticker.split(".")[1]]
         aliases.append(r"\b" + exchange + r":\s*" + ticker.split(".")[0])
     return company, re.compile("(?:" + "|".join(aliases) + r")\b")
@@ -575,11 +584,12 @@ def collect(companies, previous, now=None):
     failures, successes = set(), set()
     # Send one news query at a time. Respect an explicit limit for the rest of the check.
     stopped = False
+    deadline = time.monotonic() + 240
     started = False
 
     def search(url):
         nonlocal stopped, started
-        if stopped:
+        if stopped or time.monotonic() >= deadline:
             return None
         if started:
             time.sleep(1.5)

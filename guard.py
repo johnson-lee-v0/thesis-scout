@@ -28,6 +28,7 @@ SOURCE = {"web/" + name for name in WEB} | {
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
     "README.md", ".gitignore",
 }
+SOURCE |= {"ratios.json", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
 LIMIT = 8 * 1024 * 1024
 
 
@@ -121,6 +122,25 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    am.landg.com announcements.asx.com.au corporate.ovhcloud.com group.ntt investor.rambus.com
+    investors.cargurus.com investors.cecoenviro.com investors.unity.com ir.clearme.com ir.mi.com
+    ir.scripps.com kind.krx.co.kr oag.ca.gov plc.autotrader.co.uk privatebank.barclays.com
+    privatebank.jpmorgan.com privatewealth.brookfield.com research-center.amundi.com russellinvestments.com www.aberdeeninvestments.com
+    www.alliancebernstein.com www.allianzgi.com www.allspringglobal.com www.apollo.com www.assetmanagement.hsbc.co.uk
+    www.avivainvestors.com www.bnpparibas-am.com www.bny.com www.capitalgroup.com www.carmignac.com
+    www.columbiathreadneedle.com www.franklintempleton.com www.generali-investments.com www.hemnetgroup.se www.im.natixis.com
+    www.invesco.com www.janushenderson.com www.juliusbaer.com www.kkr.com www.lazardassetmanagement.com
+    www.lmoc.com.tw www.lombardodier.com www.macquarie.com www.mandg.com www.mfs.com
+    www.nb.com www.partnersgroup.com www.pgim.com www.phison.com www.pimco.com
+    www.principalam.com www.proximus.com www.rbcwealthmanagement.com www.robeco.com www.sakura.ad.jp
+    www.schroders.com www.schwab.com www.scout24.com www.troweprice.com www.vontobel.com
+    www.waystar.com www.wellington.com www.wellsfargoadvisors.com www.yuden.co.jp www1.hkexnews.hk
+    wwwfile.realtek.com
+    investors.cvshealth.com investors.on-running.com ir.deckers.com s206.q4cdn.com www.cvshealth.com
+    am.gs.com am.jpmorgan.com assets.realclear.com corporate.vanguard.com investor.hp.com
+    investors.onespan.com investors.yext.com ir.manutd.com nicholasmugalli.substack.com pbs.twimg.com
+    s27.q4cdn.com sbgi.net www.binance.com www.blackrock.com www.citriniresearch.com
+    www.goldmansachs.com www.intel.com www.mediatek.com www.ubs.com
     www.spglobal.com www.ishares.com www.nasdaqtrader.com filecache.investorroom.com mda-en.investorroom.com
     situational-awareness.ai www.berkshirehathaway.com ai-2027.com www.oaktreecapital.com finance.yahoo.com investor.vistracorp.com
     alpaca.markets api.alpaca.markets assets-ir.tesla.com cirpapple.substack.com data.alpaca.markets docs.alpaca.markets

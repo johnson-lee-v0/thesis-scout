@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import guard
+import desk
 import indexscan
 import monitor
 import market
@@ -97,7 +98,8 @@ def validate(document, now):
     version6 = version5 | {"briefs"}
     version7 = version6 | {"earlier", "research", "variants"}
     version8 = version7 | {"decisions", "impacts", "indexScan"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8)
+    version9 = version8 | {"notebook", "outlooks"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -139,6 +141,8 @@ def validate(document, now):
     if "decisions" in document:
         validate_decisions(document, stamp)
         indexscan.validate(document["indexScan"], stamp)
+        if "notebook" in document:
+            symbols |= set(document["notebook"])
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -244,12 +248,17 @@ def validate_decisions(doc, stamp):
     calls = doc["decisions"]
     legacy = {c["ticker"]: c for c in doc["companies"]}
     leads = {c["ticker"] for c in doc["prospects"]}
-    check(set(calls) == leads | set(legacy))
+    extra = {q["tickers"][0] for q in doc["indexScan"]["rows"]} - leads - set(legacy) if "notebook" in doc else set()
+    check(set(calls) == leads | set(legacy) | extra)
+    if "notebook" in doc:
+        desk.validate(doc, stamp)
     for ticker, r in calls.items():
         check(r["decision"] in ("Buy", "Watch", "Skip") and day(r["asOf"]) <= stamp.date())
         check((r["decision"] == "Watch") == (r["wait"] in ("Price", "Both", "Proof")))
         if r["decision"] == "Watch" and r["target"] and r["price"] > r["target"]:
             check(r["wait"] in ("Price", "Both"))
+        if ticker in extra:
+            continue
         if "named" not in r:
             c = legacy.get(ticker)
             check(c and (r["decision"], r["asOf"], r["target"]) == (c["decision"], c["reviewDate"], c["target"]))
@@ -280,6 +289,7 @@ def validate_decisions(doc, stamp):
 def enrich(doc, prior, now, online=False):
     doc.update(decisions=decisions(doc), impacts=valuation.load("impacts.json"),
                indexScan=indexscan.build(now, prior, online=online))
+    desk.extend(doc)
 
 
 def edition(companies, prior, now, run_url=None, *, research=False, online=False):
@@ -292,7 +302,8 @@ def edition(companies, prior, now, run_url=None, *, research=False, online=False
     if research:
         with ThreadPoolExecutor(max_workers=1) as pool:
             job = pool.submit(market.collect, companies, prior, now)
-            result = monitor.collect(companies + valuation.load("themes.json")["prospects"], prior, now)
+            extra_terms = [dict(ticker=t) for t in monitor.INDEX_TERMS]
+            result = monitor.collect(companies + valuation.load("themes.json")["prospects"] + extra_terms, prior, now)
             extra = valuation.build(companies, job.result(), now)
     else:
         result = monitor.collect(companies, prior, now)

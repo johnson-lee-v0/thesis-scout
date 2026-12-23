@@ -24,7 +24,7 @@ class CompanyValue(unittest.TestCase):
         v.validate_inputs(self.rows, self.directory, self.facts, self.models)
         joined = {row["name"] for row in self.directory["themes"] if "CLS" in row["tickers"]}
         self.assertTrue({"Fibre optics", "AI racks · TPU & GPU"} <= joined)
-        self.assertEqual(set(monitor.NEWS_TERMS), set(self.companies) | {p["ticker"] for p in self.directory["prospects"]})
+        self.assertEqual(set(monitor.NEWS_TERMS) - set(monitor.INDEX_TERMS), set(self.companies) | {p["ticker"] for p in self.directory["prospects"]})
 
     def test_navigation_and_public_references(self):
         groups = self.directory["navigation"]

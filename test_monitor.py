@@ -19,6 +19,7 @@ DATE = "Tue, 22 Dec 2026 08:00:00 GMT"
 
 
 def item(title, url, date=DATE):
+    title = title.replace("&", "&amp;")
     return f"<item><title>{title}</title><link>{url}</link><pubDate>{date}</pubDate></item>"
 
 
@@ -101,6 +102,9 @@ class MonitorTests(unittest.TestCase):
         issued=json.loads((root / "reviews.json").read_text())
         leads=json.loads((root / "themes.json").read_text())["prospects"]
         self.assertEqual(set(approved), {r["ticker"] for r in issued + leads})
+        companies = json.loads((root / "sp500.json").read_text())["rows"]
+        approved.update(json.loads((root / "indexqueries.json").read_text())["queries"])
+        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads} | {r["tickers"][0] for r in companies})
         actual = []
         for key, url in m._requests():
             if key != "news":
@@ -143,7 +147,7 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(m._tickers("news", phrase + " reports Q4 earnings - News", stocks), [symbol])
         cases = {
             "Google and Nvidia invest in Anthropic": ["ANT", "GOOGL", "NVDA"],
-            "Lowe’s outlook and Home Depot results - Stock News": ["LOW"],
+            "Lowe’s outlook and Home Depot results - Stock News": ["HD","LOW"],
             "Earnings at TSX:GRID, TWSE:2049 and TSXV:RDS": ["2049.TW", "GRID.TO", "RDS.V"],
             "Broker raises price target on $NVDA and $META": ["META", "NVDA"],
             "The latest HIWIN sales release": ["2049.TW"],
@@ -151,7 +155,7 @@ class MonitorTests(unittest.TestCase):
             "AWS partners with AMD on AI chips": ["AMD", "AMZN"],
             "IA vote HAS LOW COST NOW amid ICE storm - Microsoft": [],
             "Target prices improve for memory suppliers": [],
-            "Supermicro's newest server ships": [],
+            "Supermicro's newest server ships": ["SMCI"],
             "Housing market update - Microsoft": [],
             "How Bacteria Hijack Apple Trees’ Natural Defenses - University of New Hampshire": [],
             "Kathleen Ann Deere Obituary (2026) - Tecumseh, OK - Legacy": [],

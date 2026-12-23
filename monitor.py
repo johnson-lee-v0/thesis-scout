@@ -340,6 +340,13 @@ def _pulse(body, now):
 # PL, BE, ANT, HAS or COST would otherwise catch many unrelated stories.
 NAMES = {
     "2049.TW": r"HIWIN|上銀科技",
+    "2317.TW": r"Hon Hai(?: Precision)?",
+    "2303.TW": r"UMC (?:foundry|shares|reports|revenue)",
+    "2357.TW": r"ASUS",
+    "2301.TW": r"Liteon Technology",
+    "2887.TW": r"Taishin (?:Shin Kong|Financial)",
+    "2884.TW": r"E[.]Sun Financial",
+    "7769.TW": r"Hon[.] ?Precision",
     "IA": r"Innovative Solutions (?:and|&) Support",
     "BBW": r"Build[- ]A[- ]Bear",
     "LMND": r"Lemonade(?:,? (?:Inc|stock|earnings|insurance|shares|reports|investors))",
@@ -391,11 +398,16 @@ def _patterns(ticker, name):
     aliases = [r"(?:\$|\(|\b(?:NASDAQ|NYSE|AMEX|TSX|TSXV|TWSE):\s*)" + symbol]
     if ticker in UNAMBIGUOUS:
         aliases.append(r"\b" + symbol)
+    if ticker in ("TSM", "ASX"):
+        local = {"TSM": "2330", "ASX": "3711"}[ticker]
+        aliases.append(r"\b(?:TWSE:\s*" + local + "|" + local + r"[.]TW)")
     if ticker == "GOOGL":
         aliases.append(r"\bGOOG")
     if "." in ticker and not ticker.endswith(".B"):
         exchange = {"V": "TSXV", "TO": "TSX", "TW": "TWSE"}[ticker.split(".")[1]]
         aliases.append(r"\b" + exchange + r":\s*" + ticker.split(".")[0])
+        if exchange == "TWSE":
+            aliases.append(r"\b" + symbol)
     return company, re.compile("(?:" + "|".join(aliases) + r")\b")
 
 

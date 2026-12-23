@@ -19,6 +19,7 @@ import monitor
 import market
 import valuation
 import outlook
+import taiwan
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
@@ -144,6 +145,11 @@ def validate(document, now):
         if "notebook" in document:
             symbols |= set(document["notebook"])
             symbols |= set(document["outlooks"].get("nasdaq100",{}).get("cases",{}))
+            if "taiwan50" in document["outlooks"]:
+                tw = document["outlooks"]["taiwan50"]
+                existing = symbols | set(document["outlooks"]["names"])
+                symbols |= taiwan.validate(tw, existing, stamp)
+                check(symbols == monitor.NEWS_TERMS.keys())
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -294,6 +300,7 @@ def enrich(doc, prior, now, online=False):
     doc.update(decisions=decisions(doc), impacts=valuation.load("impacts.json"),
                indexScan=indexscan.build(now, prior, online=online))
     desk.extend(doc)
+    taiwan.add(doc, now, online)
 
 
 def edition(companies, prior, now, run_url=None, *, research=False, online=False):

@@ -138,7 +138,7 @@ class CompanyValue(unittest.TestCase):
         self.assertIsNone(v.mark(c,q,f)["ratios"]["pfcf"])
 
     def test_offline_full_edition(self):
-        now = datetime(2026,12,23,tzinfo=timezone.utc)
+        now = datetime(2026,12,23,17,tzinfo=timezone.utc)  # Noon in Toronto
         example = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
                                  "2026-12-22T12:00:00Z", now, self.rows, now)
         sources = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(now))

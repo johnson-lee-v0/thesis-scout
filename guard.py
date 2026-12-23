@@ -28,7 +28,7 @@ SOURCE = {"web/" + name for name in WEB} | {
     "test_monitor.py", "test_guard.py", ".github/workflows/daily.yml",
     "README.md", ".gitignore",
 }
-SOURCE |= {"closing.py", "closing.json", "ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
+SOURCE |= {"taiwan.py", "taiwan50.json", "test_taiwan.py", "closing.py", "closing.json", "ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
 LIMIT = 8 * 1024 * 1024
 
 
@@ -181,6 +181,11 @@ HOSTS = frozenset("""
     www.atlassalt.com vulcanminerals.ca cabralgold.com radissonmining.com
     www.newsfilecorp.com feeds.newsfilecorp.com
     nebius.com www.cfbenchmarks.com www.strategy.com
+    english.taiwanmobile.com www.advantech.com www.chromaate.com www.cht.com.tw www.cna.com.tw
+    www.ctbcholding.com www.firstholding.com.tw www.fubon.com www.gce.com.tw www.hnfhc.com.tw
+    www.megaholdings.com.tw www.nanya.com www.npc.com.tw www.sinopac.com www.tcfhc.com.tw
+    www.tsholdings.com.tw www.twse.com.tw www.yuantaetfs.com www.zdtco.com wwwc.twse.com.tw
+    www.esunbank.com
     tantalus.com stockanalysis.com www.bankofcanada.ca github.com
     johnson-lee-v0.github.io x.com www.sotwe.com teapaw.org
 """.split())

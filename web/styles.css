@@ -1064,3 +1064,39 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .entry-values .number .mini {grid-column:1}
   #watch-filter {max-width:100%}
 }
+
+/* Yuanta holdings remain company cards, with separate local market data. */
+#tw-intro {margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;padding:16px 20px;background:#f7faf7;font-size:14px;line-height:1.5}
+#tw-overview p {margin:6px 0 9px;max-width:86ch}
+.tw-title,#tw-industry,.tw-chart {display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+.tw-title strong {font-size:18px;letter-spacing:-.015em}
+#tw-sector {min-width:0;max-width:100%;padding:7px 9px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:7px}
+#tw-industry {margin-top:10px}
+.tw-chart {margin:10px 0 12px;font-size:12px;font-variant-numeric:tabular-nums;font-weight:600}
+.tw-chart svg {width:100%;height:10px;border-radius:6px}
+.tw-chart rect {fill:#c6d7d3}
+.tw-chart rect:first-child {fill:#12634f}
+.tw-chart rect:nth-child(2) {fill:#b98038}
+.tw-chart rect:nth-child(3) {fill:#759fa4}
+.tw-chart span:before {content:'';display:inline-block;width:9px;height:9px;margin-right:5px;background:#12634f;border-radius:2px}
+.tw-chart span:nth-of-type(2):before {background:#b98038}
+.tw-chart span:nth-of-type(3):before {background:#759fa4}
+.tw-weight {color:var(--sea);background:#ebf4f0;font-size:12px;border-radius:5px;padding:3px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw-local {color:var(--ink);font-variant-numeric:tabular-nums;flex-basis:100%;font-weight:530}
+.tw-values {display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 8px}
+.taiwan-case .note h4 {font-size:14px}
+#tw-source {margin:14px 0}
+@media(max-width:650px){
+  #tw-intro {padding:12px}
+  .tw-chart {gap:6px 9px}
+  .tw-values {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#tw-overview p .case-link {display:inline;font-size:inherit;margin:0}
+.tw-screen {display:none}
+#cards.compare-prices .tw-screen {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#cards.compare-prices .lead-case .tw-local {display:none}
+.tw-screen .number {overflow-wrap:anywhere}
+@media(max-width:650px){
+  #cards.compare-prices .tw-screen {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

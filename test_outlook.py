@@ -24,7 +24,7 @@ class ForwardTests(unittest.TestCase):
         cls.uber = next(c for c in cls.cases if c["ticker"] == "UBER")
         cls.key = cls.uber["lead"]["id"]
         cls.study = cls.studies[cls.key]
-        cls.now = datetime(2026, 12, 23, tzinfo=timezone.utc)
+        cls.now = datetime(2026, 12, 23, 17, tzinfo=timezone.utc)  # Noon in Toronto
 
     def validate(self, theses=None, studies=None, day=None):
         outlook.validate(self.rows, self.leads, self.cases,

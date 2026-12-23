@@ -147,6 +147,10 @@
         <button id="compare-prices" type="button" aria-pressed="false">Compare prices</button>
       </div>
       <div class="active-tools" hidden><span id="matched" role="status" class="meta"></span><button id="reset" type="button">Clear filters</button></div>
+      <aside id="tw-intro" hidden>
+        <div id="tw-overview"></div>
+        <div id="tw-industry"><select id="tw-sector" aria-label="Filter 0050 industries"></select><span id="tw-caption" class="meta"></span></div>
+      </aside>
       <aside id="roster-intro" hidden></aside>
       <aside id="check-intro" hidden><strong>Where the dated mark was below three estimates</strong> These cases cleared a price comparison only. The last check used the original marks and two earlier valuations plus a second anonymous exercise. It did not establish current entry prices. Open each case for the competing explanation and the effect of keeping the multiple unchanged.</aside>
       <aside id="entry-intro" hidden><strong>What could move before earnings?</strong> These six cases show where I would act on a view of the business and where the price leaves too little margin for error. The order reflects my view of the business and the risk of waiting. Open the previous decision to see what changed when a case was updated. Open one to compare being wrong with missing the first move.</aside>
@@ -212,7 +216,7 @@
         <p>The range spans the named and anonymous estimates. A wide gap means the methods disagree. The downside test sits outside this calculation. Open a case for the forecast and the multiple implied by each approach. <a href="#review-DECK">Deckers</a>, <a href="#review-EXPE">Expedia</a> and <a href="#review-CVS">CVS</a> show how issuer-specific adjustments can change the conclusion.</p>
         <p>Compare the <a href="#research">company forecasts</a> with actual sales and cash at the next report. Five annual Q3 guidance comparisons are available for TSM, META and NVDA. Missing records carry no management score.</p>
         <h2>What the December 23 review changed</h2>
-        <p>We challenged the business case for 601 companies. The <a href="#nasdaq100">Nasdaq-100</a> selection includes ten new operating forecasts. Membership alone earns no investment rating. The original S&amp;P 500 table remains separate.</p>
+        <p>The original 601 companies now have 47 new peers from <a href="#0050">Yuanta’s Taiwan 50 ETF</a>. Three of its 50 holdings already had company cards. All 50 include a business forecast, a competing explanation and a specific next test. The <a href="#nasdaq100">Nasdaq-100</a> selection includes ten new operating forecasts. Membership alone earns no investment rating. The original S&amp;P 500 table remains separate.</p>
         <p>In the earlier screen of 547 rated cases, 434 had a two-model range. A separate analyst examined 410 of those using rounded ratios without names, prices or prior opinions. No company was recognized. The analyst produced 373 estimates and withheld 37. The other 24 used a different valuation format. Each <a href="#crosscheck">price comparison</a> uses the old mark. The extra estimate tests assumptions and leaves the published target range intact.</p>
         <p>A Buy needs an issuer-specific valuation, a blind check and an independent reconciliation to primary documents and a verified close. The <a href="#rerated">December 22 reviews</a> use Nasdaq’s official close or historical Close/Last series, with issuer records where available. Elsewhere a matching daily trading record and fund holding can support a screen price. Only a fresh investment review can change a rating. The date on a rating tells you when it was made. A new business opinion cannot refresh an old price.</p>
         <div id="listing-check"></div>
@@ -266,7 +270,7 @@
         <p>Check the event date against the original test. A new article may describe an older event. A later share price alone cannot prove why the business changed. These checks assess the business case and do not measure portfolio returns.</p>
         <h2>Tracking the themes</h2>
         <p id="coverage"></p>
-        <p>A company may appear in several themes. The headline queue includes the original 547 rated companies and all ten additions from the Nasdaq-100. The separate S&amp;P 500 screen checks filings for all 500 issuers. A completed search can return no matches. A partial news check means some results were rejected or a search failed.</p>
+        <p>A company may appear in several themes. The headline queue covers 606 issuers, including all 50 companies in 0050. The other 42 research cards are outside this feed. The separate S&amp;P 500 screen checks filings for all 500 issuers. A completed search can return no matches. A partial news check means some results were rejected or a search failed.</p>
         <p id="pricing"><b>US prices</b> in the public edition are frozen at the investment review. The new index reviews use December 21 IVV portfolio marks. The 25 detailed valuations identify their separate price sources. These prices can predate the review and are unsuitable for fresh price alerts. The <a href="https://github.com/johnson-lee-v0/thesis-scout#personal-alpaca-view" target="_blank" rel="noopener noreferrer">personal Alpaca view</a> checks for a completed, unadjusted daily SIP bar, listing status and corporate actions. <a href="https://alpaca.markets/support/redistribute-alpaca-api" target="_blank" rel="noopener noreferrer">Alpaca restricts redistribution</a>. Taiwan uses TWSE. Canadian prices retain their original review dates.</p>
         <details class="revisions"><summary>Price coverage and missed searches</summary><div id="price-gaps"></div></details>
         <h2>How to read a multiple</h2>
@@ -286,6 +290,7 @@
           <span id="source-total" class="meta"></span>
         </div>
         <div class="links" id="index-check"></div>
+        <div id="tw-source"></div>
         <p class="subline">PulseAI items link to the original publication and show the date and interpretation from Pulse AI Market when available. Their reading review is separate from Scout’s company decision. Counts include repeat items from the last check. Earlier items can remain for up to 30 days after publication. Review citations may include sources outside these daily checks.</p>
         <div id="source-list"></div>
         <div id="research-sources"></div>

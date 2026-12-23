@@ -1,0 +1,3130 @@
+{
+ "fund": "0050",
+ "name": "Yuanta Taiwan 50 ETF",
+ "asOf": "2026-12-23",
+ "reviewed": "2026-12-23",
+ "currency": "TWD",
+ "priceDate": "2026-12-22",
+ "equity": 2344072893335,
+ "futures": 12605150400,
+ "nav": 2361393478562,
+ "rows": [
+  {
+   "code": "2330",
+   "ticker": "TSM",
+   "short": "台積電",
+   "ename": "Taiwan Semiconductor Manufacturing Co. Ltd.",
+   "weight": 60.12,
+   "qty": 686126892,
+   "close22": 2145.0,
+   "close23": 2065.0,
+   "volume22": 23705444,
+   "volume23": 26016548,
+   "metric": "P/E",
+   "pe": 21.83,
+   "pb": 7.95,
+   "history": [
+    [
+     "20211230",
+     27.83
+    ],
+    [
+     "20221230",
+     13.11
+    ],
+    [
+     "20231229",
+     17.17
+    ],
+    [
+     "20241231",
+     26.88
+    ],
+    [
+     "20251231",
+     25.33
+    ]
+   ],
+   "peerGroup": "Foundries",
+   "peers": [
+    "2303"
+   ],
+   "nov": 561906541,
+   "novPrior": 343613802,
+   "ytd": 5047523834,
+   "ytdPrior": 3474050704,
+   "eps": 78.75,
+   "nineSales": 3898726974.0,
+   "op": 2302013957.0,
+   "name": "TSMC",
+   "industry": "Chip manufacturing",
+   "need": "A chip designer racing to launch a new processor can have TSMC make the chips and connect them to high-speed memory in one package.",
+   "view": "I expect designers to keep buying both steps through 2027. A missed launch costs more than a small saving on assembly, so TSMC should keep more of the spending on each processor even as new plants raise costs.",
+   "rival": "ASE can qualify as a second packaging supplier. If designers use it to reduce lead times, TSMC may keep the wafer order while losing the assembly fee.",
+   "test": "At the Q2 2027 results, compare packaging sales growth with wafer revenue and check how much gross margin the new factories consume. Slower packaging growth with rising factory costs would weaken the case.",
+   "confidence": "Medium",
+   "fact": "November 2026 sales rose 63.5% year over year to NT$561.91bn. TSMC cited advanced chip demand. That disclosure does not isolate packaging revenue.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 2330",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "action": "The December 10 ex-dividend date preceded both local closes. The U.S. depositary share is a different security.",
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2454",
+   "ticker": "2454.TW",
+   "short": "聯發科",
+   "ename": "MediaTek Inc.",
+   "weight": 6.16,
+   "qty": 41364446,
+   "close22": 3730.0,
+   "close23": 3510.0,
+   "volume22": 8101730,
+   "volume23": 8788093,
+   "metric": "P/E",
+   "pe": 60.0,
+   "pb": 12.8,
+   "history": [
+    [
+     "20211230",
+     19.7
+    ],
+    [
+     "20221230",
+     7.67
+    ],
+    [
+     "20231229",
+     23.15
+    ],
+    [
+     "20241231",
+     20.83
+    ],
+    [
+     "20251231",
+     21.49
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 71505078,
+   "novPrior": 46895680,
+   "ytd": 595921643,
+   "ytdPrior": 544699603,
+   "eps": 47.94,
+   "nineSales": 469390909.0,
+   "op": 72860839.0,
+   "name": "MediaTek",
+   "industry": "Chip design",
+   "need": "Cloud companies want lower computing costs for repeated AI tasks. MediaTek can design a custom chip and arrange its production for them.",
+   "view": "I expect margins on repeat data center orders to depend more on engineering hours than on wafer prices. I think first-generation chips will need enough redesign for each buyer that research costs absorb much of the extra gross profit in early 2027.",
+   "rival": "If the next buyer can reuse most of the first design, engineering costs per chip could fall quickly. Broadcom or a buyer’s own design team can also compete for the follow-on work.",
+   "test": "At Q2 2027 compare year-over-year R&D and operating profit growth with sales. Faster profit growth while R&D consumes less of sales would challenge this view. Management already expects operating margin improvement.",
+   "confidence": "Low",
+   "fact": "MediaTek attributed November 2026 sales growth of 52.5% to NT$71.51bn mainly to its first substantial increase in data center AI accelerator chip revenue. January–November sales grew 9.4%.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 2454",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "more": [
+    {
+     "label": "MediaTek · Q3 discussion, pages 9 and 12",
+     "date": "2026-10-30",
+     "url": "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf"
+    }
+   ],
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2317",
+   "ticker": "2317.TW",
+   "short": "鴻海",
+   "ename": "HON HAI PRECISION IND. CO. LTD.",
+   "weight": 3.2,
+   "qty": 343082875,
+   "close22": 225.5,
+   "close23": 219.5,
+   "volume22": 28733769,
+   "volume23": 29075069,
+   "metric": "P/E",
+   "pe": 13.64,
+   "pb": 1.6,
+   "history": [
+    [
+     "20211230",
+     10.24
+    ],
+    [
+     "20221230",
+     9.49
+    ],
+    [
+     "20231229",
+     11.24
+    ],
+    [
+     "20241231",
+     15.99
+    ],
+    [
+     "20251231",
+     16.9
+    ]
+   ],
+   "peerGroup": "Server manufacturing",
+   "peers": [
+    "2382",
+    "3231",
+    "6669"
+   ],
+   "nov": 1260797140,
+   "novPrior": 844275843,
+   "ytd": 10235889261,
+   "ytdPrior": 7236949256,
+   "eps": 13.35,
+   "nineSales": 7661061739.0,
+   "op": 285802170.0,
+   "name": "Hon Hai Precision (Foxconn)",
+   "industry": "Server assembly",
+   "need": "Cloud operators need working racks installed quickly. Foxconn can assemble, cable and test a complete system before it ships.",
+   "view": "I expect factory testing to reduce installation problems in 2027, but buyers will keep most of the savings. Passing expensive chips through invoices should lift reported sales far more than the assembly profit retained on each rack.",
+   "rival": "Quanta can compete for the same contracts. Foxconn could do better if it wins recurring maintenance fees or customers pay explicitly for faster commissioning.",
+   "test": "At the first-half 2027 filing, compare operating profit growth with sales growth and check inventory days. Faster profit growth without longer inventory holding would overturn my caution.",
+   "confidence": "Medium",
+   "fact": "In January–September 2026 Foxconn earned NT$285.80bn of operating profit on NT$7,661.06bn of sales, a 3.73% consolidated operating margin.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2317",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "2308",
+   "ticker": "2308.TW",
+   "short": "台達電",
+   "ename": "DELTA ELECTRONICS INC.",
+   "weight": 2.28,
+   "qty": 54254953,
+   "close22": 1060.0,
+   "close23": 990.0,
+   "volume22": 9402574,
+   "volume23": 11587980,
+   "metric": "P/E",
+   "pe": 31.83,
+   "pb": 8.65,
+   "history": [
+    [
+     "20211230",
+     25.53
+    ],
+    [
+     "20221230",
+     23.99
+    ],
+    [
+     "20231229",
+     25.18
+    ],
+    [
+     "20241231",
+     30.21
+    ],
+    [
+     "20251231",
+     50.08
+    ]
+   ],
+   "peerGroup": "Power electronics",
+   "peers": [
+    "2301"
+   ],
+   "nov": 71958955,
+   "novPrior": 50543404,
+   "ytd": 686292654,
+   "ytdPrior": 501199023,
+   "eps": 26.64,
+   "nineSales": 539667536.0,
+   "op": 91607475.0,
+   "name": "Delta Electronics",
+   "industry": "Power and cooling",
+   "need": "Data centers need to feed more power into the same floor space. Delta can design power conversion and cooling together to reduce wasted electricity and heat.",
+   "view": "I expect operators to qualify complete power systems for denser racks through 2027. If Delta supplies the controls as well as the power hardware, each installation should generate more gross profit than a standalone power supply.",
+   "rival": "A cloud operator can specify standard power shelves and buy cooling separately from Vertiv. That would make it easier to negotiate away the integration premium.",
+   "test": "At the Q2 2027 briefing, look for volume deliveries of higher-voltage power systems and compare year-over-year gross profit per dollar of sales. Prototypes without shipments would weaken the case.",
+   "confidence": "Medium",
+   "fact": "For January–September 2026 Delta reported a 35.47% gross margin and NT$91.61bn of operating profit on NT$539.67bn of consolidated sales.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2308",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Power and cooling"
+  },
+  {
+   "code": "3711",
+   "ticker": "ASX",
+   "short": "日月光投控",
+   "ename": "ASE Technology Holding Co. Ltd.",
+   "weight": 1.96,
+   "qty": 93224876,
+   "close22": 530.0,
+   "close23": 496.5,
+   "volume22": 13655453,
+   "volume23": 16132671,
+   "metric": "P/E",
+   "pe": 30.42,
+   "pb": 5.53,
+   "history": [
+    [
+     "20211230",
+     10.68
+    ],
+    [
+     "20221230",
+     5.21
+    ],
+    [
+     "20231229",
+     15.27
+    ],
+    [
+     "20241231",
+     21.63
+    ],
+    [
+     "20251231",
+     30.96
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 95029729,
+   "novPrior": 58819584,
+   "ytd": 792531698,
+   "ytdPrior": 586523163,
+   "eps": 14.17,
+   "nineSales": 608886833.0,
+   "op": 71764849.0,
+   "name": "ASE Technology Holding",
+   "industry": "Chip packaging and testing",
+   "need": "Chip designers need to catch faulty parts before expensive chips are joined. ASE can test individual pieces and assemble the finished package.",
+   "view": "I expect testing to outlast today’s packaging shortage. As more pieces go into one processor, scrapping a whole assembly gets costlier, giving customers a reason to pay for extra tests even after capacity catches up in 2027.",
+   "rival": "TSMC could bundle more testing with its packaging. Better yields could also eliminate test steps just as ASE starts depreciating new equipment.",
+   "test": "At Q2 2027 results, check testing revenue against assembly revenue and the margin of the packaging and testing division. Falling test share together with lower margins would contradict the view.",
+   "confidence": "Medium",
+   "fact": "ASE reported NT$95.03bn of consolidated November 2026 sales, up 61.6% year over year. It cited sustained full utilization and demand exceeding available capacity. In Q3, ASE spent US$1.067bn on test equipment, more than the US$991m spent on packaging. Capital spending can run ahead of fee income.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 3711",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "more": [
+    {
+     "label": "ASE · Q3 results",
+     "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326016324/dp255760_6k.htm",
+     "date": "2026-10-29"
+    }
+   ],
+   "action": "The ASE holding company is listed as 3711 in Taiwan. ASX is the U.S. depositary receipt symbol for the same issuer.",
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2881",
+   "ticker": "2881.TW",
+   "short": "富邦金",
+   "ename": "Fubon Financial Holding Co. Ltd.",
+   "weight": 1.25,
+   "qty": 234350178,
+   "close22": 128.0,
+   "close23": 125.5,
+   "volume22": 22109380,
+   "volume23": 19212882,
+   "metric": "P/B",
+   "pe": 12.7,
+   "pb": 1.49,
+   "history": [
+    [
+     "20211230",
+     1.13
+    ],
+    [
+     "20221230",
+     1.43
+    ],
+    [
+     "20231229",
+     1.28
+    ],
+    [
+     "20241231",
+     1.46
+    ],
+    [
+     "20251231",
+     1.56
+    ]
+   ],
+   "peerGroup": "Insurer-led financial groups",
+   "peers": [
+    "2882",
+    "2883"
+   ],
+   "nov": 14701265,
+   "novPrior": 50790758,
+   "ytd": 270144998,
+   "ytdPrior": 260969035,
+   "eps": 8.8,
+   "nineSales": 243118326.0,
+   "op": null,
+   "name": "Fubon Financial",
+   "industry": "Insurance",
+   "need": "Families can arrange savings, life cover and investments through Fubon’s bank and insurance network.",
+   "view": "I expect repeat business to keep distribution costs per policy low through 2027. I would model much slower growth in distributable earnings because selling appreciated investments uses up gains built over years.",
+   "rival": "Cathay can compete for the same savers, and expensive currency hedges could consume the benefit of new premiums.",
+   "test": "Compare nine-month 2027 insurance service profit and bank fees with 2026, separating equity disposal gains credited directly to reserves.",
+   "confidence": "Medium",
+   "fact": "In the first nine months of 2026 Fubon reported NT$127.24bn net income and a separate NT$122.74bn of after-tax equity disposal gains credited to retained earnings.",
+   "source": {
+    "label": "Fubon · nine-month results",
+    "date": "2026-12-02",
+    "url": "https://www.fubon.com/financialholdings/news/news_1261207_610047.htm"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2891",
+   "ticker": "2891.TW",
+   "short": "中信金",
+   "ename": "CTBC FINANCIAL HOLDING CO. LTD.",
+   "weight": 1.16,
+   "qty": 497073246,
+   "close22": 55.1,
+   "close23": 55.2,
+   "volume22": 223719060,
+   "volume23": 211224126,
+   "metric": "P/B",
+   "pe": 13.37,
+   "pb": 1.52,
+   "history": [
+    [
+     "20211230",
+     1.25
+    ],
+    [
+     "20221230",
+     1.34
+    ],
+    [
+     "20231229",
+     1.38
+    ],
+    [
+     "20241231",
+     1.63
+    ],
+    [
+     "20251231",
+     2.06
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2884",
+    "2886",
+    "2890",
+    "2892",
+    "2880",
+    "5880"
+   ],
+   "nov": 16380867,
+   "novPrior": 26358761,
+   "ytd": 216390720,
+   "ytdPrior": 190550624,
+   "eps": 3.18,
+   "nineSales": 182377224.0,
+   "op": null,
+   "name": "CTBC Financial",
+   "industry": "Banking",
+   "need": "Taiwanese companies opening a foreign factory need a bank that can move payroll, supplier payments and credit across borders.",
+   "view": "I expect CTBC to win more daily transactions from existing borrowers in 2027. Operating deposits and payment fees should make overseas earnings more durable than commissions driven by a busy stock market.",
+   "rival": "Global banks can bundle the same services across more countries, and a few large foreign credit losses could erase the fees.",
+   "test": "At the September 2027 reporting period, look for higher overseas pre-tax profit in absolute dollars alongside stable credit costs.",
+   "confidence": "Medium",
+   "fact": "CTBC Bank attributed over 30% of its first nine months of 2026 pre-tax profit to overseas business. Wealth management fees grew over 30% year over year.",
+   "source": {
+    "label": "CTBC · third-quarter briefing",
+    "date": "2026-11-30",
+    "url": "https://www.ctbcholding.com/content/dam/twhoo/file/news/2026/20261130.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2303",
+   "ticker": "2303.TW",
+   "short": "聯電",
+   "ename": "UNITED MICROELECTRONICS CORP.",
+   "weight": 1.14,
+   "qty": 327737420,
+   "close22": 85.9,
+   "close23": 82.1,
+   "volume22": 96205148,
+   "volume23": 73141437,
+   "metric": "P/E",
+   "pe": 12.69,
+   "pb": 2.29,
+   "history": [
+    [
+     "20211230",
+     15.82
+    ],
+    [
+     "20221230",
+     6.04
+    ],
+    [
+     "20231229",
+     9.83
+    ],
+    [
+     "20241231",
+     10.4
+    ],
+    [
+     "20251231",
+     15.39
+    ]
+   ],
+   "peerGroup": "Foundries",
+   "peers": [
+    "2330"
+   ],
+   "nov": 24949570,
+   "novPrior": 21233847,
+   "ytd": 254156783,
+   "ytdPrior": 218272475,
+   "eps": 6.0,
+   "nineSales": 204009681.0,
+   "op": 44868934.0,
+   "name": "United Microelectronics (UMC)",
+   "industry": "Chip manufacturing",
+   "need": "Makers of connected devices need radios and control chips that use little power. UMC offers mature processes that can combine digital and analog functions.",
+   "view": "I expect customers to reuse qualified designs during 2027 because moving them requires retesting. That can support factory utilization, but pricing pressure should keep operating profit from matching the recent strength in reported net income.",
+   "rival": "Low-cost foundries can underbid UMC on fresh designs. A shift toward higher-priced specialty processes could instead lift profit per wafer.",
+   "test": "At Q2 2027 results, compare wafer shipments, selling prices and operating margin with Q2 2026. Higher prices and margins at similar utilization would weaken the pricing concern.",
+   "confidence": "Medium",
+   "fact": "January–September 2026 operating profit was NT$44.87bn. Net nonoperating income added NT$36.87bn, about 45% of pretax profit. In Q3 alone, utilization reached 92% and operating profit increased 24.7% sequentially. The earlier nonoperating gain should not be extrapolated.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2303",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "more": [
+    {
+     "label": "UMC · Q3 results",
+     "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526434992/umc-ex99.htm",
+     "date": "2026-10-28"
+    }
+   ],
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "1303",
+   "ticker": "1303.TW",
+   "short": "南亞",
+   "ename": "NAN YA PLASTICS CORPORATION",
+   "weight": 1.08,
+   "qty": 138405635,
+   "close22": 191.0,
+   "close23": 183.5,
+   "volume22": 79997483,
+   "volume23": 87249950,
+   "metric": "P/E",
+   "pe": 17.87,
+   "pb": 2.84,
+   "history": [
+    [
+     "20211230",
+     8.91
+    ],
+    [
+     "20221230",
+     11.22
+    ],
+    [
+     "20231229",
+     96.38
+    ],
+    [
+     "20241231",
+     74.75
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 38133516,
+   "novPrior": 21130715,
+   "ytd": 320916279,
+   "ytdPrior": 237805161,
+   "eps": 10.07,
+   "nineSales": 247840286.0,
+   "op": 33390297.0,
+   "name": "Nan Ya Plastics",
+   "industry": "Electronic materials",
+   "need": "Server board makers need materials that preserve fast signals, and Nan Ya controls multiple production steps from raw inputs to finished laminates.",
+   "view": "I expect scarce qualified grades to earn more per sheet in 2027. That could lift group margins even as commodity chemicals remain weak, provided customers eventually order more physical material.",
+   "rival": "Elite Material could qualify alternative grades, while the group’s chemicals business could keep absorbing cash.",
+   "test": "For the first half of 2027, compare the monthly price and volume contributions with electronic materials sales and consolidated operating margin.",
+   "confidence": "Medium",
+   "fact": "In November, electronic materials revenue rose NT$1.89bn from October. Higher prices contributed NT$1.75bn and volume just NT$0.14bn. Delayed Texas chemical shipments also lifted group sales.",
+   "source": {
+    "label": "Nan Ya · November sales bridge",
+    "date": "2026-12-08",
+    "url": "https://www.npc.com.tw/npcfile/public/revenue/20261210164109990.pdf"
+   },
+   "sector": "Industry and healthcare"
+  },
+  {
+   "code": "2383",
+   "ticker": "2383.TW",
+   "short": "台光電",
+   "ename": "ELITE  MATERIAL CO. LTD.",
+   "weight": 1.07,
+   "qty": 8167783,
+   "close22": 3390.0,
+   "close23": 3090.0,
+   "volume22": 4628659,
+   "volume23": 4313612,
+   "metric": "P/E",
+   "pe": 36.31,
+   "pb": 16.53,
+   "history": [
+    [
+     "20211230",
+     18.6
+    ],
+    [
+     "20221230",
+     10.94
+    ],
+    [
+     "20231229",
+     26.84
+    ],
+    [
+     "20241231",
+     23.93
+    ],
+    [
+     "20251231",
+     43.37
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 26512098,
+   "novPrior": 8129128,
+   "ytd": 192211817,
+   "ytdPrior": 85537325,
+   "eps": 82.92,
+   "nineSales": 141226994.0,
+   "op": 38548717.0,
+   "name": "Elite Material",
+   "industry": "Circuit board materials",
+   "need": "Fast servers need signals to travel across a board without losing strength. Elite Material makes low-loss insulating layers that board designers must test before use.",
+   "view": "I expect the next generation of switches to require better materials on more layers. Changing an approved recipe risks a failed board, so Elite should keep pricing on existing designs through 2027 even as volume growth cools.",
+   "rival": "Panasonic can qualify alternative materials before a new board launches. Moving signals onto optical links earlier could shorten the copper paths that justify premium layers.",
+   "test": "In the first half of 2027 compare gross margin and inventory days with a year earlier. Falling margin and slower turnover would weaken the pricing case. Separate factory startup expenses before blaming a competing material.",
+   "confidence": "Medium",
+   "fact": "Elite Material reported November 2026 sales of NT$26.51bn, up 226.1% year over year, citing AI server demand. January–November growth was 124.7%.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 2383",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "2882",
+   "ticker": "2882.TW",
+   "short": "國泰金",
+   "ename": "CATHAY FINANCIAL HOLDING CO. LTD.",
+   "weight": 1.07,
+   "qty": 267965669,
+   "close22": 95.9,
+   "close23": 94.2,
+   "volume22": 20398572,
+   "volume23": 23176714,
+   "metric": "P/B",
+   "pe": 11.26,
+   "pb": 1.36,
+   "history": [
+    [
+     "20211230",
+     1.07
+    ],
+    [
+     "20221230",
+     1.99
+    ],
+    [
+     "20231229",
+     1.1
+    ],
+    [
+     "20241231",
+     1.2
+    ],
+    [
+     "20251231",
+     1.38
+    ]
+   ],
+   "peerGroup": "Insurer-led financial groups",
+   "peers": [
+    "2881",
+    "2883"
+   ],
+   "nov": 15341745,
+   "novPrior": 58671839,
+   "ytd": 273204511,
+   "ytdPrior": 288879150,
+   "eps": 6.94,
+   "nineSales": 236200602.0,
+   "op": null,
+   "name": "Cathay Financial",
+   "industry": "Insurance",
+   "need": "Households wanting long-term savings and protection can move from Cathay United Bank to Cathay Life through the same financial group.",
+   "view": "I expect the bank channel to sell more protection to existing savers in 2027 as customers look for predictable income. Profit per policy should improve if less agent spending is needed to acquire each customer.",
+   "rival": "Fubon can match bundled offers. Customers may prefer deposits, and exchange losses on overseas assets could dwarf the selling-cost benefit.",
+   "test": "Check first-half 2027 new policy profit margins and acquisition costs against the prior year, then deduct hedging costs when assessing group earnings.",
+   "confidence": "Low",
+   "fact": "TWSE reported Cathay’s cumulative earnings per share of NT$6.94 through September 2026, up from NT$4.84 a year earlier. That figure combines banking, insurance and investment results.",
+   "source": {
+    "label": "TWSE · Cathay Financial profile and earnings",
+    "date": "2026-12-23",
+    "url": "https://www.twse.com.tw/pdf/en/2882_en.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2382",
+   "ticker": "2382.TW",
+   "short": "廣達",
+   "ename": "QUANTA COMPUTER INC.",
+   "weight": 0.97,
+   "qty": 78985098,
+   "close22": 286.5,
+   "close23": 289.5,
+   "volume22": 22962270,
+   "volume23": 21389793,
+   "metric": "P/E",
+   "pe": 11.69,
+   "pb": 3.41,
+   "history": [
+    [
+     "20211230",
+     11.06
+    ],
+    [
+     "20221230",
+     9.53
+    ],
+    [
+     "20231229",
+     22.54
+    ],
+    [
+     "20241231",
+     20.44
+    ],
+    [
+     "20251231",
+     15.27
+    ]
+   ],
+   "peerGroup": "Server manufacturing",
+   "peers": [
+    "2317",
+    "3231",
+    "6669"
+   ],
+   "nov": 370243708,
+   "novPrior": 192946811,
+   "ytd": 3684852410,
+   "ytdPrior": 1851194627,
+   "eps": 20.03,
+   "nineSales": 2961358288.0,
+   "op": 89471802.0,
+   "name": "Quanta Computer",
+   "industry": "Server assembly",
+   "need": "Cloud operators want racks ready to connect on arrival. Quanta can build and test servers, power connections and liquid cooling as one system.",
+   "view": "I expect Quanta to assemble more expensive systems in 2027 without earning proportionately more cash. Buying parts before customers accept a finished rack can tie up much of the assembly fee in inventories and receivables.",
+   "rival": "Buyers can order from Foxconn instead. My cash concern would ease if customers supplied the costly chips directly or paid before delivery.",
+   "test": "In the first-half 2027 filing, compare inventories plus receivables less supplier payables against sales and check operating cash flow. Better cash conversion alongside faster shipments would disprove the concern.",
+   "confidence": "Medium",
+   "fact": "Quanta earned NT$89.47bn in operating profit on January–September 2026 sales of NT$2,961.36bn. Gross margin was 4.86% and operating margin was 3.02%.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2382",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "2345",
+   "ticker": "2345.TW",
+   "short": "智邦",
+   "ename": "Accton Technology Corp.",
+   "weight": 0.9,
+   "qty": 14131987,
+   "close22": 1660.0,
+   "close23": 1495.0,
+   "volume22": 6296697,
+   "volume23": 7176729,
+   "metric": "P/E",
+   "pe": 22.73,
+   "pb": 11.31,
+   "history": [
+    [
+     "20211230",
+     31.94
+    ],
+    [
+     "20221230",
+     17.81
+    ],
+    [
+     "20231229",
+     32.38
+    ],
+    [
+     "20241231",
+     44.4
+    ],
+    [
+     "20251231",
+     29.42
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 46598799,
+   "novPrior": 22554331,
+   "ytd": 377663613,
+   "ytdPrior": 222220881,
+   "eps": 58.09,
+   "nineSales": 286402145.0,
+   "op": 40501942.0,
+   "name": "Accton Technology",
+   "industry": "Data center networking",
+   "need": "Large network operators want to choose their own software. Accton builds high-speed switches that let them buy hardware and software separately.",
+   "view": "I expect cloud operators to use more open switches for repeat deployments through 2027. Accton should sell more units, but buyers who control the software also find it easier to switch factories and push down the hardware fee.",
+   "rival": "Arista can win customers who prefer a single support contract. Conversely, faster launches of new switches could keep Accton ahead of rival factories and protect margins.",
+   "test": "At Q2 2027 results, compare gross profit growth with sales as faster switches ship. A rising gross margin alongside higher volume would undermine the expected pricing squeeze.",
+   "confidence": "Medium",
+   "fact": "November 2026 sales rose 106.6% year over year to NT$46.60bn, compared with 69.9% growth over January–November. The filing attributes the increase to customer demand.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 2345",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "action": "December 4 was an ex-rights date. Both local closes are subsequent to that event.",
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "2887",
+   "ticker": "2887.TW",
+   "short": "台新新光金",
+   "ename": "TS Financial Holding Co. Ltd.",
+   "weight": 0.88,
+   "qty": 658452575,
+   "close22": 31.3,
+   "close23": 31.45,
+   "volume22": 59514196,
+   "volume23": 65291548,
+   "metric": "P/B",
+   "pe": 10.54,
+   "pb": 1.16,
+   "history": [],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 10545367,
+   "novPrior": 23387565,
+   "ytd": 170880017,
+   "ytdPrior": 146863910,
+   "eps": 2.47,
+   "nineSales": 145209701.0,
+   "op": null,
+   "name": "Taishin Shin Kong Financial",
+   "industry": "Banking",
+   "need": "Shin Kong depositors can use Taishin’s payments and wealth services if the two banks move their accounts without disruption.",
+   "view": "I expect the first merger benefit in 2027 to come from retiring duplicate systems and back-office work. A customer with accounts at both banks offers less new fee potential than two separate customer records suggest.",
+   "rival": "CTBC could win depositors during the migration, forcing Taishin to spend the savings on promotional rates.",
+   "test": "Verify the bank merger on January 1, 2027. At June 2027 compare deposits and combined operating costs against both banks together before integration.",
+   "confidence": "Medium",
+   "fact": "The parent companies combined in July 2025. In November 2026 the group reaffirmed the subsidiary bank merger for January 1, 2027, with Taishin Bank surviving.",
+   "source": {
+    "label": "Taishin Shin Kong · integration update",
+    "date": "2026-11-27",
+    "url": "https://www.tsholdings.com.tw/tsh/news/latest/1795771537524/"
+   },
+   "more": [
+    {
+     "label": "TS Financial · planned bank merger",
+     "url": "https://www.tsholdings.com.tw/tsh/relations/major/1786525500000/",
+     "date": "2026-08-12"
+    }
+   ],
+   "action": "The combined parent has a different perimeter from its predecessor. Prior multiples and growth comparisons can mislead. The bank-level integration is a separate event.",
+   "sector": "Financials"
+  },
+  {
+   "code": "3037",
+   "ticker": "3037.TW",
+   "short": "欣興",
+   "ename": "Unimicron Technology Corp.",
+   "weight": 0.87,
+   "qty": 38615043,
+   "close22": 586.0,
+   "close23": 532.0,
+   "volume22": 35725523,
+   "volume23": 31429080,
+   "metric": "P/E",
+   "pe": 30.33,
+   "pb": 5.41,
+   "history": [
+    [
+     "20211230",
+     33.14
+    ],
+    [
+     "20221230",
+     6.51
+    ],
+    [
+     "20231229",
+     16.33
+    ],
+    [
+     "20241231",
+     27.06
+    ],
+    [
+     "20251231",
+     105.26
+    ]
+   ],
+   "peerGroup": "Boards and substrates",
+   "peers": [
+    "8046",
+    "2368",
+    "4958"
+   ],
+   "nov": 19751418,
+   "novPrior": 11541416,
+   "ytd": 171723613,
+   "ytdPrior": 119418510,
+   "eps": 17.85,
+   "nineSales": 132986108.0,
+   "op": 19935519.0,
+   "name": "Unimicron Technology",
+   "industry": "Chip substrates",
+   "need": "Large processors need a substrate that routes many connections without warping. Unimicron can produce these complex layers beneath the chip.",
+   "view": "I expect each larger package to use more factory space in 2027. If Unimicron reduces the number of defective panels, it can raise profit per panel before a new factory is necessary.",
+   "rival": "Ibiden can add supply. Even at high selling prices, a larger defect on one panel can wipe out the profit on several finished substrates.",
+   "test": "By Q3 2027, compare the first nine months of operating margin with 14.99% a year earlier. Higher sales with lower operating margin and higher depreciation would challenge the yield thesis.",
+   "confidence": "Low",
+   "fact": "Unimicron earned NT$19.94bn of operating profit on NT$132.99bn of sales in January–September 2026. A further NT$15.10bn came from outside operations.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 3037",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "3017",
+   "ticker": "3017.TW",
+   "short": "奇鋐",
+   "ename": "Asia Vital Components Co. Ltd.",
+   "weight": 0.81,
+   "qty": 8990975,
+   "close22": 2345.0,
+   "close23": 2115.0,
+   "volume22": 2762014,
+   "volume23": 2784010,
+   "metric": "P/E",
+   "pe": 25.92,
+   "pb": 13.75,
+   "history": [
+    [
+     "20211230",
+     11.53
+    ],
+    [
+     "20221230",
+     10.44
+    ],
+    [
+     "20231229",
+     27.36
+    ],
+    [
+     "20241231",
+     32.16
+    ],
+    [
+     "20251231",
+     39.62
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 24130820,
+   "novPrior": 17382240,
+   "ytd": 203481836,
+   "ytdPrior": 125698089,
+   "eps": 73.86,
+   "nineSales": 157248258.0,
+   "op": 42352194.0,
+   "name": "Asia Vital Components",
+   "industry": "Power and cooling",
+   "need": "Server manufacturers need to remove heat from processors without leaks. Asia Vital Components can design the metal cold plate that carries coolant across a hot chip.",
+   "view": "I expect cooling to spread beyond processors to adjacent power components over 2027–28. More plates per rack could lift gross profit, although some sales replace existing air coolers.",
+   "rival": "A server maker can standardize the plate design and invite multiple suppliers to bid. A leak or costly redesign could eliminate the gain from extra units.",
+   "test": "By the second half of 2027, check for production shipments of plates for power equipment and compare consolidated gross margin with the prior year. Sample orders alone would leave the forecast open.",
+   "confidence": "Low",
+   "fact": "January–September 2026 consolidated gross margin reached 32.18%. Operating profit was NT$42.35bn on NT$157.25bn of sales. The filing does not break out cold plate margins.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 3017",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Power and cooling"
+  },
+  {
+   "code": "2885",
+   "ticker": "2885.TW",
+   "short": "元大金",
+   "ename": "Yuanta Financial Holding Co. Ltd",
+   "weight": 0.79,
+   "qty": 322192387,
+   "close22": 58.9,
+   "close23": 57.6,
+   "volume22": 14793573,
+   "volume23": 13428862,
+   "metric": "P/B",
+   "pe": 12.61,
+   "pb": 2.0,
+   "history": [
+    [
+     "20211230",
+     1.17
+    ],
+    [
+     "20221230",
+     1.09
+    ],
+    [
+     "20231229",
+     1.26
+    ],
+    [
+     "20241231",
+     1.41
+    ],
+    [
+     "20251231",
+     1.59
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 11859698,
+   "novPrior": 12801570,
+   "ytd": 178412983,
+   "ytdPrior": 100203607,
+   "eps": 3.96,
+   "nineSales": 153673577.0,
+   "op": null,
+   "name": "Yuanta Financial",
+   "industry": "Brokerage",
+   "need": "Savers buying a Taiwan index fund can use Yuanta’s own ETF range while active traders use its brokerage.",
+   "view": "I expect fund management fees to hold up better than brokerage commissions in 2027. Monthly savings plans add assets even when customers trade less, but a large fund can charge a lower average fee as it grows.",
+   "rival": "Low-cost index competitors can redirect new savings. A correction would shrink fund assets even if nobody redeems.",
+   "test": "Compare June 2027 ETF net creations and management fees per dollar of average assets with brokerage commission growth over the same six months.",
+   "confidence": "Medium",
+   "fact": "Yuanta’s consolidated earnings per share reached NT$3.96 through September 2026 versus NT$2.00 a year earlier. The group figure cannot establish the contribution of 0050.",
+   "source": {
+    "label": "TWSE · Yuanta Financial earnings history",
+    "date": "2026-12-23",
+    "url": "https://www.twse.com.tw/pdf/en/2885_en.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2412",
+   "ticker": "2412.TW",
+   "short": "中華電",
+   "ename": "Chunghwa Telecom Co. Ltd",
+   "weight": 0.77,
+   "qty": 107197833,
+   "close22": 172.5,
+   "close23": 169.5,
+   "volume22": 7421568,
+   "volume23": 9469687,
+   "metric": "P/E",
+   "pe": 31.65,
+   "pb": 3.54,
+   "history": [
+    [
+     "20211230",
+     25.6
+    ],
+    [
+     "20221230",
+     23.89
+    ],
+    [
+     "20231229",
+     25.1
+    ],
+    [
+     "20241231",
+     26.28
+    ],
+    [
+     "20251231",
+     26.36
+    ]
+   ],
+   "peerGroup": "Telecom operators",
+   "peers": [
+    "3045",
+    "4904"
+   ],
+   "nov": 23344071,
+   "novPrior": 21453973,
+   "ytd": 236036876,
+   "ytdPrior": 212849854,
+   "eps": 4.25,
+   "nineSales": 188945075.0,
+   "op": 41745668.0,
+   "name": "Chunghwa Telecom",
+   "industry": "Telecom",
+   "need": "Households can combine a reliable home connection and mobile data on Chunghwa’s fixed and wireless networks.",
+   "view": "I expect higher data plans to raise mobile revenue per subscriber modestly in 2027. Selling an upgrade to an existing household should leave more cash than winning a new line with a subsidized handset.",
+   "rival": "Taiwan Mobile or Far EasTone could bundle entertainment and devices, forcing Chunghwa to match discounts to prevent cancellations.",
+   "test": "Compare third-quarter 2027 postpaid revenue per user excluding connected devices with NT$573, alongside customer losses and selling expenses.",
+   "confidence": "Medium",
+   "fact": "In Q3 2026 mobile service revenue rose 2.9% year over year and monthly postpaid revenue per user excluding IoT SIMs rose 2.0% to NT$573.",
+   "source": {
+    "label": "Chunghwa · third-quarter results",
+    "date": "2026-11-04",
+    "url": "https://www.cht.com.tw/home/eshop/-/media/web/pdf/investors/shareholder-services/en/ir-calendar-en/20261104/cht-operating-results-for-3q26-en1104.pdf"
+   },
+   "sector": "Telecom and consumer"
+  },
+  {
+   "code": "2884",
+   "ticker": "2884.TW",
+   "short": "玉山金",
+   "ename": "E.SUN FINANCIAL HOLDING COMPANYLTD.",
+   "weight": 0.71,
+   "qty": 449054383,
+   "close22": 38.05,
+   "close23": 37.0,
+   "volume22": 36381853,
+   "volume23": 44046823,
+   "metric": "P/B",
+   "pe": 16.54,
+   "pb": 1.93,
+   "history": [
+    [
+     "20211230",
+     1.98
+    ],
+    [
+     "20221230",
+     1.85
+    ],
+    [
+     "20231229",
+     1.77
+    ],
+    [
+     "20241231",
+     1.74
+    ],
+    [
+     "20251231",
+     2.1
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2886",
+    "2890",
+    "2892",
+    "2880",
+    "5880"
+   ],
+   "nov": 4902560,
+   "novPrior": 8094111,
+   "ytd": 92776041,
+   "ytdPrior": 83997601,
+   "eps": 1.99,
+   "nineSales": 81834377.0,
+   "op": null,
+   "name": "E.SUN Financial",
+   "industry": "Banking",
+   "need": "Customers already using E.SUN for savings and credit can arrange insurance with a bank that knows their household cash flows.",
+   "view": "I expect adding insurance to deepen existing relationships through 2027, but the insurer’s capital needs could slow earnings growth per share. Moving sales from third-party policies to group policies also gives up some outside commission income.",
+   "rival": "Independent agents can shop several insurers, and competing banks can recommend whichever policy pays the best distribution fee.",
+   "test": "At September 2027, reconcile insurance earnings with bank commission income, new capital invested and diluted share count versus the prior year.",
+   "confidence": "Low",
+   "fact": "E.SUN took ownership of Mercuries Life on September 1, 2026, issuing approximately 1.532 billion E.SUN common shares at 0.2596 per Mercuries Life share. Only one month of the insurer entered the nine-month group results.",
+   "source": {
+    "label": "E.SUN · consolidated Q3 report, page 103",
+    "date": "2026-11-16",
+    "url": "https://www.esunbank.com/zh-tw/-/media/ESUNFHC/Files/Investor-Relations/Financials/Financial-Reports/ESUNFHC/zh_TW/2026/FHC_26Q3_con.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2357",
+   "ticker": "2357.TW",
+   "short": "華碩",
+   "ename": "ASUSTEK COMPUTER INC.",
+   "weight": 0.63,
+   "qty": 18963301,
+   "close22": 790.0,
+   "close23": 781.0,
+   "volume22": 3032917,
+   "volume23": 2407262,
+   "metric": "P/E",
+   "pe": 9.48,
+   "pb": 1.67,
+   "history": [
+    [
+     "20211230",
+     6.6
+    ],
+    [
+     "20221230",
+     6.52
+    ],
+    [
+     "20231229",
+     44.46
+    ],
+    [
+     "20241231",
+     13.58
+    ],
+    [
+     "20251231",
+     11.7
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 96063114,
+   "novPrior": 66884631,
+   "ytd": 946114956,
+   "ytdPrior": 669195955,
+   "eps": 67.96,
+   "nineSales": 742431278.0,
+   "op": 56150348.0,
+   "name": "ASUSTeK Computer",
+   "industry": "Consumer electronics",
+   "need": "Players who move between home and work want sustained game performance in a laptop. ASUS designs cooling and power controls for its premium gaming machines.",
+   "view": "I expect serious players to keep paying for better cooling, but mainstream buyers to postpone upgrades in 2027. Discounting older inventory could outweigh profit gains on premium models.",
+   "rival": "Lenovo can bundle similar graphics chips at a lower price. A major game release that strains older laptops could accelerate replacements and reduce markdowns.",
+   "test": "At first-half 2027 results, compare inventory days, branded PC sales and gross margin with the prior year. Falling inventory days with a wider margin would refute the discounting risk.",
+   "confidence": "Low",
+   "fact": "ASUS earned NT$56.15bn operating profit on NT$742.43bn in sales for January–September 2026, a 7.56% consolidated margin. Gaming profitability is not isolated.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2357",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "3443",
+   "ticker": "3443.TW",
+   "short": "創意",
+   "ename": "Global Unichip Corp.",
+   "weight": 0.61,
+   "qty": 2391969,
+   "close22": 6700.0,
+   "close23": 6030.0,
+   "volume22": 1950134,
+   "volume23": 2179281,
+   "metric": "P/E",
+   "pe": 135.35,
+   "pb": 57.08,
+   "history": [
+    [
+     "20211230",
+     50.56
+    ],
+    [
+     "20221230",
+     29.84
+    ],
+    [
+     "20231229",
+     56.29
+    ],
+    [
+     "20241231",
+     54.97
+    ],
+    [
+     "20251231",
+     82.36
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 8601174,
+   "novPrior": 3936093,
+   "ytd": 61133146,
+   "ytdPrior": 29393141,
+   "eps": 40.84,
+   "nineSales": 44098869.0,
+   "op": 6051687.0,
+   "name": "Global Unichip",
+   "industry": "Chip design",
+   "need": "Companies designing a specialist processor need to move from a blueprint to working chips. Global Unichip coordinates the design, packaging and production tests.",
+   "view": "I expect customers to order more finished chips in 2027. Manufacturing costs flow through the bill, so sales could grow much faster than engineering profit unless customers also pay for a follow-on design.",
+   "rival": "Broadcom can offer a competing design, while a large client could hire its own engineering team. Reusing design work across several projects would improve the economics.",
+   "test": "By Q2 2027, compare engineering fees and gross profit growth with finished chip sales. Repeat design fees growing faster than shipments would argue for a more profitable mix.",
+   "confidence": "Medium",
+   "fact": "Global Unichip attributed November 2026 sales growth of 118.5% to higher wafer product revenue. Revenue reached NT$8.60bn, compared with NT$3.94bn a year earlier.",
+   "source": {
+    "label": "TWSE · November 2026 company sales · 3443",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "date": "2026-12-17"
+   },
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2327",
+   "ticker": "2327.TW",
+   "short": "國巨*",
+   "ename": "YAGEO CORPORATION",
+   "weight": 0.6,
+   "qty": 44246058,
+   "close22": 339.5,
+   "close23": 319.0,
+   "volume22": 24240550,
+   "volume23": 19239818,
+   "metric": "P/E",
+   "pe": 19.33,
+   "pb": 3.68,
+   "history": [
+    [
+     "20211230",
+     10.78
+    ],
+    [
+     "20221230",
+     8.08
+    ],
+    [
+     "20231229",
+     14.83
+    ],
+    [
+     "20241231",
+     13.33
+    ],
+    [
+     "20251231",
+     23.15
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 18030797,
+   "novPrior": 12264829,
+   "ytd": 167781730,
+   "ytdPrior": 120579082,
+   "eps": 14.32,
+   "nineSales": 132153512.0,
+   "op": 35964518.0,
+   "name": "Yageo",
+   "industry": "Electronic components",
+   "need": "Server designers need stable voltage as processors rapidly change power draw. Yageo supplies small capacitors and resistors that can fit near the processor.",
+   "view": "I expect designers to use more high-specification parts near each chip in 2027. That should improve product mix, but an inventory buildup at distributors could briefly look like stronger end demand.",
+   "rival": "Murata can qualify competing capacitors. Buyers may also redesign power circuits to use fewer parts once a shortage ends.",
+   "test": "At the first-half 2027 filing, compare gross margin and inventory days with the prior year. Falling margin with inventory piling up would favor the restocking explanation.",
+   "confidence": "Low",
+   "fact": "Yageo reported January–September 2026 sales of NT$132.15bn and operating profit of NT$35.96bn. Its consolidated gross margin was 39.32%.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 2327",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "2886",
+   "ticker": "2886.TW",
+   "short": "兆豐金",
+   "ename": "Mega Financial Holding Company Ltd.",
+   "weight": 0.6,
+   "qty": 332089442,
+   "close22": 42.2,
+   "close23": 42.7,
+   "volume22": 159536309,
+   "volume23": 144484964,
+   "metric": "P/B",
+   "pe": 15.81,
+   "pb": 1.53,
+   "history": [
+    [
+     "20211230",
+     1.49
+    ],
+    [
+     "20221230",
+     1.45
+    ],
+    [
+     "20231229",
+     1.73
+    ],
+    [
+     "20241231",
+     1.59
+    ],
+    [
+     "20251231",
+     1.55
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2884",
+    "2890",
+    "2892",
+    "2880",
+    "5880"
+   ],
+   "nov": 4957223,
+   "novPrior": 5755567,
+   "ytd": 82180980,
+   "ytdPrior": 73531093,
+   "eps": 2.21,
+   "nineSales": 71076533.0,
+   "op": null,
+   "name": "Mega Financial",
+   "industry": "Banking",
+   "need": "Exporters funding overseas production need a lead bank that can assemble several lenders and arrange currency payments around construction dates.",
+   "view": "I expect Mega to collect more fees from arranging large loans through 2027. Selling portions of a deal to other banks allows it to serve additional projects without funding every dollar on its own balance sheet.",
+   "rival": "Rivals can undercut arrangement fees or insist on a larger retained loan, leaving Mega with more capital tied up per fee dollar.",
+   "test": "At June 2027 compare syndicated lending fees and risk-weighted asset growth against the first half of 2026.",
+   "confidence": "Medium",
+   "fact": "Mega reported average loans of about NT$2.5tn in H1 2026, up about 9%, and ranked third as both managing bank and lead arranger in syndicated lending.",
+   "source": {
+    "label": "Mega · first-half operating presentation",
+    "date": "2026-08-27",
+    "url": "https://www.megaholdings.com.tw/upload/41/2026082717362460685.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "6669",
+   "ticker": "6669.TW",
+   "short": "緯穎",
+   "ename": "Wiwynn Corporation",
+   "weight": 0.57,
+   "qty": 8712877,
+   "close22": 1625.0,
+   "close23": 1545.0,
+   "volume22": 6582656,
+   "volume23": 6675249,
+   "metric": "P/E",
+   "pe": 14.33,
+   "pb": 5.05,
+   "history": [
+    [
+     "20211230",
+     22.24
+    ],
+    [
+     "20221230",
+     10.85
+    ],
+    [
+     "20231229",
+     25.57
+    ],
+    [
+     "20241231",
+     25.3
+    ],
+    [
+     "20251231",
+     18.78
+    ]
+   ],
+   "peerGroup": "Server manufacturing",
+   "peers": [
+    "2317",
+    "2382",
+    "3231"
+   ],
+   "nov": 171565687,
+   "novPrior": 96885487,
+   "ytd": 1325975531,
+   "ytdPrior": 846372521,
+   "eps": 94.04,
+   "nineSales": 989278016.0,
+   "op": 70126660.0,
+   "name": "Wiwynn",
+   "industry": "Cloud infrastructure",
+   "need": "Large cloud operators need servers that fit their own power, cooling and maintenance systems. Wiwynn can develop racks directly with those operators.",
+   "view": "I expect early involvement in customer designs to spare Wiwynn some rework when operators reorder in 2027. Repeated builds should protect profit per rack even if chip costs make the reported margin look thinner.",
+   "rival": "A large buyer can hand a finished design to Quanta. Moving a repeat order to a second assembler would erode the return on the first design effort.",
+   "test": "At the first-half 2027 filing, compare growth in operating profit with growth in operating expenses and receivables. If expenses and unpaid invoices both outgrow profit, the repeat-order benefit looks weak.",
+   "confidence": "Low",
+   "fact": "Wiwynn reported NT$70.13bn operating profit on NT$989.28bn of sales in January–September 2026. Gross margin was 8.61% and operating margin was 7.09%.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 6669",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "action": "Wiwynn is consolidated by Wistron. Both stocks trade independently. Adding their reported sales would count the subsidiary twice.",
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "3231",
+   "ticker": "3231.TW",
+   "short": "緯創",
+   "ename": "Wistron Corporation",
+   "weight": 0.56,
+   "qty": 91496312,
+   "close22": 148.0,
+   "close23": 143.5,
+   "volume22": 20676564,
+   "volume23": 16701837,
+   "metric": "P/E",
+   "pe": 9.95,
+   "pb": 1.9,
+   "history": [
+    [
+     "20211230",
+     11.17
+    ],
+    [
+     "20221230",
+     6.71
+    ],
+    [
+     "20231229",
+     23.15
+    ],
+    [
+     "20241231",
+     19.4
+    ],
+    [
+     "20251231",
+     19.49
+    ]
+   ],
+   "peerGroup": "Server manufacturing",
+   "peers": [
+    "2317",
+    "2382",
+    "6669"
+   ],
+   "nov": 560866508,
+   "novPrior": 280624451,
+   "ytd": 3854317351,
+   "ytdPrior": 1931267819,
+   "eps": 13.54,
+   "nineSales": 2890836071.0,
+   "op": 111256480.0,
+   "name": "Wistron",
+   "industry": "Server assembly",
+   "need": "Cloud buyers need computing and storage equipment assembled in volume. Wistron can combine server manufacturing with the engineering capabilities of its group companies.",
+   "view": "I expect group server sales to grow in 2027, but less of the profit to reach Wistron shareholders if growth is concentrated in partly owned businesses. I would track earnings retained by the parent before treating Wiwynn and Wistron as separate bets.",
+   "rival": "Wholly owned operations could win more profitable designs and reverse that dilution of earnings. Foxconn also competes for direct assembly work.",
+   "test": "At first-half 2027 results, compare profit attributable to Wistron shareholders with total group earnings. A rising share alongside stronger parent cash receipts would weaken my concern.",
+   "confidence": "Medium",
+   "fact": "Of NT$74.25bn in consolidated net income for January–September 2026, NT$42.86bn was attributable to Wistron shareholders and NT$31.39bn to noncontrolling interests. Attribution does not measure cash distributions.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 3231",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "action": "Wiwynn is consolidated by Wistron. Both stocks trade independently. Adding their reported sales would count the subsidiary twice.",
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "6446",
+   "ticker": "6446.TW",
+   "short": "藥華藥",
+   "ename": "PharmaEssentia Corp.",
+   "weight": 0.54,
+   "qty": 8877189,
+   "close22": 1325.0,
+   "close23": 1445.0,
+   "volume22": 2787962,
+   "volume23": 11160169,
+   "metric": "P/E",
+   "pe": 60.47,
+   "pb": 13.42,
+   "history": [
+    [
+     "20241231",
+     110.61
+    ],
+    [
+     "20251231",
+     32.59
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 3137321,
+   "novPrior": 1553400,
+   "ytd": 25710622,
+   "ytdPrior": 13711087,
+   "eps": 18.43,
+   "nineSales": 19736673.0,
+   "op": 8371448.0,
+   "name": "PharmaEssentia",
+   "industry": "Biopharma",
+   "need": "Adults with essential thrombocythemia who cannot tolerate or respond poorly to hydroxyurea need another way to control excessive platelet production.",
+   "view": "I expect specialists already familiar with Besremi to prescribe it first for patients who struggled with prior therapy. Repeat paid prescriptions should lift US sales through 2027, but insurer coverage and persistence will govern how much converts to cash.",
+   "rival": "Anagrelide remains an alternative. Injection burden, side effects and coverage restrictions can all limit repeat use despite better trial response.",
+   "test": "By June 2027 compare US paid starts and six-month refills for the new indication with net product sales. If only combined sales are disclosed, the adoption test remains open.",
+   "confidence": "Medium",
+   "fact": "The FDA approved Besremi for adults with essential thrombocythemia. In patients with inadequate response or intolerance to hydroxyurea, 37.4% met the trial response criteria at months nine and twelve versus 3.6% with anagrelide.",
+   "source": {
+    "label": "US FDA · Besremi indication and clinical evidence",
+    "date": "2026-08-31",
+    "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-treatment-essential-thrombocythemia"
+   },
+   "sector": "Industry and healthcare"
+  },
+  {
+   "code": "2883",
+   "ticker": "2883.TW",
+   "short": "凱基金",
+   "ename": "KGI Financial Holding Co. Ltd.",
+   "weight": 0.53,
+   "qty": 442476510,
+   "close22": 28.4,
+   "close23": 28.05,
+   "volume22": 31970956,
+   "volume23": 30172389,
+   "metric": "P/B",
+   "pe": 10.56,
+   "pb": 1.05,
+   "history": [
+    [
+     "20211230",
+     1.18
+    ],
+    [
+     "20221230",
+     1.38
+    ],
+    [
+     "20231229",
+     0.98
+    ],
+    [
+     "20241231",
+     1.03
+    ],
+    [
+     "20251231",
+     1.03
+    ]
+   ],
+   "peerGroup": "Insurer-led financial groups",
+   "peers": [
+    "2881",
+    "2882"
+   ],
+   "nov": 3284645,
+   "novPrior": 13335370,
+   "ytd": 100530289,
+   "ytdPrior": 55031597,
+   "eps": 2.26,
+   "nineSales": 91800606.0,
+   "op": null,
+   "name": "KGI Financial",
+   "industry": "Capital markets",
+   "need": "Founders taking a company public need both an underwriter and a place to manage proceeds. KGI offers investment banking and wealth services in one group.",
+   "view": "I expect KGI to keep some founders’ proceeds in managed accounts during 2027. Recurring fees could cushion a fall in underwriting revenue, although group earnings still depend heavily on insurance and markets.",
+   "rival": "Founders may diversify proceeds among private banks. A weak listing cycle would also reduce the pool of new assets.",
+   "test": "In the September 2027 results, compare net wealth inflows and recurring fees with underwriting revenue, separating trading gains and life insurance profit.",
+   "confidence": "Low",
+   "fact": "TWSE identifies brokerage, wealth management, capital markets and life insurance among KGI’s businesses. Cumulative EPS through September 2026 was NT$2.26 versus NT$1.09 a year earlier.",
+   "source": {
+    "label": "TWSE · KGI group businesses and earnings",
+    "date": "2026-12-23",
+    "url": "https://wwwc.twse.com.tw/pdf/en/2883_en.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2890",
+   "ticker": "2890.TW",
+   "short": "永豐金",
+   "ename": "SINOPAC  FINANCIAL HOLDINGS COMPANY LIMITED",
+   "weight": 0.52,
+   "qty": 380908218,
+   "close22": 32.5,
+   "close23": 31.95,
+   "volume22": 82361164,
+   "volume23": 77723799,
+   "metric": "P/B",
+   "pe": 11.21,
+   "pb": 1.72,
+   "history": [
+    [
+     "20211230",
+     1.14
+    ],
+    [
+     "20221230",
+     1.29
+    ],
+    [
+     "20231229",
+     1.37
+    ],
+    [
+     "20241231",
+     1.43
+    ],
+    [
+     "20251231",
+     1.73
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2884",
+    "2886",
+    "2892",
+    "2880",
+    "5880"
+   ],
+   "nov": 5799417,
+   "novPrior": 6238045,
+   "ytd": 96965178,
+   "ytdPrior": 68788399,
+   "eps": 2.49,
+   "nineSales": 83824122.0,
+   "op": null,
+   "name": "SinoPac Financial",
+   "industry": "Banking",
+   "need": "Active investors need to move money quickly between deposits and securities accounts. SinoPac can provide both sides of the transfer.",
+   "view": "I expect SinoPac to keep more idle trading balances as deposits in 2027. That could support lending margins as commission growth slows, provided customers leave cash in the bank between trades.",
+   "rival": "Money-market funds and rival brokers paying interest on cash can pull balances away. Recent acquisitions also make last year’s growth hard to repeat.",
+   "test": "Check first-half 2027 low-cost deposit share and funding costs alongside market turnover, separating acquired balances from organic growth.",
+   "confidence": "Medium",
+   "fact": "In the first nine months of 2026 group net interest income rose 41% and net fee income rose 68%. SinoPac cited cheaper funding, loan growth, brokerage and wealth activity.",
+   "source": {
+    "label": "SinoPac · third-quarter briefing",
+    "date": "2026-11-23",
+    "url": "https://www.sinopac.com/News/20220503183151553480/20261123151459715352.html"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2301",
+   "ticker": "2301.TW",
+   "short": "光寶科",
+   "ename": "LITE-ON TECHNOLOGY CORP.",
+   "weight": 0.47,
+   "qty": 54952585,
+   "close22": 211.0,
+   "close23": 201.0,
+   "volume22": 14113727,
+   "volume23": 13110043,
+   "metric": "P/E",
+   "pe": 21.57,
+   "pb": 4.91,
+   "history": [
+    [
+     "20211230",
+     10.89
+    ],
+    [
+     "20221230",
+     11.39
+    ],
+    [
+     "20231229",
+     18.03
+    ],
+    [
+     "20241231",
+     18.53
+    ],
+    [
+     "20251231",
+     25.95
+    ]
+   ],
+   "peerGroup": "Power electronics",
+   "peers": [
+    "2308"
+   ],
+   "nov": 22004825,
+   "novPrior": 14246280,
+   "ytd": 195634657,
+   "ytdPrior": 151181343,
+   "eps": 8.08,
+   "nineSales": 153513764.0,
+   "op": 20957308.0,
+   "name": "LITEON Technology",
+   "industry": "Server power",
+   "need": "When an AI server draws a sudden surge of power, the operator needs a supply and a backup battery that work together. LITEON builds both.",
+   "view": "I expect server makers to buy more complete power systems from the same supplier in 2027. LITEON can earn more gross profit per rack if it ships the backup system with the power supply and spreads testing costs across both.",
+   "rival": "Delta can offer a similar package. Standard rack specifications also make it easier to split orders and bargain down the price.",
+   "test": "At Q1 2027 results, compare the cloud business share and consolidated gross margin with Q1 2026. Higher cloud sales with a lower margin would weaken the bundling case.",
+   "confidence": "Medium",
+   "fact": "November sales rose 54.5% from a year earlier. LITEON cited high-end server power supplies, backup batteries and optoelectronics. The filing does not isolate revenue from bundled orders.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 2301 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Power and cooling"
+  },
+  {
+   "code": "3653",
+   "ticker": "3653.TW",
+   "short": "健策",
+   "ename": "JENTECH PRECISION INDUSTRIAL CO. LTD.",
+   "weight": 0.47,
+   "qty": 2447725,
+   "close22": 4945.0,
+   "close23": 4480.0,
+   "volume22": 899381,
+   "volume23": 1261133,
+   "metric": "P/E",
+   "pe": 90.58,
+   "pb": 27.01,
+   "history": [
+    [
+     "20211230",
+     48.69
+    ],
+    [
+     "20221230",
+     22.63
+    ],
+    [
+     "20231229",
+     43.06
+    ],
+    [
+     "20241231",
+     77.49
+    ],
+    [
+     "20251231",
+     80.45
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 3469682,
+   "novPrior": 1701437,
+   "ytd": 28615895,
+   "ytdPrior": 18405545,
+   "eps": 45.03,
+   "nineSales": 22072958.0,
+   "op": 7994647.0,
+   "name": "Jentech Precision Industrial",
+   "industry": "Thermal components",
+   "need": "Chip makers need an extremely flat metal lid to move heat evenly away from a processor. Jentech stamps and machines these heat spreaders to tight tolerances.",
+   "view": "I expect larger chips to make flatness harder to achieve in 2027. A proven supplier can keep premium orders if rivals lose more parts to defects, but the benefit disappears if Jentech also scraps more pieces.",
+   "rival": "Direct cooling of the silicon could eliminate the separate lid in some designs. A second approved supplier could also narrow the price premium.",
+   "test": "By Q3 2027, compare gross margin with the 46.96% earned over the first nine months of 2026. Lower margin despite rising volume would challenge the manufacturing advantage.",
+   "confidence": "Low",
+   "fact": "Jentech reported NT$22.07bn in revenue and NT$7.99bn of operating profit in January–September 2026. Gross margin was 46.96% and operating margin was 36.22%.",
+   "source": {
+    "label": "TWSE · January–September 2026 income statement · 3653",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "date": "2026-12-23"
+   },
+   "sector": "Power and cooling"
+  },
+  {
+   "code": "1216",
+   "ticker": "1216.TW",
+   "short": "統一",
+   "ename": "UNI-PRESIDENT ENTERPRISES CORP.",
+   "weight": 0.45,
+   "qty": 138839235,
+   "close22": 77.2,
+   "close23": 77.0,
+   "volume22": 9030568,
+   "volume23": 8165903,
+   "metric": "P/E",
+   "pe": 18.29,
+   "pb": 3.03,
+   "history": [
+    [
+     "20211230",
+     19.43
+    ],
+    [
+     "20221230",
+     21.01
+    ],
+    [
+     "20231229",
+     21.91
+    ],
+    [
+     "20241231",
+     24.08
+    ],
+    [
+     "20251231",
+     22.16
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 54445545,
+   "novPrior": 51161260,
+   "ytd": 648597518,
+   "ytdPrior": 620552326,
+   "eps": 3.7,
+   "nineSales": 537005013.0,
+   "op": 31048271.0,
+   "name": "Uni-President Enterprises",
+   "industry": "Food and retail",
+   "need": "Shoppers need inexpensive meals close to home, and Uni-President can combine its food production with frequent deliveries to affiliated shops.",
+   "view": "I expect ready-to-eat sales to raise profit per delivery route through 2027 because a truck already serving a store can bring more meals. The gain depends on selling fresh stock before retailers mark it down.",
+   "rival": "FamilyMart and supermarkets can copy popular dishes. More unsold meals or higher labor costs would quickly erase the benefit.",
+   "test": "For the six months to June 2027, compare food and retail operating margins with inventory days and store growth. Rising waste alongside sales would weaken the case.",
+   "confidence": "Medium",
+   "fact": "TWSE recorded November 2026 consolidated revenue of NT$54.45bn, up from NT$51.16bn a year earlier. This group figure does not isolate prepared meals.",
+   "source": {
+    "label": "TWSE · Uni-President monthly revenue",
+    "date": "2026-12-23",
+    "url": "https://www.twse.com.tw/pdf/en/1216_en.pdf"
+   },
+   "sector": "Telecom and consumer"
+  },
+  {
+   "code": "2395",
+   "ticker": "2395.TW",
+   "short": "研華",
+   "ename": "ADVANTECH Co. Ltd.",
+   "weight": 0.45,
+   "qty": 12954176,
+   "close22": 818.0,
+   "close23": 813.0,
+   "volume22": 11608659,
+   "volume23": 6631603,
+   "metric": "P/E",
+   "pe": 41.42,
+   "pb": 11.35,
+   "history": [
+    [
+     "20211230",
+     39.93
+    ],
+    [
+     "20221230",
+     24.55
+    ],
+    [
+     "20231229",
+     28.77
+    ],
+    [
+     "20241231",
+     34.58
+    ],
+    [
+     "20251231",
+     24.59
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 11694465,
+   "novPrior": 5919999,
+   "ytd": 101982025,
+   "ytdPrior": 64897267,
+   "eps": 16.21,
+   "nineSales": 78951792.0,
+   "op": 15650691.0,
+   "name": "Advantech",
+   "industry": "Industrial computing",
+   "need": "Factories need computers that run inspection software beside the line for years. Advantech supplies industrial systems that can be reused across multiple machines.",
+   "view": "I expect repeat factory deployments to keep operating expenses growing more slowly than sales in 2027. The first installation needs custom engineering. A second site can reuse that design, even if expensive memory keeps gross margin under pressure.",
+   "rival": "A machine builder could keep the software and switch the computer to a cheaper standard board. Third-quarter sales already grew faster than gross profit.",
+   "test": "In H1 2027, compare engineering and selling expense as a share of sales with H1 2026. Falling gross and operating margins together would undermine the repeat-order thesis.",
+   "confidence": "Medium",
+   "fact": "Q3 2026 revenue grew 83% year over year, gross profit grew 72% and operating profit grew 151%.",
+   "source": {
+    "date": "2026-10-29",
+    "label": "Advantech · Q3 results",
+    "url": "https://www.advantech.com/en-us/resources/news/advantech-reports-3q26-eps-of-nt715"
+   },
+   "sector": "Servers and networking"
+  },
+  {
+   "code": "2892",
+   "ticker": "2892.TW",
+   "short": "第一金",
+   "ename": "First  Financial  Holding  Co.  Ltd.",
+   "weight": 0.44,
+   "qty": 314685090,
+   "close22": 33.0,
+   "close23": 32.65,
+   "volume22": 21715251,
+   "volume23": 16965856,
+   "metric": "P/B",
+   "pe": 15.07,
+   "pb": 1.53,
+   "history": [
+    [
+     "20211230",
+     1.42
+    ],
+    [
+     "20221230",
+     1.61
+    ],
+    [
+     "20231229",
+     1.54
+    ],
+    [
+     "20241231",
+     1.43
+    ],
+    [
+     "20251231",
+     1.5
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2884",
+    "2886",
+    "2890",
+    "2880",
+    "5880"
+   ],
+   "nov": 5600354,
+   "novPrior": 5711941,
+   "ytd": 74465102,
+   "ytdPrior": 66017078,
+   "eps": 1.82,
+   "nineSales": 62616993.0,
+   "op": null,
+   "name": "First Financial",
+   "industry": "Banking",
+   "need": "Small suppliers need working capital before their customers pay. First Bank can use the payment history in their accounts when renewing credit lines.",
+   "view": "I expect the bank to keep most repeat borrowers through 2027 by renewing credit quickly. The group should earn more from lending and payments, but it remains sensitive to late collections at smaller exporters.",
+   "rival": "Taiwan Cooperative Bank can compete with subsidized credit. One bad export cycle could cost more in provisions than a year of fee growth.",
+   "test": "Compare June 2027 small-business loan growth, overdue balances and provision expense with June 2026, then check whether bank profit still rose.",
+   "confidence": "Medium",
+   "fact": "First Bank earned NT$25.66bn after tax in 2025 versus group net income of NT$26.93bn. The subsidiary and consolidated figures include different adjustments.",
+   "source": {
+    "label": "First Financial · shareholder meeting",
+    "date": "2026-06-18",
+    "url": "https://www.firstholding.com.tw/sites/firstholding/1742537605233"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2408",
+   "ticker": "2408.TW",
+   "short": "南亞科",
+   "ename": "NANYA TECHNOLOGY CORPORATION",
+   "weight": 0.43,
+   "qty": 36243748,
+   "close22": 288.5,
+   "close23": 276.5,
+   "volume22": 44684564,
+   "volume23": 49319427,
+   "metric": "P/E",
+   "pe": 5.69,
+   "pb": 2.42,
+   "history": [
+    [
+     "20211230",
+     13.95
+    ],
+    [
+     "20221230",
+     7.14
+    ]
+   ],
+   "peerGroup": "Memory suppliers",
+   "peers": [
+    "2344"
+   ],
+   "nov": 47328491,
+   "novPrior": 10168737,
+   "ytd": 359089513,
+   "ytdPrior": 54569368,
+   "eps": 49.28,
+   "nineSales": 265284971.0,
+   "op": 197831577.0,
+   "name": "Nanya Technology",
+   "industry": "DRAM",
+   "need": "Electronics manufacturers need a reliable source of standard memory as larger suppliers devote production lines to AI accelerators. Nanya specializes in DRAM.",
+   "view": "I expect the exceptional shortage profit to fade by 2028. Once customers have enough buffer stock, even a modest recovery in supply can lower the price per bit faster than Nanya can cut the cost per bit.",
+   "rival": "If the largest producers keep reallocating equipment to high-bandwidth memory, ordinary DRAM buyers may still have to pay scarcity prices.",
+   "test": "Compare selling prices, bits shipped and gross margin at Q1 2027 results. Higher volumes with firm prices and a margin still above 80% would weaken the normalization case.",
+   "confidence": "Medium",
+   "fact": "In Q3 2026 average selling prices rose more than 60% from Q2, while shipment volume in bits fell by a mid-single-digit percentage. Gross margin reached 85.7%.",
+   "source": {
+    "date": "2026-10-12",
+    "label": "Nanya Technology · Q3 results",
+    "url": "https://www.nanya.com/Content/InvestorCalendar/6729_20261012_Press%20Release_NTC%203Q26%20Financial%20Report.pdf"
+   },
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "3008",
+   "ticker": "3008.TW",
+   "short": "大立光",
+   "ename": "LARGAN Precision Co.Ltd",
+   "weight": 0.43,
+   "qty": 2637039,
+   "close22": 4155.0,
+   "close23": 3845.0,
+   "volume22": 854112,
+   "volume23": 1276768,
+   "metric": "P/E",
+   "pe": 23.95,
+   "pb": 2.84,
+   "history": [
+    [
+     "20211230",
+     16.14
+    ],
+    [
+     "20221230",
+     11.47
+    ],
+    [
+     "20231229",
+     22.58
+    ],
+    [
+     "20241231",
+     16.08
+    ],
+    [
+     "20251231",
+     14.33
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 4978890,
+   "novPrior": 5312733,
+   "ytd": 55706742,
+   "ytdPrior": 55530830,
+   "eps": 121.98,
+   "nineSales": 44859658.0,
+   "op": 15695208.0,
+   "name": "Largan Precision",
+   "industry": "Camera optics",
+   "need": "Phone makers need better zoom in thin handsets. Largan can mold and align multiple small lens elements at high volume.",
+   "view": "I expect earnings to improve more slowly than the specifications of premium phones over the next two launches. A complex lens can command a higher price, but early production losses and extra inspection can consume that premium.",
+   "rival": "If competing lens makers struggle to meet tolerances, Largan could win a larger share and spread the tooling bill over more units.",
+   "test": "Compare Q3 2027 gross margin with Q3 2026 as new phones ramp. An increase alongside a richer high-resolution lens mix would challenge my caution.",
+   "confidence": "Low",
+   "fact": "November revenue fell 6.3% year over year. January through November sales were up just 0.3%. The monthly report does not separate lens count, price and manufacturing yield.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 3008 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "2880",
+   "ticker": "2880.TW",
+   "short": "華南金",
+   "ename": "HUA NAN FINANCIAL HOLDINGS CO. LTD.",
+   "weight": 0.39,
+   "qty": 260880747,
+   "close22": 34.8,
+   "close23": 35.45,
+   "volume22": 176985444,
+   "volume23": 175139322,
+   "metric": "P/B",
+   "pe": 14.87,
+   "pb": 1.94,
+   "history": [
+    [
+     "20211230",
+     1.41
+    ],
+    [
+     "20221230",
+     1.72
+    ],
+    [
+     "20231229",
+     1.56
+    ],
+    [
+     "20241231",
+     1.65
+    ],
+    [
+     "20251231",
+     1.89
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2884",
+    "2886",
+    "2890",
+    "2892",
+    "5880"
+   ],
+   "nov": 6093360,
+   "novPrior": 5374305,
+   "ytd": 74205855,
+   "ytdPrior": 60751280,
+   "eps": 1.88,
+   "nineSales": 61792379.0,
+   "op": null,
+   "name": "Hua Nan Financial",
+   "industry": "Banking",
+   "need": "Exporters can use Hua Nan for both Taiwan-dollar payroll and foreign-currency financing, reducing the need to coordinate two banks.",
+   "view": "I expect foreign lending to deliver less profit per dollar through 2027 as loan rates reset faster than funding costs. Local deposits could cushion the impact, but higher foreign loan volume alone may disappoint.",
+   "rival": "Corporate customers can move deposits to Mega Bank while retaining cheaper loans at Hua Nan. Faster repricing of foreign deposits would overturn my margin concern.",
+   "test": "At March 2027 compare foreign-currency loan and deposit spreads with 2.25% in Q3 2026 and check whether overall net interest income grew.",
+   "confidence": "Low",
+   "fact": "Hua Nan Bank’s foreign-currency spread fell from 2.64% in Q3 2025 to 2.25% in Q3 2026. Its Taiwan-dollar spread slipped only two basis points to 1.36%.",
+   "source": {
+    "label": "Hua Nan · third-quarter bank spreads",
+    "date": "2026-11-26",
+    "url": "https://www.hnfhc.com.tw/uploads/file/20261126101100842561.pdf"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "2360",
+   "ticker": "2360.TW",
+   "short": "致茂",
+   "ename": "CHROMA ATE INC.",
+   "weight": 0.38,
+   "qty": 10356700,
+   "close22": 952.0,
+   "close23": 870.0,
+   "volume22": 2749767,
+   "volume23": 4211973,
+   "metric": "P/E",
+   "pe": 23.47,
+   "pb": 10.46,
+   "history": [
+    [
+     "20211230",
+     19.96
+    ],
+    [
+     "20221230",
+     15.66
+    ],
+    [
+     "20231229",
+     22.33
+    ],
+    [
+     "20241231",
+     37.77
+    ],
+    [
+     "20251231",
+     30.93
+    ]
+   ],
+   "peerGroup": "Semiconductor test equipment",
+   "peers": [
+    "7769"
+   ],
+   "nov": 5336197,
+   "novPrior": 2557935,
+   "ytd": 54905894,
+   "ytdPrior": 24664258,
+   "eps": 34.61,
+   "nineSales": 43315371.0,
+   "op": 17205620.0,
+   "name": "Chroma ATE",
+   "industry": "Power testing",
+   "need": "Server power engineers need to reproduce abrupt changes in load before shipping hardware. Chroma can simulate large power swings and recover energy during testing.",
+   "view": "I expect equipment sales to grow faster than service income in 2027. A factory can test several designs on a shared station, so one laboratory installation may lead to relatively few factory orders.",
+   "rival": "If customers require full-load testing on each production line, factories may need many more stations than the labs did. Internal test rigs are the cheaper alternative.",
+   "test": "By H1 2027, look for repeat production orders and compare test-equipment sales with receivables. A launch without repeat shipments leaves this unproven.",
+   "confidence": "Low",
+   "fact": "Chroma reported a 1,080 kW installation at a power supply manufacturer’s test lab in September 2026. It did not disclose the order value.",
+   "source": {
+    "date": "2026-09-09",
+    "label": "Chroma · 63700H power testing",
+    "url": "https://www.chromaate.com/en/newsroom/news1204"
+   },
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2344",
+   "ticker": "2344.TW",
+   "short": "華邦電",
+   "ename": "Winbond Electronics Corporation",
+   "weight": 0.37,
+   "qty": 86919299,
+   "close22": 104.0,
+   "close23": 100.0,
+   "volume22": 72804411,
+   "volume23": 52632795,
+   "metric": "P/E",
+   "pe": 6.7,
+   "pb": 2.26,
+   "history": [
+    [
+     "20211230",
+     13.88
+    ],
+    [
+     "20221230",
+     4.7
+    ],
+    [
+     "20241231",
+     77.89
+    ]
+   ],
+   "peerGroup": "Memory suppliers",
+   "peers": [
+    "2408"
+   ],
+   "nov": 30520196,
+   "novPrior": 8629567,
+   "ytd": 240307943,
+   "ytdPrior": 79635868,
+   "eps": 15.32,
+   "nineSales": 180427134.0,
+   "op": 85313499.0,
+   "name": "Winbond Electronics",
+   "industry": "Specialty memory",
+   "need": "Equipment makers want to keep shipping existing designs without recertifying a new memory type. Winbond offers established DRAM and flash products for long-lived devices.",
+   "view": "I expect industrial customers to retain more of their older memory orders than consumer-device makers through 2027. A redesign can cost more than a temporary memory premium. That should cushion the profit decline when general memory supply catches up.",
+   "rival": "Manufacturers may redesign once and share the new board across several products. Cheaper compatible alternatives would also erode the premium.",
+   "test": "At Q2 2027 results, compare customized memory sales and gross margin with the previous two quarters. A faster decline than flash sales would challenge the retention argument.",
+   "confidence": "Medium",
+   "fact": "November sales rose 253.7% year over year, faster than the 201.8% growth for January through November. Winbond attributed the increase to supply and demand. The filing does not isolate contract renewals.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 2344 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "2059",
+   "ticker": "2059.TW",
+   "short": "川湖",
+   "ename": "KING SLIDE WORKS CO.LTD",
+   "weight": 0.34,
+   "qty": 1549676,
+   "close22": 5470.0,
+   "close23": 5220.0,
+   "volume22": 571277,
+   "volume23": 726020,
+   "metric": "P/E",
+   "pe": 20.21,
+   "pb": 11.47,
+   "history": [
+    [
+     "20211230",
+     29.11
+    ],
+    [
+     "20221230",
+     9.11
+    ],
+    [
+     "20231229",
+     30.9
+    ],
+    [
+     "20241231",
+     32.47
+    ],
+    [
+     "20251231",
+     42.14
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 4556273,
+   "novPrior": 1659348,
+   "ytd": 42735588,
+   "ytdPrior": 15778199,
+   "eps": 233.75,
+   "nineSales": 33622345.0,
+   "op": 26914369.0,
+   "name": "King Slide Works",
+   "industry": "Server hardware",
+   "need": "Technicians need to remove heavy server trays without damaging nearby equipment. King Slide supplies precision rails that must fit the chassis and support the load.",
+   "view": "I expect the hardest-to-service racks to keep paying for better rails through 2027. Once a design has passed the load and service tests, changing it risks a costly delay. Pricing should hold up better than the recent rate of sales growth.",
+   "rival": "A standardized rail or a second approved vendor could cut the premium. A one-time launch can also bring forward orders that would otherwise recur.",
+   "test": "Check Q1 2027 revenue against the Q4 2026 run rate and compare gross margins. A sequential decline in both would point to launch stocking.",
+   "confidence": "Medium",
+   "fact": "King Slide attributed the 174.6% year-over-year rise in November sales to new products. Revenue was down 0.1% from October. The filing did not name those products.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 2059 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "2603",
+   "ticker": "2603.TW",
+   "short": "長榮",
+   "ename": "EVERGREEN MARINE CORP. (TAIWAN) LTD.",
+   "weight": 0.33,
+   "qty": 30522815,
+   "close22": 259.5,
+   "close23": 256.5,
+   "volume22": 5615875,
+   "volume23": 5439392,
+   "metric": "P/E",
+   "pe": 7.07,
+   "pb": 0.92,
+   "history": [
+    [
+     "20211230",
+     4.39
+    ],
+    [
+     "20221230",
+     0.9
+    ],
+    [
+     "20231229",
+     4.91
+    ],
+    [
+     "20241231",
+     4.33
+    ],
+    [
+     "20251231",
+     4.53
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 50725244,
+   "novPrior": 27633182,
+   "ytd": 442777269,
+   "ytdPrior": 348338290,
+   "eps": 32.77,
+   "nineSales": 338448554.0,
+   "op": 80189617.0,
+   "name": "Evergreen Marine",
+   "industry": "Container shipping",
+   "need": "Importers need reliable weekly sailings. Evergreen’s scheduled container services can attract customers willing to pay for predictable delivery dates.",
+   "view": "I expect 2027 contract renewals to capture only part of the recent freight revenue surge. As carriers compete to fill ships, fixed vessel and crew costs could make operating profit fall faster than revenue.",
+   "rival": "MSC and other carriers can add competing sailings. Persistent port congestion or longer routes would absorb capacity and support rates instead.",
+   "test": "At the June 2027 half year, compare revenue per loaded container and operating margin with H1 2026. Separate changes in volumes, freight rates and fuel costs.",
+   "confidence": "Low",
+   "fact": "November 2026 revenue reached NT$50.73bn versus NT$27.63bn a year earlier, but fell from NT$53.60bn in October. These totals do not separate rates from loaded volumes.",
+   "source": {
+    "label": "TWSE · Evergreen Marine monthly revenue",
+    "date": "2026-12-23",
+    "url": "https://wwwc.twse.com.tw/pdf/en/2603_en.pdf"
+   },
+   "sector": "Industry and healthcare"
+  },
+  {
+   "code": "5880",
+   "ticker": "5880.TW",
+   "short": "合庫金",
+   "ename": "Taiwan Cooperative Financial Holding Co.Ltd.",
+   "weight": 0.31,
+   "qty": 301486600,
+   "close22": 24.8,
+   "close23": 24.5,
+   "volume22": 8748994,
+   "volume23": 9761743,
+   "metric": "P/B",
+   "pe": 16.1,
+   "pb": 1.36,
+   "history": [
+    [
+     "20211230",
+     1.48
+    ],
+    [
+     "20221230",
+     1.81
+    ],
+    [
+     "20231229",
+     1.71
+    ],
+    [
+     "20241231",
+     1.46
+    ],
+    [
+     "20251231",
+     1.42
+    ]
+   ],
+   "peerGroup": "Bank-led financial groups",
+   "peers": [
+    "2891",
+    "2884",
+    "2886",
+    "2890",
+    "2892",
+    "2880"
+   ],
+   "nov": 4866040,
+   "novPrior": 5158222,
+   "ytd": 63728349,
+   "ytdPrior": 56725693,
+   "eps": 1.22,
+   "nineSales": 53814460.0,
+   "op": null,
+   "name": "Taiwan Cooperative Financial",
+   "industry": "Banking",
+   "need": "Small businesses need loans to bridge delayed customer payments. Taiwan Cooperative Bank can combine its branch relationships with government-supported lending programs.",
+   "view": "I expect policy-backed lending to keep loan balances growing in 2027. Earnings should grow more slowly than volumes if the bank has to pay up for deposits while offering borrowers preferential rates.",
+   "rival": "First Bank can offer similar programs. Cheaper deposits or stronger guarantees covering defaults could make the loans more profitable than I expect.",
+   "test": "At June 2027 compare growth in loans and deposits, the net interest margin and new overdue loans against the prior year.",
+   "confidence": "Medium",
+   "fact": "By September 2026 the bank’s loans had grown 3.17% year over year against 1.67% for deposits. The overdue loan ratio improved by one basis point.",
+   "source": {
+    "label": "Taiwan Cooperative · third-quarter release",
+    "date": "2026-11-30",
+    "url": "https://www.tcfhc.com.tw/news/message/news/2026/025-1151130"
+   },
+   "sector": "Financials"
+  },
+  {
+   "code": "1301",
+   "ticker": "1301.TW",
+   "short": "台塑",
+   "ename": "Formosa Plastics Corporation",
+   "weight": 0.29,
+   "qty": 116036935,
+   "close22": 58.6,
+   "close23": 58.2,
+   "volume22": 17384348,
+   "volume23": 15274825,
+   "metric": "P/E",
+   "pe": 22.2,
+   "pb": 0.55,
+   "history": [
+    [
+     "20211230",
+     10.16
+    ],
+    [
+     "20221230",
+     9.15
+    ],
+    [
+     "20231229",
+     176.0
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 14975747,
+   "novPrior": 13389395,
+   "ytd": 164103281,
+   "ytdPrior": 161106668,
+   "eps": 3.09,
+   "nineSales": 133543722.0,
+   "op": -2631949.0,
+   "name": "Formosa Plastics",
+   "industry": "Commodity chemicals",
+   "need": "Pipe and building-material makers need consistent resin at a competitive delivered cost. Formosa Plastics can supply large orders from its existing plants.",
+   "view": "I expect Asian buyers to keep comparing imported resin with local supply during 2027. Formosa may sell more tonnes, yet earn little extra cash if it cuts prices to fill plants while feedstock costs stay high.",
+   "rival": "If competitors close older plants, local delivery reliability could command a premium and a modest utilization gain could sharply improve profit.",
+   "test": "At Q1 2027 results, compare resin shipment volumes, selling prices and plastics operating profit with Q1 2026. Rising profit per tonne would challenge my view.",
+   "confidence": "Low",
+   "fact": "November sales rose 11.8% year over year. January through November sales were only 1.9% higher. Neither measure establishes a wider resin margin. January–September operations lost NT$2.63bn. A positive P/E can mask weak resin economics.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 1301 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Industry and healthcare"
+  },
+  {
+   "code": "2368",
+   "ticker": "2368.TW",
+   "short": "金像電",
+   "ename": "GOLD CIRCUIT ELECTRONICS LTD",
+   "weight": 0.25,
+   "qty": 10040507,
+   "close22": 646.0,
+   "close23": 587.0,
+   "volume22": 13590046,
+   "volume23": 10072171,
+   "metric": "P/E",
+   "pe": 19.37,
+   "pb": 6.38,
+   "history": [
+    [
+     "20211230",
+     16.67
+    ],
+    [
+     "20221230",
+     9.5
+    ],
+    [
+     "20231229",
+     31.59
+    ],
+    [
+     "20241231",
+     21.56
+    ],
+    [
+     "20251231",
+     43.15
+    ]
+   ],
+   "peerGroup": "Boards and substrates",
+   "peers": [
+    "3037",
+    "8046",
+    "4958"
+   ],
+   "nov": 9369261,
+   "novPrior": 5453347,
+   "ytd": 92660982,
+   "ytdPrior": 54481909,
+   "eps": 28.41,
+   "nineSales": 73159351.0,
+   "op": 20355271.0,
+   "name": "Gold Circuit Electronics",
+   "industry": "Printed circuit boards",
+   "need": "Server builders must move data across a board without corrupting the signal. Gold Circuit can produce multilayer boards for both servers and network equipment.",
+   "view": "I expect a larger share of Gold Circuit’s 2027 profit to depend on how many complex boards pass inspection the first time. Scrapping one near completion wastes expensive material across many layers. I expect margin gains to slow as designs grow more demanding.",
+   "rival": "An early lead in yields could instead win premium orders from less experienced competitors, raising factory utilization and margin together.",
+   "test": "Compare H1 2027 gross margin with H1 2026 and inventory growth with sales. Faster sales alongside falling inventories and rising margin would suggest improving yields.",
+   "confidence": "Medium",
+   "fact": "For the first nine months of 2026, revenue grew 68% year over year and gross margin rose from 32.5% to 36.33%.",
+   "source": {
+    "date": "2026-11-12",
+    "label": "Gold Circuit · nine-month results",
+    "url": "https://www.gce.com.tw/file/%E6%B3%95%E8%AA%AA%E6%9C%8320261112%E4%B8%AD%E6%96%87%E7%89%88.pdf"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "3665",
+   "ticker": "3665.TW",
+   "short": "貿聯-KY",
+   "ename": "BizLink Holding Inc.",
+   "weight": 0.25,
+   "qty": 5139170,
+   "close22": 1265.0,
+   "close23": 1145.0,
+   "volume22": 2894132,
+   "volume23": 3413029,
+   "metric": "P/E",
+   "pe": 20.55,
+   "pb": 3.77,
+   "history": [
+    [
+     "20211230",
+     16.97
+    ],
+    [
+     "20221230",
+     10.61
+    ],
+    [
+     "20231229",
+     15.96
+    ],
+    [
+     "20241231",
+     33.52
+    ],
+    [
+     "20251231",
+     37.89
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 11042832,
+   "novPrior": 6538775,
+   "ytd": 94853918,
+   "ytdPrior": 64561819,
+   "eps": 48.77,
+   "nineSales": 72019742.0,
+   "op": 12838446.0,
+   "name": "BizLink Holding",
+   "industry": "Cables and connectors",
+   "need": "Server and chip-equipment builders need cables that fit tight spaces and carry high current reliably. BizLink can design the cable assembly around a customer’s machine.",
+   "view": "I expect more connectors and power leads per rack to increase gross profit per installation in 2027. The cash benefit should come later because customer-specific assemblies require inventory that cannot easily be sold to someone else.",
+   "rival": "Rack designers can eliminate runs of cable with rigid power bars or use standardized connections that invite lower bids.",
+   "test": "At H1 2027 results, compare gross profit growth with inventory and receivables growth. A widening gap in favor of inventories would leave less cash from each incremental sale.",
+   "confidence": "Medium",
+   "fact": "November revenue grew 68.9% year over year. BizLink cited strength in high-performance computing and semiconductors and a broader computing product line.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 3665 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "4958",
+   "ticker": "4958.TW",
+   "short": "臻鼎-KY",
+   "ename": "Zhen Ding Technology Holding Limited",
+   "weight": 0.25,
+   "qty": 22682879,
+   "close22": 278.5,
+   "close23": 260.5,
+   "volume22": 19830792,
+   "volume23": 17151787,
+   "metric": "P/E",
+   "pe": 27.49,
+   "pb": 1.88,
+   "history": [
+    [
+     "20211230",
+     10.44
+    ],
+    [
+     "20221230",
+     6.91
+    ],
+    [
+     "20231229",
+     13.94
+    ],
+    [
+     "20241231",
+     13.76
+    ],
+    [
+     "20251231",
+     18.49
+    ]
+   ],
+   "peerGroup": "Boards and substrates",
+   "peers": [
+    "3037",
+    "8046",
+    "2368"
+   ],
+   "nov": 25745025,
+   "novPrior": 18120795,
+   "ytd": 206725394,
+   "ytdPrior": 163200324,
+   "eps": 7.66,
+   "nineSales": 153783283.0,
+   "op": 14981811.0,
+   "name": "Zhen Ding Technology",
+   "industry": "Printed circuit boards",
+   "need": "Device makers need compact connections across displays, processors and network modules. Zhen Ding can manufacture several types of board, from flexible phone circuits to high-density server boards.",
+   "view": "I expect server and optical orders to soften the usual post-holiday sales decline as early as 2027. Those orders could fill plants between handset launches, but new equipment may absorb most of the cash benefit for another year.",
+   "rival": "Specialists can win the most demanding boards. Separate production lines may also leave phone capacity idle even while server orders rise.",
+   "test": "Compare Q1 2027 sales with Q4 2026 against the prior year’s seasonal decline. Then check whether operating cash after equipment purchases improves in H1 2027.",
+   "confidence": "Medium",
+   "fact": "Combined sales of server, optical module and chip substrate products grew 152% year over year in the first nine months of 2026. Q3 consolidated gross margin was 27.7%. November consolidated revenue rose 42.1% year over year. The monthly total does not establish the product mix.",
+   "source": {
+    "date": "2026-11-10",
+    "label": "Zhen Ding · Q3 results",
+    "url": "https://www.zdtco.com/upload/2026_11_102/20261110081745k0bzpn4BC1.pdf"
+   },
+   "more": [
+    {
+     "label": "TWSE · November sales, up 42.1% year over year",
+     "date": "2026-12-17",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+    }
+   ],
+   "sector": "Boards and components"
+  },
+  {
+   "code": "4904",
+   "ticker": "4904.TW",
+   "short": "遠傳",
+   "ename": "Far EasTone Telecommunications Co. Ltd.",
+   "weight": 0.22,
+   "qty": 49844682,
+   "close22": 102.5,
+   "close23": 102.0,
+   "volume22": 7069776,
+   "volume23": 5346639,
+   "metric": "P/E",
+   "pe": 24.52,
+   "pb": 4.11,
+   "history": [
+    [
+     "20211230",
+     23.32
+    ],
+    [
+     "20221230",
+     23.79
+    ],
+    [
+     "20231229",
+     23.89
+    ],
+    [
+     "20241231",
+     26.85
+    ],
+    [
+     "20251231",
+     23.24
+    ]
+   ],
+   "peerGroup": "Telecom operators",
+   "peers": [
+    "2412",
+    "3045"
+   ],
+   "nov": 11211597,
+   "novPrior": 10312164,
+   "ytd": 109059450,
+   "ytdPrior": 99005425,
+   "eps": 3.16,
+   "nineSales": 86229828.0,
+   "op": 14874469.0,
+   "name": "Far EasTone Telecommunications",
+   "industry": "Telecom",
+   "need": "Mobile customers want a new phone without a large upfront payment. Far EasTone can combine a handset installment plan with its own network service.",
+   "view": "I expect phone upgrades to lift billed revenue faster than cash earnings in 2027. The handset maker keeps much of the initial sale. The carrier benefits only if the customer stays on a more expensive plan long enough to recover the subsidy.",
+   "rival": "A rival can match the device offer, while a customer buying an unlocked phone can choose a cheaper service-only plan. Greater use of premium plans would improve the economics.",
+   "test": "At Q1 2027 results, compare service revenue per postpaid user, churn and operating margin with Q1 2026. A margin increase with stable churn would weaken the subsidy concern.",
+   "confidence": "Low",
+   "fact": "November revenue was NT$11.21 billion, up 8.7% year over year. The TWSE monthly figure combines devices and services, so it cannot establish recurring growth.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 4904 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Telecom and consumer"
+  },
+  {
+   "code": "3045",
+   "ticker": "3045.TW",
+   "short": "台灣大",
+   "ename": "TAIWAN  MOBILE  CO. LTD.",
+   "weight": 0.21,
+   "qty": 40171021,
+   "close22": 126.5,
+   "close23": 125.5,
+   "volume22": 11018221,
+   "volume23": 7067249,
+   "metric": "P/E",
+   "pe": 23.0,
+   "pb": 4.36,
+   "history": [
+    [
+     "20211230",
+     26.53
+    ],
+    [
+     "20221230",
+     24.22
+    ],
+    [
+     "20231229",
+     24.9
+    ],
+    [
+     "20241231",
+     24.62
+    ],
+    [
+     "20251231",
+     23.43
+    ]
+   ],
+   "peerGroup": "Telecom operators",
+   "peers": [
+    "2412",
+    "4904"
+   ],
+   "nov": 27674213,
+   "novPrior": 23112130,
+   "ytd": 194315613,
+   "ytdPrior": 180715267,
+   "eps": 4.26,
+   "nineSales": 149576161.0,
+   "op": 17937079.0,
+   "name": "Taiwan Mobile",
+   "industry": "Telecom",
+   "need": "Companies buying managed IT also need secure network connections. Taiwan Mobile can now offer its own connectivity alongside SYSTEX’s systems integration work.",
+   "view": "I expect integration projects to increase reported sales well before they raise recurring profit. In 2027 the best opportunity is attaching multi-year managed network contracts to project work. Reselling hardware alone ties up cash in receivables.",
+   "rival": "Competing integrators can bundle another carrier’s service. Customers may prefer to tender connectivity separately to keep both suppliers competitive.",
+   "test": "At Q2 2027 results, separate the acquired sales from existing operations. Look for rising enterprise service profit and cash collection alongside new project wins.",
+   "confidence": "Low",
+   "fact": "Taiwan Mobile began consolidating SYSTEX on November 5. November consolidated revenue rose 20% year over year and monthly postpaid churn was 0.5%.",
+   "source": {
+    "date": "2026-12-10",
+    "label": "Taiwan Mobile · November operating results",
+    "url": "https://english.taiwanmobile.com/investor/operationalStatus/IRNewsRelease_20261210_160709.html"
+   },
+   "sector": "Telecom and consumer"
+  },
+  {
+   "code": "7769",
+   "ticker": "7769.TW",
+   "short": "鴻勁",
+   "ename": "Hon.Precision Inc.",
+   "weight": 0.17,
+   "qty": 1602156,
+   "close22": 2635.0,
+   "close23": 2445.0,
+   "volume22": 1134696,
+   "volume23": 743641,
+   "metric": "P/E",
+   "pe": 23.1,
+   "pb": 7.5,
+   "history": [
+    [
+     "20251231",
+     67.66
+    ]
+   ],
+   "peerGroup": "Semiconductor test equipment",
+   "peers": [
+    "2360"
+   ],
+   "nov": 5241066,
+   "novPrior": 3025370,
+   "ytd": 51177063,
+   "ytdPrior": 26941437,
+   "eps": 93.47,
+   "nineSales": 40713157.0,
+   "op": 20087708.0,
+   "name": "Hon. Precision",
+   "industry": "Chip testing",
+   "need": "Chip testing companies need to move processors through temperature-controlled tests without damaging expensive parts. Hon. Precision supplies the handling and temperature-control equipment.",
+   "view": "I expect customers to spend more per test station as hotter processors require tighter temperature control. By 2028, faster handling could let customers reuse enough existing stations to slow equipment orders even as chip production rises.",
+   "rival": "A rival can test more chips in parallel. Chipmakers could also shorten each test after defect rates stabilize, freeing up the same equipment.",
+   "test": "Compare Q2 2027 revenue growth with customers’ reported test volumes and check gross margin. Falling equipment sales despite rising test volumes would suggest reuse dominates.",
+   "confidence": "Low",
+   "fact": "November revenue rose 73.2% year over year, below the 90.0% growth for January through November. Monthly sales grew 0.3% from October.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 7769 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Chips and testing"
+  },
+  {
+   "code": "8046",
+   "ticker": "8046.TW",
+   "short": "南電",
+   "ename": "NAN YA PRINTED CIRCUIT BOARD CORPORATION",
+   "weight": 0.13,
+   "qty": 7040922,
+   "close22": 494.0,
+   "close23": 445.0,
+   "volume22": 3656780,
+   "volume23": 10802805,
+   "metric": "P/E",
+   "pe": 39.55,
+   "pb": 6.04,
+   "history": [
+    [
+     "20211230",
+     44.27
+    ],
+    [
+     "20221230",
+     8.23
+    ],
+    [
+     "20231229",
+     16.05
+    ],
+    [
+     "20241231",
+     97.39
+    ],
+    [
+     "20251231",
+     168.53
+    ]
+   ],
+   "peerGroup": "Boards and substrates",
+   "peers": [
+    "3037",
+    "2368",
+    "4958"
+   ],
+   "nov": 6687764,
+   "novPrior": 3534352,
+   "ytd": 54107586,
+   "ytdPrior": 36249176,
+   "eps": 10.63,
+   "nineSales": 41130983.0,
+   "op": 8574251.0,
+   "name": "Nan Ya Printed Circuit Board",
+   "industry": "Chip substrates",
+   "need": "Chip packagers need a flat, reliable connection between a large processor and its board. Nan Ya PCB makes the substrates and circuit boards used for those connections.",
+   "view": "I expect larger packages to consume more substrate area per chip in 2027. That can fill factories before processor unit growth accelerates. The extra area should lift margins only if defects and warping stay under control.",
+   "rival": "Unimicron or a Japanese substrate maker could qualify another production line. Poor yields on larger panels would turn higher shipments into added costs.",
+   "test": "At Q1 2027 results, compare gross profit growth with sales and inventory growth. Revenue rising while gross margin falls and inventory builds would weaken the area argument.",
+   "confidence": "Medium",
+   "fact": "Nan Ya PCB reported November revenue of NT$6.69 billion, up 89.2% year over year. Revenue for the first eleven months grew 49.3%.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 8046 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Boards and components"
+  },
+  {
+   "code": "6505",
+   "ticker": "6505.TW",
+   "short": "台塑化",
+   "ename": "Formosa Petrochemical Corp",
+   "weight": 0.1,
+   "qty": 32237070,
+   "close22": 73.7,
+   "close23": 75.0,
+   "volume22": 33731142,
+   "volume23": 45426049,
+   "metric": "P/E",
+   "pe": 9.67,
+   "pb": 1.27,
+   "history": [
+    [
+     "20211230",
+     17.56
+    ],
+    [
+     "20221230",
+     23.97
+    ],
+    [
+     "20231229",
+     72.7
+    ],
+    [
+     "20241231",
+     53.98
+    ],
+    [
+     "20251231",
+     74.69
+    ]
+   ],
+   "peerGroup": "",
+   "peers": [],
+   "nov": 71798571,
+   "novPrior": 46805108,
+   "ytd": 737976551,
+   "ytdPrior": 573211764,
+   "eps": 7.08,
+   "nineSales": 588626860.0,
+   "op": 79479355.0,
+   "name": "Formosa Petrochemical",
+   "industry": "Refining and petrochemicals",
+   "need": "Fuel distributors need dependable local deliveries. Formosa Petrochemical can refine crude near its customers and direct part of the output into its petrochemical operations.",
+   "view": "I expect operating cash to lag revenue while crude remains expensive. Funding the next cargo absorbs cash immediately. A larger fuel bill raises reported sales but adds profit only if fuel prices rise faster than crude and processing costs.",
+   "rival": "Regional refinery outages could widen fuel margins enough to cover the inventory bill. A rapid crude price decline could also release working capital while creating inventory losses.",
+   "test": "At Q1 2027 results, compare refining profit per barrel and cash tied up in inventories with Q4 2026. A wider fuel spread with stable working capital would reverse my caution.",
+   "confidence": "Medium",
+   "fact": "November sales rose 53.4% year over year. The issuer attributed the increase mainly to higher crude oil costs lifting average product selling prices.",
+   "source": {
+    "date": "2026-12-17",
+    "label": "TWSE · 6505 November 2026 revenue",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+   },
+   "sector": "Industry and healthcare"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Yuanta · 0050 holdings",
+   "url": "https://www.yuantaetfs.com/product/detail/0050/ratio"
+  },
+  {
+   "label": "Yuanta · creation basket and holdings",
+   "url": "https://www.yuantaetfs.com/tradeInfo/pcf/0050"
+  },
+  {
+   "label": "TWSE · daily closes",
+   "url": "https://www.twse.com.tw/zh/trading/historical/mi-index.html"
+  },
+  {
+   "label": "TWSE · P/E and P/B by date",
+   "url": "https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html"
+  },
+  {
+   "label": "TWSE · monthly revenue",
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+  },
+  {
+   "label": "TWSE · quarterly financials",
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
+  },
+  {
+   "label": "TWSE · listed companies",
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
+  },
+  {
+   "label": "TWSE · trading halts",
+   "url": "https://openapi.twse.com.tw/v1/exchangeReport/TWTAWU"
+  },
+  {
+   "label": "TWSE · ex-rights and dividends",
+   "url": "https://www.twse.com.tw/zh/announcement/ex-right/twt49u.html"
+  },
+  {
+   "label": "CNA · December 4 index review",
+   "url": "https://www.cna.com.tw/news/afe/202612040231.aspx"
+  }
+ ]
+}

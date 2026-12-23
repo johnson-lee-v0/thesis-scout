@@ -105,7 +105,8 @@ class MonitorTests(unittest.TestCase):
         companies = json.loads((root / "sp500.json").read_text())["rows"]
         approved.update(json.loads((root / "indexqueries.json").read_text())["queries"])
         roster=json.loads((root / "outlooks.json").read_text())["nasdaq100"]
-        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads} |
+        tw = json.loads((root / "taiwan50.json").read_text())["rows"]
+        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads + tw} |
                          {r["tickers"][0] for r in companies} | {r["ticker"] for r in roster["rows"]})
         actual = []
         for key, url in m._requests():
@@ -152,6 +153,7 @@ class MonitorTests(unittest.TestCase):
             "Lowe’s outlook and Home Depot results - Stock News": ["HD","LOW"],
             "Earnings at TSX:GRID, TWSE:2049 and TSXV:RDS": ["2049.TW", "GRID.TO", "RDS.V"],
             "Broker raises price target on $NVDA and $META": ["META", "NVDA"],
+            "Taiwan TWSE:2330 and TWSE:3711 with 2454.TW": ["2454.TW","ASX","TSM"],
             "The latest HIWIN sales release": ["2049.TW"],
             "Marvell and Cisco expand optical connectivity": ["CSCO", "MRVL"],
             "AWS partners with AMD on AI chips": ["AMD", "AMZN"],

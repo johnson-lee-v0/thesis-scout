@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import unittest
+import closing
 import desk
 import independent
 import indexscan
@@ -33,7 +34,7 @@ class NotebookTests(unittest.TestCase):
         for t in ("ZS", "KMB", "VST", "FOXA", "LITE", "MRVL", "DASH", "AWK", "CHRW", "EQT"):
             self.assertIsNone(self.doc["decisions"][t]["band"])
         self.assertEqual(self.doc["decisions"]["TSM"]["band"], [413.42,465.68])
-        self.assertEqual(self.doc["decisions"]["DECK"]["band"], [90,137.83])
+        self.assertEqual(self.doc["decisions"]["DECK"]["previous"]["band"], [90,137.83])
 
     def test_all_companies_challenged(self):
         doc = self.doc
@@ -44,15 +45,38 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual(sum(r["sp500"] for r in ndx["rows"]),85)
         self.assertEqual(len(rerun["packets"]),410)
         self.assertEqual(sum("sensitivity" in b["recheck"] for b in doc["notebook"].values()),373)
-        self.assertTrue(all(not r.get("previous") for r in doc["decisions"].values()))
+        self.assertEqual({t for t,r in doc["decisions"].items() if r.get("sessionReview")}, set(src["closing"]["reviews"]))
         bad = deepcopy(doc)
         bad["notebook"]["UBER"]["recheck"]["sensitivity"] += 1
         with self.assertRaises(ValueError):
             desk.validate_pass(bad,self.when)
 
+    def test_closing_edition(self):
+        doc = self.doc
+        calls = doc["decisions"]
+        self.assertEqual(len(calls),556)
+        self.assertEqual(len(doc["outlooks"]["closing"]["quotes"]),550)
+        self.assertEqual({t for t,r in calls.items() if r["decision"]=="Buy"},{"TSM","INTU","EXPE"})
+        self.assertEqual(calls["INTU"]["band"],[408.78,506.94])
+        self.assertEqual(calls["EXPE"]["price"],239.17)
+        self.assertEqual(calls["CMCSA"]["decision"],"Skip")
+        self.assertEqual(calls["MSTR"]["band"],[49.30,54.78])
+        self.assertNotIn("NBIS",calls)
+        self.assertEqual(calls["PYPL"]["price"],55.615)
+        for key,val in (("recognized",True),("isolated",False),("estimate",100),("period","CY2026")):
+            changed=deepcopy(doc)
+            changed["outlooks"]["closing"]["reviews"]["INTU"]["blind"][key] = val
+            with self.assertRaises(ValueError):
+                closing.prior_document(changed,self.when)
+        for key,val in (("price",100),("date","2026-12-21"),("kind","matched"),("currency","CAD")):
+            changed=deepcopy(doc)
+            changed["outlooks"]["closing"]["quotes"]["EXPE"][key] = val
+            with self.assertRaises(ValueError):
+                closing.prior_document(changed,self.when)
+
     def test_industry_links(self):
         src = self.doc["outlooks"]
-        rated = set(self.doc["decisions"])
+        rated = set(self.doc["notebook"])
         self.assertEqual(len(set(src["names"]) - rated), 44)
         self.assertEqual(len(set(src["names"]) | rated), 591)
         desk.validate_research(src, rated)
@@ -64,7 +88,7 @@ class NotebookTests(unittest.TestCase):
                 desk.validate_research(amended, rated)
 
     def test_entry_before_confirmation(self):
-        doc = self.doc
+        doc = closing.prior_document(self.doc, self.when)
         entry = doc["outlooks"]["entry"]
         self.assertEqual(set(entry["cases"]), set(doc["decisions"]))
         self.assertEqual(desk.watch_reason(91, [100,120]), "Proof")

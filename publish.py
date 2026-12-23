@@ -250,7 +250,9 @@ def validate_decisions(doc, stamp):
     legacy = {c["ticker"]: c for c in doc["companies"]}
     leads = {c["ticker"] for c in doc["prospects"]}
     extra = {q["tickers"][0] for q in doc["indexScan"]["rows"]} - leads - set(legacy) if "notebook" in doc else set()
-    check(set(calls) == leads | set(legacy) | extra)
+    first = {t for t,r in calls.items() if r.get("firstReview")}
+    check(not first or "notebook" in doc)
+    check(set(calls) == leads | set(legacy) | extra | first)
     if "notebook" in doc:
         desk.validate(doc, stamp)
     for ticker, r in calls.items():
@@ -258,7 +260,7 @@ def validate_decisions(doc, stamp):
         check((r["decision"] == "Watch") == (r["wait"] in ("Price", "Both", "Proof")))
         if r["decision"] == "Watch" and r["target"] and r["price"] > r["target"]:
             check(r["wait"] in ("Price", "Both"))
-        if ticker in extra:
+        if ticker in extra or ticker in first:
             continue
         r = r.get("previous",r)
         if "named" not in r:

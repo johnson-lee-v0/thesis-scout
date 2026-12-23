@@ -6,6 +6,7 @@ from functools import lru_cache
 from copy import deepcopy
 import valuation
 import independent
+import closing
 
 # Issuer adjustments replace the cohort estimates. See the evidence in outlooks.
 FOCUS = {"EXPE": (18, 15), "DECK": (7.50, 12), "CVS": (7.40, 11)}
@@ -280,6 +281,7 @@ def calc(doc, notes, sources):
 
 def extend(doc):
     calc(doc, *deepcopy(inputs()))
+    closing.apply(doc)
 
 
 def validate_research(src, rated):
@@ -320,6 +322,7 @@ def validate_entry(entry, notes, calls, stamp):
 
 
 def validate(doc, stamp):
+    doc = closing.prior_document(doc, stamp)
     notes, src = doc["notebook"], doc["outlooks"]
     if "reassessment" in src:
         validate_pass(doc, stamp)

@@ -53,7 +53,7 @@
   function money(value, currency) {
     if (!Number.isFinite(value)) return '—';
     return (currency === 'TWD' ? 'NT$' : currency === 'CAD' ? 'C$' : currency === 'USD' ? 'US$' : currency + ' ') +
-      value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: Number.isInteger(value*1000)&&Math.abs(value*100-Math.round(value*100))>.001?3:2});
   }
   function note(heading, value) {
     const block = make('div', 'note');
@@ -69,7 +69,7 @@
     return watchNames[r.wait];
   }
   function constantMultiple(t){
-    const r=record(t),b=data.notebook[t];
+    const r=record(t).previous||record(t),b=data.notebook[t];
     const m=b.model||r.named||data.valuations[t]?.model;
     const base=r.named?.base??b.base, forecast=b.model?.forecast??m?.basis;
     const claims=r.named?.claims??b.claims??0;
@@ -143,6 +143,7 @@
   }
   function entryCase(c,inIndex=false){
     const t=c.ticker,r=effective(c),b=data.notebook[t],x=entryFor(t);
+    if(r?.sessionReview)return freshCase(c);
     if(!x)return null;
     const area=make('section','entry-case');
     const f=data.research[t]||data.forecasts[t];
@@ -177,6 +178,10 @@
     }
     const original=panel('Original test and sources · '+stamp((r.previous||r).asOf),
       make('p','',r.next),make('p','meta','The early signal is something to investigate. Only a matched result can settle the original test. A price alert alone prompts a review.'),refs);
+    const q=data.outlooks.closing?.quotes?.[t],prior=record(t);
+    if(q&&r.atClose){
+      area.append(make('p','meta','December 22 price comparison only. The rating and assumptions remain dated '+stamp(prior.asOf)+'. The earlier record used '+money(prior.price,prior.currency)+' on '+stamp(prior.priceDate)+'.'),closingSources(q));
+    }
     area.append(original);
     return area;
   }
@@ -201,7 +206,7 @@
   function openTest(c){
     const v=factsFor(c), item=make('details','open-test');
     const x=data.research[c.ticker];
-    if(c.indexOnly){
+    if(c.indexOnly||record(c.ticker)?.sessionReview){
       item.append(make('summary','',c.ticker+' · '+c.decision+' · Operating test'),
         make('p','meta',stamp(c.reviewDate)),make('p','',c.trigger),anchor('See '+c.ticker+' analysis →','#review-'+c.ticker));
       return item;
@@ -1167,6 +1172,8 @@
   }
   function alertReached(c,v) {
     const r=effective(c);
+    if(r?.sessionReview)return false;
+    if(r?.atClose)return !!(r.alert>0 && r.priceDate>r.asOf && (r.decision==='Buy'?r.price>r.alert:r.price<=r.alert));
     if(r?.named||c.indexOnly)return !!(r.personal && r.alert>0 && r.priceDate>r.asOf &&
       (r.decision==='Buy'?r.price>r.alert:r.price<=r.alert));
     if(!v)return false;
@@ -1236,6 +1243,8 @@
   const themeHash=name=>name?'#theme-'+encodeURIComponent(name):'#brief';
   const covered=c=>!!data.valuations[c.ticker];
   function isDiscount(c){
+    const fresh=data.outlooks.closing?.reviews?.[c.ticker];
+    if(fresh)return fresh.peer.n>=3&&fresh.own.n>=3&&record(c.ticker).price/fresh.base<=.85*Math.min(fresh.peer.median,fresh.own.median);
     const b=data.notebook[c.ticker];
     if(b?.model){
       const ratio=effective(c).price/b.base;
@@ -1338,14 +1347,14 @@
     const rows=data.companies, news=publishers.get('news');
     const verified=rows.filter(c=>data.market[c.ticker].status==='ok').length;
     const newer=rows.filter(c=>factsFor(c).price.date>c.reviewDate).length;
-    const checked=news?.checkedTickers?.length||0, total=universe.length;
+    const checked=news?.checkedTickers?.length||0, total=Object.keys(data.decisions).length;
     el('edition-date').textContent='Research edition  /  '+stamp(isoDay.format(new Date(data.asOf)));
-    el('overview').textContent=total+' rated companies and '+(companies.length-total)+' new research cases. Open a card for the evidence, risks and next test.';
-    el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf)+' · Restart the viewer to refresh closes.':'Dated prices include fund marks. How to read the figures →';
+    el('overview').textContent=total+' rated companies and '+(companies.length-total)+' research cases. '+Object.keys(data.outlooks.closing.reviews).length+' new or updated ratings use the December 22 close.';
+    el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf)+' · Restart the viewer to refresh closes.':'December 22 closes and earlier marks · Price sources →';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
-    el('coverage').textContent=verified+' delayed quotes verified. '+newer+' closes are from after the review day. Other prices may predate the review. '+checked+' of '+newsCases().length+' companies checked for news.';
+    el('coverage').textContent=Object.keys(data.outlooks.closing.quotes).length+' U.S. December 22 prices. Other markets retain their dated marks. '+checked+' of '+newsCases().length+' companies checked for news.';
     const missing=make('p','meta');
-    missing.textContent='Review prices or older quotes · '+rows.filter(c=>data.market[c.ticker].status!=='ok').map(c=>c.ticker).join(', ');
+    missing.textContent='Separate local pricing · '+Object.keys(data.decisions).filter(t=>!data.outlooks.closing.quotes[t]).join(', ');
     el('price-gaps').replaceChildren(missing);
     if(news?.missedTickers?.length)el('price-gaps').append(panel('Missed searches · '+news.missedTickers.length,make('p','meta',news.missedTickers.join(', '))));
   }
@@ -1378,7 +1387,7 @@
   function matches(c, filter) {
     if(!filter)return true;
     if(isExact(c.ticker,filter)||c.topics?.includes(filter))return true;
-    if(c.leadOnly)return [c.ticker,c.company,c.theme].some(x=>x?.toLowerCase().includes(filter));
+    if(c.leadOnly||c.discovery)return [c.ticker,c.company,c.theme,c.trigger].some(x=>x?.toLowerCase().includes(filter));
     if(c.indexRow && [...c.indexRow.tickers,c.indexRow.sector,c.indexRow.company].some(s=>s.toLowerCase().includes(filter)))return true;
     if(c.indexOnly)return [c.trigger,...Object.values(data.notebook?.[c.ticker]||{})].some(x=>typeof x==='string'&&x.toLowerCase().includes(filter));
     const f=data.forecasts[c.ticker];
@@ -1462,7 +1471,10 @@
   const record=t=>data.decisions[t];
   const effective=c=>{
     const r=record(c.ticker);
-    if(r?.previous)return r;
+    if(r?.sessionReview||r?.previous)return r;
+    const close=data.outlooks.closing?.quotes?.[c.ticker];
+    if(r&&close&&!data.personalAsOf)return {...r,price:close.price,priceDate:close.date,atClose:true,
+      wait:r.wait==='Proof'&&close.price>(r.band?.[0]??r.target)&&r.target?'Both':r.wait};
     if(!r?.named&&!c.indexOnly){
       const p=data.valuations[c.ticker]?.price;
       return p && r?{...r,price:p.price,priceDate:p.date,wait:r.wait==='Proof' && (whyWait(data.valuations[c.ticker])==='Both'||p.price>r.band?.[0])?'Both':r.wait}:r;
@@ -1472,7 +1484,7 @@
       wait:r.wait==='Proof' && q.price>(r.band?.[0]??r.target) && r.target?'Both':r.wait}:r;
   };
   function priceTag(r){
-    return (r.previous?'Verified close':r.personal?'Alpaca SIP':r.currency==='CAD'?'TMX':'Fund mark')+' · '+compactDay(r.priceDate);
+    return (r.atClose?'Dec 22 close':r.previous?'Verified close':r.personal?'Alpaca SIP':r.currency==='CAD'?'TMX':'Fund mark')+' · '+compactDay(r.priceDate);
   }
   const tradeoff=r=>r.target ? r.target/r.price-1 : null;
   const priceRatio=r=>(r.price+r.named.claims)/r.named.base;
@@ -1587,7 +1599,7 @@
       highlights.append(anchor('Worth reviewing before results →','#early'));
       for(const t of priorities().slice(0,3))highlights.append(anchor(t,'#review-'+t));
     }
-    highlights.append(anchor('Nasdaq-100 →','#nasdaq100'),anchor('Below three estimates →','#crosscheck'),anchor('Industry research →','#research'));
+    highlights.append(anchor('Dec 22 reviews →','#rerated'),anchor('Nasdaq-100 →','#nasdaq100'),anchor('Earlier comparison →','#crosscheck'),anchor('Industry research →','#research'));
   }
 
   const indexMatch=r=>r.tickers.find(t=>record(t))||({'GOOG':'GOOGL','BRK.B':'BRK-B'})[r.tickers[0]];
@@ -1767,7 +1779,8 @@
     }
     if(nd){
       for(const [ticker,x] of Object.entries(nd.cases)){
-        const c={ticker,company:roster.get(ticker).name,leadOnly:true,discovery:x,reviewDate:nd.date};
+        const r=record(ticker);
+        const c={ticker,company:roster.get(ticker).name,leadOnly:!r,discovery:x,reviewDate:r?.asOf||nd.date,theme:'Nasdaq-100',decision:r?.decision,trigger:r?.next,currency:'USD'};
         companies.push(c);directoryByTicker.set(ticker,c);
       }
       const compared=Object.keys(data.notebook).filter(t=>data.notebook[t].recheck?.belowAll);
@@ -1809,7 +1822,7 @@
       c.topics=[...Object.values(entryFor(c.ticker)||c.discovery||{}),single?.name,single?.angle,single?.view,...refsFor(c.ticker).flatMap(({item,g,why})=>
         [item.author,g.industry,g.topic,why||g.view])].filter(Boolean).join(' ').toLowerCase();
     }
-    menu.replaceChildren(new Option('All topics',''),new Option('Early review','early'),new Option('Nasdaq-100','nasdaq100'),new Option('Below three estimates','crosscheck'),new Option('Recent research','research'),
+    menu.replaceChildren(new Option('All topics',''),new Option('Dec 22 reviews','rerated'),new Option('Early review','early'),new Option('Nasdaq-100','nasdaq100'),new Option('Earlier comparison','crosscheck'),new Option('Recent research','research'),
       new Option('New companies','leads'),...Array.from(topics).sort().map(v=>new Option(v,v)));
     if([...menu.options].some(o=>o.value===previous))menu.value=previous;
   }
@@ -1817,6 +1830,7 @@
     const topic=topicFilter();
     if(!topic)return true;
     if(topic==='nasdaq100')return c.ndx;
+    if(topic==='rerated')return !!record(c.ticker)?.sessionReview;
     if(topic==='crosscheck')return !!data.notebook[c.ticker]?.recheck?.belowAll;
     if(topic==='early')return priorities().includes(c.ticker);
     if(topic==='leads')return !!c.leadOnly;
@@ -1888,7 +1902,7 @@
     const metric=b.metric||m?.metric,base=n?.base||b.base,net=n?.claims??b.claims??0;
     const initial=base&&r.price>0?(r.price+net)/base:null;
     const quoted=r.price>0;
-    const mark=r.personal?'Alpaca SIP':c.indexOnly?'IVV mark':n?'Review mark':factsFor(c)?.price.source==='ok'?'Close':'Dated price';
+    const mark=r.atClose?'Close':r.personal?'Alpaca SIP':c.indexOnly?'IVV mark':n?'Review mark':factsFor(c)?.price.source==='ok'?'Close':'Dated price';
     stats.append(cell(mark,quoted?money(r.price,r.currency):'—',quoted?stamp(r.priceDate):'No verified price'),
       cell('12-month range',r.band?rangeText(r):'Withheld',r.band&&quoted? r.band.map(x=>pct(x/r.price-1)).join(' to '):'See the case','card-range'));
     if(r.band){
@@ -1931,6 +1945,10 @@
       if(c.leadOnly){
         body.append(evidenceFor(c));
         if(c.discovery){
+          const w=data.outlooks.closing?.withheld?.[t],q=data.outlooks.closing?.quotes?.[t];
+          if(w)body.append(panel('Why there is no rating · '+money(q.price,'USD')+' on '+stamp(q.date),note('Current business',w.evidence),
+            note('What the customer funds',w.calc),note('Claims against equity',w.bridge),note('Next check',w.timing+' '+w.exit),
+            listLinks(w.sources.map(s=>({label:s.title+' · '+s.date,url:s.url}))),closingSources(q)));
           const items=recent(c);
           if(items.length)body.append(panel('Reports to verify',...items.map(e=>signalLine(e,false))));
         }
@@ -1944,7 +1962,90 @@
     });
     return box;
   }
+  function closingSources(q){
+    return panel('Closing price · '+stamp(q.date),make('p','meta',q.note||'The daily trading record matched a dated fund holding. This is a screen price. Holdings links roll forward. Select December 22, 2026 where available.'),listLinks(q.sources));
+  }
+  function freshCase(c){
+    const t=c.ticker,r=record(t),old=r.previous,book=data.outlooks.closing,q=book.quotes[t];
+    const p=book.reviews[t],{named:n,blind:b,review:v,base}=p;
+    const area=make('section','entry-case'),cash=x=>money(x,'USD'),px=q.price,lo=r.band[0],start=px/base;
+    const label=n.metric==='P/E'?'earnings':n.metric==='P/FCF'?'free cash flow':'net assets';
+    const fixed=n.metricValue*start;
+    const direction=Math.abs(n.multiple/start-1)<.02?'roughly stable':n.multiple>start?'higher':'lower';
+    const summary=(old?old.decision+' → '+r.decision:'First rating · '+r.decision)+(r.wait?' · '+watchLabel(r):'');
+    area.append(make('div','eyebrow',summary+' · '+stamp(r.asOf)),make('h3','',v.call),
+      make('p','entry-read',v.why),make('p','meta','Through '+stamp(n.horizon)+' · Confidence · '+n.confidence));
+    const cols=make('div','entry-signals');
+    cols.append(note('How the customer decides',n.behavior),note('Who keeps the value',n.edge));
+    area.append(cols,note('What is already known',n.evidence),note('What changed since the last test',v.originalTest),
+      note('Where the independent estimates disagree',v.counter));
+    const risk=make('div','entry-risk'),rows=make('div','entry-values');
+    risk.append(make('h4','','12-month range · '+rangeText(r)+' from '+cash(px)+' on '+stamp(q.date)));
+    rows.append(cell('At the close',pct(lo/px-1),'To the lower estimate'),
+      cell('If the price rises 10% first',pct(lo/(px*1.1)-1),'To the same estimate'),
+      cell('Downside case',pct(n.bearValue/px-1),cash(n.bearValue)+' per share'));
+    risk.append(rows,make('p','meta','Price change only. The 10% move is illustrative. The two estimates are separate judgments, not a probability interval. USD cash at 3.75% is a comparison over the same year. Losses can exceed the downside case.'));
+    area.append(risk,note('Business performance and valuation', 'At the closing '+n.metric+' of '+mul(start)+', the change in '+label+' per share from '+cash(base)+' to '+cash(n.metricValue)+' implies '+cash(fixed)+' ('+pct(fixed/px-1)+'). The named case uses a '+direction+' multiple of '+mul(n.multiple)+' for '+cash(n.target)+' ('+pct(n.target/px-1)+').'),
+      note('When to reconsider · '+cash(r.alert),v.condition+' A price alert starts a review only.'),note('What could go wrong',n.bear),
+      note('Next check',n.timing),note('What would change my mind',n.exit));
+    const formula=(m,x,y)=>m.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6})+' × '+mul(x)+' = '+cash(y);
+    area.append(panel('How both valuations work · '+n.metric,
+      make('p','meta',n.metricPeriod+' · USD per share · '+label+'. Calculations use unrounded inputs where available.'),
+      note('Named estimate · '+formula(n.metricValue,n.multiple,n.target),n.calc),
+      note('From the accounts to each share',n.bridge),note('Why this multiple',n.multipleWhy),
+      note('Anonymous estimate · '+formula(b.forecast,b.exit,b.estimate),b.method),
+      note('Blind analyst’s objection',b.risk+' The analyst reported no recognition and did not receive the company name, quote or prior rating.'),
+      note('Downside · '+formula(n.bearMetric,n.bearMultiple,n.bearValue),n.bearCalc||n.bear),
+      note('Listing and corporate actions',n.corporate)));
+    const sample=(s,arr)=>s.n?'Median '+mul(s.median)+' · sample SD '+(s.n>1?mul(s.sd):'unavailable')+' · n = '+s.n+'. '+arr.filter(([,x])=>x>0).map(([k,x])=>k+' '+mul(x)).join(' · '):'No comparable observations. ';
+    area.append(panel('Peers and five-year history · '+n.metric,
+      note('Peers at the December 22 close',sample(p.peer,p.comparables)),make('p','',v.comparison),
+      note('Own fiscal year ends',sample(p.own,p.history)),make('p','',n.history),
+      make('p','meta','Positive observations only. The samples use available financial periods. Different fiscal dates, growth, leverage and accounting limit comparisons. A small sample cannot establish fair value.')));
+    if(old)area.append(panel('Previous decision · '+stamp(old.asOf),
+      note(old.decision+' at '+money(old.price,old.currency)+' on '+stamp(old.priceDate),'Previous range '+rangeText(old)+'. Review level '+money(old.alert,old.currency)+'. '+old.next),
+      make('p','meta','The latest review uses December 22 market data and was recorded December 23 Toronto time. Earlier releases and same-day checks without a verified sequence are context. A changed estimate is an assumption, not a reported result.')));
+    const src=new Map([...n.sources,...v.sources].map(s=>[s.url,{label:s.title+' · '+s.date,url:s.url}]));
+    if(p.historySource)src.set(p.historySource.url,p.historySource);
+    area.append(panel('Financial evidence and filings',make('p','meta','Period through '+stamp(n.latestPeriod)+' · Filed '+stamp(n.filed)),listLinks([...src.values()])),closingSources(q));
+    return area;
+  }
+  function freshCard(c){
+    const t=c.ticker,r=record(t),p=data.outlooks.closing.reviews[t],n=p.named;
+    const box=make('details','review index-case renewed'),summary=make('summary','card-top');
+    box.id='review-'+t;
+    const names=make('span','names'),view=make('span','forecast'),meta=make('span','forecast-meta'),tag=badge(r.decision);
+    if(r.wait)tag.textContent='Watch · '+watchLabel(r);
+    names.append(make('strong','symbol',t),make('span','company',c.company),tag,make('span','case-sector',data.notebook[t]?.group||c.theme));
+    view.append(make('strong','prediction',p.review.call),make('span','reasoning',p.review.why));
+    if(topicFilter()==='crosscheck')view.append(make('span','call-short timing-preview','Archived model at its original multiple · '+pct(constantMultiple(t))));
+    const quote=make('span','case-quote');
+    quote.append(make('span','',money(r.price,'USD')+' · '+compactDay(r.priceDate)),make('span','','12m range '+rangeText(r)));
+    meta.append(make('span','open-label','Read the case'),make('span','shut-label','Close'),make('span','',r.previous?'Previously '+r.previous.decision:'First rating'),
+      make('span','review-day','Rating · '+stamp(r.asOf)),quote);
+    const preview=make('span','valuation-preview'),stats=make('span','main-metrics');
+    stats.append(cell('Close',money(r.price,'USD'),stamp(r.priceDate)),cell('12-month range',rangeText(r),r.band.map(y=>pct(y/r.price-1)).join(' to '),'card-range'),
+      cell(r.decision==='Buy'?'Review above':'Reconsider at',money(r.alert,'USD'),'Review only'),
+      cell('Starting '+n.metric,mul(r.price/p.base),'Model basis'),cell('Exit '+n.metric,mul(n.multiple),'Named estimate'));
+    preview.append(stats);summary.append(names,view,meta,preview);box.append(summary);
+    box.addEventListener('toggle',()=>{
+      if(!box.open){
+        if(box.isConnected&&location.hash==='#review-'+t)window.history.replaceState(null,'',themeHash(active?.id));
+        return;
+      }
+      if(box.children.length>1)return;
+      const body=make('div','dossier'),links=make('div','links'),close=make('button','text-button','Close case ↑');
+      body.append(freshCase(c));
+      if(c.indexRow)body.append(filingView(c.indexRow));
+      if(recent(c).length)body.append(panel('Reports to verify',...recent(c).map(e=>signalLine(e,false))));
+      close.type='button';
+      close.addEventListener('click',()=>{box.open=false;summary.focus({preventScroll:true});box.scrollIntoView({block:'start'});});
+      links.append(anchor('Link to '+t+' case','#review-'+t),close);body.append(links);box.append(body);
+    });
+    return box;
+  }
   function companyCard(c){
+    if(record(c.ticker)?.sessionReview)return freshCard(c);
     const t=c.ticker;
     const prior=!c.indexOnly&&!c.leadOnly;
     const box=prior?(data.research[t]?trackedCard(c):record(t).named?reassessment(c):card(c)):newCase(c);
@@ -2182,7 +2283,7 @@
   }
 
   const rangeText=r=>r.band?r.band.map(n=>money(n,r.currency)).join(' – '):'—';
-  const priceNumber=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const priceNumber=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
   function drawIndexTable(root,companies){
     const expanded=new Set([...root.querySelectorAll('.stock-line.open')].map(n=>n.id));
     if(!companies.length){
@@ -2218,7 +2319,7 @@
       const fmt=n=>Number.isFinite(n)?priceNumber.format(n):'—';
       const quoted=r.price>0,dated=quoted&&r.priceDate;
       mark.append(make('span','quote-value',quoted?fmt(r.price):'—'),make('small','',dated?r.currency+' · '+compactDay(r.priceDate):'Unavailable'));
-      mark.title=dated?money(r.price,r.currency)+' · '+stamp(r.priceDate)+(r.personal?' · Alpaca SIP':c.indexOnly?' · IVV portfolio mark':''):'Unavailable';
+      mark.title=dated?money(r.price,r.currency)+' · '+stamp(r.priceDate)+(r.atClose||r.sessionReview?' · Close':r.personal?' · Alpaca SIP':c.indexOnly?' · IVV portfolio mark':''):'Unavailable';
       if(r.band){
         const [lo,hi]=r.band;
         range.append(fmt(lo),make('wbr'),'–',fmt(hi));
@@ -2243,10 +2344,10 @@
         entry.append(make('div','meta',c.company+' · '+t+' · '+r.decision+' on '+stamp(r.asOf)+(r.wait?' · '+watchLabel(r):'')));
         if(row?.tickers.length>1)entry.append(make('p','meta','Index classes · '+row.tickers.join(' / ')+'. The price and range apply to '+t+'.'));
         if(entryFor(t))entry.append(entryCase(c,true));
-        entry.append(notebook(c));
+        if(!r.sessionReview)entry.append(notebook(c));
         if(row)entry.append(filingView(row));
         td.append(entry);
-        if(!c.indexOnly){
+        if(!c.indexOnly&&!r.sessionReview){
           const old=data.research[t]?trackedCard(c):r.named?reassessment(c):card(c);
           old.removeAttribute('id');td.append(old);old.open=true;
         }
@@ -2296,6 +2397,8 @@
       if(el('sort').value==='news')return data.events.filter(e=>e.tickers.includes(c.ticker)).length;
       if(topicFilter()==='crosscheck')return constantMultiple(c.ticker);
       if(topicFilter()==='early')return -priorities().indexOf(c.ticker);
+      if(c.decision==='Buy')return c.ticker==='INTU'?2200:c.ticker==='EXPE'?2100:2000;
+      if(r?.sessionReview)return r.decision==='Watch'?950:-10;
       if(priorities().includes(c.ticker))return 920-priorities().indexOf(c.ticker);
       if(c.indexOnly)return (r.decision==='Buy'?1050:r.decision==='Watch'?410:-100)+c.indexRow.weight;
       if(r?.named)return (r.decision==='Buy'?1100:['NVDA','HAS'].includes(c.ticker)?900:r.decision==='Watch'?550:0)+(u===-200?0:Math.max(-95,Math.min(95,100*u)));
@@ -2421,8 +2524,8 @@
     if(hash.startsWith('#theme-')){
       const group=[...byTheme.keys()].find(name=>themeHash(name)===hash);
       if(group)setTheme(group,false);
-    }else if(hash==='#brief'||hash==='#research'||hash==='#early'||hash==='#nasdaq100'||hash==='#crosscheck'||(!hash&&(topicFilter()||active))){
-      setTheme('',false,['#early','#research','#nasdaq100','#crosscheck'].includes(hash)?hash.slice(1):'');
+    }else if(hash==='#brief'||hash==='#research'||hash==='#early'||hash==='#nasdaq100'||hash==='#crosscheck'||hash==='#rerated'||(!hash&&(topicFilter()||active))){
+      setTheme('',false,['#early','#research','#nasdaq100','#crosscheck','#rerated'].includes(hash)?hash.slice(1):'');
     }
     if(hash.startsWith('#review-')){
       const symbol=aliases.get(hash.slice(8).toUpperCase());
@@ -2497,7 +2600,7 @@
       selected='All';etfOnly=false;focusFilter='';updatesOnly=false;
       active=null;el('business-type').value='';el('watch-filter').value='';
     }
-    if(el('signals').hidden)window.history.replaceState(null,'',['research','early','nasdaq100','crosscheck'].includes(topicFilter())?'#'+topicFilter():themeHash(active?.id));
+    if(el('signals').hidden)window.history.replaceState(null,'',['research','early','nasdaq100','crosscheck','rerated'].includes(topicFilter())?'#'+topicFilter():themeHash(active?.id));
     renderMatches();
   });
   el('watch-filter').addEventListener('change',()=>{visible=size;renderMatches();});

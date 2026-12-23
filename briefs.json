@@ -1,0 +1,282 @@
+{
+  "NVDA": {
+    "hook": "Amazon plans to add two million Nvidia processors. We think it will pay for flexibility as AI models change. The Buy depends on when Nvidia turns those orders into cash.",
+    "need": {
+      "title": "A cheap chip can be expensive to put to work",
+      "body": "An AI company pays for computing time while engineers adapt its software. A delay can cost more than the savings on a new chip. In the September quarter Anthropic took $5B of computing capacity on short commitments despite the higher cost. That tells us customers will pay for speed. Anthropic did not say how much went to Nvidia.",
+      "refs": [
+        1
+      ]
+    },
+    "edge": {
+      "title": "A cloud provider can use both kinds of chip",
+      "body": "Amazon uses its own Trainium chips for most traffic on Bedrock, its AI service. It also plans to add two million Nvidia processors in 2027–28. For predictable jobs, a custom chip can be cheaper. For a new model, Nvidia’s software and connections between chips let Amazon put the same equipment to work for many customers. The plan does not guarantee a dollar amount.",
+      "refs": [
+        2,
+        3
+      ]
+    },
+    "payoff": {
+      "title": "Sales beat the required pace. Cash fell $1.1B short.",
+      "body": "Over the next 12 months we expect $449B of sales and 40¢ of free cash per dollar sold. That takes $112.25B in sales and $44.90B in cash per quarter on average. In the 13 weeks to October 25, Nvidia delivered $115.84B and $43.78B. Growing unpaid invoices and inventory absorbed $26.2B. We expect collections to catch up as shipments stabilize. Longer payment terms threaten that recovery.",
+      "refs": [
+        4,
+        5
+      ]
+    },
+    "price": {
+      "title": "The new target pays more for the same sales forecast",
+      "body": "The old target used 8× sales. At a 40% cash margin, that equals 20× free cash flow. Moving to 22× explains the entire $14.82 target increase. We accept a 4.5% cash yield because equipment that can run many models should keep earning rental fees and encourage repeat orders. The 58× historical median covers just 11 quarters of rapid expansion. Returning to that valuation looks unlikely.",
+      "refs": []
+    },
+    "downside": {
+      "title": "Nvidia is taking on some of its customers’ risk",
+      "body": "Nvidia extended payment terms on large orders. It also agreed to back up to $105B of lease obligations for an OpenAI site as leases begin. That is contingent exposure, separate from $390B of supply commitments, some adjustable. If customers cannot pay without support, Nvidia may be left with unpaid bills and parts it cannot sell. Amazon can also shift more work to its own chips.",
+      "refs": [
+        2,
+        3,
+        5
+      ]
+    },
+    "test": {
+      "title": "Even $130B of January quarter sales could trigger a review",
+      "body": "At the $130B sales midpoint for the 14 weeks ending January 31, 2027, Nvidia needs $47.33B in fourth-quarter free cash flow to finish the fiscal year at 38%, or $55.80B to reach 40%. That uses its cash definition and $113.67B on $293.68B of sales through October. Check collections and inventory too. The $449B forecast runs to December 2027, well beyond that fiscal year.",
+      "refs": [
+        4,
+        5
+      ]
+    },
+    "sources": [
+      {
+        "label": "Anthropic prospectus · Claude hardware and short contracts · 2026-11-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+      },
+      {
+        "label": "Amazon · Nvidia deployment plans and networking choices · 2026-08-26",
+        "url": "https://www.aboutamazon.com/news/aws/aws-nvidia-2-million-gpus-ai"
+      },
+      {
+        "label": "Amazon · Trainium usage on Bedrock · 2026-12-01",
+        "url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+      },
+      {
+        "label": "Nvidia · Q3 FY2027 cash flows and Q4 outlook · 2026-11-17",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+      },
+      {
+        "label": "Nvidia Form 10-Q · Sales, fiscal weeks and supply commitments · 2026-12-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+      }
+    ],
+    "heading": "Why Amazon still needs Nvidia even with its own chips",
+    "stress": {
+      "basis": 5.775577557755776,
+      "multiple": 18,
+      "method": "$400B of sales × 35% free cash flow margin ÷ 24.24B shares. Assume investors pay 18× if custom chips take more orders."
+    },
+    "recheck": null,
+    "comparable": null,
+    "decision": "Buy",
+    "target": 162.98,
+    "reviewDate": "2026-12-22",
+    "judgment": "We expect cash per share to grow even as sales growth cools. Nvidia extended payment terms to investment-grade customers. We think most will pay, freeing cash as inventories stabilize. Two customers owe 35% of receivables. If unpaid bills keep growing faster than sales, we would wait.",
+    "judgmentRefs": [
+      2,
+      5
+    ],
+    "asOf": "2026-12-22"
+  },
+  "HAS": {
+    "hook": "A game night can turn into another order for Hasbro. We expect returning players to sustain a 20% cash margin. Most of the upside depends on investors trusting that it will last.",
+    "need": {
+      "title": "One night of Magic can sell 12 packs",
+      "body": "Four friends playing Magic’s Pick-Two Draft open 12 packs to build decks. At the suggested $6.99 for a Hobbit pack, that’s about $84 at retail. Hasbro earns its share when the store orders new packs. If the group reuses old decks or buys individual cards secondhand, the next game earns Hasbro nothing. A sold-out release alone says little about repeat demand.",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    "edge": {
+      "title": "Six launches face a 17% hurdle",
+      "body": "New Magic cards work with decks players already own. Switching games means persuading the whole group to switch. The release calendar shrinks from seven big sets in 2026 to six in 2027. If other sales stay flat, each new set must sell 16.7% more on average to match 2026 sales. We expect modest total growth because Hasbro plans a broader range per launch and older sets are on track for record sales. Orders cannot tell us how many buyers returned.",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    "payoff": {
+      "title": "After software spending, the cash margin is already near 20%",
+      "body": "In the year to September 27, 2026, operating cash less property and equipment spending was $1.23B, or 23.7% of sales. Deduct $114.2M invested in software and strip out $43.4M of tariff cash refunds. That leaves $1.07B, or 20.6%. This is our check on the 20% forecast. Making video games costs cash well before all the expense appears in earnings.",
+      "refs": [
+        5,
+        6
+      ]
+    },
+    "price": {
+      "title": "The Buy needs investors to pay more for steadier cash",
+      "body": "Wizards, which publishes Magic, earned a 48.3% operating margin in Q3 excluding tariff refunds. If repeat purchases smooth the gaps between releases, we would pay 16.5× normalized cash flow. The 16.6× historical median uses a different cash definition. At 14×, the same forecast supports only $110. The anonymous $106.53 estimate is a warning that the Buy needs a premium.",
+      "refs": [
+        5,
+        6
+      ]
+    },
+    "downside": {
+      "title": "Even 10% tabletop growth needs help",
+      "body": "Sales per share must grow 6.3% to $39.38. Tabletop accounts for 40.5% of sales. With shares flat, 10% tabletop growth adds 4.0% to total sales. Everything else must grow about 3.8% against 3.4% in the first nine months of 2026. Heavier royalties on licensed sets or weaker toy margins could erase the gain.",
+      "refs": [
+        5,
+        6
+      ]
+    },
+    "test": {
+      "title": "A weak holiday quarter could hide a strong second half",
+      "body": "Hasbro brought about $40M of Q4 Magic sales into Q3. At 2026 results, look for roughly $417M in Q4 tabletop sales. That would give 10% second-half growth even with a 16% Q4 decline. Revisit the Buy below 40% Wizards operating margin excluding tariff refunds. Management already expects high 30s in 2027 as it expenses past game development. Compare cash and reorders before blaming weaker demand.",
+      "refs": [
+        4,
+        5,
+        6
+      ]
+    },
+    "sources": [
+      {
+        "label": "Wizards of the Coast · Four-player draft rules · 2025-06-20",
+        "url": "https://magic.wizards.com/en/news/announcements/introducing-pick-two-draft"
+      },
+      {
+        "label": "Wizards of the Coast · The Hobbit pack prices · 2026-07-18",
+        "url": "https://magic.wizards.com/en/news/feature/collecting-the-hobbit"
+      },
+      {
+        "label": "Wizards of the Coast · 2026 and 2027 release counts · 2025-09-26",
+        "url": "https://magic.wizards.com/en/news/announcements/everything-announced-for-magic-the-gathering-in-2026"
+      },
+      {
+        "label": "Hasbro · Q3 management remarks, pp. 2 and 5–7 · 2026-10-20",
+        "url": "https://investor.hasbro.com/static-files/ffa2f41b-ceec-4112-ae29-af274c452d63"
+      },
+      {
+        "label": "Hasbro · FY2025 Form 10-K, cash flows and tabletop sales · 2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000011/has-20251228.htm"
+      },
+      {
+        "label": "Hasbro · Q3 Form 10-Q, cash flows and segment results · 2026-10-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000065/has-20260927.htm"
+      }
+    ],
+    "heading": "Can six Magic card releases outsell seven?",
+    "stress": {
+      "basis": 6.694124,
+      "multiple": 14,
+      "method": "$39.38 of sales per share × 17% cash margin. At 14×, demand fatigue hurts both cash generation and the price investors pay for it."
+    },
+    "recheck": null,
+    "comparable": {
+      "sales": 5181,
+      "operating": 1310.5,
+      "equipment": 84.4,
+      "software": 114.2,
+      "refund": 43.4,
+      "period": "2026-09-27"
+    },
+    "decision": "Buy",
+    "target": 129.94,
+    "reviewDate": "2026-12-22",
+    "judgment": "Older sets are on track for record sales. That makes us willing to bet that stores will reorder after the holiday rush, giving investors a reason to pay more for predictable cash flows in early 2027. The case is close. If stores need discounts to clear their shelves, we would wait.",
+    "judgmentRefs": [
+      4
+    ],
+    "asOf": "2026-12-22"
+  },
+  "VST": {
+    "hook": "The signed 20-year sale covers electricity Vistra already produces. Even a modest premium helps, but the old Skip may understate what Vistra earns before Amazon.",
+    "need": {
+      "title": "Amazon can secure steady power before new reactors open",
+      "body": "Our earlier forecast missed a signed deal. Amazon wants round-the-clock power for data centers. On December 21 Vistra disclosed a 20-year sale of energy, capacity and carbon-free attributes from Beaver Valley’s existing 1,872 MW. Supply starts January 1, 2027 and reaches full volume January 1, 2029. Power still flows to the regional PJM grid.",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    "edge": {
+      "title": "Vistra has working reactors, and Amazon has other suppliers",
+      "body": "Amazon also contracted for up to 1,920 MW from Talen’s Susquehanna plant through 2042. Vistra can offer an existing grid connection and an experienced workforce, but the rival deal gives little reason to assume a premium. Amazon is funding feasibility work on a separate 960 MW X-energy project. We count no sales from it.",
+      "refs": [
+        2,
+        3
+      ]
+    },
+    "payoff": {
+      "title": "A $5 price difference could mean $75M a year in either direction",
+      "body": "At full volume in 2029, 1,872 MW × 8,760 hours × 92% utilization gives about 15.1 million megawatt-hours. We use the East nuclear fleet’s nine-month average as a proxy. Every $5 per megawatt-hour above or below displaced sales changes annual proceeds by about $75M before tax and extra costs. Include capacity and clean energy rights on both sides. Pricing remains undisclosed.",
+      "refs": [
+        1,
+        4
+      ]
+    },
+    "price": {
+      "title": "The old valuation may miss more than the Amazon deal",
+      "body": "Scout’s 30% margin implies $6.38B in FY2027 earnings before interest, taxes, depreciation and amortization (EBITDA). Vistra’s November outlook shows $7.81–8.61B consolidated before adjustments and $7.7–8.5B adjusted for ongoing operations. At 10× with Scout’s shares and net claims, $7.23B covers the $148.90 review price. Reconcile the Cogentrix acquisition, hedge gains and debt before assuming the multiple falls from 11.3× to 10×.",
+      "refs": [
+        4,
+        5
+      ]
+    },
+    "downside": {
+      "title": "Steadier cash flows could make Scout’s 10× valuation too low",
+      "body": "By October 30 Vistra had hedged 98% of expected 2027 generation and 78% for 2028. Those company totals tell us little about Beaver Valley’s own contracts. Settling old hedges or buying replacement power during outages could consume a premium. As hedges expire, a committed buyer could reduce risk even if Amazon pays the market rate.",
+      "refs": [
+        1,
+        5
+      ]
+    },
+    "test": {
+      "title": "Separate cash after all investment from management’s cash outlook",
+      "body": "Vistra’s $4.3–5.1B FY2027 outlook excludes growth spending and uses adjusted cash from ongoing operations. Consolidated operating cash less capital spending was $2.61B in the year to September 2026. Check first deliveries in Q1 2027. Revisit Skip if trailing cash after all capital spending tops $4.2B for two straight quarters with flat or falling net debt.",
+      "refs": [
+        1,
+        4,
+        5,
+        6
+      ]
+    },
+    "sources": [
+      {
+        "label": "Vistra Form 8-K · Amazon contract terms · 2026-12-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_8k.htm"
+      },
+      {
+        "label": "Vistra, Amazon and X-energy · Beaver Valley plans · 2026-12-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_ex99-1.htm"
+      },
+      {
+        "label": "Talen Energy · Amazon’s Susquehanna contract · 2025-06-11",
+        "url": "https://www.sec.gov/Archives/edgar/data/1622536/000162828025030559/a20250611pressreleasebusin.htm"
+      },
+      {
+        "label": "Vistra Form 10-Q · East nuclear output and cash flows · 2026-11-09",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
+      },
+      {
+        "label": "Vistra Q3 results · Hedges and FY2027 guidance tables · 2026-11-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000023/vistra-20260930xearningsre.htm"
+      },
+      {
+        "label": "Vistra Form 10-K · FY2025 cash flows · 2026-02-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000006/vistra-20251231.htm"
+      }
+    ],
+    "heading": "What does Amazon actually add to Vistra’s profits?",
+    "stress": null,
+    "recheck": "Vistra announced the sale December 21. Pulse identified it as a commitment for existing capacity. Scout logged it December 22 but still treated a signed sale as a future test. The original Skip and target need a fresh valuation.",
+    "comparable": null,
+    "decision": "Skip",
+    "target": 124.02,
+    "reviewDate": "2026-12-22",
+    "judgment": "We would wait for a fresh valuation. Vistra already had a buyer for its power in the wholesale market. A more predictable customer can make cash less volatile, but the contract price could cap profits when wholesale prices spike.",
+    "judgmentRefs": [
+      1,
+      2
+    ],
+    "asOf": "2026-12-22"
+  }
+}

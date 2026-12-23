@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5ef">
   <meta name="description" content="Customer behaviour, business forecasts and independent challenges alongside dated valuations and daily public signals.">
-  <title>Daily brief · Thesis Scout</title>
+  <title>Investment cases · Thesis Scout</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
 </head>
@@ -22,7 +22,8 @@
         <span>Thesis <strong>Scout</strong></span>
       </a>
       <nav aria-label="Main navigation">
-        <a id="brief-tab" aria-current="page" href="#brief">Daily brief</a>
+        <a id="brief-tab" aria-current="page" href="#brief">Companies</a>
+        <a id="signals-tab" href="#signals">Signals</a>
         <a id="how-tab" href="#how">How it works</a>
       </nav>
       <button id="refresh" type="button" aria-label="Reload latest published data" title="Reload latest published data">
@@ -39,8 +40,8 @@
     <section id="brief" aria-labelledby="brief-title" hidden>
       <div class="heading">
         <div>
-          <p class="eyebrow">Thesis Scout · Public equity research</p>
-          <h1 id="brief-title">Investment themes</h1>
+          <p class="eyebrow" id="edition-date"></p>
+          <h1 id="brief-title">Investment cases</h1>
           <p id="overview"></p>
         </div>
         <div class="stamp">
@@ -49,50 +50,44 @@
         </div>
       </div>
       <div id="warning" hidden></div>
-      <div id="themes">
-        <div id="compact-themes" role="group" aria-label="Investment themes"></div>
-        <div id="shortcuts" role="group" aria-label="Investment themes"></div>
-        <div id="branches" hidden></div>
-      </div>
+      <div id="directory-tools">
       <div class="controls">
         <label class="search">
           <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/>
           </svg>
-          <input type="search" id="search" autocomplete="off" placeholder="Search a company or thesis" aria-label="Search ticker, company, theme, thesis or headline">
+          <input type="search" id="search" autocomplete="off" placeholder="Search by company, ticker or idea" aria-label="Search ticker, company, theme, thesis or headline">
         </label>
-        <div class="options" id="decisions" role="group" aria-label="Filter by decision"></div>
+        <div id="compact-themes" role="group" aria-label="Investment themes"></div>
+        <button id="refine" aria-expanded="false" aria-controls="filters" type="button">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h4m4 0h10M1 15h10m4 0h4"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="15" r="2"/></svg>
+          <span>Filters</span>
+        </button>
       </div>
-      <section id="theme-view" hidden></section>
-      <div class="lenses">
+      <div class="lenses" id="filters" hidden>
+            <select id="sort" aria-label="Sort companies"><option value="priority">Research priority</option><option value="upside">Target upside</option><option value="news">Most news</option><option value="ticker">Ticker A–Z</option></select>
         <select id="business-type" aria-label="Filter by business type">
           <option value="">All business types</option>
           <option>Slow grower</option><option>Stalwart</option><option>Fast grower</option>
           <option>Cyclical</option><option>Turnaround</option><option>Asset play</option>
         </select>
-        <button id="compare-prices" type="button" aria-pressed="false">Compare prices</button>
         <button id="discount-filter" type="button" aria-pressed="false">Discount to both</button>
         <button id="changes" type="button" aria-pressed="false">Review-day &amp; later</button>
+      </div>
+      <div class="rating-tools">
+        <div class="options" id="decisions" role="group" aria-label="Filter by decision"></div>
         <select id="watch-filter" hidden aria-label="Why Watch"><option value="">All Watch reasons</option><option value="Price">Price</option><option value="Proof">Business evidence</option><option value="Both">Price and evidence</option></select>
-        <details id="explanation"><summary id="why-label">How decisions work</summary>
-          <p>Each company starts with a forecast about the business. Open the card for the challenge and what would overturn it. Choose <b>Compare prices</b> to show valuation figures on closed cards.</p>
-          <p id="buy-explainer"></p>
-          <p><b>Watch</b> means wait. Price means the business case looks attractive at a better valuation. Business evidence means a specific result is missing. Both means a lower price alone would leave a key risk unresolved.</p>
-          <p>Each price alert is a reason to refresh the research. For a Buy, review the thesis again above the displayed ceiling. For other calls, review at or below the displayed price, or sooner when the business changes. The expanded view explains the level.</p>
-          <p><b>Discount to both</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
-        </details>
+        <button id="compare-prices" type="button" aria-pressed="false">Compare prices</button>
+      </div>
+      <div class="active-tools" hidden><span id="matched" role="status" class="meta"></span><button id="reset" type="button">Clear filters</button></div>
+      <section id="theme-view" hidden></section>
       </div>
       <div class="columns">
         <section class="reviews" aria-labelledby="review-title">
-          <div class="section-top">
-            <h2 id="review-title">Companies</h2>
-            <span id="matched" role="status" class="meta"></span>
-            <select id="sort" aria-label="Sort companies"><option value="priority">Research priority</option><option value="upside">Target upside</option><option value="news">Most news</option><option value="ticker">Ticker A–Z</option></select>
-            <a class="jump" href="#signals">Latest signals ↓</a>
-          </div>
+          <h2 id="review-title" class="visually-hidden">Companies</h2>
           <div id="cards"></div>
         </section>
-        <aside id="signals" aria-labelledby="signals-title">
+        <section id="signals" aria-labelledby="signals-title" hidden>
           <div class="section-top">
             <h2 id="signals-title">Latest signals</h2>
             <a href="#sources" class="meta">Source log</a>
@@ -113,8 +108,7 @@
             <div id="stream"></div>
             <button id="more" type="button" hidden>Show more signals</button>
           </div>
-          <a class="jump" href="#brief">Back to reviews ↑</a>
-        </aside>
+        </section>
       </div>
     </section>
     <section id="how" aria-labelledby="how-title" hidden>
@@ -127,6 +121,17 @@
         <div class="stamp" id="method-stamp"></div>
       </div>
       <section class="guide owner-guide">
+        <h2>From the business to the stock</h2>
+        <p>Start with the customer’s choice. Read how the company earns money from it, then check the price investors would have to pay for those earnings. On a Buy, compare the original target, a flat multiple and the downside. A multiple is the price investors pay for one dollar of sales, earnings or cash flow.</p>
+        <p>For example, <a href="#review-NVDA">Nvidia</a> tests how much a cloud company still needs from an outside chip supplier. <a href="#review-HAS">Hasbro</a> asks if players keep spending between releases. <a href="#review-VST">Vistra</a> shows how a signed sale can replace existing revenue.</p>
+        <p>Buy, Watch and Skip refer to the dated investment review. A new operating assessment can call that decision into question. Prices are delayed and the close used for a comparison may predate the review. A fresh price alone never changes the rating.</p>
+        <details id="explanation"><summary id="why-label">How decisions work</summary>
+          <p>Open a company to follow the case and check the evidence. Choose <b>Compare prices</b> to see valuation figures without opening each case.</p>
+          <p id="buy-explainer"></p>
+          <p><b>Watch</b> means wait. Price means the business case looks attractive at a better valuation. Business evidence means a specific result is missing. Both means a lower price alone would leave a key risk unresolved.</p>
+          <p>Each price alert is a reason to refresh the research. For a Buy, review the thesis again above the displayed ceiling. For other calls, review at or below the displayed price, or sooner when the business changes. The expanded view explains the level.</p>
+          <p><b>Below peers &amp; history</b> flags a multiple at least 15% below its own median and the median of its comparison group. Investigate why margins or growth may have changed.</p>
+        </details>
         <h2>Read it like an owner</h2>
         <p><b>Who needs this?</b> Identify the customer, the person approving the budget and the alternative they would choose. A renewal can keep the account while cutting seats and spending. Look for paid usage and evidence from the next contract.</p>
         <p><b>What happens next?</b> Scout makes a dated prediction for a period of up to five years. Confidence describes the evidence behind that operating prediction. The stock decision and its 12-month target have their own dates.</p>
@@ -183,7 +188,7 @@
         <h2>How to read a multiple</h2>
         <p>Current P/S, P/E, P/FCF and P/B use the displayed close with the latest financial inputs in the dated review. EV/EBITDA also adjusts enterprise value for the price change when the share and EBITDA data are available. Each new quote refreshes the calculation. Financial statements refresh with research updates.</p>
         <p>Exit means the multiple applied to forecast earnings, cash flow, EBITDA or sales per share at the original target date. More than 5% above the current multiple means expansion. More than 5% below means contraction. The rest is labelled stable. When the trailing measure differs, Scout compares both prices on the same forecast and labels the current multiple implied.</p>
-        <p><b>Same multiple</b> applies the latest trailing multiple to Scout’s forecast. The first price change comes from substituting the forecast for trailing results. The second comes from changing the multiple. Enterprise valuations hold net claims per share fixed. The comparison uses rounded inputs and can include a change from reported to normalized earnings or cash flow.</p>
+        <p><b>Same multiple</b> applies the latest trailing multiple to Scout’s forecast. The first price change comes from substituting the forecast for trailing results. The second comes from changing the multiple. Enterprise valuations hold net claims per share fixed. For Hasbro the main case also removes software investment and cash refunds from the starting cash flow. Its historical table keeps the original unadjusted basis. Other comparisons use rounded inputs and can include a change from reported to normalized earnings or cash flow.</p>
         <p>In a company review, pick a historical observation to see what that multiple would imply on the forecast. A higher price in this comparison only shows what the arithmetic allows. Look for evidence that growth, profitability and risk justify paying that multiple again.</p>
         <p>Historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
         <p>The 3.75% USD reference is shown as the difference between target price return and cash, before dividends, tax, fees or currency effects. Cash, peer discounts, the blind estimate and the cash-flow model inform the decision. No single one can rule out a Buy.</p>
@@ -212,7 +217,7 @@
         <section aria-labelledby="run-title">
           <h2 id="run-title">Check history</h2>
           <div id="runs"></div>
-          <p class="subline audit-links"><a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/reviews.json" target="_blank" rel="noopener noreferrer">Review revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/forecasts.json" target="_blank" rel="noopener noreferrer">Forecast revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/actions/workflows/daily.yml" target="_blank" rel="noopener noreferrer">All runs and failures ↗</a></p>
+          <p class="subline audit-links"><a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/reviews.json" target="_blank" rel="noopener noreferrer">Review revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/briefs.json" target="_blank" rel="noopener noreferrer">Case revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/forecasts.json" target="_blank" rel="noopener noreferrer">Forecast revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/actions/workflows/daily.yml" target="_blank" rel="noopener noreferrer">All runs and failures ↗</a></p>
         </section>
       </div>
     </section>
@@ -221,5 +226,114 @@
     <span>Thesis Scout · Public research for information only</span>
     <span>Eastern time · Prices in listing currency</span>
   </footer>
+
+  <template id="art-NVDA">
+    <svg class="illustration" aria-hidden="true" viewBox="0 0 224 156" fill="none" stroke="#194e41" stroke-linejoin="round">
+      <rect width="224" height="156" rx="9" fill="#dfeddd" stroke="none"/>
+      <path d="M0 41H32L66 61" opacity=".55"/>
+      <path d="M0 52H26L57 70" opacity=".55"/>
+      <path d="M0 63H19L40 75" opacity=".55"/>
+      <path d="M0 111H24L68 86" opacity=".55"/>
+      <path d="M0 121H30L77 94" opacity=".55"/>
+      <path d="M0 132H35L84 103" opacity=".55"/>
+      <path d="M224 45H195L157 67" opacity=".55"/>
+      <path d="M224 55H200L167 74" opacity=".55"/>
+      <path d="M224 66H204L182 79" opacity=".55"/>
+      <path d="M224 112H197L156 88" opacity=".55"/>
+      <path d="M224 124H192L147 98" opacity=".55"/>
+      <path d="M224 135H187L141 107" opacity=".55"/>
+      <path d="M78 0V23L96 33M146 0V23L128 33M86 156V136L96 130M137 156V136L127 130" opacity=".55"/><path d="M112 42L193 86L112 131L31 86Z" fill="#619a80" stroke-width="1.3"/><path d="M31 79L112 124L193 79V86L112 131L31 86Z" fill="#1d5146"/><path d="M112 34L193 79L112 124L31 79Z" fill="#b1d7b9" stroke-width="1.4"/><path d="M43 79.00l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M48 76.26l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M53 73.52l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M58 70.78l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M63 68.04l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M68 65.30l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M73 62.56l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M78 59.82l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M83 57.08l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M88 54.34l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M93 51.60l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M98 48.86l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M103 46.12l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M108 43.38l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M113 40.64l64 35" opacity=".54" stroke-width=".8"/>
+      <path d="M43 79.00l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M48 81.74l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M53 84.48l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M58 87.22l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M63 89.96l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M68 92.70l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M73 95.44l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M78 98.18l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M83 100.92l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M88 103.66l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M93 106.40l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M98 109.14l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M103 111.88l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M108 114.62l64 -35" opacity=".54" stroke-width=".8"/>
+      <path d="M113 117.36l64 -35" opacity=".54" stroke-width=".8"/><path d="M112 23L171 55V75L112 108L53 75V55Z" fill="#1d5146"/><path d="M53 56L112 89L171 56" stroke="#a8d3ad"/>
+      <path d="M53 60L112 93L171 60" stroke="#a8d3ad"/>
+      <path d="M53 64L112 97L171 64" stroke="#a8d3ad"/>
+      <path d="M53 68L112 101L171 68" stroke="#a8d3ad"/>
+      <path d="M53 72L112 105L171 72" stroke="#a8d3ad"/><path d="M112 22L171 55L112 88L53 55Z" fill="#eaf1cf" stroke-width="1.5"/><path d="M112 31L155 55L112 79L69 55Z" fill="#79b38d"/><path d="M112 37L144 55L112 73L80 55Z" fill="#1d5146"/><path d="M86 55.0l26 14.4" stroke="#aacfa2"/>
+      <path d="M90 52.8l26 14.4" stroke="#aacfa2"/>
+      <path d="M94 50.6l26 14.4" stroke="#aacfa2"/>
+      <path d="M98 48.4l26 14.4" stroke="#aacfa2"/>
+      <path d="M102 46.2l26 14.4" stroke="#aacfa2"/>
+      <path d="M106 44.0l26 14.4" stroke="#aacfa2"/>
+      <path d="M110 41.8l26 14.4" stroke="#aacfa2"/><path d="M144 55L112 73L80 55M112 88V108" stroke="#d9edd1"/><g fill="#1d5146"><circle cx="19" cy="63" r="2"/><circle cx="195" cy="45" r="2"/><circle cx="30" cy="121" r="2"/><circle cx="187" cy="135" r="2"/></g>
+    </svg>
+  </template>
+  <template id="art-HAS">
+    <svg class="illustration" aria-hidden="true" viewBox="0 0 224 156" fill="none" stroke="#753f2e" stroke-linejoin="round">
+      <rect width="224" height="156" rx="9" fill="#fae9d1" stroke="none"/>
+      <circle cx="111" cy="78" r="70" stroke="#cd8950" opacity=".39"/><circle cx="111" cy="78" r="63" stroke="#cd8950" opacity=".4"/><g transform="translate(65 24) rotate(-20 37 52)">
+       <rect x="1" y="4" width="74" height="105" rx="5" fill="#774132"/>
+       <rect width="74" height="105" rx="5" stroke-width="1.6" fill="#d38a5d"/>
+       <rect x="5" y="5" width="64" height="95" rx="3"/>
+       <path d="M10 14l3 -6l3 6l-3 6Z M58 91l3 -6l3 6l-3 6Z" fill="#88442e"/></g><g transform="translate(85 24) rotate(-7 37 52)">
+       <rect x="1" y="4" width="74" height="105" rx="5" fill="#774132"/>
+       <rect width="74" height="105" rx="5" stroke-width="1.6" fill="#edb76f"/>
+       <rect x="5" y="5" width="64" height="95" rx="3"/>
+       <path d="M10 14l3 -6l3 6l-3 6Z M58 91l3 -6l3 6l-3 6Z" fill="#88442e"/></g><g transform="translate(107 24) rotate(11 37 52)">
+       <rect x="1" y="4" width="74" height="105" rx="5" fill="#774132"/>
+       <rect width="74" height="105" rx="5" stroke-width="1.6" fill="#fff2d9"/>
+       <rect x="5" y="5" width="64" height="95" rx="3"/>
+       <path d="M10 14l3 -6l3 6l-3 6Z M58 91l3 -6l3 6l-3 6Z" fill="#88442e"/><circle cx="37" cy="51" r="24" fill="#f9d092"/><circle cx="37" cy="51" r="21"/>
+       <path d="M37 14L41 42L55 34L46 47L66 51L46 55L55 69L41 60L37 90L33 60L19 69L28 55L8 51L28 47L19 34L33 42Z" fill="#ac4d32"/>
+       <path d="M37 30L41 47L54 51L41 55L37 73L33 55L20 51L33 47Z" fill="#ffeac9"/>
+       <circle cx="37" cy="51" r="3" fill="#bd6a45"/></g><path d="M27 40v16M19 48h16M187 87v24M175 99h24M194 37v10M189 42h10M30 105v12M24 111h12" />
+    </svg>
+  </template>
+  <template id="art-VST">
+    <svg class="illustration" aria-hidden="true" viewBox="0 0 224 156" fill="none" stroke="#244859" stroke-linejoin="round">
+      <rect width="224" height="156" rx="9" fill="#dfedf2" stroke="none"/>
+      <circle cx="151" cy="60" r="36" fill="#f7cc89" stroke="none"/>
+<path d="M0 96L35 84L76 100L145 78L224 67V156H0Z" fill="#9cbcc6" stroke="none"/>
+<path d="M0 116L56 100L173 112L224 99V156H0Z" fill="#7096a2" stroke="none"/><g transform="translate(125 59) scale(0.75)"><path d="M0 0Q10 34 -12 83H64Q42 34 52 0Z" fill="#f3f2dd" stroke-width="1.6"/>
+ <path d="M34 0Q27 45 39 83H64Q42 34 52 0Z" fill="#416874"/><path d="M0 0 Q8 37 -11 83" stroke="#6d8b8f"/>
+      <path d="M5 0 Q11 37 -4 83" stroke="#6d8b8f"/>
+      <path d="M10 0 Q15 37 3 83" stroke="#6d8b8f"/>
+      <path d="M15 0 Q18 37 11 83" stroke="#6d8b8f"/>
+      <path d="M20 0 Q21 37 18 83" stroke="#6d8b8f"/>
+      <path d="M25 0 Q25 37 25 83" stroke="#6d8b8f"/>
+      <path d="M30 0 Q29 37 31 83" stroke="#6d8b8f"/>
+      <path d="M35 0 Q33 37 39 83" stroke="#6d8b8f"/>
+      <path d="M40 0 Q36 37 46 83" stroke="#6d8b8f"/>
+      <path d="M45 0 Q39 37 53 83" stroke="#6d8b8f"/>
+      <path d="M50 0 Q43 37 60 83" stroke="#6d8b8f"/><path d="M0 4 H52 M-7 72H59 M0 0H52" stroke-width="2"/></g><g transform="translate(64 39) scale(1)"><path d="M0 0Q10 34 -12 83H64Q42 34 52 0Z" fill="#f3f2dd" stroke-width="1.6"/>
+ <path d="M34 0Q27 45 39 83H64Q42 34 52 0Z" fill="#416874"/><path d="M0 0 Q8 37 -11 83" stroke="#6d8b8f"/>
+      <path d="M5 0 Q11 37 -4 83" stroke="#6d8b8f"/>
+      <path d="M10 0 Q15 37 3 83" stroke="#6d8b8f"/>
+      <path d="M15 0 Q18 37 11 83" stroke="#6d8b8f"/>
+      <path d="M20 0 Q21 37 18 83" stroke="#6d8b8f"/>
+      <path d="M25 0 Q25 37 25 83" stroke="#6d8b8f"/>
+      <path d="M30 0 Q29 37 31 83" stroke="#6d8b8f"/>
+      <path d="M35 0 Q33 37 39 83" stroke="#6d8b8f"/>
+      <path d="M40 0 Q36 37 46 83" stroke="#6d8b8f"/>
+      <path d="M45 0 Q39 37 53 83" stroke="#6d8b8f"/>
+      <path d="M50 0 Q43 37 60 83" stroke="#6d8b8f"/><path d="M0 4 H52 M-7 72H59 M0 0H52" stroke-width="2"/></g><path d="M10 119L26 51L42 119L13 76H39L10 119 M7 67L26 55L45 67Z M7 80L26 68L45 80Z M26 54V119 M7 67L0 68M45 67Q110 89 224 38 M45 80Q110 102 224 51M0 124H224" stroke-width="1.35"/><path d="M0 129H62M74 129H165M190 129H224M12 136H110M120 136H200M56 142H172" stroke="#d5e5e7"/>
+    </svg>
+  </template>
 </body>
 </html>

@@ -137,6 +137,8 @@ class ForwardTests(unittest.TestCase):
         publish.validate(json.loads(data), self.now)
         self.assertEqual(doc["forecasts"], v.load("forecasts.json"))
         previous = doc.copy()
+        del previous["briefs"]
+        publish.validate(previous, self.now)
         del previous["forecasts"]
         publish.validate(previous, self.now)  # The last pre-forecast public edition.
         with self.assertRaises(ValueError):
@@ -178,3 +180,33 @@ class ForwardTests(unittest.TestCase):
                 with self.subTest(key=key, change=change), self.assertRaises(ValueError):
                     bad = {**views, key:dict(views[key], **change)}
                     outlook.validate_forecasts(bad, universe, self.now.date())
+
+    def test_buy_requires_claims_and_traceable_evidence(self):
+        stories, models = v.load("briefs.json"), v.load("assumptions.json")
+        validate = lambda book: outlook.validate_briefs(book, self.rows, models)
+        validate(stories)
+        name = next(r["ticker"] for r in self.rows if r["decision"] == "Buy")
+        item = stories[name]
+        with self.assertRaises(ValueError):
+            validate({k: story for k, story in stories.items() if k != name})
+        for change in (dict(decision="Watch"), dict(target=5), dict(reviewDate="2025-12-01"),
+                       dict(stress=None), dict(stress=dict(item["stress"], multiple=1e6)),
+                       dict(edge=dict(item["edge"], refs=[0])), dict(payoff=dict(item["payoff"], refs=[])),
+                       dict(test=item["need"]), dict(sources=[])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate({**stories, name:dict(item, **change)})
+
+    def test_hasbro_comparable_cash_and_stress(self):
+        data = v.load("briefs.json")
+        models = v.load("assumptions.json")
+        h = data["HAS"]["comparable"]
+        cash = h["operating"] - h["equipment"] - h["software"] - h["refund"]
+        self.assertAlmostEqual(cash, 1068.5)
+        self.assertAlmostEqual(cash / h["sales"], .2062, places=4)
+        for change in (dict(software=-1), dict(sales=0), dict(period="2027-01-01")):
+            patch = dict(data["HAS"], comparable=dict(h, **change))
+            with self.assertRaises(ValueError):
+                outlook.validate_briefs(dict(data, HAS=patch), self.rows, models)
+        for k, bear in (("HAS", 93.72), ("NVDA", 103.96)):
+            stress = data[k]["stress"]
+            self.assertAlmostEqual(stress["basis"] * stress["multiple"], bear, places=2)

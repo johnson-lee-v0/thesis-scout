@@ -430,7 +430,7 @@
     "months": 24,
     "confidence": "Medium",
     "prediction": "I expect Nvidia to grow sales to large cloud operators even as they develop their own chips.",
-    "why": "A cloud operator can use custom chips for predictable workloads. For new models, buying processors, switches and software together saves testing time and gets capacity online sooner.",
+    "why": "Cloud operators can use custom chips for predictable tasks. We expect them to pay for Nvidia’s flexible machines when they need to start new jobs quickly and share capacity across customers.",
     "disproof": "Annual hyperscale revenue stops growing on a consistent customer classification. Check separately whether buyers still deploy Nvidia switches with its processors.",
     "challenge": "If more work fits inside each new server, buyers may need fewer connections between servers. How much networking equipment will each new cluster require?",
     "sources": [
@@ -1102,20 +1102,33 @@
   "VST": {
     "asOf": "2026-12-22",
     "category": "Asset play",
-    "months": 24,
+    "months": 15,
     "confidence": "Low",
-    "prediction": "Vistra will secure a new binding sale of power from its operating nuclear fleet to a computing customer.",
-    "why": "A buyer could obtain steady output without waiting for a new plant. A site awaiting a grid connection may have to delay its commitment.",
-    "disproof": "No new contract commits a computing buyer to power from an operating Vistra nuclear unit.",
-    "challenge": "A computing buyer might prefer power from several generators so maintenance at a single nuclear plant cannot interrupt its supply.",
+    "prediction": "Vistra should start supplying Amazon from Beaver Valley in 2027 and finish the year with about $3.7B in operating cash after all capital spending, below Scout’s $4.2B threshold.",
+    "why": "Vistra already sells this power. Its fleet had hedges covering 98% of expected 2027 generation before the deal. Amazon’s contract reaches full volume in January 2029, so the early cash benefit may be small.",
+    "basis": "Vistra’s November FY2027 outlook implies $6.852B at the midpoint for consolidated operating cash. Holding capital spending at the $3.155B reported over the year to September 2026 leaves $3.697B. We assume no extra cash from the undisclosed contract price or the proposed 960 MW project.",
+    "challenge": "At the same operating cash midpoint, spending below $2.652B would leave more than $4.2B even if Amazon pays no premium. A temporary fall in cash tied up as trading collateral could also lift the result.",
+    "disproof": "A delayed start or FY2027 operating cash less all capital spending above $4.2B would overturn the forecast. Separate the effect of the acquired Cogentrix plants from gains at Beaver Valley.",
     "sources": [
       {
-        "label": "SEC annual report · 2026-02-27",
-        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000006/0001692819-26-000006-index.htm"
+        "label": "Vistra Form 8-K · Amazon contract terms · 2026-12-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_8k.htm"
       },
       {
-        "label": "VST Q3 2026 Form 10-Q · Note 2, Cogentrix acquisition · 2026-11-09",
+        "label": "Vistra, Amazon and X-energy · Beaver Valley plans · 2026-12-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_ex99-1.htm"
+      },
+      {
+        "label": "Vistra Form 10-Q · East nuclear output and cash flows · 2026-11-09",
         "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
+      },
+      {
+        "label": "Vistra Q3 results · Hedges and FY2027 guidance tables · 2026-11-06",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000023/vistra-20260930xearningsre.htm"
+      },
+      {
+        "label": "Vistra Form 10-K · FY2025 cash flows · 2026-02-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000006/vistra-20251231.htm"
       }
     ]
   },

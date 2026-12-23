@@ -93,7 +93,8 @@ def validate(document, now):
     version3 = version2 | {"navigation", "cases"}
     version4 = version3 | {"theses", "studies", "materiality"}
     version5 = version4 | {"forecasts"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5)
+    version6 = version5 | {"briefs"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -116,6 +117,9 @@ def validate(document, now):
             valuation.validate_checks(document["companies"], watch, document["cases"], stamp.date())
             check(all(iso(c["lead"]["firstSeen"]) <= stamp for c in document["cases"]))
             check(all(c["ticker"] not in lead_ids for c in document["cases"] if c["decision"] == "Retired"))
+    if "briefs" in document:
+        models = {k: item["model"] for k, item in document["valuations"].items()}
+        outlook.validate_briefs(document["briefs"], document["companies"], models)
     if "forecasts" in document:
         outlook.validate_forecasts(document["forecasts"], symbols, stamp.date())
     if "theses" in document:

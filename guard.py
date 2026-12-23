@@ -19,7 +19,7 @@ from urllib.parse import unquote, urlsplit
 WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
-    "theses.json", "studies.json", "forecasts.json", "outlook.py", "test_outlook.py",
+    "theses.json", "studies.json", "briefs.json", "forecasts.json", "outlook.py", "test_outlook.py",
     "watch.json", "cases.json", "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
     "fundamentals.json", "valuation.py", "test_valuation.py",
     "reviews.json", "monitor.py", "publish.py", "guard.py", "test_publish.py",

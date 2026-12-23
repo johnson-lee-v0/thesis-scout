@@ -256,6 +256,8 @@ def build(rows, quotes, now):
     outlook.validate(rows, directory["prospects"], cases, theses, studies, now.date())
     forecasts = load("forecasts.json")
     outlook.validate_forecasts(forecasts, theses, now.date())
+    briefs = load("briefs.json")
+    outlook.validate_briefs(briefs, rows, models)
     reviews = load("checks.json")
     require(set(reviews) == set(facts))
     for c in rows:
@@ -277,6 +279,6 @@ def build(rows, quotes, now):
                          audit=reviews[k], watch=watch.get(k), price=price, inputs=f, model=a, dispersion=stats[k], relative=comparison, bridge=b,
                          screen=screen(company, f, price, comparison, now.date()))
     return dict(themes=directory["themes"], prospects=directory["prospects"], valuations=output, market=quotes,
-                navigation=directory["navigation"], cases=cases, theses=theses, studies=studies, forecasts=forecasts,
+                navigation=directory["navigation"], cases=cases, theses=theses, studies=studies, forecasts=forecasts, briefs=briefs,
                 materiality={key:outlook.london(s["scale"],next(c["target"] for c in cases if c["lead"]["id"]==key))
                              for key,s in studies.items() if "scale" in s})

@@ -138,3 +138,59 @@ def validate_forecasts(forecasts, tickers, asof):
         require(all(sentence(x, 280) for x in fields) and len(set(fields)) == 4)
         links(view["sources"])
         require(len({s["url"] for s in view["sources"]}) == len(view["sources"]))
+
+
+STEPS = ("need", "edge", "payoff", "price", "downside", "test")
+
+
+def validate_briefs(briefs, rows, models):
+    """Tie every featured argument to a dated decision, sources and model."""
+    active = {c["ticker"]: c for c in rows}
+    buys = {k for k, c in active.items() if c["decision"] == "Buy"}
+    require(isinstance(briefs, dict) and buys <= set(briefs) <= set(active))
+    for symbol, story in briefs.items():
+        row, model = active[symbol], models[symbol]
+        require(set(story) == set(STEPS) | {"heading", "hook", "sources", "reviewDate",
+                                          "decision", "target", "recheck", "stress", "comparable",
+                                           "asOf", "judgment", "judgmentRefs"})
+        require(all(story[k] == row[k] for k in ("reviewDate", "decision", "target")))
+        require(sentence(story["hook"], 200) and sentence(story["heading"], 95))
+        require(story["recheck"] is None or sentence(story["recheck"], 350))
+        sources = story["sources"]
+        links(sources)
+        require(len({s["url"] for s in sources}) == len(sources) >= 2)
+        require(all(re.search(r"20[0-9]{2}", src["label"]) for src in sources))
+        require(story["asOf"] == row["reviewDate"] and sentence(story["judgment"], 410))
+        refs = story["judgmentRefs"]
+        require(isinstance(refs, list) and refs and all(type(n) is int and 1 <= n <= len(sources) for n in refs))
+        used = set(refs)
+        for key in STEPS:
+            item = story[key]
+            require(set(item) == {"title", "body", "refs"})
+            require(sentence(item["title"], 90) and sentence(item["body"], 550))
+            refs = item["refs"]
+            require(isinstance(refs, list) and all(type(n) is int and 1 <= n <= len(sources) for n in refs))
+            require(len(refs) == len(set(refs)))
+            if key in ("edge", "payoff"):
+                require(refs)
+            used.update(refs)
+        require(used == set(range(1, len(sources) + 1)))
+        require(len({story[key]["body"] for key in STEPS}) == len(STEPS))
+        comparable = story["comparable"]
+        if comparable is not None:
+            fields = {"sales", "operating", "equipment", "software", "refund"}
+            require(set(comparable) == fields | {"period"} and model["metric"] == "P/FCF")
+            require(date.fromisoformat(comparable["period"]) <= date.fromisoformat(row["reviewDate"]))
+            require(all(positive(comparable[key]) for key in fields))
+            require(0 < comparable["operating"] - sum(comparable[key] for key in
+                    ("equipment", "software", "refund")) < comparable["sales"])
+        stress = story["stress"]
+        if stress is None:
+            require(symbol not in buys)
+            continue
+        # Each stress is an illustration, with the same metric and claims as the review.
+        require(set(stress) == {"basis", "multiple", "method"})
+        require(positive(stress["basis"]) and positive(stress["multiple"]) and sentence(stress["method"], 220))
+        require(model["metric"] and positive(story["target"]))
+        residual = stress["basis"] * stress["multiple"] - model["netDebtPerShare"]
+        require(0 < residual < story["target"])

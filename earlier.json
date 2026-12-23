@@ -65,7 +65,7 @@
       "netDebtPerShare": 0
     },
     "margin": null,
-    "testNote": null
+    "testNote": "The $0.50 quote stayed fixed. Skip reflects uncertainty over royalties and project funding. The earlier request for annual distributable cash still needs financing terms, royalty deductions and a production schedule."
   },
   "CBR.V": {
     "reviewDate": "2026-12-22",
@@ -82,7 +82,7 @@
       "netDebtPerShare": 0
     },
     "margin": null,
-    "testNote": null
+    "testNote": "The first full operating quarter and Q1 2027 guidance were still ahead. The lower willingness to take construction and debt risk is a judgment. Check post-debt cash before scoring production."
   },
   "IA": {
     "reviewDate": "2026-12-22",
@@ -99,7 +99,7 @@
       "netDebtPerShare": 3.85700336
     },
     "margin": null,
-    "testNote": null
+    "testNote": "Scout moved the name onto its research list at $26.66, above the original $20 area. The 8.81% margin uses sales as its denominator. It cannot establish whether cash covers half of adjusted EBITDA."
   },
   "BBW": {
     "reviewDate": "2026-12-22",
@@ -235,7 +235,7 @@
       "netDebtPerShare": 0
     },
     "margin": 9.0,
-    "testNote": null
+    "testNote": "A negative 3.71% trailing free cash flow margin misses 6%. The $375 price also missed $130. The higher target reflects a forecast. Moving to Watch prioritizes a possible working-capital recovery."
   },
   "LITE": {
     "reviewDate": "2026-12-21",
@@ -473,7 +473,7 @@
       "netDebtPerShare": 0
     },
     "margin": 9.0,
-    "testNote": null
+    "testNote": "Cash margin of 10.22% cleared 8%. The $374.88 review price was above $265. The operating margin still needs a separate check. The lower target and Watch label reflect a reassessment of risk."
   },
   "LHX": {
     "reviewDate": "2026-12-21",
@@ -507,7 +507,7 @@
       "netDebtPerShare": 0
     },
     "margin": 10.0,
-    "testNote": null
+    "testNote": "Cash margin of 10.59% exceeded 9.2%. At $609.81 the $500 condition was still open. Check the operating margin separately before giving credit for improved contract execution."
   },
   "HAS": {
     "reviewDate": "2026-12-16",
@@ -575,7 +575,7 @@
       "netDebtPerShare": 0
     },
     "margin": 12.0,
-    "testNote": null
+    "testNote": "At $204.29 the stock missed $128. One trailing cash margin of 14.6% clears 9% once and cannot establish two successive reports. Watch reflects interest in the economics at a lower price."
   },
   "EOG": {
     "reviewDate": "2026-12-21",
@@ -609,7 +609,7 @@
       "netDebtPerShare": 0
     },
     "margin": 16.0,
-    "testNote": null
+    "testNote": "The $50.98 price missed $28. A 23.48% cash margin cannot prove two consecutive periods above $6B or the debt condition. The lower target changes what Scout would pay for the same exposure."
   },
   "XOM": {
     "reviewDate": "2026-12-16",
@@ -728,7 +728,7 @@
       "netDebtPerShare": 0
     },
     "margin": null,
-    "testNote": null
+    "testNote": "Skip reflects unresolved dilution. Reconcile Class A and N shares and the possible new issuance in one filing before estimating value per share. No confirmed two-quarter result accompanied the change."
   },
   "ETN": {
     "reviewDate": "2026-12-16",
@@ -813,7 +813,7 @@
       "netDebtPerShare": 0
     },
     "margin": 8.0,
-    "testNote": null
+    "testNote": "The $7.35 quote exceeded $6.50 and trailing cash margin was 5.19% versus 8% required. The unchanged target means a lower willingness to shoulder retention risk drove this move."
   },
   "VRSK": {
     "reviewDate": "2026-12-17",
@@ -932,7 +932,7 @@
       "netDebtPerShare": 0
     },
     "margin": 10.0,
-    "testNote": null
+    "testNote": "A 3.90% trailing cash margin fell short of 8%. At $252 the entry condition below $190 also missed. A capacity award for 2029 cannot establish 3% comparable growth in the current period."
   },
   "GEV": {
     "reviewDate": "2026-12-21",
@@ -983,7 +983,7 @@
       "netDebtPerShare": 0
     },
     "margin": 14.0,
-    "testNote": null
+    "testNote": "A 14.5% cash margin cleared 14%, while $581.44 was far above $219. The lower target gives less credit for future cycle profits. Operating margin remains a separate requirement."
   },
   "CMI": {
     "reviewDate": "2026-12-21",
@@ -1051,7 +1051,7 @@
       "netDebtPerShare": 0
     },
     "margin": null,
-    "testNote": null
+    "testNote": "At NT$291.50 the stock was above NT$220. The unchanged target signals a change in conviction while the two margin readings and repeat order remain unconfirmed."
   },
   "CGNX": {
     "reviewDate": "2026-12-17",
@@ -1102,7 +1102,7 @@
       "netDebtPerShare": 0
     },
     "margin": 30.0,
-    "testNote": null
+    "testNote": "A 25.02% cash margin barely clears 25%. At $191.13 the stock missed $90. The move to Watch gives the service business more research priority while the operating hurdle remains open."
   },
   "ONTO": {
     "reviewDate": "2026-12-21",
@@ -1119,7 +1119,7 @@
       "netDebtPerShare": 0
     },
     "margin": 17.0,
-    "testNote": null
+    "testNote": "The trailing cash margin was 18.88% versus 22%. Lowering the modeled value also removed the earlier small gap above the quote. Check quarterly operating profit on the same sales basis."
   },
   "PL": {
     "reviewDate": "2026-12-17",
@@ -1136,7 +1136,7 @@
       "netDebtPerShare": 0
     },
     "margin": null,
-    "testNote": null
+    "testNote": "The $11.80 quote exceeded $7.25. A negative 11.47% trailing cash margin offers little comfort but cannot score two individual quarters after software costs. The target stayed fixed."
   },
   "ICE": {
     "reviewDate": "2026-12-17",
@@ -1204,7 +1204,7 @@
       "netDebtPerShare": 0
     },
     "margin": 23.0,
-    "testNote": null
+    "testNote": "Trailing cash margin was negative 5.88% versus a required positive 8%. The higher EV estimate counts future earnings before equipment spending. Lease proceeds cannot satisfy the two-quarter cash and operating test."
   },
   "APLD": {
     "reviewDate": "2026-12-22",
@@ -1357,7 +1357,7 @@
       "netDebtPerShare": 0
     },
     "margin": 10.0,
-    "testNote": null
+    "testNote": "The 8.78% cash margin clears 8%. The price at $566.83 missed $390. Watch reflects willingness to investigate despite a lower target. The operating threshold remains separate."
   },
   "RTX": {
     "reviewDate": "2026-12-22",
@@ -1493,7 +1493,7 @@
       "netDebtPerShare": 0
     },
     "margin": 17.0,
-    "testNote": null
+    "testNote": "A cash margin of 18.52% cannot establish two quarters above 3% sales growth. The model revision reduces the value assigned to recovery. Verify the growth and cash conditions together."
   },
   "COP": {
     "reviewDate": "2026-12-21",
@@ -1612,7 +1612,7 @@
       "netDebtPerShare": 0
     },
     "margin": 6.5,
-    "testNote": null
+    "testNote": "The $606.01 review price exceeded $510. With an unchanged target, Watch gives the business more attention. Executable work due within a year and annual cash still require separate proof."
   },
   "MCO": {
     "reviewDate": "2026-12-17",
@@ -1629,7 +1629,7 @@
       "netDebtPerShare": 0
     },
     "margin": 35.0,
-    "testNote": null
+    "testNote": "The price was $464.01 versus a condition below $385. Watch was assigned before the price condition passed. Recurring Analytics growth and ratings activity need separate evidence."
   },
   "TRU": {
     "reviewDate": "2026-12-17",
@@ -1646,7 +1646,7 @@
       "netDebtPerShare": 0
     },
     "margin": 17.0,
-    "testNote": null
+    "testNote": "The $69.97 price missed $60. The target did not move. A cash margin of 18.06% cannot verify organic constant-currency sales or an adjusted EBITDA margin. Those are distinct tests."
   },
   "AMAT": {
     "reviewDate": "2026-12-22",
@@ -1663,7 +1663,7 @@
       "netDebtPerShare": 0
     },
     "margin": 27.0,
-    "testNote": null
+    "testNote": "At 17.99%, cash margin missed 20%. The $317.75 quote also exceeded $140. The new target assumes stronger economics and the business still needs to demonstrate conversion."
   },
   "KLAC": {
     "reviewDate": "2026-12-22",
@@ -1680,7 +1680,7 @@
       "netDebtPerShare": 0
     },
     "margin": 34.0,
-    "testNote": null
+    "testNote": "The 27.83% cash margin cleared 27%, while $147.04 missed the $92 condition. Verify annual growth independently. The small target increase is a change of assumptions."
   },
   "TER": {
     "reviewDate": "2026-12-21",
@@ -1697,7 +1697,7 @@
       "netDebtPerShare": 0
     },
     "margin": 25.0,
-    "testNote": null
+    "testNote": "The $244.31 quote exceeded $100. A 20.49% cash margin cannot prove $1B of annual cash by itself. The lower valuation reflects risk despite greater interest in testing demand."
   },
   "STX": {
     "reviewDate": "2026-12-21",
@@ -1748,7 +1748,7 @@
       "netDebtPerShare": 0
     },
     "margin": 6.0,
-    "testNote": null
+    "testNote": "One observation at 5.42% fails the 8% cash hurdle. It also rules out a current two-report pass. The cut to the target reflects a change in the assumed economics of the recovery."
   },
   "BE": {
     "reviewDate": "2026-12-22",
@@ -1782,7 +1782,7 @@
       "netDebtPerShare": 0
     },
     "margin": 16.0,
-    "testNote": null
+    "testNote": "At $228.43 the stock missed $105. Cash at 8.97% of sales is a ratio. Check the original $450M absolute amount and operating margin before crediting a recovery."
   },
   "NRG": {
     "reviewDate": "2026-12-21",
@@ -1935,6 +1935,6 @@
       "netDebtPerShare": 0
     },
     "margin": 32.0,
-    "testNote": null
+    "testNote": "The $1,314.47 review price exceeded $485. The revised value fell below the same quote. The Watch assessment expresses interest in the franchise while annual cash per diluted share and growth still need proof."
   }
 }

@@ -19,6 +19,7 @@ from urllib.parse import unquote, urlsplit
 WEB = {"index.html", "styles.css", "app.js"}
 SITE = WEB | {"data.json"}
 SOURCE = {"web/" + name for name in WEB} | {
+    "indexscan.py", "test_indexscan.py", "sp500.json", "models.json", "impacts.json", "test_decisions.py",
     "research.json", "earlier.json", "variants.json", "alpaca_feed.py", "personal.py", "test_alpaca_feed.py",
     "theses.json", "studies.json", "briefs.json", "forecasts.json", "outlook.py", "test_outlook.py",
     "watch.json", "cases.json", "checks.json", "dispersion.py", "test_dispersion.py", "market.py", "test_market.py", "assumptions.json", "themes.json",
@@ -120,6 +121,8 @@ def _urls(text, data, test=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    www.spglobal.com www.ishares.com www.nasdaqtrader.com filecache.investorroom.com mda-en.investorroom.com
+    situational-awareness.ai www.berkshirehathaway.com ai-2027.com www.oaktreecapital.com finance.yahoo.com investor.vistracorp.com
     alpaca.markets api.alpaca.markets assets-ir.tesla.com cirpapple.substack.com data.alpaca.markets docs.alpaca.markets
     investor.analog.com investor.asml.com investor.cadence.com investor.okta.com investor.ti.com investors.arm.com
     ir.emerson.com ir.ondas.com ir.zscaler.com learn.microsoft.com mda.space media.monolithicpower.com

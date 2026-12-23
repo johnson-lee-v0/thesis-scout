@@ -137,6 +137,9 @@ class ForwardTests(unittest.TestCase):
         publish.validate(json.loads(data), self.now)
         self.assertEqual(doc["forecasts"], v.load("forecasts.json"))
         previous = doc.copy()
+        for field in ("decisions", "impacts", "indexScan"):
+            del previous[field]
+        publish.validate(previous, self.now)
         for field in ("earlier", "variants", "research"):
             del previous[field]
         publish.validate(previous, self.now)

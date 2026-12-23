@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import guard
+import indexscan
 import monitor
 import market
 import valuation
@@ -95,7 +96,8 @@ def validate(document, now):
     version5 = version4 | {"forecasts"}
     version6 = version5 | {"briefs"}
     version7 = version6 | {"earlier", "research", "variants"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7)
+    version8 = version7 | {"decisions", "impacts", "indexScan"}
+    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -134,6 +136,9 @@ def validate(document, now):
                                           for key,s in document["studies"].items() if "scale" in s})
         for v in document["valuations"].values():
             check(v["willingness"] == outlook.willingness(v["model"],v["price"],v["bridge"],v["inputs"],v["dispersion"]))
+    if "decisions" in document:
+        validate_decisions(document, stamp)
+        indexscan.validate(document["indexScan"], stamp)
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -221,7 +226,63 @@ def archive(companies, prior):
                 c["history"].append(row)
 
 
-def edition(companies, prior, now, run_url=None, *, research=False):
+def decisions(document):
+    # Preserve previous editions and ETF origins. Use this map for current calls.
+    calls = {}
+    for c in document["companies"]:
+        v = document["valuations"][c["ticker"]]
+        calls[c["ticker"]] = dict(decision=c["decision"], asOf=c["reviewDate"], target=c["target"],
+                                  currency=c["currency"], price=v["price"]["price"], priceDate=v["price"]["date"],
+                                  alert=v["audit"]["alert"], next=c["trigger"], wait=(v.get("watch") or {}).get("reason"))
+        if calls[c["ticker"]]["wait"] == "Proof" and (v["screen"]["upside"] or 0) < 0:
+            calls[c["ticker"]]["wait"] = "Both"
+    calls.update(valuation.load("models.json"))
+    return calls
+
+
+def validate_decisions(doc, stamp):
+    calls = doc["decisions"]
+    legacy = {c["ticker"]: c for c in doc["companies"]}
+    leads = {c["ticker"] for c in doc["prospects"]}
+    check(set(calls) == leads | set(legacy))
+    for ticker, r in calls.items():
+        check(r["decision"] in ("Buy", "Watch", "Skip") and day(r["asOf"]) <= stamp.date())
+        check((r["decision"] == "Watch") == (r["wait"] in ("Price", "Both", "Proof")))
+        if r["decision"] == "Watch" and r["target"] and r["price"] > r["target"]:
+            check(r["wait"] in ("Price", "Both"))
+        if "named" not in r:
+            c = legacy.get(ticker)
+            check(c and (r["decision"], r["asOf"], r["target"]) == (c["decision"], c["reviewDate"], c["target"]))
+            continue
+        n, b = r["named"], r["blind"]
+        check(n["metric"] in ("P/FCF", "EV/EBITDA", "P/E", "P/S") and n["sources"])
+        check(all(text(n[k]) for k in ("period", "forecast", "multiple", "financials", "risk", "listing")))
+        check(n["metric"] == "EV/EBITDA" or n["claims"] == 0)
+        check(all(number(n[k]) and n[k] > 0 for k in ("basis", "base", "exit", "bearBasis", "bearExit")))
+        check(b["recognized"] is False and text(b["reason"]) and text(b["method"]))
+        check(r["price"] > 0 and day(r["priceDate"]) <= day(r["asOf"]) and r["priceSources"])
+        check(r["currency"] == ("CAD" if ticker.endswith(".TO") else "USD"))
+        check(text(r["why"]) and text(r["next"]))
+        check(r["reference"] == round(n["basis"] * n["exit"] - n["claims"], 2))
+        check(b["estimate"] == round(n["base"] * (1 + b["growth"] / 100) * b["exit"] - n["claims"], 2))
+        check(r["stress"] == round(n["bearBasis"] * n["bearExit"] - n["claims"], 2))
+        check(r["target"] == (None if ticker == "ZS" else r["reference"]))
+        check(ticker != "ZS" or (r["decision"] == "Watch" and r["alert"] is None))
+    seen = set()
+    for event in doc["impacts"]:
+        check(set(event["tickers"]) <= set(calls) and event["sources"] and text(event["impact"]))
+        check(day(event["publication"]) <= day(event["reviewed"]) <= stamp.date())
+        for report in event["reports"]:
+            check(report["id"] not in seen and iso(report["published"]) <= iso(report["firstSeen"]))
+            seen.add(report["id"])
+
+
+def enrich(doc, prior, now, online=False):
+    doc.update(decisions=decisions(doc), impacts=valuation.load("impacts.json"),
+               indexScan=indexscan.build(now, prior, online=online))
+
+
+def edition(companies, prior, now, run_url=None, *, research=False, online=False):
     validate_companies(companies, now)
     check_run(run_url)
     if prior:
@@ -247,6 +308,8 @@ def edition(companies, prior, now, run_url=None, *, research=False):
                ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
     runs = [run] + [r for r in prior.get("runs", []) if r["asOf"] != stamp][:29]
     doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs, **extra)
+    if research:
+        enrich(doc, prior, now, online)
     validate(doc, now)
     if research:
         outlook.require_revision(prior, doc)
@@ -271,7 +334,7 @@ def build(out, prior, run_url=None):
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
     guard.scan(ROOT, "source")
     companies = load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
-    doc = edition(companies, prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, research=True)
+    doc = edition(companies, prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, research=True, online=True)
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
     guard.inspect("data.json", payload)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:

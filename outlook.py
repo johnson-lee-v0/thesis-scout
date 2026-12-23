@@ -197,7 +197,7 @@ def validate_briefs(briefs, rows, models):
 
 
 def validate_research(research, prospects, asof):
-    """A researched lead must still have no investment decision or price target."""
+    """Keep operating studies independent of the separately reconciled decision."""
     leads = {p["ticker"]: p["asOf"] for p in prospects}
     require(isinstance(research, dict) and set(research) == set(leads))
     fields = {"view", "need", "evidence", "economics", "challenge", "surprise", "test"}

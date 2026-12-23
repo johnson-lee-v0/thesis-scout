@@ -1,0 +1,267 @@
+[
+ {
+  "tickers": [
+   "NVDA"
+  ],
+  "verdict": "Challenges",
+  "heading": "The risk is who can keep buying, and on what terms",
+  "eventDate": "2026-12-21 / 22",
+  "publication": "2026-12-22",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "2e72c61d1e9ee5be34d23e14",
+    "published": "2026-12-22T21:15:11Z",
+    "firstSeen": "2026-12-22T22:04:07Z",
+    "source": "news",
+    "title": "S&P downgrades Nvidia by one notch amid governance concerns, export scrutiny - Reuters"
+   },
+   {
+    "id": "c3bd21df99ce53ac42eb3eaa",
+    "published": "2026-12-21T21:33:00Z",
+    "firstSeen": "2026-12-22T20:57:28Z",
+    "source": "pulse",
+    "title": "U.S. House passes AI chip export-control bill 331–0",
+    "pulse": {
+     "at": "2026-12-22T13:43:19Z",
+     "implication": "The bill cleared both chambers, but there was no confirmation of enactment or a change to permissions for a shipment or a cloud account as of this review."
+    }
+   },
+   {
+    "id": "28b2c89eb2cda990fe2cc472",
+    "published": "2026-12-23T03:08:08Z",
+    "firstSeen": "2026-12-23T03:36:31Z",
+    "source": "news",
+    "title": "EXCLUSIVE: Intel wins major China AI chip commitments as Nvidia falters - Reuters"
+   }
+  ],
+  "check": "S&P Global lowered its credit rating from AA to AA− with a negative outlook. The House voted 331–0 on an export bill on December 21. Reuters separately reported Intel commitments in China. A vote does not establish a change to an individual licence. I could not verify the reported orders against binding purchases.",
+  "impact": "Buy → Watch. The credit action was already in Scout’s December 22 check. It is not a second shock. I would pay less if approvals delay collections or cloud buyers demand financing. The $130B next-quarter sales midpoint already excludes China data-centre compute. Subtracting unconfirmed orders again would double count the risk.",
+  "next": "For the quarter ending January 31, 2027 I still expect 40–43% cash conversion, medium confidence. Compare supplier payments and receivables days. The old 44% trailing test remains open.",
+  "sources": [
+   {
+    "label": "S&P Global Ratings · December 22",
+    "url": "https://spratings.spglobal.com/ratings/%5Blang%5D/regulatory/article/-/view/type/HTML/id/3679945"
+   },
+   {
+    "label": "House roll call · December 21",
+    "url": "https://clerk.house.gov/Votes/2026382"
+   },
+   {
+    "label": "Reuters · reported Intel commitments",
+    "url": "https://www.reuters.com/world/china/intel-wins-major-china-ai-chip-commitments-nvidia-falters-2026-12-22/"
+   },
+   {
+    "label": "Nvidia guidance · November 17",
+    "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "HAS"
+  ],
+  "verdict": "Challenges",
+  "heading": "A cheaper share has yet to earn a premium",
+  "eventDate": "2026-12-21",
+  "publication": "2026-12-22",
+  "reviewed": "2026-12-22",
+  "reports": [],
+  "check": "The December 21 fund mark was $105.07 versus the original $117.90 review price, still above $104. A report on analysts’ concerns about Magic is a warning. Its projections are not store orders. Hasbro had already moved roughly $40M of holiday shipments into Q3.",
+  "impact": "Buy → Watch. The original entry condition was dropped even though the $129.94 model value never rose. I would wait for repeat orders. If shops discount unsold cards, profits can fall much faster than revenue because Wizards earns so much more per dollar than toys.",
+  "next": "Q4 tabletop needs over $417M for roughly 10% second-half growth. I expect $420M–$470M with low confidence. Look for Q1 2027 reorders without promotions and a Wizards margin above 40% after removing tariff refunds.",
+  "sources": [
+   {
+    "label": "December 22 report on the December 21 price move",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/hasbro-p-500-worst-stock-165743946.html"
+   },
+   {
+    "label": "Hasbro · Q3 management commentary",
+    "url": "https://investor.hasbro.com/static-files/ffa2f41b-ceec-4112-ae29-af274c452d63"
+   },
+   {
+    "label": "Hasbro · Q3 filing",
+    "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000065/has-20260927.htm"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "VST",
+   "CEG"
+  ],
+  "verdict": "Supports",
+  "heading": "The auction improves future revenue visibility",
+  "eventDate": "2026-12-22",
+  "publication": "2026-12-22",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "c41813f0baecbfa49b55b9a4",
+    "published": "2026-12-23T02:08:00Z",
+    "firstSeen": "2026-12-23T02:53:04Z",
+    "source": "news",
+    "title": "Constellation Energy Corporation Announces Results of the PJM Capacity Auction for the 2029-2030 Planning Year - Nasdaq"
+   }
+  ],
+  "check": "Vistra cleared 12,529 MW at $337.83 per MW-day for 2029–30 versus 10,924 at $325 for 2028–29. On 365 days gross capacity payments rise about $249M. About $51M comes from price on the old volume and $198M from more cleared capacity. Constellation separately reported 18,625 MW, including 15,650 MW of nuclear.",
+  "impact": "Both prior Skips stay under review. A grid operator pays for readiness years ahead. This is gross future revenue, with different fleets, delivery obligations and possible tax-credit offsets. I would not add it to 2027 cash flow or count the same capacity again in Amazon’s contract. Vistra’s $148.90 review mark agrees with ITOT and IWV. IVV shows $148.67 for that date. The exchange close remains unverified.",
+  "next": "Compare capacity retained after contracts, hedges and credits in FY2026 results. For CEG check 8% cash after capex and 3% comparable growth. For Vistra check two quarters above $4.2B with flat or falling net debt.",
+  "sources": [
+   {
+    "label": "Vistra · December 22 auction",
+    "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126049274/ef20088413_8k.htm"
+   },
+   {
+    "label": "Vistra · July 14 auction",
+    "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-028454/ef20077988_8k.htm"
+   },
+   {
+    "label": "Constellation · December 22 filing",
+    "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000134/ceg-20261222.htm"
+   },
+   {
+    "label": "iShares · ITOT",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares · IVV",
+    "url": "https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf/latest-holdings.csv"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "VST",
+   "AMZN"
+  ],
+  "verdict": "Resolves the contract test",
+  "heading": "Amazon signed for existing nuclear power. The price is undisclosed.",
+  "eventDate": "2026-12-21 announcement",
+  "publication": "2026-12-21",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "f1b55b25416a3cedf40c475f",
+    "published": "2026-12-21T00:00:00Z",
+    "firstSeen": "2026-12-22T20:57:28Z",
+    "source": "pulse",
+    "title": "Amazon signs for 1,872 MW from Vistra’s existing Beaver Valley plant",
+    "pulse": {
+     "at": "2026-12-21T13:53:12Z",
+     "implication": "Amazon secured a contractual supply commitment from existing generation. Neither the contractual amount nor the feasibility proposal is new electricity delivered at the time of the filing."
+    }
+   }
+  ],
+  "check": "The 20-year agreement for 1,872 MW starts January 1, 2027 and ramps through January 1, 2029. The December 22 review had already seen this disclosure. The signature counts as an observed result. The separate 960 MW proposal is uncommitted.",
+  "impact": "Vistra’s prior Skip needs a fresh valuation. At 92% utilization each $5/MWh above displaced sales would add about $75M per year before costs at full volume. That is under 3% of $2.61B trailing cash after investment. The spot price forgone matters as much as the contract price. I expect the spending burden to keep cash below the original test in the near term.",
+  "next": "Check actual first delivery in Q1 2027, then compare hedges and debt after the fleet acquisition. Do not substitute adjusted cash before growth spending for the two-quarter cash test.",
+  "sources": [
+   {
+    "label": "Vistra · signed terms",
+    "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_8k.htm"
+   },
+   {
+    "label": "Vistra, Amazon and X-energy · Beaver Valley plans · 2026-12-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_ex99-1.htm"
+   },
+   {
+    "label": "Vistra · November 6 cash outlook",
+    "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000023/vistra-20260930xearningsre.htm"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "AMZN"
+  ],
+  "verdict": "Context",
+  "heading": "Selling data centres does not establish customer demand",
+  "eventDate": "2026-12-18",
+  "publication": "2026-12-21",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "9c47f54223e51858ba5174bb",
+    "published": "2026-12-21T00:00:00Z",
+    "firstSeen": "2026-12-22T20:57:28Z",
+    "source": "pulse",
+    "title": "Amazon receives $4.3B as the Blackstone data-center venture closes",
+    "pulse": {
+     "at": "2026-12-21T13:53:12Z",
+     "implication": "This is realized asset monetization for Amazon paired with future lease obligations, not AWS customer receipts, operating cash generation or new compute coming online."
+    }
+   }
+  ],
+  "check": "The venture closed December 18 and the filing appeared December 21. Amazon received $4.3B and retained a 24.9% interest. Future lease payments accompany the sale.",
+  "impact": "Watch unchanged. Recycling capital can reduce immediate financing pressure. A tenant still owes rent in a weak demand year. Counting asset proceeds as recurring AWS cash would overstate the return from selling computing time.",
+  "next": "At Q4 2026 compare cash from operations less equipment purchases and lease commitments. The review requires trailing cash margin above 8% and operating margin above 13% for two quarters.",
+  "sources": [
+   {
+    "label": "Blackstone venture · closing filing",
+    "url": "https://www.sec.gov/Archives/edgar/data/2100161/000119312526503991/d260172d8k.htm"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "MU",
+   "SKHY"
+  ],
+  "verdict": "Supports",
+  "heading": "Cash from the memory cycle is real. Its duration is uncertain.",
+  "eventDate": "Q1 FY2027",
+  "publication": "2026-12-17",
+  "reviewed": "2026-12-22",
+  "reports": [
+   {
+    "id": "f4c1fbd9f358a147a3b4036f",
+    "published": "2026-12-17T00:00:00Z",
+    "firstSeen": "2026-12-22T20:57:28Z",
+    "source": "pulse",
+    "title": "Micron’s cash after gross capex rises to $35.0B, excluding customer deposits",
+    "pulse": {
+     "at": "2026-12-18T14:01:17Z",
+     "implication": "Memory operations produced more cash after gross spending without relying on that financing inflow. The 10-Q says nearly all the deposits are scheduled to be returned in 2028–33 when minimum purchases are met."
+    }
+   }
+  ],
+  "check": "Micron generated about $35B after gross capital spending excluding customer deposits. The prior review already had the December results. Deposits may flow back to buyers as purchase conditions are met.",
+  "impact": "Both stay on Watch. Customers pay to secure scarce memory now but can seek a second supplier at reset. Strong conversion raises my confidence in this year’s profit. It does little to justify a higher multiple on peak earnings. Micron’s receipts are industry evidence for SK hynix only.",
+  "next": "Check Q2 FY2027 Micron sales against $63.61B and realized DRAM prices. For SK hynix check fourth-quarter HBM4 volumes and prices independently.",
+  "sources": [
+   {
+    "label": "Micron · Q1 financial tables",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"
+   }
+  ]
+ },
+ {
+  "tickers": [
+   "META"
+  ],
+  "verdict": "Open test",
+  "heading": "Meta’s price alert moved without a business result",
+  "eventDate": "Quarter ended 2026-09-30",
+  "publication": "2026-10-21",
+  "reviewed": "2026-12-22",
+  "reports": [],
+  "check": "The previous $385 price condition came with two quarters over 18% trailing cash margin and 35% operating margin. Q3 printed 11.86% cash after equipment, 10.40% including lease principal, and about 20.1% operating margin. Neither threshold passed.",
+  "impact": "Watch remains. The $669.11 model was revised to $686.61. Dividing by 1.20 produced the $572.18 screen alert. That is a new valuation assumption. The $722.49 review price also exceeded the target. Higher ad bids could lift profit before servers start generating enough cash.",
+  "next": "At $74.5B Q4 sales, more than $32.30B of fourth-quarter cash after equipment is needed for the annual test, versus $14.83B a year ago. I expect operating profit to improve first. Two qualifying reports could first arrive with Q1 2027.",
+  "sources": [
+   {
+    "label": "Meta third quarter results · 2026-10-21",
+    "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
+   },
+   {
+    "label": "Scout · Everyday technology · Meta Q3 Form 10-Q · 2026-10-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm"
+   },
+   {
+    "label": "Meta · 2025 Form 10-K, annual cash flows · 2026-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm"
+   }
+  ]
+ }
+]

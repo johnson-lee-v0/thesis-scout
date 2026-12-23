@@ -795,3 +795,92 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .tracked .decision-note {margin-top:0}
 .tracked .personal-price {grid-column:1/-1;color:var(--sea)}
 @media(max-width:575px){.change-note,.price-test {padding:13px}.review-flag,.unresolved {font-size:13px}}
+
+/* Reading, decisions and index discovery */
+.mast {gap:30px}
+.mast nav {gap:22px}
+.mast nav a {white-space:nowrap}
+#invitation,#spotlight {display:flex;gap:8px 18px;flex-wrap:wrap;align-items:baseline;padding:12px 17px;color:var(--muted);font-size:14px}
+#invitation {background:#e5eee4;border-radius:10px 10px 0 0}
+#spotlight {background:var(--white);border-radius:0 0 10px 10px;border:1px solid var(--line);margin-bottom:16px;color:var(--ink)}
+#spotlight a:last-child {margin-left:auto}
+#spotlight a,#invitation a {font-weight:650}
+.essay {max-width:790px;margin:44px auto 70px}
+.essay h1 {font:400 clamp(36px,5vw,62px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:12px 0 22px}
+.essay p {font-size:17px;line-height:1.7;margin:14px 0}
+.essay p.eyebrow {font-size:12px}
+.essay p.standfirst {font:22px/1.48 Georgia,serif}
+.essay h2 {margin:42px 0 12px;letter-spacing:-.03em;font-size:26px}
+.essay h3,.impact strong {font-size:19px;line-height:1.37;letter-spacing:-.02em}
+.essay .links {margin-top:28px}
+.beliefs,.reading {display:grid;gap:14px}
+.beliefs article {background:var(--white);padding:24px 28px;border:1px solid var(--line);border-radius:12px}
+.beliefs p,.reading p {font-size:16px;line-height:1.56;margin:7px 0}
+.reading article {border-top:1px solid var(--line);padding-top:18px}
+.reading .meta {margin-bottom:4px}
+.call-short {display:block;font-size:14px;font-weight:550;color:var(--sea)}
+#decisions-log {margin:16px 0 32px}
+#decisions-log h2 {margin:6px 0}
+.impact {border:1px solid var(--line);padding:16px 20px;background:var(--white);border-radius:12px;margin:12px 0}
+.impact summary,.constituent summary {list-style:none}
+.impact summary::-webkit-details-marker,.constituent summary::-webkit-details-marker {display:none}
+.impact summary {position:relative;display:grid;gap:6px;padding-right:30px}
+.impact summary:after {position:absolute;right:3px;top:15%;font-size:20px;content:'+'}
+.impact[open] summary:after {content:'−'}
+.impact .note,.impact p,.impact .links,.impact .revisions {margin-top:11px}
+.impact h4 {font-weight:650;color:var(--sea)}
+.impact .note p {margin-top:3px}
+.impact p {line-height:1.55;max-width:87ch}
+.impact a.case-link {display:inline-block;margin:15px 15px 0 0}
+.impact-stats {background:var(--light);padding:10px 12px;font-size:14px}
+.benchmarks {border-left:3px solid var(--line);padding-left:16px;margin:16px 0}
+.benchmarks a {display:block;margin-top:6px}
+.chapter-copy .note {margin-top:17px}
+.chapter-copy .note h4 {color:var(--sea);font-size:15px}
+.chapter-copy .note p {margin-top:3px}
+.chapter-copy .revisions,.in-case .revisions {margin-top:12px}
+#sp500 {margin-bottom:40px}
+.index-tools {display:grid;grid-template-columns:1.25fr 1.1fr 1fr 1fr;gap:8px;margin:18px 0 10px}
+.index-tools>* {padding:12px 15px;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:8px;font-size:14px}
+#sp500 .section-top {margin:23px 0 9px}
+#sp500 .section-top h2 {font-size:18px}
+#clear-index,#more-index {padding:8px 16px}
+#more-index {margin-top:20px}
+#index-meta .revisions {margin-top:8px}
+.constituent {border-top:1px solid var(--line);padding:16px 0}
+.constituent[open] {background:var(--white);padding:16px}
+.constituent summary {display:grid;grid-template-columns:minmax(200px,3fr) 1fr 1fr 1fr 86px;gap:12px;align-items:center;justify-items:start}
+.index-name {display:grid;gap:2px}
+.index-name b {color:var(--sea);font-size:13px}
+.index-name b:after {content:'  +'}
+.constituent[open] b:after {content:'  −'}
+.index-name strong {font-size:17px;font-weight:600;line-height:1.28}
+.constituent .number strong {font-size:16px}
+.filing-data {margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.filing-data p {margin:4px 0}
+.filing-data a {display:inline-block;margin:9px 18px 3px 0}
+@media(max-width:900px){
+  .mast {flex-wrap:wrap;gap:4px 14px;padding-top:10px}
+  .mast nav {order:3;width:100%;justify-content:space-between;gap:6px}
+  .mast nav a {padding:12px 0;font-size:14px}
+  #refresh {margin-left:auto}
+  .index-tools {grid-template-columns:1fr 1fr}
+  #spotlight a:last-child {margin-left:0}
+}
+@media(max-width:660px){
+  .essay {margin:20px auto 34px}
+  .essay p,.essay .standfirst {font-size:16px}
+  .essay h2 {font-size:22px}
+  .beliefs article,.impact {padding:15px}
+  .mast nav a {font-size:clamp(10px,3.1vw,14px);letter-spacing:-.015em}
+  .constituent summary {grid-template-columns:repeat(3,1fr);gap:11px 5px}
+  .constituent .index-name {grid-area:1/1/2/3}
+  .constituent summary > :last-child {grid-area:1/3;justify-self:end}
+  .constituent .number .meta {font-size:11px}
+  .index-tools>* {padding:10px 6px;font-size:13px}
+  #invitation,#spotlight {display:block;padding:11px 14px}
+  #invitation a,#spotlight a {display:block}
+  #invitation span {display:none}
+  #spotlight a:last-child {margin-top:3px}
+  .impact strong {font-size:17px}
+}

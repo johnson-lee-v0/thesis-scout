@@ -29,12 +29,17 @@ def overlay(public, now, live=False):
     rated = [c for c in rows if c["currency"] == "USD"]
     others = [dict(ticker=p["ticker"], currency="USD", priceDate=p["asOf"])
               for p in public["prospects"] if "." not in p["ticker"]]
-    bars = alpaca_feed.collect(rated + others, now, live=live)
+    names = {r["ticker"] for r in rated + others}
+    screen = public.get("indexScan", {})
+    extra = [dict(ticker=t, currency="USD", priceDate=screen["asOf"])
+             for row in screen.get("rows", []) for t in row["tickers"] if t not in names]
+    bars = alpaca_feed.collect(rated + others + extra, now, live=live)
     if not any(q["status"] == "ok" for q in bars.values()):
         raise ValueError("No confirmed sessions")
     quotes = {**public["market"], **{c["ticker"]: bars[c["ticker"]] for c in rated}}
     private = valuation.build(rows, quotes, now)
     return {**public, **private, "personalAsOf": now.isoformat(),
+            "indexPrices": bars,
             "discoveryPrices": {p["ticker"]: bars[p["ticker"]] for p in others}}
 
 

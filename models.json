@@ -1,0 +1,2875 @@
+{
+ "TSM": {
+  "asOf": "2026-12-22",
+  "decision": "Buy",
+  "currency": "USD",
+  "target": 465.68,
+  "reference": 465.68,
+  "alert": 375,
+  "why": "I would own TSMC at the dated price. A design team loses a selling season if assembly is late. Combining two steps makes that less likely. The blind case also clears the reference price. I prefer the higher earnings estimate because the Q4 sales outlook already puts the company close to my 2027 run rate. At 19× my forecast the receipt still reaches $385. A specialist winning the assembly work would remove that cushion.",
+  "next": "Review above $375, near the point where the blind case offers only 10% appreciation. Exit the case if lost assembly orders coincide with margin sliding toward 42% or new factories keep absorbing cash without paying customers.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 358.04,
+  "priceSources": [
+   {
+    "label": "iShares SOXX · holdings",
+    "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/E",
+   "base": 14.8235,
+   "basis": 20.247,
+   "exit": 23,
+   "claims": 0,
+   "bearBasis": 14.5394,
+   "bearExit": 17,
+   "financials": "Taiwan reporting basis throughout. NT$1.046T Q4 2025 revenue plus NT$3.899T for nine months gives NT$4.945T. Diluted EPS was NT$19.50 plus NT$78.75, or NT$98.25. Five ordinary shares per US receipt at NT$33.14 per dollar give $14.82. The local FY2025 EPS was NT$66.25 versus NT$65.47 in the international annual filing. I keep the quarterly series consistent.",
+   "forecast": "For 2027 I expect NT$7.25T of sales. That is just 2.6% above four quarters at management’s Q4 2026 sales midpoint of US$53.3B translated at the same rate. Packaging more memory with each processor should help. New factories and extra assembly costs reduce my net margin to 48% from roughly 52%. Divide by 25.932B diluted shares and convert to get US$20.25 per receipt.",
+   "multiple": "I would pay 23× earnings for a foundry that can also deliver a complete package. That is a 4.35% earnings yield. For a check, assume the shares trade at 19× in 2031 as capacity catches up. Four years of 15% annual profit growth per share discounted at 10% give 22.7× at the end of 2027, excluding dividends. A slowdown in advanced chip orders would undermine this premium.",
+   "risk": "If customers move assembly to specialists, I model NT$5.95T of sales at 42% net margin and 17× earnings on the same share and currency basis. Check Q4 2026 wafer and other revenue. A share of 17% or less for other products in the first nine months of 2027 would miss my bundling forecast. Even a higher share needs order evidence.",
+   "listing": "NYSE TSM is active. Each US depositary share represents five Taiwan common shares. I use the December 18 Federal Reserve rate of NT$33.14 per US dollar for all periods. The proposed Texas plant adds no shares or current sales in this model. No later split or conversion identified.",
+   "sources": [
+    {
+     "label": "TSMC · Q3 2025 comparative accounts · 2025-11-14",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000128/a2025q3consolidatedreport-.htm"
+    },
+    {
+     "label": "TSMC · Q4 2025 and full-year local financials · 2026-01-15",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000008/a4q25presentatione.htm"
+    },
+    {
+     "label": "Issuer 20-F · 2026-04-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+    },
+    {
+     "label": "TSMC · Q3 results and gross margin · 2026-10-15",
+     "url": "https://pr.tsmc.com/english/news/3346"
+    },
+    {
+     "label": "TSMC · Q3 accounts, note 20 on product sales · 2026-11-13",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
+    },
+    {
+     "label": "TSMC · How advanced packaging works · 2026-12-15",
+     "url": "https://www.tsmc.com/english/intelligence-revolution-leadership-silicon"
+    },
+    {
+     "label": "TSMC · Proposed Texas factory · 2026-12-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000878/a20261217.htm"
+    },
+    {
+     "label": "Federal Reserve · December 18 exchange rates · 2026-12-21",
+     "url": "https://www.federalreserve.gov/releases/h10/20261221/"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 27,
+   "exit": 21.96,
+   "recognized": false,
+   "reason": "I assume one-stop ordering supports 30% sales growth while higher depreciation and operating costs hold EPS growth to 27%. Moderate volatility and rising investment warrant a 10% discount rate and lower near-term cash conversion. At year 1 end, discount years 2–6 free cash flow to equity at 10% using successive EPS growth of 23%, 19%, 15%, 11%, 7% and cash flow of 60% of EPS. Add discounted year 6 terminal value at 14.73x year 6 EPS, based on 85% mature cash conversion times (1 + 4%) divided by (10% minus 4%). Divide by year 1 EPS.",
+   "rerun": true,
+   "estimate": 413.42,
+   "risk": "medium",
+   "method": "The first analyst flagged possible recognition. That estimate was discarded. A different analyst saw only growth and margin bands, volatility and a broader description. No recognition was reported on the second pass."
+  },
+  "comparisons": [
+   {
+    "ticker": "TSM",
+    "url": "https://stockanalysis.com/stocks/tsm/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      23.68
+     ],
+     [
+      "2024-12-31",
+      24.07
+     ],
+     [
+      "2023-12-31",
+      18.05
+     ],
+     [
+      "2022-12-31",
+      11.71
+     ],
+     [
+      "2021-12-31",
+      26.92
+     ]
+    ]
+   },
+   {
+    "ticker": "UMC",
+    "url": "https://stockanalysis.com/stocks/umc/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      12.54
+     ]
+    ]
+   },
+   {
+    "ticker": "GFS",
+    "url": "https://stockanalysis.com/stocks/gfs/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      105.84
+     ]
+    ]
+   }
+  ],
+  "stress": 247.17
+ },
+ "ASML": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 1339.7,
+  "reference": 1339.7,
+  "alert": 1200,
+  "why": "Buyers pay for upgrades to get more output now. That gives ASML greater staying power than the blind model allows. Those same upgrades postpone expensive replacements. Even at my higher multiple I see little reward for that delay.",
+  "next": "Look for €3.25B of service and upgrade sales per quarter without falling system orders. At $1,200 the 2027 estimate costs about 25×.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 1408.56,
+  "priceSources": [
+   {
+    "label": "iShares SOXX · holdings",
+    "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 27, 2026",
+   "metric": "P/E",
+   "base": 37.4041,
+   "basis": 47.8466,
+   "exit": 28,
+   "claims": 0,
+   "bearBasis": 33.1246,
+   "bearExit": 21,
+   "financials": "Q4 2025 sales of €9.718B plus €29.755B in the first nine months of 2026 give €39.47B. US GAAP diluted EPS of €7.34 plus €27.64 gives €34.98, or US$37.40. Reported profit includes a €510M Q3 gain on equity investments before tax. My forward margin assumes no repeat.",
+   "forecast": "For 2027 I expect €39B of machine sales and €13B in service and upgrades. The latter averages €3.25B a quarter versus €3.29B in Q3 as customers buy speed while waiting for new machines. A 33% net margin on €52B against 383.5M diluted shares gives €44.75 per share, or US$47.85. Total sales would be below four quarters at the €14.7B Q4 guidance midpoint.",
+   "multiple": "I would accept a 3.6% earnings yield because ASML earns money both when chipmakers add machines and when they accelerate existing ones. At 17% annual EPS growth over the next four years after 2027, a 22× multiple in 2031 discounted at 10% supports about 28× at year-end 2027 before dividends. That growth would require sustained factory investment.",
+   "risk": "If upgrades postpone equipment orders, €44B of sales at 27% net margin and 21× earnings would put the valuation closer to that of a cyclical manufacturer. Keep shares and exchange rates fixed. At Q4 2026 check machine sales alongside upgrades. First-half 2027 service and upgrade sales of €6B or less would challenge the forecast.",
+   "listing": "Nasdaq ASML is an active New York registry share, one ordinary share. It needs no depositary share multiplier. I use US$1.0693 per euro at December 18 for all periods. Q3 buybacks were about €4.1B. I hold the Q3 diluted count flat and found no later split.",
+   "sources": [
+    {
+     "label": "ASML · 2025 quarterly US GAAP financials · 2026-01-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026003701/financialstatementsusgaa.htm"
+    },
+    {
+     "label": "Issuer 20-F · 2026-02-25",
+     "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+    },
+    {
+     "label": "ASML · Q3 results and demand for upgrades · 2026-10-14",
+     "url": "https://investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026"
+    },
+    {
+     "label": "ASML · Quarterly sales and gross profit · 2026-10-14",
+     "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm"
+    },
+    {
+     "label": "Federal Reserve · December 18 exchange rates · 2026-12-21",
+     "url": "https://www.federalreserve.gov/releases/h10/20261221/"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 16,
+   "exit": 18.5,
+   "recognized": false,
+   "reason": "Paid upgrades should support 16% EPS growth while deferring some demand for new equipment. The 39% margin and installed customer base support 11% annual EPS growth for five more years and a 16× terminal multiple despite replacement risk.",
+   "rerun": false,
+   "estimate": 802.69,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "ASML",
+    "url": "https://stockanalysis.com/stocks/asml/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      37.03
+     ],
+     [
+      "2024-12-31",
+      35.23
+     ],
+     [
+      "2023-12-31",
+      34.32
+     ],
+     [
+      "2022-12-31",
+      35.74
+     ],
+     [
+      "2021-12-31",
+      48.83
+     ]
+    ]
+   },
+   {
+    "ticker": "KLAC",
+    "url": "https://stockanalysis.com/stocks/klac/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      34.69
+     ]
+    ]
+   },
+   {
+    "ticker": "LRCX",
+    "url": "https://stockanalysis.com/stocks/lrcx/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      26.83
+     ]
+    ]
+   },
+   {
+    "ticker": "AMAT",
+    "url": "https://stockanalysis.com/stocks/amat/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      23.77
+     ]
+    ]
+   }
+  ],
+  "stress": 695.62
+ },
+ "SKHY": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 153.13,
+  "reference": 153.13,
+  "alert": 117,
+  "why": "Both models see a bigger earnings year. I doubt current pricing survives an alternative supplier qualifying at scale. The recent profit surge makes a low multiple an especially weak margin of safety.",
+  "next": "Revisit around seven times the normalized base, or when renewed high-bandwidth memory contracts hold prices after competing supply qualifies.",
+  "wait": "Proof",
+  "priceDate": "2026-12-21",
+  "price": 131.37,
+  "priceSources": [
+   {
+    "label": "iShares SOXX · holdings",
+    "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/E",
+   "base": 16.7109,
+   "basis": 21.8763,
+   "exit": 7,
+   "claims": 0,
+   "bearBasis": 10.4934,
+   "bearExit": 6,
+   "financials": "Trailing sales were ₩269.34T. Operating profit was ₩47.21T in 2025 plus ₩181.49T for nine months less ₩28.04T a year earlier. The ₩200.66T result at an assumed 23% tax rate gives ₩154.5T versus reported profit of ₩189.3T. This strips out net financing and investment swings including Kioxia, and treats minority interests as immaterial. On 689.44M shares that is US$16.71 per receipt.",
+   "forecast": "My 2027 sales of ₩398T are 5% below repeating Q3’s ₩104.6T four times. I expect buyers to use a second source to negotiate prices as capacity expands. A 66% operating margin versus 80% in Q3 gives ₩262.68T. After 23% tax, divide by 689.44M assumed diluted shares, then by ten and ₩1,341.06 per dollar, for US$21.88 per receipt.",
+   "multiple": "Seven times normalized earnings allows for a reversal in memory prices. If EPS shrinks 3% annually for four years from 2027 and buyers pay 12× in 2031, a 12% discount rate gives 6.75× before distributions. The company bought Korean shares for an average ₩1,226,576 in October–December, about 5.5× our trailing normalized earnings. That is one issuer purchase program, not a US price or a cycle average.",
+   "risk": "A price war could cut sales to ₩300T and operating margin to 42%, near 2025’s 49% level. With the same tax, shares and currency, I would pay 6×. Check HBM4 sales at Q4 2026 and contract pricing in 2027. Four quarters at or above 75% operating margin would undermine my pricing call. Micron says its 2027 high-bandwidth memory is sold out.",
+   "listing": "Nasdaq SKHY is active. One US receipt represents one tenth of a Korean share. November’s cancellation left 706.799M issued. Subtract 17.928M treasury shares on December 21 and add 0.569M Q3 option shares as a dilution proxy. I use ₩1,341.06 per US dollar at December 18. No further split or ratio change identified. No future dividends are added to the price.",
+   "sources": [
+    {
+     "label": "SK hynix · US depositary shares and competition · 2026-07-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm"
+    },
+    {
+     "label": "SK hynix · Q3 results and contract terms · 2026-10-28",
+     "url": "https://news.skhynix.com/en/q3-2026-business-results/"
+    },
+    {
+     "label": "SK hynix · September accounts and November cancellation · 2026-11-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526461909/d166755d6k.htm"
+    },
+    {
+     "label": "Micron · HBM availability and sampling, slide 10 · 2026-12-17",
+     "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf"
+    },
+    {
+     "label": "SK hynix · Treasury shares and repurchases · 2026-12-21",
+     "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526503763/d16878d6k.htm"
+    },
+    {
+     "label": "Federal Reserve · December 18 exchange rates · 2026-12-21",
+     "url": "https://www.federalreserve.gov/releases/h10/20261221/"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 25,
+   "exit": 7.4,
+   "recognized": false,
+   "reason": "Volume contracts support a further 25% EPS gain, though price resets make the recent 220% growth difficult to repeat. With a 74% margin vulnerable to new supply, I model 3% annual EPS declines for five subsequent years and a 13× terminal multiple.",
+   "rerun": false,
+   "estimate": 154.58,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [],
+  "stress": 62.96
+ },
+ "SNPS": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 327.71,
+  "reference": 327.71,
+  "alert": 305,
+  "why": "The anonymous forecast grows cash faster. I give more credit to costly redesigns for customers who switch, but acquired sales and stock awards make the headline growth rate a poor guide to cash per share.",
+  "next": "Review at 27× my cash forecast and check organic bookings and cash after share awards over the next two reports.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 472.57,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "Fiscal year to October 31, 2026",
+   "metric": "P/FCF",
+   "base": 10.8802,
+   "basis": 11.3005,
+   "exit": 29,
+   "claims": 0,
+   "bearBasis": 7.5812,
+   "bearExit": 21,
+   "financials": "On FY2026 sales of $9.774B, operating cash of $3.294B less $258M of equipment purchases gave $3.036B. Deduct $945M of stock pay as a proxy for the cost of keeping dilution in check. The remaining $2.090B divided by 192.135M diluted shares gives $10.88. This is stricter than company free cash flow. I avoid earnings because acquisition amortization and restructuring were unusually large.",
+   "forecast": "For FY2027 I expect $11.03B in sales, just below management’s $11.10–11.20B range. Customers have committed budgets but can wait to choose products. A 28% free cash flow margin gives $3.09B, close to management’s $3.1B. Less $930M of assumed stock pay, divided by 191M shares, gives $11.30. Faster collections on upfront purchases could lift this.",
+   "multiple": "The October repurchase price of $489.90 equals 45× FY2026 cash after stock pay. I would pay 29× because customers can postpone software selection even after signing. That assumes cash per share grows 15% a year after integration, then trades at 24× in 2031, discounted four years at 10%. The buyback is a single transaction benchmark.",
+   "risk": "If projects stall, I model $10.2B sales at 24% cash margin, less $1B stock pay, divided by 191M shares at 21×. Check January 2027 results for flexible commitments and collections. If October backlog excluding those commitments tops $10.89B and cash follows, I would revisit the slow-order assumption.",
+   "listing": "Nasdaq SNPS is active US common stock in dollars. The Ansys acquisition closed in July 2025. It contributed $3.03B to FY2026 sales, so past growth includes a full year of acquired operations. FY2027 shares use the midpoint of guidance. The December repurchase authorization adds no assumed share reduction. No subsequent split identified.",
+   "sources": [
+    {
+     "label": "Synopsys · FY2026 results and Ansys contribution · 2026-12-08",
+     "url": "https://news.synopsys.com/2026-12-08-Synopsys-Posts-Financial-Results-for-Fourth-Quarter-and-Fiscal-Year-2026"
+    },
+    {
+     "label": "Issuer 10-K · 2026-12-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm"
+    },
+    {
+     "label": "Synopsys · Stock repurchase authorization · 2026-12-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/883241/000119312526500401/d14631d8k.htm"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 13,
+   "exit": 19.2,
+   "recognized": false,
+   "reason": "I expect 13% growth in free cash flow per share as earlier budget commitments help offset the fading acquisition contribution. Budget visibility supports 10% annual growth for five more years and a 16× terminal multiple, with product selection still uncertain.",
+   "rerun": false,
+   "estimate": 236.06,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "SNPS",
+    "url": "https://stockanalysis.com/stocks/snps/financials/ratios/",
+    "samples": [
+     [
+      "2026-10-31",
+      29.52
+     ],
+     [
+      "2025-10-31",
+      62.48
+     ],
+     [
+      "2024-10-31",
+      62.25
+     ],
+     [
+      "2023-10-31",
+      47.17
+     ],
+     [
+      "2022-10-31",
+      27.92
+     ]
+    ]
+   },
+   {
+    "ticker": "CDNS",
+    "url": "https://stockanalysis.com/stocks/cdns/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      43.2
+     ]
+    ]
+   }
+  ],
+  "stress": 159.21
+ },
+ "CDNS": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 204.74,
+  "reference": 204.74,
+  "alert": 180,
+  "why": "The blind estimate reinforces the risk in paying a software premium for hardware growth. The customer may need another emulator once and then spend years using it. My higher multiple depends on repeat software fees.",
+  "next": "Reopen at 30× forecast earnings if testing hardware brings recurring design subscriptions with it.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 322.41,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/E",
+   "base": 5.03,
+   "basis": 6.0218,
+   "exit": 34,
+   "claims": 0,
+   "bearBasis": 4.32,
+   "bearExit": 25,
+   "financials": "FY2025 sales of $5.297B plus $4.692B in the first nine months of 2026 less $3.857B a year earlier give $6.132B. The same calculation on GAAP diluted EPS gives $4.06 plus $3.61 less $2.64, or $5.03. Net income was $1.381B, a 22.5% margin. I keep stock pay and acquired software amortization in reported costs.",
+   "forecast": "I expect chip designers to buy extra testing capacity ahead of launches. My 2027 estimate is $5.78B of recurring revenue and $1.58B of upfront business, a recurring share of 78.5%. Sales of $7.36B would be 15% above the midpoint of 2026 guidance. At the trailing 22.5% net margin and 275M diluted shares, that gives $6.02 per share. More hardware limits margin gains.",
+   "multiple": "I would pay 34× earnings for a repeatable software business with a growing hardware bill. Four years of 18% annual EPS growth after 2027 and a 26× price in 2031, discounted at 10%, support about 34×. Cadence paid an average $309.53 for shares acquired in Q3, about 62× trailing EPS. That figure includes shares withheld from staff and shows how much more aggressive recent pricing was.",
+   "risk": "If customers rent capacity for short periods and equipment sits idle, $6.6B sales at an 18% net margin and 275M shares would support 25× lower earnings. Check Q4 hardware costs and September 2027 recurring sales. Growth under 10% in recurring sales or a recurring share of at least 80% would call for a new product mix estimate.",
+   "listing": "Nasdaq CDNS remains active US common stock, reported in dollars. Cadence completed its acquisition of Hexagon’s design and engineering business in February 2026. Growth includes that purchase. I use the latest nine-month diluted count, rounded to 275M. No later stock split or listing change identified.",
+   "sources": [
+    {
+     "label": "Cadence · Q3 2025 comparative accounts · 2025-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367225000148/cdns-20250930.htm"
+    },
+    {
+     "label": "Issuer 10-K · 2026-02-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000016/cdns-20251231.htm"
+    },
+    {
+     "label": "Cadence · Hardware and recurring revenue · 2026-10-26",
+     "url": "https://investor.cadence.com/news/news-details/2026/Cadence-Reports-Third-Quarter-2026-Financial-Results/default.aspx"
+    },
+    {
+     "label": "Cadence · Q3 accounts, revenue mix and costs · 2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 13,
+   "exit": 17.0,
+   "recognized": false,
+   "reason": "I forecast 13% EPS growth as lower-margin equipment accounts for more of the 18% sales increase. Recurring fees help defend profitability and support 9% annual EPS growth for five more years and a 16× terminal multiple despite the mix shift.",
+   "rerun": false,
+   "estimate": 96.63,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "CDNS",
+    "url": "https://stockanalysis.com/stocks/cdns/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      76.73
+     ],
+     [
+      "2024-12-31",
+      78.07
+     ],
+     [
+      "2023-12-31",
+      71.17
+     ],
+     [
+      "2022-12-31",
+      51.91
+     ],
+     [
+      "2022-01-01",
+      74.21
+     ]
+    ]
+   },
+   {
+    "ticker": "SNPS",
+    "url": "https://stockanalysis.com/stocks/snps/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      102.7
+     ]
+    ]
+   }
+  ],
+  "stress": 108.0
+ },
+ "MPWR": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 909.51,
+  "reference": 909.51,
+  "alert": 827,
+  "why": "A designer pays more for a complete power assembly to launch sooner. A richer bill of materials can leave little extra profit. Even the named estimate that rewards winning the whole assembly struggles to support the price.",
+  "next": "Check incremental gross profit on enterprise sales. Review near 30× forecast earnings if a second source fails to displace the design.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 1532.54,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/E",
+   "base": 18.15,
+   "basis": 27.561,
+   "exit": 33,
+   "claims": 0,
+   "bearBasis": 17.185,
+   "bearExit": 24,
+   "financials": "FY2025 sales of $2.790B plus nine-month 2026 sales of $2.987B less $2.039B a year earlier give $3.738B. GAAP diluted EPS was $12.86 plus $14.66 less $9.37, or $18.15. Net profit of $893M implies a 23.9% margin. The comparison avoids the large deferred tax benefit included in 2024 earnings.",
+   "forecast": "I expect server designers to buy integrated power modules for speed. An average $625M per quarter in enterprise data plus $787.5M in other markets gives $5.65B in 2027 sales. That is 4.6% above four quarters at the Q4 2026 guidance midpoint. Components cost more as modules grow, so I keep net margin near 24%. At 49.2M diluted shares the result is $27.56.",
+   "multiple": "The Q3 repurchase price averaged $1,251.32, equivalent to 69× trailing earnings. I would pay 33× given the risk of a redesign or second supplier. Even that price needs four more years of 20% annual EPS growth from 2027 to trade at 24× in 2031, discounted at 11%. Repurchases measure one buyer’s willingness to pay.",
+   "risk": "If a large customer moves work to another supplier, I assume $4.45B sales, a 19% margin and 49.2M shares, then pay 24×. Watch Q4 inventories. By Q3 2027, enterprise data sales of $600M or less would weaken my growth case. A gross margin of at least 57% would challenge my concern about pricing.",
+   "listing": "Nasdaq MPWR is active US common stock in dollars. I use the latest quarterly diluted count of 49.184M rounded to 49.2M. The December 10 announcement was a cash dividend, with no split or share conversion identified.",
+   "sources": [
+    {
+     "label": "Monolithic Power · Q3 2025 comparison · 2025-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000143774925033332/mpwr20250930_10q.htm"
+    },
+    {
+     "label": "Issuer 10-K · 2026-02-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000143774926006113/mpwr20251231_10k.htm"
+    },
+    {
+     "label": "Monolithic Power · Q4 outlook · 2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026068202/mpwr-20260930xexx991.htm"
+    },
+    {
+     "label": "Monolithic Power · Q3 call on custom chips and modules · 2026-10-29",
+     "url": "https://media.monolithicpower.com/investor-relations/events/Monolithic_Power_Systems_Inc_Q3_2026_Earnings_Call_Transcript.pdf"
+    },
+    {
+     "label": "Monolithic Power · Q3 sales by market and manufacturing costs · 2026-11-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026069440/mpwr-20260930.htm"
+    },
+    {
+     "label": "Monolithic Power · Cash dividend · 2026-12-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026078385/mpwr-20261210.htm"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 19,
+   "exit": 14.0,
+   "recognized": false,
+   "reason": "I expect 19% EPS growth as component costs absorb roughly half the benefit of 40% sales growth. Assembly demand supports 10% annual EPS growth over five subsequent years, while limited pricing power warrants a 14× terminal multiple.",
+   "rerun": false,
+   "estimate": 302.38,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "MPWR",
+    "url": "https://stockanalysis.com/stocks/mpwr/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      69.87
+     ],
+     [
+      "2024-12-31",
+      18.13
+     ],
+     [
+      "2023-12-31",
+      70.72
+     ],
+     [
+      "2022-12-31",
+      37.93
+     ],
+     [
+      "2021-12-31",
+      93.95
+     ]
+    ]
+   },
+   {
+    "ticker": "TXN",
+    "url": "https://stockanalysis.com/stocks/txn/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      37.83
+     ]
+    ]
+   },
+   {
+    "ticker": "ADI",
+    "url": "https://stockanalysis.com/stocks/adi/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      34.93
+     ]
+    ]
+   },
+   {
+    "ticker": "ON",
+    "url": "https://stockanalysis.com/stocks/on/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      39.59
+     ]
+    ]
+   }
+  ],
+  "stress": 412.44
+ },
+ "ARM": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 58.26,
+  "reference": 58.26,
+  "alert": 53,
+  "why": "The second anonymous analyst gave little credit for licensing leverage. I allow more because code and tools make switching expensive. The quoted premium still requires selling processors without losing royalty customers or tying up large amounts of cash.",
+  "next": "At 45× forecast earnings, revisit if disclosed processor gross profit beats displaced royalties and extra inventory costs.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 197.2,
+  "priceSources": [
+   {
+    "label": "iShares SOXX · holdings",
+    "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/E",
+   "base": 0.88,
+   "basis": 1.1889,
+   "exit": 49,
+   "claims": 0,
+   "bearBasis": 0.5274,
+   "bearExit": 31,
+   "financials": "FY2026 sales of $4.92B plus the latest six months of $2.732B less $2.188B a year earlier give $5.464B. GAAP diluted EPS of $0.85 plus $0.37 less $0.34 gives $0.88. Trailing operating income was $915M. The recent six months included $108M of equity gains. I give no credit for future gains and keep stock pay in costs.",
+   "forecast": "My calendar 2027 model starts with $6.70B of core sales before displaced royalties. I subtract $80M for royalties displaced by $800M of chip sales, using Arm’s illustrative 10% rate. Core gross margin of 97% plus 50% on chips gives $6.82B of gross profit. Less $5.16B of operating costs, a 22% assumed tax and 1.09B shares give $1.19 EPS with no net nonoperating income.",
+   "multiple": "I would pay 49× only if ready-made chips lift profit per buyer without driving licensees away. The 2% earnings yield demands more growth than I require from design software. A 28× multiple in 2031 requires roughly 29% annual EPS growth over four years after 2027 at a 12% discount rate. That leaves little tolerance for manufacturing delays.",
+   "risk": "If buyers keep designing processors, I assume $6.1B of core sales after displacement and $200M of chips at the same gross margins. With $5.28B of costs, 22% tax and 1.09B shares I would pay 31×. Check commercial deliveries by March 2027. In September, gross profit at or below $1.401B or gross margin still at 95% or more would challenge the forecast.",
+   "listing": "Nasdaq ARM is active. Each US depositary share represents one ordinary share and the accounts are in US dollars. I allow dilution from 1.079B shares in the September quarter to 1.09B. No subsequent split or change in depositary ratio identified.",
+   "sources": [
+    {
+     "label": "Arm · September 2025 comparative statements · 2025-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323925000043/arm-20250930.htm"
+    },
+    {
+     "label": "Arm · Illustrative chip economics, slide 43 · 2026-03-24",
+     "url": "https://investors.arm.com/static-files/34ad9773-4d2e-4c6a-aa10-f5490e6e3fba"
+    },
+    {
+     "label": "Arm · Meta’s role in developing the processor · 2026-03-24",
+     "url": "https://newsroom.arm.com/news/arm-agi-cpu-launch"
+    },
+    {
+     "label": "Issuer 20-F · 2026-05-26",
+     "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm"
+    },
+    {
+     "label": "Arm · September quarter shareholder letter · 2026-11-04",
+     "url": "https://investors.arm.com/static-files/0b5baa2e-fc47-4d05-b724-e49de7bd4356"
+    },
+    {
+     "label": "Arm · September quarter financial statements · 2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000142/arm-20260930.htm"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 16,
+   "exit": 11.55,
+   "recognized": false,
+   "reason": "I assume sales slow to 18% as channel conflict limits wallet share gains and margin pressure trims EPS growth to 16%. High volatility raises the discount rate and inventory funding limits cash flow. At year 1 end, discount years 2–6 free cash flow to equity at 12% using successive EPS growth of 14%, 12%, 10%, 8%, 6% and cash flow of 65% of EPS. Add discounted year 6 terminal value at 9.16x year 6 EPS, based on 80% mature cash conversion times (1 + 3%) divided by (12% minus 3%). Divide by year 1 EPS.",
+   "rerun": true,
+   "estimate": 11.79,
+   "risk": "high",
+   "method": "The first analyst flagged possible recognition. That estimate was discarded. A different analyst saw only growth and margin bands, volatility and a broader description. No recognition was reported on the second pass."
+  },
+  "comparisons": [
+   {
+    "ticker": "ARM",
+    "url": "https://stockanalysis.com/stocks/arm/financials/ratios/",
+    "samples": [
+     [
+      "2026-03-31",
+      177.72
+     ],
+     [
+      "2025-03-31",
+      142.12
+     ],
+     [
+      "2024-03-31",
+      419.93
+     ]
+    ]
+   },
+   {
+    "ticker": "CDNS",
+    "url": "https://stockanalysis.com/stocks/cdns/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      55.22
+     ]
+    ]
+   },
+   {
+    "ticker": "SNPS",
+    "url": "https://stockanalysis.com/stocks/snps/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      102.7
+     ]
+    ]
+   }
+  ],
+  "stress": 16.35
+ },
+ "TXN": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 196.64,
+  "reference": 196.64,
+  "alert": 186,
+  "why": "Long-lived components make the named premium plausible. The blind discount is a useful warning because falling factory spending can temporarily outrun customer demand. The next recovery must come from paid shipments.",
+  "next": "Revisit near 25× trailing cash excluding incentives. Look for utilization improving alongside distributor sell-through.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 299.03,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "P/FCF",
+   "base": 7.4365,
+   "basis": 8.5494,
+   "exit": 23,
+   "claims": 0,
+   "bearBasis": 5.2443,
+   "bearExit": 17,
+   "financials": "In the year to September, TI reported $8.422B of free cash flow on $20.766B sales. Exclude $1.104B of direct chip incentives and $469M of chip tax credits. That leaves $6.849B, also equal to operating cash of $9.896B less $2.578B of spending on property and equipment and $469M of credits. Divide by 921M Q3 diluted shares for $7.44.",
+   "forecast": "I expect reliable deliveries to win repeat industrial orders. My 2027 sales estimate of $25.4B is 5% above four quarters at management’s Q4 2026 guidance midpoint. Keeping 31% as cash after investment and without direct incentives or chip tax credits, down from 33% as factory spending rises, gives $7.87B. At 921M shares that is $8.55 per share.",
+   "multiple": "September repurchases averaged $265.20, nearly 36× trailing cash with incentives removed. I would pay 23× for long-lived industrial designs, about a 4.35% cash yield. That allows 11% annual cash growth per share after 2027 with a 22× multiple in 2031, discounted at 10% before dividends. A sustained investment cycle would make that growth harder.",
+   "risk": "If customers drew orders forward and factories operate below capacity, I model $21B sales at a 23% cash margin, 921M shares and 17×. At Q4 2026 check order trends and inventory days. A trailing cash margin at or below 30% excluding incentives and tax credits in September 2027 would miss my call. Update the debt cost if Silicon Labs closes.",
+   "listing": "Nasdaq TXN remains active US common stock, measured in dollars. No subsequent split identified. The proposed Silicon Labs purchase was subject to closing conditions. I model standalone operations without adding acquisition sales, purchase cost or future financing. Rebuild the model upon completion.",
+   "sources": [
+    {
+     "label": "Texas Instruments · Q3 results and free cash flow definition · 2026-10-21",
+     "url": "https://investor.ti.com/node/38631"
+    },
+    {
+     "label": "Texas Instruments · Q3 call on industrial orders and supply · 2026-10-21",
+     "url": "https://investor.ti.com/static-files/b012c095-ee25-4280-970f-728ceed4af7b"
+    },
+    {
+     "label": "Texas Instruments · Q3 accounts and chip incentives, page 24 · 2026-10-23",
+     "url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/txn-20260930.htm"
+    },
+    {
+     "label": "Texas Instruments · November note issuance · 2026-11-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/97476/000119312526453606/d180182d8k.htm"
+    },
+    {
+     "label": "Nasdaq Trader · US listing directory checked · 2026-12-22",
+     "url": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 11,
+   "exit": 15.2,
+   "recognized": false,
+   "reason": "I expect free cash flow per share to grow 11% as utilization improves and temporary benefits from subsidies and deferred spending fade. I use 7% annual growth for five more years and a 14× terminal multiple because future investment could absorb much of the operating recovery.",
+   "rerun": false,
+   "estimate": 125.47,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "TXN",
+    "url": "https://stockanalysis.com/stocks/txn/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      60.56
+     ],
+     [
+      "2024-12-31",
+      114.19
+     ],
+     [
+      "2023-12-31",
+      114.76
+     ],
+     [
+      "2022-12-31",
+      25.32
+     ],
+     [
+      "2021-12-31",
+      27.65
+     ]
+    ]
+   },
+   {
+    "ticker": "ADI",
+    "url": "https://stockanalysis.com/stocks/adi/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      31.57
+     ]
+    ]
+   },
+   {
+    "ticker": "MCHP",
+    "url": "https://stockanalysis.com/stocks/mchp/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      24.73
+     ]
+    ]
+   },
+   {
+    "ticker": "NXPI",
+    "url": "https://stockanalysis.com/stocks/nxpi/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      19.07
+     ]
+    ]
+   }
+  ],
+  "stress": 89.15
+ },
+ "AAPL": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 300.22,
+  "reference": 300.22,
+  "alert": 281,
+  "why": "The anonymous case expects faster growth. I expect slower device replacement but would pay more for subscriptions tied to family storage and purchases. Paying the observed multiple would require a much bigger services profit contribution.",
+  "next": "At 30× my estimate check paid service growth and gross profit per installed device after the holiday quarter.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 342.01,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "Year ended 2026-09-26",
+   "metric": "P/E",
+   "base": 8.98,
+   "basis": 9.381943,
+   "exit": 32,
+   "claims": 0,
+   "bearBasis": 8.255759,
+   "bearExit": 25,
+   "financials": "Fiscal 2026 net income of $132.175B divided by 14.720B diluted shares gives $8.98. Product sales were $355.533B at 39.3% gross margin and Services sales were $123.301B at 76.2%. This is reported profit. The September quarter alone included a $0.05 per share tariff refund benefit.",
+   "forecast": "For fiscal 2027 I expect families to keep paying for storage between phone purchases. Services sales up 11% at 76% gross margin add about $10.1B of gross profit. Products up 5% at 38.3% without repeat refunds add about $3.3B. Deduct $75.539B of operating costs grown by 10%, assume zero other income and 17% tax, then divide by 14.5B diluted shares after modest repurchases.",
+   "multiple": "I would pay 32× reported earnings, a 3.1% earnings yield. Services help when households postpone upgrades, but advertising and hardware prices are less predictable. The five September fiscal closings from 2022 through 2026 had a median P/E of 33.85× and sample deviation of 5.91×. Those five dates span different tax and product cycles.",
+   "risk": "If memory costs rise and households delay purchases, flat $478.834B sales at a 25% net margin on 14.5B shares support only 25×, near the low end of those September observations. Check the December quarter’s category gross profit. Products adding as much profit as Services over fiscal 2027 would overturn my mix forecast.",
+   "listing": "Nasdaq AAPL common stock in USD. The 10-K uses diluted shares. The 14.532B shares outstanding on October 23 exclude potential dilution. No subsequent split or successor identified in the filings checked.",
+   "sources": [
+    {
+     "label": "AAPL · 10-K for 2026-09-26 · 2026-11-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    },
+    {
+     "label": "Apple · September results and launch lineup · 2026-11-02",
+     "url": "https://www.apple.com/ca/newsroom/2026/11/apple-reports-fourth-quarter-results/"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/aapl/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 12,
+   "exit": 21.26,
+   "recognized": false,
+   "reason": "I assume sales and EPS grow 12% at stable margins. Repeat sales temper the impact of discretionary spending, supporting a lower discount rate and relatively high cash conversion. At year 1 end, discount years 2–6 free cash flow to equity at 9% using successive EPS growth of 11%, 10%, 9%, 8%, 7% and cash flow of 85% of EPS. Add discounted year 6 terminal value at 16.94x year 6 EPS, based on 90% mature cash conversion times (1 + 3.5%) divided by (9% minus 3.5%). Divide by year 1 EPS.",
+   "rerun": true,
+   "estimate": 213.82,
+   "risk": "low",
+   "method": "The first analyst flagged possible recognition. That estimate was discarded. A different analyst saw only growth and margin bands, volatility and a broader description. No recognition was reported on the second pass."
+  },
+  "comparisons": [
+   {
+    "ticker": "AAPL",
+    "url": "https://stockanalysis.com/stocks/aapl/financials/ratios/",
+    "samples": [
+     [
+      "2026-09-26",
+      37.66
+     ],
+     [
+      "2025-09-27",
+      33.85
+     ],
+     [
+      "2024-09-28",
+      36.95
+     ],
+     [
+      "2023-09-30",
+      27.6
+     ],
+     [
+      "2022-09-24",
+      24.22
+     ]
+    ]
+   },
+   {
+    "ticker": "GRMN",
+    "url": "https://stockanalysis.com/stocks/grmn/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      26.69
+     ]
+    ]
+   }
+  ],
+  "stress": 206.39
+ },
+ "ADI": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 341.99,
+  "reference": 341.99,
+  "alert": 305,
+  "why": "The anonymous estimate extrapolates more of the recovery than I do. Requalifying a part is costly, which supports a higher through-cycle multiple, but customers can still run down their inventory.",
+  "next": "Check industrial orders against distributor inventories. At 25× my cash forecast a moderate slowdown looks less punishing.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 368.22,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "Year ended 2026-10-31",
+   "metric": "P/FCF",
+   "base": 11.144862,
+   "basis": 12.213874,
+   "exit": 28,
+   "claims": 0,
+   "bearBasis": 9.076131,
+   "bearExit": 22,
+   "financials": "Fiscal 2026 operating cash of $6.186B less $733M for equipment left $5.453B, or $11.14 per diluted share on 489.251M shares. The 35.9% cash margin excludes $1.536B of acquisition payments. Reported earnings were $10.21 per share. I retain the investment in factories in the cash calculation.",
+   "forecast": "For fiscal 2027 I expect factories to keep qualified converters while ordering more slowly. Grow the $7.453B industrial business by 13% and the remaining $7.726B by 16.5% as data centers expand. That gives $17.42B of sales. A 34% cash margin allows for a slowdown in plant utilization. I assume 485M diluted shares, between the last fiscal average and the year-end count.",
+   "multiple": "I would pay 28× free cash flow, a 3.6% yield. Calibration costs protect existing designs, while customers can still postpone orders. Fiscal year-end P/FCF from 2022 through 2026 had a 26.92× median and 7.79× sample deviation across five readings. That small premium depends on gross margin holding at 65% or better.",
+   "risk": "If distributors are rebuilding inventories too early, flat $15.179B sales at 29% free cash margin on 485M shares merit 22×, near the weaker historical readings. Check orders and reported gross margin at January 2027 results. Fiscal 2027 industrial growth of 20% or more, or margin below 65%, would break my forecast.",
+   "listing": "Nasdaq ADI common stock in USD. ADI bought Empower in July and completed Alif on November 3 for about $1.35B plus up to $200M contingent consideration. Neither transaction replaced the listing. The forecast gives no separate credit for unverified acquisition gains.",
+   "sources": [
+    {
+     "label": "ADI · 10-K for 2026-10-31 · 2026-11-24",
+     "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm"
+    },
+    {
+     "label": "Analog Devices · Fourth quarter and annual financial results · 2026-11-24",
+     "url": "https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/adi/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 24,
+   "exit": 19.0,
+   "recognized": false,
+   "reason": "I expect 24% growth in free cash flow per share as customer qualification protects orders while factory utilization moderates. A 36% margin supports 11% annual growth for five more years, with sensitivity to orders limiting the terminal multiple to 15×.",
+   "rerun": false,
+   "estimate": 262.57,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "ADI",
+    "url": "https://stockanalysis.com/stocks/adi/financials/ratios/",
+    "samples": [
+     [
+      "2026-10-31",
+      37.07
+     ],
+     [
+      "2025-11-01",
+      26.92
+     ],
+     [
+      "2024-11-02",
+      35.86
+     ],
+     [
+      "2023-10-28",
+      22.5
+     ],
+     [
+      "2022-10-29",
+      19.73
+     ]
+    ]
+   },
+   {
+    "ticker": "TXN",
+    "url": "https://stockanalysis.com/stocks/txn/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      36.44
+     ]
+    ]
+   },
+   {
+    "ticker": "MCHP",
+    "url": "https://stockanalysis.com/stocks/mchp/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      24.73
+     ]
+    ]
+   },
+   {
+    "ticker": "NXPI",
+    "url": "https://stockanalysis.com/stocks/nxpi/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      19.07
+     ]
+    ]
+   }
+  ],
+  "stress": 199.67
+ },
+ "NET": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 156.28,
+  "reference": 156.28,
+  "alert": 134,
+  "why": "The anonymous valuation exposes how much depends on a mature cash margin. I give Cloudflare credit for sharing capacity across customers, but equipment for one large buyer may sit idle before use and earn a low return.",
+  "next": "Near 12× forecast sales revisit only if new contract receipts cover the related equipment and leave a credible path to 20% free cash flow margins.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 398.0,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-09-30",
+   "metric": "P/S",
+   "base": 7.652302,
+   "basis": 11.162865,
+   "exit": 14,
+   "claims": 0,
+   "bearBasis": 9.814754,
+   "bearExit": 7,
+   "financials": "2025 sales of $2.168B plus $2.118B through September 2026 less $1.553B in the comparable prior period give $2.733B, or $7.65 per latest quarter weighted share on 357.126M shares. Trailing free cash flow was $322M after equipment and software, an 11.8% margin. Operating losses and the coming $2.3B infrastructure build make a one-year earnings or cash multiple unreliable.",
+   "forecast": "For 2027 I grow the $2.9935B midpoint of management’s 2026 sales outlook by 28%, below recent growth. Add $254M for half a year at 45% of the $7.9B computing contract divided over seven years. That is my delivery scenario. I include no separate revenue for the other services commitment or late tranches. Divide by 366M shares, about 2.5% dilution.",
+   "multiple": "My 14× sales assumes four further years of 27% annual sales growth per share and a 20% cash margin by 2031. That needs roughly 68% gross margin less 40 points of operating costs and eight for tax and net reinvestment. At 40× future cash discounted 10% annually this is 14.2×, ignoring interim cash. Five 2021–25 fiscal closings had median P/S of 22.13× and sample deviation 19.60×. Dedicated capacity deserves less.",
+   "risk": "If the buyer delays acceptance, 20% growth on the 2026 midpoint with no additional contract fees and 366M shares leaves less scope for fixed costs. At the same growth and discount assumptions, a 10% eventual cash margin halves my multiple to 7×. Check acceptance in June 2027 and reported gross margin against 70% in the second half.",
+   "listing": "NYSE NET Class A in USD. Classes A and B share economic rights. The 10-Q describes a proposed recapitalization subject to litigation. No new split is applied. Recheck share units and dilution before using a quote if that changes.",
+   "sources": [
+    {
+     "label": "NET · 10-Q for 2026-09-30 · 2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/cloud-20260930.htm"
+    },
+    {
+     "label": "NET · 10-K for 2025-12-31 · 2026-02-26",
+     "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/cloud-20251231.htm"
+    },
+    {
+     "label": "Cloudflare · Form 8-K on costs, credits and delivery · 2026-12-14",
+     "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000063/cloud-20261210.htm"
+    },
+    {
+     "label": "Cloudflare · Terms of the two commitments · 2026-12-14",
+     "url": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-86-billion-agreement-with-leading-ai-company/"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/net/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 26,
+   "exit": 1.19,
+   "recognized": false,
+   "reason": "The new agreement supports 26% sales growth per share as capacity comes online gradually, below the recent 36% pace. Dedicated capacity could hold the net margin to 7.5% three years after the target date, giving 7.5% × 17 × (1.14/1.165)³ = 1.19× sales at a 16.5% discount rate.",
+   "rerun": false,
+   "estimate": 11.47,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "NET",
+    "url": "https://stockanalysis.com/stocks/net/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      31.85
+     ],
+     [
+      "2024-12-31",
+      22.13
+     ],
+     [
+      "2023-12-31",
+      21.56
+     ],
+     [
+      "2022-12-31",
+      15.23
+     ],
+     [
+      "2021-12-31",
+      64.45
+     ]
+    ]
+   },
+   {
+    "ticker": "PANW",
+    "url": "https://stockanalysis.com/stocks/panw/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      32.5
+     ]
+    ]
+   },
+   {
+    "ticker": "CRWD",
+    "url": "https://stockanalysis.com/stocks/crwd/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      45.47
+     ]
+    ]
+   }
+  ],
+  "stress": 68.7
+ },
+ "ZS": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": null,
+  "reference": 218.93,
+  "alert": null,
+  "why": "The business valuation is a failed-deal scenario. The binding comparison while the deal is pending is the exchange value. At the December 21 CRWD fund mark of $256.12, 1.135 shares imply $290.70 before any cap adjustment, just 1.6% above ZS. Even my optimistic standalone multiple leaves substantial break risk.",
+  "next": "Reopen on a vote, regulatory clearance, a changed exchange ratio or termination. Do not treat the standalone value as a deal target. On completion move coverage to CRWD.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 286.19,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-10-31",
+   "metric": "P/FCF",
+   "base": 4.76657,
+   "basis": 5.473321,
+   "exit": 40,
+   "claims": 0,
+   "bearBasis": 4.079262,
+   "bearExit": 28,
+   "financials": "Standalone sales for the year to October 2026 were $3.514B. Fiscal 2026 free cash flow of $779.143M plus $416.484M for the latest quarter less $413.296M a year earlier gives $782.331M after equipment and internal software, or $4.77 on 164.129M November shares. Stock compensation is added back in cash flow. The operating loss was about $130M.",
+   "forecast": "If independent, I forecast 17% sales growth in the year to October 2027 on $3.514B, a 22.5% cash margin and 169M shares after roughly 3% dilution. Complex policies protect renewals, while a buyer negotiating multiple products can seek discounts. I give Zscaler no credit for CrowdStrike’s proposed savings or cross-selling.",
+   "multiple": "My standalone 40× cash multiple implies a 2.5% yield. July 2024–26 market values divided by cash after software give 46.3×, 61.2× and 31.4×, a three-date sample with 14.9× sample deviation. I discount the median for equity compensation and rising equipment costs. A completed takeover would replace this standalone value with the actual exchange terms.",
+   "risk": "If stalled negotiations slow decisions, 9% growth and 18% cash margin on 169M shares warrant 28×, below the weakest July comparison. Check renewal dollars at January 2027 and merger approvals separately. A closing would invalidate both standalone scenarios.",
+   "listing": "Nasdaq ZS common in USD. The November 22 agreement announced November 23 remains conditional on shareholder and regulatory approvals. It calls for 1.135 CRWD shares per ZS share, subject to an issuance cap with a possible cash adjustment. Follow CRWD only upon completion. Use this only as a standalone reference if the deal falls through.",
+   "sources": [
+    {
+     "label": "ZS · 10-Q for 2026-10-31 · 2026-12-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000257/zs-20261031.htm"
+    },
+    {
+     "label": "ZS · 10-K for 2026-07-31 · 2026-09-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000157/zs-20260731.htm"
+    },
+    {
+     "label": "CrowdStrike and Zscaler · Transaction terms and sales assumptions · 2026-11-23",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535527/000110465926130785/tm2630454d1_ex99-1.htm"
+    },
+    {
+     "label": "Zscaler · December 16 customer discussion filed with the SEC · 2026-12-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000286/zscrwdcustomerwebinar121626.htm"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/zs/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 18,
+   "exit": 20.0,
+   "recognized": false,
+   "reason": "Renewals support 18% growth in free cash flow per share after allowing for discounts on additional products. Switching costs and a 22% margin support 14% annual growth for five more years and a 16× terminal multiple, tempered by pricing pressure.",
+   "rerun": false,
+   "estimate": 112.49,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "ZS",
+    "url": "https://stockanalysis.com/stocks/zs/financials/ratios/",
+    "samples": [
+     [
+      "2026-07-31",
+      28.69
+     ],
+     [
+      "2025-07-31",
+      55.01
+     ],
+     [
+      "2024-07-31",
+      42.67
+     ],
+     [
+      "2023-07-31",
+      64.08
+     ],
+     [
+      "2022-07-31",
+      87.08
+     ]
+    ]
+   },
+   {
+    "ticker": "CRWD",
+    "url": "https://stockanalysis.com/stocks/crwd/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      145.36
+     ]
+    ]
+   },
+   {
+    "ticker": "PANW",
+    "url": "https://stockanalysis.com/stocks/panw/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      94.81
+     ]
+    ]
+   }
+  ],
+  "stress": 114.22
+ },
+ "OKTA": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 157.76,
+  "reference": 157.76,
+  "alert": 146,
+  "why": "I agree with the blind growth estimate. Connecting many vendors makes independent identity controls valuable, but the multiple needs proof that customers will keep paying separately when a broader software contract renews.",
+  "next": "Near 25× forecast cash, check retention above 110% without bigger discounts or rising share awards.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 224.23,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-10-31",
+   "metric": "P/FCF",
+   "base": 5.38127,
+   "basis": 5.843077,
+   "exit": 27,
+   "claims": 0,
+   "bearBasis": 4.608379,
+   "bearExit": 19,
+   "financials": "Through October 2026, sales were $3.165B and operating cash was $999M. Deduct $24M of equipment and capitalized software to get $975M, or $5.38 per latest quarterly diluted share on 181.184M shares. Equity compensation of $476M is included in operating expenses but added back in cash flow, so that 30.8% cash margin overstates what owners can spend without dilution.",
+   "forecast": "I expect employers using several software suppliers to increase the value of existing contracts by 10% net of cancellations by October 2027. Allowing for new accounts and the delay between sales and billing, I model 12% revenue growth on $3.165B for the year, a 30% cash margin and 182M diluted shares. This margin is slightly below the last year to allow for slower collections.",
+   "multiple": "I would pay 27× cash flow, a 3.7% yield. Rebuilding access rules makes renewals attractive and 82% subscription gross margin leaves room for profit. Fiscal 2024–26 market values divided by cash after software were 27.9×, 22.1× and 17.3×, a three-year sample with 5.3× sample deviation. I need contract expansion and a smaller stock pay burden to justify the high end.",
+   "risk": "If employers choose bundled access tools, 6% growth on $3.165B at 25% free cash margin on 182M shares merits 19×. Check retention after January 2027 renewals. A rate below 110% in October or equity compensation rising faster than cash generation would undermine the premium.",
+   "listing": "Nasdaq OKTA Class A in USD. Annual and quarterly accounts cover both share classes. Using the diluted average captures potential shares beyond the November 27 outstanding count. No replacement listing identified.",
+   "sources": [
+    {
+     "label": "OKTA · 10-Q for 2026-10-31 · 2026-12-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000087/okta-20261031.htm"
+    },
+    {
+     "label": "OKTA · 10-K for 2026-01-31 · 2026-03-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+    },
+    {
+     "label": "Okta · Q3 subscription costs and cash flows · 2026-12-01",
+     "url": "https://investor.okta.com/news-and-events/news-releases/news-details/2026/Okta-Announces-Third-Quarter-Fiscal-Year-2027-Financial-Results/default.aspx"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/okta/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 10,
+   "exit": 19.3,
+   "recognized": false,
+   "reason": "Larger renewals should sustain 10% growth in free cash flow per share, just below the recent 11% pace. Broad compatibility and a 31% margin support 9% annual growth for five more years and a 17× terminal multiple despite bundled competition.",
+   "rerun": false,
+   "estimate": 114.24,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "OKTA",
+    "url": "https://stockanalysis.com/stocks/okta/financials/ratios/",
+    "samples": [
+     [
+      "2026-01-31",
+      17.11
+     ],
+     [
+      "2025-01-31",
+      21.76
+     ],
+     [
+      "2024-01-31",
+      27.12
+     ],
+     [
+      "2023-01-31",
+      159.34
+     ],
+     [
+      "2022-01-31",
+      338.25
+     ]
+    ]
+   },
+   {
+    "ticker": "PANW",
+    "url": "https://stockanalysis.com/stocks/panw/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      94.81
+     ]
+    ]
+   },
+   {
+    "ticker": "CRWD",
+    "url": "https://stockanalysis.com/stocks/crwd/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      145.36
+     ]
+    ]
+   },
+   {
+    "ticker": "ZS",
+    "url": "https://stockanalysis.com/stocks/zs/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      54.24
+     ]
+    ]
+   }
+  ],
+  "stress": 87.56
+ },
+ "NTSK": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 14.16,
+  "reference": 14.16,
+  "alert": 12,
+  "why": "Both cases depend on usage deepening without a comparable rise in selling costs. I allow a wider eventual margin because customers can add modules to an existing installation. Today’s price requires still more growth while recent cash flow is negative.",
+  "next": "At five times forecast sales, check paid module additions and cash after equipment purchases.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 38.73,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-10-31",
+   "metric": "P/S",
+   "base": 2.044778,
+   "basis": 2.360788,
+   "exit": 6,
+   "claims": 0,
+   "bearBasis": 2.21625,
+   "bearExit": 3,
+   "financials": "For the year to October 2026, $709.0M of fiscal sales plus $655.5M for nine months less $512.7M a year earlier yields $851.8M. Divide by 416.58M Class A and B shares outstanding November 25. Free cash flow was negative $57.9M after software and equipment despite $25.1M positive in Q3. The September 2025 listing inflated the earlier year’s stock expense.",
+   "forecast": "For the year to October 2027, I model 22.5% revenue growth on $851.8M, below recent growth. On $960M of annual recurring contracts, 111% net retention would add $106M from existing buyers. New customers must exceed that for my mix forecast. I assume 442M shares, about 6% dilution, given option and stock awards. Contract value and recognized revenue differ.",
+   "multiple": "My 6× sales needs four more years of roughly 20.5% annual sales growth per share. At 74% gross margin, operating costs must fall to 52% of sales to leave 14% cash after eight points of tax and net investment. At 30× that future cash discounted 10% a year, the result is 6.05× before interim cash. The only public fiscal close, January 2026, was 8.24× sales. That is too little history to establish a normal multiple.",
+   "risk": "If customers decline broader renewals, 15% sales growth on $851.8M with 442M shares and only 7% eventual cash margin cuts the multiple to 3×. Check January 2027 retention and cash spent on selling. If existing buyers supply at least half the October 2027 contract growth, my mix forecast is wrong.",
+   "listing": "Nasdaq NTSK Class A in USD. Listed in September 2025. The October filing excludes 114.1M potential shares, including options, awards and convertible notes, from loss per share. The model assumes partial dilution. Full conversion would need a fresh calculation.",
+   "sources": [
+    {
+     "label": "NTSK · 10-Q for 2026-10-31 · 2026-12-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/2063196/000119312526485434/ntsk-20261031.htm"
+    },
+    {
+     "label": "NTSK · 10-K for 2026-01-31 · 2026-03-31",
+     "url": "https://www.sec.gov/Archives/edgar/data/2063196/000119312526135011/ck0002063196-20260131.htm"
+    },
+    {
+     "label": "Netskope · Q3 recurring revenue and free cash flow · 2026-12-02",
+     "url": "https://www.netskope.com/press-releases/netskope-announces-strong-third-quarter-fiscal-2027-financial-results"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/ntsk/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 19,
+   "exit": 1.65,
+   "recognized": false,
+   "reason": "I expect sales per share growth to slow to 19% from 29% as existing customers buy fewer additional services. A 10% net margin requires acquisition costs to ease over four more years, so 12% annual sales growth and a 16% discount rate give 10% × 19 × (1.12/1.16)⁴ = 1.65× sales.",
+   "rerun": false,
+   "estimate": 4.01,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "NTSK",
+    "url": "https://stockanalysis.com/stocks/ntsk/financials/ratios/",
+    "samples": [
+     [
+      "2026-01-31",
+      8.24
+     ]
+    ]
+   },
+   {
+    "ticker": "PANW",
+    "url": "https://stockanalysis.com/stocks/panw/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      32.5
+     ]
+    ]
+   },
+   {
+    "ticker": "NET",
+    "url": "https://stockanalysis.com/stocks/net/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      50.96
+     ]
+    ]
+   },
+   {
+    "ticker": "ZS",
+    "url": "https://stockanalysis.com/stocks/zs/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      13.21
+     ]
+    ]
+   }
+  ],
+  "stress": 6.65
+ },
+ "SAIL": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 16.36,
+  "reference": 16.36,
+  "alert": 14.55,
+  "why": "A subscription conversion can lift annual recurring revenue without winning a new account. I allow a premium for repeated access audits. The blind discount becomes more persuasive if conversions displace licenses dollar for dollar.",
+  "next": "Revisit near 40× forecast cash after the company separates new access workloads from converted contracts.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 28.73,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-10-31",
+   "metric": "P/FCF",
+   "base": 0.302754,
+   "basis": 0.363647,
+   "exit": 45,
+   "claims": 0,
+   "bearBasis": 0.203396,
+   "bearExit": 29,
+   "financials": "Fiscal 2026 free cash of $51.75M plus $116.73M in the nine months to October 2026 less the prior $5.70M deficit gives $174.18M after software and equipment. On 575.32M December shares, that is $0.303 a share, or 14.4% of $1.212B sales. Cash excludes $118.2M of net acquisitions in the latest nine months. Operating losses and stock awards reduce its value to owners.",
+   "forecast": "For the year to October 2027 I expect access audits to support expansion to 300 contracts above $1M. Some buyers will simply move older products to the cloud. I therefore use 18% sales growth on $1.212B, below recent 25% contract growth, a 15% cash margin as collection gains slow, and 590M shares to allow for 2.6% dilution.",
+   "multiple": "I would pay 45× free cash flow, a 2.2% yield or 6.75× sales at 15% margin. The one comparable January 2026 close was 8.23× sales or about 170× on $51.75M after software spending. That small denominator inflates the cash multiple. Recurring audit work merits a premium, but acquisitions and stock awards limit what reaches each share.",
+   "risk": "If migrations mostly replace existing bills, 10% growth on $1.212B at a 9% cash margin on 590M shares merits 29×. Compare cash collections with renewals at January 2027 results under the revised currency method. Fewer than 300 customers above $1M in October 2027 would disprove the expansion forecast.",
+   "listing": "Nasdaq SAIL common in USD. Use the current issuer after its February 2025 corporate conversion and listing. Do not splice in the earlier public company’s share history. The December 4 share count exceeds the latest quarterly average.",
+   "sources": [
+    {
+     "label": "SAIL · 10-Q for 2026-10-31 · 2026-12-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000023/sail-20261031.htm"
+    },
+    {
+     "label": "SAIL · 10-K for 2026-01-31 · 2026-03-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000003/sail-20260131.htm"
+    },
+    {
+     "label": "SailPoint · Q3 results and currency changes · 2026-12-08",
+     "url": "https://www.sec.gov/Archives/edgar/data/2030781/000162828026077803/sailpointinc-20261031x991x.htm"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/sail/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 14,
+   "exit": 17.5,
+   "recognized": false,
+   "reason": "I expect 14% growth in free cash flow per share as subscriptions win larger contracts but replace some existing revenue. Renewal potential supports 12% annual growth for the following five years, while displacement risk limits the terminal multiple to 15×.",
+   "rerun": false,
+   "estimate": 6.04,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "SAIL",
+    "url": "https://stockanalysis.com/stocks/sail/financials/ratios/",
+    "samples": [
+     [
+      "2026-01-31",
+      184.08
+     ]
+    ]
+   },
+   {
+    "ticker": "OKTA",
+    "url": "https://stockanalysis.com/stocks/okta/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      39.77
+     ]
+    ]
+   },
+   {
+    "ticker": "ZS",
+    "url": "https://stockanalysis.com/stocks/zs/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      54.24
+     ]
+    ]
+   }
+  ],
+  "stress": 5.9
+ },
+ "TSLA": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 80.55,
+  "reference": 80.55,
+  "alert": 74,
+  "why": "The anonymous model treats thin vehicle margins as persistent. I allow an option on paid autonomy. Even with that premium, investors need repeat paid rides at a profit after insurance, maintenance and downtime. Fleet announcements tell us little about those costs.",
+  "next": "Rebuild the model if sustained paid miles show positive profit per vehicle after replacement costs, or review near 60× forecast earnings.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 391.54,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to 2026-09-30",
+   "metric": "P/E",
+   "base": 0.908783,
+   "basis": 1.239261,
+   "exit": 65,
+   "claims": 0,
+   "bearBasis": 0.575389,
+   "bearExit": 38,
+   "financials": "In the four quarters through September 2026, common earnings totaled $3.218B on $103.57B sales. Divide by the latest 3.541B diluted shares for $0.91, also the sum of quarterly diluted EPS. An $863M unrealized SpaceX gain before tax helped the nine-month period. My forecast assumes no repeat gain. Quarterly operating margin fell to 2.6% from 5.8% a year earlier.",
+   "forecast": "For the year through September 2027 I model 3% sales growth on $75.003B of vehicles and 20% each on $12.265B of energy and $16.302B of services and other sales. That gives $111.53B. I expect storage and service scale to lift net margin to 4% from 3.1%, allowing for ongoing development. Divide by 3.60B diluted shares. I assign no revenue to unconfirmed outside robot orders.",
+   "multiple": "I would pay 65× earnings, a 1.5% yield. Even that requires about 28% annual EPS growth for four further years if buyers eventually pay 35× and require a 10% return. Five December fiscal closings from 2021 to 2025 had median P/E of 181.82× and sample deviation of 144.94×. A depressed earnings base makes that a poor anchor. External robot reorders remain unproven.",
+   "risk": "If vehicle pricing weakens, flat $103.57B sales at 2% net margin on 3.60B shares support 38×, still allowing recovery. Check vehicle margin and cash after investment in the December 2026 quarter. If at least half of independent pilots completed by December 2028 generate a paid repeat order within a year, reconsider the robot assumption.",
+   "listing": "Nasdaq TSLA common in USD. Tesla ended SpaceX combination talks on December 7. The 3.953B legal share count in October includes restricted stock. Tesla excludes unearned restricted awards from diluted EPS. Revisit the share count as performance conditions are met.",
+   "sources": [
+    {
+     "label": "TSLA · 10-Q for 2026-09-30 · 2026-10-22",
+     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm"
+    },
+    {
+     "label": "TSLA · 10-K for 2025-12-31 · 2026-01-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm"
+    },
+    {
+     "label": "Tesla · Q3 manufacturing and cash flow update · 2026-10-21",
+     "url": "https://assets-ir.tesla.com/tesla-contents/IR/TSLA-Q3-2026-Update.pdf"
+    },
+    {
+     "label": "Tesla · Form 8-K ending SpaceX discussions · 2026-12-07",
+     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm"
+    },
+    {
+     "label": "Stock Analysis · Fiscal year-end ratios read · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/tsla/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": -10,
+   "exit": 11.8,
+   "recognized": false,
+   "reason": "With a 3% margin, even a half-point cost increase could turn 8% growth into a 10% decline in EPS. I assume 6% annual EPS recovery over the next five years and a 14× terminal multiple because repeat demand remains unproven.",
+   "rerun": false,
+   "estimate": 9.65,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "TSLA",
+    "url": "https://stockanalysis.com/stocks/tsla/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      394.22
+     ],
+     [
+      "2024-12-31",
+      181.82
+     ],
+     [
+      "2023-12-31",
+      52.66
+     ],
+     [
+      "2022-12-31",
+      30.91
+     ],
+     [
+      "2021-12-31",
+      192.54
+     ]
+    ]
+   },
+   {
+    "ticker": "GM",
+    "url": "https://stockanalysis.com/stocks/gm/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      21.13
+     ]
+    ]
+   }
+  ],
+  "stress": 21.86
+ },
+ "EMR": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 154.39,
+  "reference": 154.39,
+  "alert": 141,
+  "why": "The two growth estimates are close. I favour a premium for installed safety systems because changing vendors can stop production. Slower project approvals make that recurring service base more valuable but limit immediate growth.",
+  "next": "Review near 21× forecast cash with service orders still growing and project receipts keeping pace.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 162.6,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "Fiscal year to September 30, 2026",
+   "metric": "P/FCF",
+   "base": 6.29,
+   "basis": 6.7128,
+   "exit": 23,
+   "claims": 0,
+   "bearBasis": 5.7419,
+   "bearExit": 18,
+   "financials": "FY2026 operating cash of $3.978B less $443M of investment in property and equipment left $3.535B, or $6.29 per diluted share on 562M shares. Sales rose 5.4% to $18.982B and cash margin reached 18.6%. Reported earnings were $4.79 per share. The $6.59 adjusted figure excludes amortization and other charges.",
+   "forecast": "I expect refineries to replace controls in stages. At 6.5% growth on $4.58B of controls sales and 4% on the remaining $14.402B, FY2027 sales reach $19.86B. A 19% cash margin on better factory use and the same 562M shares produces about $6.71 per share. I give no credit for planned buybacks.",
+   "multiple": "At 23× cash flow I require a 4.35% cash yield. Rockwell traded at 25.6× on December 22. Emerson’s five fiscal year ends through 2026 had a median of 24.47× and sample deviation of 80.11×, distorted by 201× in FY2023. Renewal sales support a premium to a pure equipment business, but long projects can delay collections.",
+   "risk": "With flat sales and a 17% cash margin, cash falls to $5.74 per share. At 18× that is near the low end of recent fiscal observations. Revisit after December 2026 results if controls growth slips below 5% and long projects build receivables faster than sales.",
+   "listing": "NYSE common shares, USD. Emerson’s November 10-K still lists EMR. I found no subsequent split or completed takeover through December 22. The dividend increase does not change the share basis.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm",
+     "label": "Emerson · Form 10-K · 2026-11-09"
+    },
+    {
+     "label": "Emerson · FY2026 results and FY2027 outlook · 2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000049/a2026q4release_ex991.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Emerson ratio history checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/emr/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Rockwell ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/rok/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 5,
+   "exit": 14.8,
+   "recognized": false,
+   "reason": "I expect recurring demand to keep free cash flow per share growing 5% despite uneven projects. A 19% margin supports 5% annual growth for five more years and a 15× terminal multiple, with project timing limiting upside.",
+   "rerun": false,
+   "estimate": 97.75,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "EMR",
+    "url": "https://stockanalysis.com/stocks/emr/financials/ratios/",
+    "samples": [
+     [
+      "2026-09-30",
+      24.47
+     ],
+     [
+      "2025-09-30",
+      27.68
+     ],
+     [
+      "2024-09-30",
+      21.48
+     ],
+     [
+      "2023-09-30",
+      201.42
+     ],
+     [
+      "2022-09-30",
+      16.51
+     ]
+    ]
+   },
+   {
+    "ticker": "ROK",
+    "url": "https://stockanalysis.com/stocks/rok/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      25.64
+     ]
+    ]
+   },
+   {
+    "ticker": "HON",
+    "url": "https://stockanalysis.com/stocks/hon/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      75.19
+     ]
+    ]
+   }
+  ],
+  "stress": 103.35
+ },
+ "DE": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 403.97,
+  "reference": 403.97,
+  "alert": 385,
+  "why": "The blind estimate assumes more recovery and pays less for it. I prefer to wait for dealers to sell used machines before expecting a new equipment cycle. Precision features might save farmers money while lower-priced plans limit Deere’s take.",
+  "next": "Review near 20× forecast earnings or on two quarters of falling used inventory with stable credit losses.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 627.04,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "Fiscal year to November 1, 2026",
+   "metric": "P/E",
+   "base": 17.95,
+   "basis": 19.2366,
+   "exit": 21,
+   "claims": 0,
+   "bearBasis": 14.2249,
+   "bearExit": 16,
+   "financials": "FY2026 revenue including financing rose 4.4% to $47.704B. Deere earned $4.860B on 270.8M diluted shares, or $17.95. Combined segment profit was $6.151B on $48.208B of sales before eliminations, a 12.8% margin. I use consolidated earnings to include the cost of funding customer loans.",
+   "forecast": "I expect construction demand and modest farm replacements to lift FY2027 revenue 4% to $49.61B. A 10.5% net margin versus 10.2% gives $5.21B, or $19.24 on 270.8M shares before the pension settlement. Subtracting the midpoint $325M noncash charge implies about $18.04 reported. License sales are too small to drive this recovery alone.",
+   "multiple": "At 21× underlying earnings I pay for some recovery before farm orders normalize. Caterpillar traded at 22.6× on December 22, with less direct crop exposure. Deere’s FY2022–26 median reported P/E was 16.8× with a sample deviation of 10.58×. The multiple reached 37.5× on depressed FY2026 profit. Using that peak on recovered earnings would count recovery twice.",
+   "risk": "If farm customers postpone replacements, 5% lower sales and an 8.5% net margin give $14.22 before the settlement. I use 16× on that outcome. Check the January 2027 quarter for large tractor shipments and finance delinquencies. Better volume without larger dealer stocks would support the higher margin.",
+   "listing": "NYSE common shares, USD. The December 17 Form 10-K identifies DE. I found no split or completed change of control requiring a new basis through December 22.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465926138268/de-20261101x10k.htm",
+     "label": "Deere · Form 10-K · 2026-12-17"
+    },
+    {
+     "label": "Deere · Results and settlement range · 2026-11-25",
+     "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465926131741/de-ex99d1.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Deere ratio history checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/de/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Caterpillar ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/cat/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 12,
+   "exit": 11.5,
+   "recognized": false,
+   "reason": "I expect a 12% EPS rebound from depressed earnings as a modest recovery in replacement demand spreads fixed costs across more units. Uneven regional demand limits the subsequent five-year EPS growth assumption to 7% annually and the terminal multiple to 13×.",
+   "rerun": false,
+   "estimate": 231.2,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "DE",
+    "url": "https://stockanalysis.com/stocks/de/financials/ratios/",
+    "samples": [
+     [
+      "2026-11-01",
+      37.48
+     ],
+     [
+      "2025-11-02",
+      24.82
+     ],
+     [
+      "2024-10-27",
+      15.72
+     ],
+     [
+      "2023-10-29",
+      10.23
+     ],
+     [
+      "2022-10-30",
+      16.8
+     ]
+    ]
+   },
+   {
+    "ticker": "AGCO",
+    "url": "https://stockanalysis.com/stocks/agco/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      25.0
+     ]
+    ]
+   },
+   {
+    "ticker": "CAT",
+    "url": "https://stockanalysis.com/stocks/cat/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      22.55
+     ]
+    ]
+   }
+  ],
+  "stress": 227.6
+ },
+ "GRMN": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 248.64,
+  "reference": 248.64,
+  "alert": 227,
+  "why": "The anonymous growth case needs more frequent replacements. I expect buyers to keep expensive watches longer. I would still pay more per dollar of profit for aviation installations with long service lives.",
+  "next": "Review near 21× earnings if premium watch growth persists after launch and aviation margins hold up.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 278.13,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 26, 2026",
+   "metric": "P/E",
+   "base": 10.41,
+   "basis": 10.8105,
+   "exit": 23,
+   "claims": 0,
+   "bearBasis": 8.8404,
+   "bearExit": 18,
+   "financials": "Trailing sales rose 13.6% to $7.887B. Operating income was $2.273B, or 28.8% of sales. FY2025 diluted earnings of $8.59 plus $7.69 for nine months of 2026 less $5.87 for the same 2025 period imply $10.41. Reported Q3 earnings were $2.80 versus $2.76 after Garmin’s currency and tax adjustments.",
+   "forecast": "I expect watch upgrades to slow after the launch quarter, with growth elsewhere keeping FY2027 group sales 7% above Garmin’s $8.15B FY2026 sales outlook. At $8.72B of sales and a 24% net margin versus 25.6% trailing, 193.6M shares would earn about $10.81 each. This allows for promotions while retaining premium pricing.",
+   "multiple": "I use 23× earnings, close to the FY2021–25 median of 23.76× with sample deviation of 4.17×. Apple traded at 38× on December 22, but its services business earns money between hardware upgrades. I would pay less for Garmin because a loyal athlete can keep a working device for years.",
+   "risk": "Flat sales versus the $8.15B outlook and a 21% net margin give $8.84 per share. At 18× I assume demand requires sustained discounts. Watch the December holiday results. Reassess if Outdoor’s margin slips to 30% or less over four quarters, or sales growth holds above 10% without discounting.",
+   "listing": "NYSE common shares, USD. Garmin reports in dollars despite its Swiss domicile. The October earnings release identifies GRMN. I found no intervening share split or completed takeover through December 22.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526056028/grmn-20251227.htm",
+     "label": "Garmin · FY2025 annual report · 2026-02-18"
+    },
+    {
+     "label": "Garmin · Q3 2025 comparison period · 2025-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312525254600/grmn-ex99_1.htm"
+    },
+    {
+     "label": "Garmin · Q3 results and outlook · 2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526435066/grmn-ex99_1.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Garmin ratio history checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/grmn/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Apple ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/aapl/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 9,
+   "exit": 15.6,
+   "recognized": false,
+   "reason": "I assume 9% EPS growth as longer replacement cycles slow sales while premium pricing helps protect a 29% margin. That pricing strength supports 7% annual EPS growth over five subsequent years and a 16× terminal multiple despite less frequent purchases.",
+   "rerun": false,
+   "estimate": 177.01,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "GRMN",
+    "url": "https://stockanalysis.com/stocks/grmn/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-27",
+      23.76
+     ],
+     [
+      "2024-12-28",
+      28.48
+     ],
+     [
+      "2023-12-30",
+      19.07
+     ],
+     [
+      "2022-12-31",
+      18.17
+     ],
+     [
+      "2021-12-25",
+      23.9
+     ]
+    ]
+   },
+   {
+    "ticker": "AAPL",
+    "url": "https://stockanalysis.com/stocks/aapl/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      38.03
+     ]
+    ]
+   }
+  ],
+  "stress": 159.13
+ },
+ "VSAT": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 48.14,
+  "reference": 48.14,
+  "alert": 36,
+  "why": "The anonymous model correctly exposes the sensitivity to debt. I accept a higher multiple for long defense contracts but cash to replace satellites ranks ahead of investors. Airline connection counts are insufficient.",
+  "next": "Reopen near seven times forecast EBITDA less claims, or after two reports of lower net debt funded by recurring free cash flow.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 64.2,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026",
+   "metric": "EV/EBITDA",
+   "base": 10.1641,
+   "basis": 10.4063,
+   "exit": 8,
+   "claims": 35.1126,
+   "bearBasis": 8.4524,
+   "bearExit": 6,
+   "financials": "Trailing sales rose 1.8% to $4.665B. Operating income of $80.1M plus $1,334.6M of depreciation and amortization gives $1,414.7M EBITDA versus $1,508M management-adjusted. I retain compensation costs. At 139.19M October shares that is $10.16 each. September debt of $6,559.7M including finance leases plus $86.5M minority claims less $1,758.9M cash leaves $35.11 per share to deduct.",
+   "forecast": "Through December 2027 I expect defense sales to offset shrinking fixed and maritime services. Airline Wi-Fi alone looks insufficient. I apply 3.5% growth to trailing sales for $4.83B and a 30% operating EBITDA margin versus 30.3% trailing. That gives $1.45B, or $10.41 per share at unchanged share count.",
+   "multiple": "At 8× I value the network close to Viasat’s FY2022–26 median of 8.24× with sample deviation of 4.33×. Defense supplier L3Harris traded at 14× on December 22, but Viasat must also replace satellites and compete with Starlink. Free cash flow was only $198M in the past year after Viasat removed unusual items.",
+   "risk": "If aviation pricing weakens and equipment needs rise, 3% lower sales at 26% margin leave $8.45 of EBITDA per share. At 6× the fixed claims absorb most of the enterprise value. Recheck December 2026 aviation revenue against lost fixed and maritime sales, plus cash after satellite investment.",
+   "listing": "Nasdaq common shares, USD. The November 6 Form 10-Q confirms VSAT. I found no split or completed change of control through December 22. The model holds gross debt, cash and minority claims fixed at September amounts.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526248290/vsat-20260331.htm",
+     "label": "Viasat · FY2026 Form 10-K · 2026-05-29"
+    },
+    {
+     "label": "Viasat · Prior six-month comparables · 2025-11-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312525272830/vsat-20250930.htm"
+    },
+    {
+     "label": "Viasat · Debt, shares and six-month filings · 2026-11-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526452035/vsat-20260930.htm"
+    },
+    {
+     "label": "Viasat · Shareholder letter and adjusted figures · 2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/797721/000119312526449775/d179648dex992.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Viasat ratio history checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/vsat/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · L3Harris ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/lhx/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": -2,
+   "exit": 4.2,
+   "recognized": false,
+   "reason": "Shrinking legacy services could move EBITDA per share from slight growth to a 2% decline as the thin margin leaves little cushion. I extend that decline for five years and use 6.5× terminal EBITDA because replacement spending limits cash available to service debt.",
+   "rerun": false,
+   "estimate": 6.72,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "VSAT",
+    "url": "https://stockanalysis.com/stocks/vsat/financials/ratios/",
+    "samples": [
+     [
+      "2026-03-31",
+      8.24
+     ],
+     [
+      "2025-03-31",
+      5.36
+     ],
+     [
+      "2024-03-31",
+      7.49
+     ],
+     [
+      "2023-03-31",
+      14.38
+     ],
+     [
+      "2022-03-31",
+      15.0
+     ]
+    ]
+   },
+   {
+    "ticker": "GSAT",
+    "url": "https://stockanalysis.com/stocks/gsat/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      137.31
+     ]
+    ]
+   }
+  ],
+  "stress": 15.6
+ },
+ "TRMB": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 66.54,
+  "reference": 66.54,
+  "alert": 50,
+  "why": "I see more value in the retained software than the blind case allows. The cash from selling Transportation may never arrive on the assumed terms. Without the sales the separate $54.35 sensitivity is close to the observed price.",
+  "next": "Check closing documents and net cash retained. Revisit near $50 or when standalone subscription growth supports the higher multiple.",
+  "wait": "Proof",
+  "priceDate": "2026-12-21",
+  "price": 56.29,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to October 2, 2026, conditional sale basis",
+   "metric": "EV/EBITDA",
+   "base": 2.991,
+   "basis": 3.3658,
+   "exit": 18,
+   "claims": -5.958,
+   "bearBasis": 2.6915,
+   "bearExit": 15,
+   "financials": "Trailing sales rose 6.9% to $3,848.5M. Operating income of $634.2M plus $202.3M of depreciation and amortization gives $836.5M EBITDA before a $562M non-operating impairment. Assuming both sales close, deduct the seller’s $139M EBITDA estimate for Transportation. That leaves $697.5M on 233.2M diluted shares, or $2.99. The seller’s earnings definition may differ from ours.",
+   "forecast": "Remove $545M of transport revenue. On the remaining $3,303.5M I expect growth of 8% in 2027, with slower growth in field subscriptions than in office software. At a 22% EBITDA margin versus 21.1%, that gives $785M, or $3.37 per share. Deduct $1,533.5M debt net of $214.5M cash, $608.4M investments at book value and expected $2,100M net sale proceeds. The resulting $5.96 per share of surplus assets adds to value.",
+   "multiple": "I use 18×, above the 15.8× sale price for the slower business and below Autodesk’s 20.4× on December 22 because Trimble still sells hardware. Trimble’s FY2021–25 median was 24.2× with sample deviation of 4.14×. The changing portfolio and treatment of corporate costs limit that comparison.",
+   "risk": "After closing, flat remaining sales at 19% margin give $2.69 per share at 15×. If the deals stall, 16× the full $836.5M less $710.6M pre-sale claims gives $54.35 per share at 233.2M shares. Recheck discontinued operations in Q4 2026, then regulatory approvals, stranded costs and actual proceeds in H1 2027.",
+   "listing": "Nasdaq common shares, USD. The December 15 sale agreements cover a division, leaving TRMB listed. No split or completed change of control found through December 22. This valuation assumes both transactions close and gives no separate credit for a potential buyback with the same cash.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000015/trmb-20260102.htm",
+     "label": "Trimble · FY2025 annual filing · 2026-02-25"
+    },
+    {
+     "label": "Trimble · Prior nine-month comparables · 2025-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474925000286/trmb-20251003.htm"
+    },
+    {
+     "label": "Trimble · Q3 income, depreciation and claims · 2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000119/a2026q3-8kex991.htm"
+    },
+    {
+     "label": "Trimble · Sale scope and proceeds · 2026-12-15",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000125/trimbletodivesttlpressrele.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Trimble ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/trmb/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Autodesk ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/adsk/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 5,
+   "exit": 7.5,
+   "recognized": false,
+   "reason": "I assume 5% growth in EBITDA per share and exclude the proposed sale and its proceeds pending completion. Recurring demand supports 4% annual growth for five more years and an 8× terminal EBITDA multiple, tempered by the potential loss of profitable operations.",
+   "rerun": false,
+   "estimate": 29.51,
+   "risk": "medium",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "TRMB",
+    "url": "https://stockanalysis.com/stocks/trmb/financials/ratios/",
+    "samples": [
+     [
+      "2026-01-02",
+      24.2
+     ],
+     [
+      "2025-01-03",
+      25.43
+     ],
+     [
+      "2023-12-29",
+      21.71
+     ],
+     [
+      "2022-12-30",
+      19.43
+     ],
+     [
+      "2021-12-31",
+      30.38
+     ]
+    ]
+   },
+   {
+    "ticker": "ADSK",
+    "url": "https://stockanalysis.com/stocks/adsk/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      20.42
+     ]
+    ]
+   },
+   {
+    "ticker": "PTC",
+    "url": "https://stockanalysis.com/stocks/ptc/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      22.01
+     ]
+    ]
+   }
+  ],
+  "stress": 46.33
+ },
+ "MDA.TO": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "CAD",
+  "target": 26.09,
+  "reference": 26.09,
+  "alert": 22.5,
+  "why": "The anonymous estimate confirms that strong reported growth alone cannot justify the price. Buyers still have to accept delivered satellites. I allow a premium for repeat orders, but the acquired contribution and spending ahead of acceptance consume much of it.",
+  "next": "At 25× modeled earnings check collections, post-acquisition shares and repeat contract margins in Canadian dollars.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 48.41,
+  "priceSources": [
+   {
+    "label": "TMX · MDA in Toronto",
+    "url": "https://money.tmx.com/en/quote/MDA"
+   }
+  ],
+  "named": {
+   "period": "September 2026, annualized nine-month IFRS profit",
+   "metric": "P/E",
+   "base": 0.7228,
+   "basis": 0.8997,
+   "exit": 29,
+   "claims": 0,
+   "bearBasis": 0.5389,
+   "bearExit": 22,
+   "financials": "Trailing revenue rose 32.4% to C$1.96B. Nine-month IFRS earnings were C$88.4M, or C$0.60 on 146.3M weighted shares versus C$1.11 adjusted. Annualizing the reported profit on Q3’s 163.06M diluted shares gives C$0.72. I keep amortization and share awards. The annualization avoids mixing earlier borrowing-cost accounting with the revised figures and misses seasonal differences.",
+   "forecast": "I expect 8% core growth from repeat batches in 2027. Apply that to C$1.96B and add Blue Canyon’s estimated C$225M annual sales and 70% of CLS’s C$465M. This C$2.67B estimate reflects ownership, unlike consolidated sales. At a 5.5% net margin versus 6.1% in the first nine months, I get C$0.90 per share on 163.06M shares. Borrowing and acquisition charges absorb some gains.",
+   "multiple": "I use 29× earnings versus 25.6× for L3Harris on December 22. Satellite production can expand faster, but orders are uneven and the new cost base is uncertain. MDA’s five fiscal year ends to 2025 had a 31.01× median with sample deviation of 160.6×, distorted by 392× in 2021. The prior share count limits comparisons.",
+   "risk": "Flat core sales with the same acquisition contribution and 3.5% net margin leave C$0.54 at 22×. At FY2026 results revisit closing debt, purchase accounting, minority earnings and share count. I would change the core forecast if original operations consistently book more than they deliver by March 2027.",
+   "listing": "TSX MDA common shares, CAD. MDA.TO is the Canadian quote. Blue Canyon closed November 27 and control of CLS on December 15. MDA remains listed after buying both businesses. March and July equity issues raised the diluted denominator. I found no intervening split.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926122961/tm2628958d1_ex99-1.htm",
+     "label": "MDA Space · Interim IFRS results and note 2(e) · 2026-11-05"
+    },
+    {
+     "label": "MDA Space · FY2025 results · 2026-03-04",
+     "url": "https://mda-en.investorroom.com/2026-03-04-MDA-SPACE-REPORTS-FOURTH-QUARTER-AND-FISCAL-2025-RESULTS"
+    },
+    {
+     "label": "MDA Space · Prior comparisons · 2025-11-14",
+     "url": "https://mda-en.investorroom.com/2025-11-14-MDA-SPACE-REPORTS-THIRD-QUARTER-2025-RESULTS"
+    },
+    {
+     "label": "MDA Space · Acquisition projections · 2026-11-05",
+     "url": "https://filecache.investorroom.com/mr5ircnw_mda/751/MDA_Space_Ltd-Q3_2026-Earnings_Presentation.pdf"
+    },
+    {
+     "label": "MDA Space · CLS ownership terms · 2026-07-08",
+     "url": "https://mda.space/article/mda-space-enters-into-firm-offer-to-acquire-collecte-localisation-satellites-a-global-leader-in-ai-driven-earth-observation-data-analytics"
+    },
+    {
+     "label": "MDA Space · Blue Canyon closing · 2026-11-27",
+     "url": "https://mda.space/article/mda-space-completes-acquisition-of-blue-canyon-technologies"
+    },
+    {
+     "label": "MDA Space · CLS closing · 2026-12-15",
+     "url": "https://mda.space/article/mda-space-completes-acquisition-of-collecte-localisation-satellites-cls"
+    },
+    {
+     "label": "MDA Space · Dilution and adjusted earnings · 2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926122961/tm2628958d1_ex99-5.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · MDA ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/quote/tsx/MDA/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · L3Harris ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/lhx/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 19,
+   "exit": 14.6,
+   "recognized": false,
+   "reason": "Long contracts support 19% EPS growth as financing and startup costs absorb part of the 32% growth in demand. An 8% margin leaves limited room for delivery delays, so I assume 11% annual EPS growth over five subsequent years and a 14× terminal multiple.",
+   "rerun": false,
+   "estimate": 12.56,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [],
+  "stress": 11.86
+ },
+ "ONDS": {
+  "asOf": "2026-12-22",
+  "decision": "Skip",
+  "currency": "USD",
+  "target": 2.7,
+  "reference": 2.7,
+  "alert": 1.5,
+  "why": "The anonymous case gives far less credit for acquired growth. My higher sales case still needs a large step down in overhead per dollar of sales. Issuing shares to buy revenue can leave each existing owner with little gain.",
+  "next": "At one times projected sales, reassess only with evidence of repeat paid orders, narrowing operating losses and slower share issuance.",
+  "wait": null,
+  "priceDate": "2026-12-21",
+  "price": 5.15,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "period": "12 months to September 30, 2026, December share count",
+   "metric": "P/S",
+   "base": 0.5541,
+   "basis": 1.5,
+   "exit": 1.8,
+   "claims": 0,
+   "bearBasis": 1.162,
+   "bearExit": 0.8,
+   "financials": "FY2025 sales of $50.73M plus $301.38M for nine months of 2026 less $20.62M a year earlier give $331.49M trailing. On 598.26M post-Aran shares that is $0.55 each. The $418.44M trailing operating loss rules out a useful earnings multiple. The nine-month net profit includes warrant gains, while operations used $278M cash.",
+   "forecast": "I expect 2027 sales of $990M, 10% under management’s minimum goal. Utility inspections should renew, but defense deliveries can slip. Allow 660M shares for awards, warrants and financing, about 10% above December. That gives $1.50 of sales per share. A 36% adjusted gross margin would yield $356M against $475M annualized Q3 adjusted cash expenses, still short of covering costs.",
+   "multiple": "At 1.8× I effectively pay 18× a future 10% net margin. Even a 40% gross margin would require at least $1.58B of sales at $475M overhead to leave 10% before interest and tax. Reaching 10% net takes more. AeroVironment traded at 3.39× sales on December 22. Ondas’s FY2021–25 median of 32.49× with sample deviation of 35.32× reflects tiny acquisitions-era sales and gives little guidance.",
+   "risk": "If 2027 sales reach only $825M while additional funding takes shares to 710M, I would use 0.8×, equivalent to 16× eventual earnings at 5% net margin. Check Q4 2026 gross margin, operating cash and dilution. Break-even across the company by Q3 2027 with narrowing cash use would challenge my caution.",
+   "listing": "Nasdaq common shares, USD. The December 9 filing adds 5.02M shares issued for Aran Defense to 593.24M on December 8. Warrants can add more, so the December count is not fully diluted. I found no subsequent split or completed takeover of Ondas through December 22.",
+   "sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026035981/ea0282911-10k_ondas.htm",
+     "label": "Ondas · FY2025 annual filing · 2026-03-30"
+    },
+    {
+     "label": "Ondas · Prior nine-month figures · 2025-11-13",
+     "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390025109604/ea0264505-10q_ondas.htm"
+    },
+    {
+     "label": "Ondas · Q3 accounts and warrants · 2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526458517/onds-20260930.htm"
+    },
+    {
+     "label": "Ondas · Q3 margins and adjusted costs · 2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526457088/onds-ex99_1.htm"
+    },
+    {
+     "label": "Ondas · Post-Aran share count · 2026-12-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026127886/ea0314774-424b7_ondas.htm"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · Ondas ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/onds/financials/ratios/"
+    },
+    {
+     "label": "S&P Global via Stock Analysis · AeroVironment ratios checked · 2026-12-22",
+     "url": "https://stockanalysis.com/stocks/avav/financials/ratios/"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 45,
+   "exit": 0.68,
+   "recognized": false,
+   "reason": "Acquisitions could lift sales 74%, or 45% per share if the share count rises 20%, far below the tiny-base growth rate. Reaching an 8% net margin from deep losses requires six more years of scale gains, so I use 8% × 14 × (1.15/1.25)⁶ = 0.68× sales, with a 25% discount rate for financing risk.",
+   "rerun": false,
+   "estimate": 0.55,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "ONDS",
+    "url": "https://stockanalysis.com/stocks/onds/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-31",
+      72.02
+     ],
+     [
+      "2024-12-31",
+      32.49
+     ],
+     [
+      "2023-12-31",
+      5.69
+     ],
+     [
+      "2022-12-31",
+      32.08
+     ],
+     [
+      "2021-12-31",
+      94.16
+     ]
+    ]
+   },
+   {
+    "ticker": "AVAV",
+    "url": "https://stockanalysis.com/stocks/avav/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      3.39
+     ]
+    ]
+   },
+   {
+    "ticker": "KTOS",
+    "url": "https://stockanalysis.com/stocks/ktos/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      3.94
+     ]
+    ]
+   }
+  ],
+  "stress": 0.93
+ },
+ "NVDA": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 162.98,
+  "reference": 162.98,
+  "alert": 125,
+  "why": "I am withdrawing the Buy. The earlier $75 or 44% trailing cash test never passed. I still expect collections to recover. Even that forecast misses the old annual hurdle. The new blind estimate has similar cash growth but pays much less, a credible risk given customer financing and export enforcement. I would pay 22× only if receipts improve without longer supplier terms.",
+  "next": "Review near $125, roughly 20× trailing cash. Reconsider Buy on sustained collections, sales outstanding below 70 days and progress toward the original 44% trailing test. A quarterly recovery to 40–43% alone cannot pass it.",
+  "wait": "Proof",
+  "priceDate": "2026-12-21",
+  "price": 141.44,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "metric": "P/FCF",
+   "base": 6.19746,
+   "basis": 7.408,
+   "exit": 22.0,
+   "claims": 0,
+   "bearBasis": 5.775577557755776,
+   "bearExit": 18,
+   "period": "Trailing year to 2026-10-25",
+   "financials": "Trailing cash after capital spending is 41.11% of sales, or $6.20 per share on the review share basis. That masks a drop to 37.8% in the latest quarter. The earnings multiple includes investment marks that do not pay bills.",
+   "forecast": "Forecast sales per share of 18.5200 × 40% estimated free cash flow margin. 24% sales growth to $449bn across 24.24bn diluted shares.",
+   "multiple": "Accelerated computing retains pricing power. A 4.5% cash yield allows for export scrutiny, customer concentration and custom silicon without relying on investment gains.",
+   "risk": "$400B of sales × 35% free cash flow margin ÷ 24.24B shares. Assume investors pay 18× if custom chips take more orders.",
+   "listing": "Nasdaq common shares in USD. The December 22 listing directory still includes NVDA. The model uses the per-share basis of the most recent filings.",
+   "sources": [
+    {
+     "label": "Anthropic prospectus · Claude hardware and short contracts · 2026-11-18",
+     "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+    },
+    {
+     "label": "Amazon · Nvidia deployment plans and networking choices · 2026-08-26",
+     "url": "https://www.aboutamazon.com/news/aws/aws-nvidia-2-million-gpus-ai"
+    },
+    {
+     "label": "Amazon · Trainium usage on Bedrock · 2026-12-01",
+     "url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+    },
+    {
+     "label": "Nvidia · Q3 FY2027 cash flows and Q4 outlook · 2026-11-17",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/"
+    },
+    {
+     "label": "Nvidia Form 10-Q · Sales, fiscal weeks and supply commitments · 2026-12-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+     "label": "Nvidia · Q2 FY2027 receivables and revenue · 2026-08-26",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 22,
+   "exit": 16.6,
+   "recognized": false,
+   "reason": "I expect 22% growth in free cash flow per share as slower collections and customer financing needs absorb much of the recent sales surge. A 41% margin supports 12% annual cash growth over five subsequent years, but improving substitutes limit the terminal multiple to 14×.",
+   "rerun": false,
+   "estimate": 125.51,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "NVDA",
+    "url": "https://stockanalysis.com/stocks/nvda/financials/ratios/",
+    "samples": [
+     [
+      "2026-01-25",
+      47.17
+     ],
+     [
+      "2025-01-26",
+      57.4
+     ],
+     [
+      "2024-01-28",
+      55.79
+     ],
+     [
+      "2023-01-29",
+      131.61
+     ],
+     [
+      "2022-01-30",
+      70.22
+     ]
+    ]
+   },
+   {
+    "ticker": "AVGO",
+    "url": "https://stockanalysis.com/stocks/avgo/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      41.09
+     ]
+    ]
+   },
+   {
+    "ticker": "AMD",
+    "url": "https://stockanalysis.com/stocks/amd/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      111.65
+     ]
+    ]
+   }
+  ],
+  "stress": 103.96
+ },
+ "HAS": {
+  "asOf": "2026-12-22",
+  "decision": "Watch",
+  "currency": "USD",
+  "target": 129.94,
+  "reference": 129.94,
+  "alert": 104,
+  "why": "I am withdrawing the Buy. A lower share price reduces the premium needed but cannot tell us whether stores reordered cards. The old $104 test still matters. My blind estimate assumes similar cash growth and little premium. I need evidence from repeat purchases to defend 16.5×.",
+  "next": "Revisit below $104 with Q4 tabletop revenue above $417M, Wizards margin above 40% excluding refunds and Q1 orders without heavy discounts. Review any further deterioration in cash after software costs.",
+  "wait": "Both",
+  "priceDate": "2026-12-21",
+  "price": 105.07,
+  "priceSources": [
+   {
+    "label": "iShares ITOT · holdings",
+    "url": "https://www.ishares.com/us/products/239724/ishares-core-s-p-total-u-s-stock-market-etf/latest-holdings.csv"
+   },
+   {
+    "label": "iShares IWV · holdings",
+    "url": "https://www.ishares.com/us/products/239714/ishares-russell-3000-etf/latest-holdings.csv"
+   }
+  ],
+  "named": {
+   "metric": "P/FCF",
+   "base": 7.639652,
+   "basis": 7.87544838,
+   "exit": 16.5,
+   "claims": 0,
+   "bearBasis": 6.694124,
+   "bearExit": 14,
+   "period": "Trailing year to 2026-09-27",
+   "financials": "Reported cash from operations of $1,310.5M less $84.4M of equipment, $114.2M of software and $43.4M of tariff proceeds leaves $1,068.5M, or 20.62% of $5,181M sales. Scaling by $37.04 of trailing revenue per share gives $7.64.",
+   "forecast": "Estimated sales per share of US$39.3772 × 20% free cash flow margin gives US$7.8754 per share.",
+   "multiple": "Repeat tabletop purchases support 16.5× free cash flow, with that segment at 40.5% of sales. Royalties and the removal of one-time tariff proceeds limit sustainable cash margins.",
+   "risk": "$39.38 of sales per share × 17% cash margin. At 14×, demand fatigue hurts both cash generation and the price investors pay for it.",
+   "listing": "Nasdaq common shares in USD. The December 22 listing directory still includes HAS. The model uses the per-share basis of the most recent filings.",
+   "sources": [
+    {
+     "label": "Wizards of the Coast · Four-player draft rules · 2025-06-20",
+     "url": "https://magic.wizards.com/en/news/announcements/introducing-pick-two-draft"
+    },
+    {
+     "label": "Wizards of the Coast · The Hobbit pack prices · 2026-07-18",
+     "url": "https://magic.wizards.com/en/news/feature/collecting-the-hobbit"
+    },
+    {
+     "label": "Wizards of the Coast · 2026 and 2027 release counts · 2025-09-26",
+     "url": "https://magic.wizards.com/en/news/announcements/everything-announced-for-magic-the-gathering-in-2026"
+    },
+    {
+     "label": "Hasbro · Q3 management remarks, pp. 2 and 5–7 · 2026-10-20",
+     "url": "https://investor.hasbro.com/static-files/ffa2f41b-ceec-4112-ae29-af274c452d63"
+    },
+    {
+     "label": "Hasbro · FY2025 Form 10-K, cash flows and tabletop sales · 2026-02-25",
+     "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000011/has-20251228.htm"
+    },
+    {
+     "label": "Hasbro · Q3 Form 10-Q, cash flows and segment results · 2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/46080/000004608026000065/has-20260927.htm"
+    }
+   ]
+  },
+  "blind": {
+   "growth": 2,
+   "exit": 13.0,
+   "recognized": false,
+   "reason": "I expect 2% growth in free cash flow per share as the loss of exceptional cost refunds offsets most of the operating gains. Launch delays and variable royalties limit my five-year annual growth assumption to 6% and the terminal multiple to 14×.",
+   "rerun": false,
+   "estimate": 101.3,
+   "risk": "high",
+   "method": "The reviewer saw an indexed base, rounded sales growth and margin, risk and an anonymous business description. For earnings, free cash or EBITDA, discount five subsequent annual distributions of 50%, 80% or 20% of that metric respectively, plus the terminal value. Equity rates are 9%, 11% and 14% for low, medium and high risk. Enterprise rates are three points lower. Sales cases use the separate margin assumptions below."
+  },
+  "comparisons": [
+   {
+    "ticker": "HAS",
+    "url": "https://stockanalysis.com/stocks/has/financials/ratios/",
+    "samples": [
+     [
+      "2025-12-28",
+      13.96
+     ],
+     [
+      "2024-12-29",
+      10.41
+     ],
+     [
+      "2023-12-31",
+      12.01
+     ],
+     [
+      "2022-12-25",
+      32.85
+     ],
+     [
+      "2021-12-26",
+      19.71
+     ]
+    ]
+   },
+   {
+    "ticker": "MAT",
+    "url": "https://stockanalysis.com/stocks/mat/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      9.03
+     ]
+    ]
+   },
+   {
+    "ticker": "JAKK",
+    "url": "https://stockanalysis.com/stocks/jakk/financials/ratios/",
+    "samples": [
+     [
+      "2026-12-22",
+      10.02
+     ]
+    ]
+   }
+  ],
+  "stress": 93.72
+ }
+}

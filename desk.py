@@ -105,12 +105,15 @@ def calc(doc, notes, sources):
     calls = doc["decisions"]
     tickers = {r["tickers"][0] for r in doc["indexScan"]["rows"]}
     check(notes.keys() == tickers | set(calls))
+    for t in sources["pauses"]:
+        check(t in notes and t in sources["events"])
+        notes[t]["hold"] = "A material transaction is pending. Standalone amounts cannot value the combined company or establish closing proceeds."
     for t, r in notes.items():
         new = t not in calls
         if new:
             m = r["metric"]
             matches = [[k, a["spot"][1]] for k, a in notes.items() if k != t and (k in CLOSE_PEERS[t] if t in CLOSE_PEERS else a.get("group") == r["group"])
-                       and a.get("spot") and a.get("ratio") == m and not a.get("hold")]
+                       and a.get("spot") and a.get("ratio") == m and (not a.get("hold") or k in sources["pauses"])]
             r["peers"] = sorted(matches)
             r["peer"] = sample(matches)
             r["own"] = sample(r["history"])
@@ -148,6 +151,8 @@ def extend(doc):
 
 def validate(doc, stamp):
     notes, src = doc["notebook"], doc["outlooks"]
+    for t in src.get("pauses", []):
+        check(t in src["events"] and notes[t].get("hold"))
     index = {q["tickers"][0] for q in doc["indexScan"]["rows"]}
     check(notes.keys() == doc["decisions"].keys() and index <= notes.keys())
     check(len(src["readings"]) == 6 and date.fromisoformat(src["date"]) <= stamp.date())

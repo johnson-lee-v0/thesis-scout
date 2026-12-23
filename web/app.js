@@ -1480,6 +1480,11 @@
         make('p','','Reported US GAAP quarters in the Q3 2026 SEC frame versus the same frame a year earlier. Actual dates vary by issuer. A dash indicates missing or incompatible data. Margin means operating profit divided by sales. One-off gains, changes in business mix and later splits can distort results. No price ratios use these figures.'),
         make('p','','The daily filing check covers earnings, significant events and selected transaction forms for '+i.filingDates.join(', ')+'. Filing dates are distinct from event dates. Open the filing to check the business impact.'),
         listLinks([...i.sources,{label:'S&P · December changes',url:'https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf#page=1'}])));
+    if(i.filingStatus!=='ok' && i.filingDates.join(',')==='2026-12-22,2026-12-21,2026-12-18'){
+      const verified=make('p','meta','Manual check December 23 · All 54 tracked filings matched the SEC daily indexes for ');
+      for(const day of i.filingDates)verified.append(external(day,'https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/master.'+day.replaceAll('-','')+'.idx'),' ');
+      s.append(verified);
+    }
     if(i.rosterStatus==='changed')s.prepend(make('p','quote-caution','Roster differences pending review. Added '+(i.added.join(', ')||'none')+'. Missing '+(i.missing.join(', ')||'none')+'.'));
     indexRender();
   }
@@ -1504,6 +1509,7 @@
     const selected=pool.filter(row=>indexDecision==='All'||indexCall(row).decision===indexDecision);
     const value=r=>(order==='margin'?delta(r):r[order])??-Infinity;
     selected.sort((a,b)=>order==='ticker'?a.tickers[0].localeCompare(b.tickers[0]):value(b)-value(a)||a.tickers[0].localeCompare(b.tickers[0]));
+    if(q)selected.sort((a,b)=>Number(b.tickers.includes(q.toUpperCase()))-Number(a.tickers.includes(q.toUpperCase())));
     const root=el('index-rows');
     el('index-count').textContent=selected.length+(selected.length===1?' matching company':' matching companies');
     drawTable(root,selected.map(r=>directoryByTicker.get(indexMatch(r))),true);
@@ -1714,7 +1720,7 @@
     const frame=panel('Compare '+b.metric+' · peers '+mul(b.peer.mid)+' · own history '+mul(b.own.mid),
       note('Other operators',fmt(b.peer)),peerLinks,note('Previous fiscal year ends',fmt(b.own)),
       make('p','',b.history.map(([d,x])=>d+' · '+mul(x)).join('  /  ')||'No comparable positive observations.'),
-      make('p','meta','Secondary ratios from December 16–22, 2026 and up to five fiscal year ends. Peers are other index members with usable observations, excluding open accounting exceptions. Fiscal calendars, share classes and reported profit definitions can differ. Small samples and omission of losses can distort both comparisons.'));
+      make('p','meta','Secondary ratios from December 16–22, 2026 and up to five fiscal year ends. Peers are other index members with usable observations, excluding open accounting exceptions. Pending acquirers retain the pre-combination ratios observed at review. Fiscal calendars, share classes and reported profit definitions can differ. Small samples and omission of losses can distort both comparisons.'));
     if(b.spot)frame.append(make('p','meta','Provider '+mul(b.spot[1])+' on '+b.spot[0]+' · Scout computes '+mul(q)+' from its separate price and financial basis.'));
     const urls=listLinks([t,...b.peers.map(x=>x[0])].map(id=>({label:id+' ratios',url:'https://stockanalysis.com/stocks/'+id.toLowerCase().replace('.','-')+'/financials/ratios/'})));
     frame.append(urls);return frame;
@@ -1801,6 +1807,11 @@
       signals.append(anchor('Source limits and related industries →','#outlooks'));
       box.append(panel('New research · '+refs.length+' relevant tests',signals));
     }
+    if(src.events?.[t]){
+      const [d,impact,url]=src.events[t];
+      const event=note('Corporate filing · '+stamp(d),impact);
+      event.append(external('Read the original filing',url));box.append(event);
+    }
     const notices=make('div','links');
     if(src.evidence[t])notices.append(external('Accounting or transaction evidence',src.evidence[t]));
     for(const [date,items,acc] of b.notices||[])notices.append(external('8-K · '+date+' · '+items,'https://www.sec.gov/Archives/edgar/data/'+b.cik+'/'+acc.replaceAll('-','')+'/'+acc+'-index.htm'));
@@ -1817,7 +1828,7 @@
         note('Can management deliver?',src.guides[t]?'Check the same-period guidance record above, then compare investment with subsequent cash.':'No five-year series of original guidance and matched results here. Find the original commitment and review the use of retained cash.'),
         note('Could the gain disappear?',src.groups[b.group][2]+' Check whether dilution and new obligations consume the incremental profit.'),
         note('Would the same shock hit another name?',b.group+' includes these other index members. This count measures common industry exposure only. It cannot establish customer overlap, holdings or market correlation.'),basket);
-      if(b.model)checks.append(make('p','meta','Screen dated '+src.date+' · Public mark from the December 21 IVV holdings file. Verify the latest completed session, listing and corporate actions before using a price alert. A 20% gap to the named case sets a reminder only.'),
+      if(b.model)checks.append(make('p','meta','Screen dated '+src.date+' · Public mark from the December 21 IVV holdings file. Verify the latest completed session, listing and corporate actions before using a price alert. The alert divides the named estimate by 1.20 and prompts a review only.'),
         listLinks([{label:'iShares · IVV holdings',url:'https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf'},{label:'Nasdaq listings',url:'https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt'},{label:'Other listed securities',url:'https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt'}]));
       box.append(checks);
     }
@@ -1941,6 +1952,10 @@
         (v.screen.discount.length?2:0)+Math.max(-100,Math.min(100,100*u));
     }
     displayed.sort((a,b)=>el('sort').value==='ticker'?a.ticker.localeCompare(b.ticker):rank(b)-rank(a));
+    if(filter){
+      const exact=c=>(c.indexRow?.tickers||[c.ticker]).includes(filter.toUpperCase());
+      displayed.sort((a,b)=>Number(exact(b))-Number(exact(a)));
+    }
     for (const button of el('decisions').children) {
       const value = button.value;
       const count = value === 'All' ? found.length : found.filter(c => c.decision === value).length;

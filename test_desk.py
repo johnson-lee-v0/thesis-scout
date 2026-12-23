@@ -30,7 +30,7 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual(sum("latest" in r for r in notes.values()), 500)
         self.assertEqual(sum("model" in r for r in notes.values()), 410)
         self.assertEqual(sum("second" in r for r in notes.values()), 513)
-        for t in ("ZS", "KMB", "VST", "FOXA"):
+        for t in ("ZS", "KMB", "VST", "FOXA", "LITE", "MRVL", "DASH", "AWK", "CHRW", "EQT"):
             self.assertIsNone(self.doc["decisions"][t]["band"])
         self.assertEqual(self.doc["decisions"]["TSM"]["band"], [413.42,465.68])
         self.assertEqual(self.doc["decisions"]["DECK"]["band"], [90,137.83])

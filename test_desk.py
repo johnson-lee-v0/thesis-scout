@@ -48,6 +48,27 @@ class NotebookTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 desk.validate_research(amended, rated)
 
+    def test_entry_before_confirmation(self):
+        doc = self.doc
+        entry = doc["outlooks"]["entry"]
+        self.assertEqual(set(entry["cases"]), set(doc["decisions"]))
+        self.assertEqual(desk.watch_reason(91, [100,120]), "Proof")
+        self.assertEqual(desk.watch_reason(100, [100,120]), "Proof")
+        self.assertEqual(desk.watch_reason(101, [100,120]), "Both")
+        self.assertEqual(desk.watch_reason(99, None), "Proof")
+        for t in ("DECK", "CVS", "EXPE"):
+            c = doc["decisions"][t]
+            self.assertGreater(c["price"], c["alert"])
+            self.assertLess(c["price"], c["band"][0])
+            self.assertEqual((c["decision"], c["wait"]), ("Watch", "Proof"))
+        self.assertEqual(doc["decisions"]["BKNG"]["wait"], "Price")
+        self.assertEqual(doc["decisions"]["TSM"]["decision"], "Buy")
+        for bad in ("signal", "view", "breaks"):
+            amended = deepcopy(entry)
+            del amended["cases"]["NOW"][bad]
+            with self.assertRaises(ValueError):
+                desk.validate_entry(amended, doc["notebook"], doc["decisions"], self.when)
+
     def test_require_blind_disclosure(self):
         for status in (True, None, "no"):
             with self.assertRaises(ValueError):

@@ -60,7 +60,84 @@
     block.append(make('h4', '', heading), make('p', '', value));
     return block;
   }
-  const watchNames={Price:'Price',Proof:'Business evidence',Both:'Price and evidence'};
+  const watchNames={Price:'Price',Proof:'Business risk',Both:'Price and business risk'};
+  const entryFor=t=>data.outlooks?.entry?.cases?.[t];
+  const priorities=()=>data.outlooks?.entry?.priority||[];
+  function watchLabel(r){
+    if(!r?.wait)return '';
+    if(!r.band)return r.wait==='Proof'?'Valuation inputs':'Price and valuation inputs';
+    return watchNames[r.wait];
+  }
+  function entryRisk(t,r,b){
+    if(!r.band||!(r.price>0)){
+      const reason=make('div','entry-hold');
+      reason.append(make('strong','','Why the price comparison is missing'),make('p','',b.hold||'There is no usable dated price.'));
+      return reason;
+    }
+    const mark=r.price,cash=x=>money(x,r.currency),lo=r.band[0];
+    const model=b.model||r.named||data.valuations[t]?.model;
+    const basis=b.model?.forecast??model?.basis;
+    const claims=r.named?.claims??b.claims??0;
+    const downside=r.named?r.stress:(basis*.85)*(model.exit*.8)-claims;
+    const from=p=>pct(lo/p-1);
+    const result=make('div','entry-risk');
+    result.append(make('h4','','What could waiting cost?'));
+    const rows=make('div','entry-values');
+    rows.append(cell('At '+cash(mark),from(mark),'To the lower estimate'),
+      cell('If the price rises 10% first',from(mark*1.1),'From '+cash(mark*1.1)+' to the same estimate'),
+      cell('Named case under stress',pct(Math.max(0,downside)/mark-1),'Stress value '+cash(Math.max(0,downside))));
+    const detail=make('p','meta','Lower 12-month estimate '+cash(lo)+'. The 10% rise is illustrative. Same exit date, excluding dividends, taxes and interest while waiting. '+
+      (r.named?'Stress uses the issuer’s downside assumptions.':'Stress cuts the named operating forecast by 15% and the exit multiple by 20%, with fixed net claims and a zero equity floor.')+
+      ' Stress can still show a gain. Actual losses could be larger.');
+    const margin=lo/mark-1;
+    const above=mark>r.band[1];
+    const base=r.named?.base??b.base;
+    const keep=base>0?basis*(mark+claims)/base-claims:null;
+    let message='';
+    if(r.decision==='Skip'){
+      message='I would pass at the dated mark. '+(above?'Even the higher estimate is '+pct(r.band[1]/mark-1)+' from that price.':'The business risk can overwhelm the apparent upside.');
+    }else if(above){
+      message='I would need a stronger forecast to justify this price. Even the higher estimate is '+pct(r.band[1]/mark-1)+' from the mark.';
+    }else if(margin>0){
+      message='A '+(margin*100).toFixed(1)+'% rise would use up the upside to the lower estimate. ';
+      if(Number.isFinite(keep)){
+        message+=b.shared?'Both methods use the same operating forecast, so agreement on value offers little protection against a forecast error.':
+          keep<=mark?'The named forecast at an unchanged multiple gives '+cash(keep)+'. The upside depends on investors paying more per dollar of '+({'P/E':'earnings','P/FCF':'free cash flow','P/B':'book value','P/OCF':'operating cash','P/S':'sales','EV/EBITDA':'EBITDA'})[b.metric||model.metric]+'.':
+          'With the starting multiple unchanged, the named forecast implies '+cash(keep)+' ('+pct(keep/mark-1)+').';
+      }
+    }else{
+      message='The mark falls within the valuation range. One values the business at '+cash(lo)+' and the other at '+cash(r.band[1])+'.';
+    }
+    result.append(make('p','entry-judgment',message),rows,detail);
+    return result;
+  }
+  function entryCase(c,inIndex=false){
+    const t=c.ticker,r=effective(c),b=data.notebook[t],x=entryFor(t);
+    if(!x)return null;
+    const area=make('section','entry-case');
+    const f=data.research[t]||data.forecasts[t];
+    const horizon=({NVDA:'January 2027',HAS:'Q4 2026',META:'Q4 2026'})[t]||(f?'Through '+forecastWindow(f):'12–24 months');
+    const level=(({NVDA:'medium',HAS:'low',META:'low'})[t]||f?.confidence||b.confidence||'Unspecified').toLowerCase();
+    area.append(make('div','eyebrow','Before the next report · '+stamp(data.outlooks.entry.asOf)),
+      make('h3','',x.screen?x.signal:x.view),make('p','meta',horizon+' · '+level+' confidence in the business forecast'));
+    if(x.read)area.append(make('p','entry-read',x.read));
+    const columns=make('div','entry-signals');
+    columns.append(note(x.screen?'What I expect':'What to look for early',x.screen?x.view:x.signal),note('What could break the case',x.breaks));
+    area.append(columns);
+    if(x.whyNow&&inIndex)area.append(make('p','entry-reason',x.whyNow));
+    area.append(entryRisk(t,r,b));
+    const refs=make('div','links');
+    if(b.latest?.[1]&&b.cik){
+      const acc=b.latest[1];
+      refs.append(external('Filing · '+stamp(b.filed),'https://www.sec.gov/Archives/edgar/data/'+b.cik+'/'+acc.replaceAll('-','')+'/'+acc+'-index.htm'));
+    }
+    const sources=data.outlooks.focus[t]?.sources||f?.sources||r.named?.sources||[];
+    for(const z of sources.slice(0,2))refs.append(external(z.label,z.url));
+    const original=panel('Original test and sources · '+stamp(r.asOf),
+      make('p','',r.next),make('p','meta','The early signal is something to investigate. Only a matched result can settle the original test. A price alert alone prompts a review.'),refs);
+    area.append(original);
+    return area;
+  }
   const whyWait=v=>v?.watch?.reason==='Proof' && v.screen.upside<0 ? 'Both' : v?.watch?.reason;
   const watchMatches=c=>selected!=='Watch'||!el('watch-filter').value||(effective(c)?.wait||whyWait(factsFor(c)))===el('watch-filter').value;
   const publication=e=>e.source==='pulse' && e.published?.endsWith('T00:00:00Z') ? e.published.slice(0,10) : e.published;
@@ -720,16 +797,15 @@
     const summary=make('summary','card-top'+(essay||c.ticker==='TSM'?' feature':''));
     const names=make('span','names'), view=make('span','forecast');
     const state=badge(c.decision);
-    if(effective(c)?.named){const wait=effective(c).wait;if(wait)state.textContent='Watch · '+watchNames[wait];}
+    if(effective(c)?.named){const wait=effective(c).wait;if(wait)state.textContent='Watch · '+watchLabel(effective(c));}
     else if(c.decision==='Buy' && data.earlier[c.ticker].testNote)state.textContent='Buy · earlier test open';
-    else if(v?.watch)state.textContent='Watch · '+watchNames[effective(c).wait||whyWait(v)];
+    else if(v?.watch)state.textContent='Watch · '+watchLabel(effective(c));
     names.append(make('strong','symbol',c.ticker),make('span','company',c.company),state);
     const gist=make('span','reasoning');
     if(essay)gist.textContent=essay.hook;
     else if(study)gist.textContent=study.view;
     else if(v?.watch){
-      gist.append(v.watch.why);
-      if(v.watch.reason==='Proof' && effective(c).wait==='Both')gist.append(' Price also matters at the lower estimate.');
+      gist.append(entryFor(c.ticker)?.view||f.why);
     } else if(v)gist.append(make('strong','','Why skip · '),c.headline);
     else gist.textContent=f.why;
     view.append(make('strong','prediction',essay?.heading||study?.heading||f.prediction),gist);
@@ -744,7 +820,7 @@
         take.textContent='At '+money(r.price,r.currency)+' ('+compactDay(r.priceDate)+'), earnings can grow even if investors pay less per dollar of profit. The key risk is customers moving assembly elsewhere.';
         view.append(take);
       }else if(!['NVDA','HAS'].includes(c.ticker))view.append(take);
-      else gist.textContent=c.ticker==='NVDA'?'Watch again. Recovering collections would help, but one stronger quarter would still leave the earlier cash test open.':'Watch again. The share price fell, while evidence of repeat orders at full price is still missing.';
+      else gist.textContent=entryFor(c.ticker)?.view||f.why;
     }
     summary.append(names,view,byline);
     if(essay||c.ticker==='TSM'){
@@ -927,7 +1003,7 @@
         make('p','return-line',stamp(f.asOf)+' to '+forecastWindow(f)+' · '+f.confidence.toLowerCase()+' confidence'));
       if(data.earlier[c.ticker].testNote)view.append(make('p','review-flag',data.earlier[c.ticker].testNote));
       wrap.append(view);
-      const wait=v.watch?'Why Scout is waiting':'Why Scout passed';
+      const wait=v.watch?'Original Watch rationale':'Why Scout passed';
       const rationale=c.review.startsWith(c.headline+' ')?c.review.slice(c.headline.length+1):c.review;
       if(![c.headline,v.watch?.why,f.prediction,f.why].includes(rationale))view.append(panel(wait+' · '+stamp(c.reviewDate),make('p','',rationale)));
       const need=chapter(1,'The customer','Who pays and why',idea.points[0]);
@@ -954,7 +1030,7 @@
       chapter(5,'The other side','What could overturn the case',f.challenge);
     if(!story && c.risk!==f.challenge)risk.lastChild.append(make('p','',c.risk));
     const test=story?authoredStep(story,'test',6,'The next test'):
-      chapter(6,'The next test',v.watch?'Watch · '+watchNames[effective(c).wait||whyWait(v)]+' needed':c.decision==='Skip'?'When to reconsider':'What changes the call',c.trigger);
+      chapter(6,'The next test',v.watch?'Original test · '+watchLabel(effective(c)):c.decision==='Skip'?'When to reconsider':'What changes the call',c.trigger);
     const outcome=make('div','next-check');
     outcome.append(make('strong','','Forecast fails if'),make('p','',f.disproof));
     if(story?.stress)outcome.append(make('p','',c.trigger),make('p','meta','The price level calls for another review. It does not change the rating automatically.'));
@@ -1393,7 +1469,7 @@
     const node=chapter(number,'The stock',title,r.why);
     const body=node.lastChild, retained=current*n.basis-n.claims;
     const formula=(basis,mult,value)=>cash(basis)+' per share × '+mul(mult)+(n.claims>0?' less '+cash(n.claims)+' of net claims':n.claims<0?' plus '+cash(-n.claims)+' of net cash':'')+' = '+cash(value);
-    body.append(make('p','return-line',r.decision+' · '+stamp(r.asOf)+'  /  '+priceTag(r)+'  '+cash(r.price)+(r.wait?'  /  Waiting for '+watchNames[r.wait].toLowerCase():'')),
+    body.append(make('p','return-line',r.decision+' · '+stamp(r.asOf)+'  /  '+priceTag(r)+'  '+cash(r.price)+(r.wait?'  /  '+watchLabel(r):'')),
       note('Starting point · '+n.period,n.financials),note('Operating forecast',n.forecast),
       note('Named valuation · '+n.metric,formula(n.basis,n.exit,r.reference)+'. Rounded for display. '+n.multiple));
     const direction=n.exit/current-1;
@@ -1462,8 +1538,12 @@
       make('p','meta','Related reports are grouped here. The rolling feed below also includes unverified leads.'),
       ...data.impacts.map(x=>impactView(x)));
     const highlights=el('spotlight');
-    highlights.replaceChildren(anchor('Companies in recent research →','#research'),
-      anchor('Roblox','#review-RBLX'),anchor('MediaTek','#review-2454.TW'),anchor('ASE','#review-ASX'));
+    highlights.replaceChildren();
+    if(priorities().length){
+      highlights.append(anchor('Worth reviewing before results →','#early'));
+      for(const t of priorities().slice(0,3))highlights.append(anchor(t,'#review-'+t));
+    }
+    highlights.append(anchor('Industry research →','#research'));
   }
 
   const indexMatch=r=>r.tickers.find(t=>record(t))||({'GOOG':'GOOGL','BRK.B':'BRK-B'})[r.tickers[0]];
@@ -1482,7 +1562,7 @@
     s.replaceChildren(make('p','meta',counts+' matched sales comparisons · SEC filings through '+i.filingDates[0]+' ('+i.filingStatus+') · Holdings check '+i.ivvDate+' ('+i.rosterStatus+')'),
       panel('How to read this screen and check its sources',make('p','','The December 21 SPY holdings were matched to IVV and grouped by SEC issuer identifier. Each company counts once. An index place alone carries no rating. The 410 additions use a systematic first review. Each has a separate operating view and skeptical test. None qualifies for a new Buy from that screen alone. A holdings change requires review.'),
         make('p','','Reported US GAAP quarters in the Q3 2026 SEC frame versus the same frame a year earlier. Actual dates vary by issuer. A dash indicates missing or incompatible data. Margin means operating profit divided by sales. One-off gains, changes in business mix and later splits can distort results. No price ratios use these figures.'),
-        make('p','','The daily filing check covers earnings, significant events and selected transaction forms for '+i.filingDates.join(', ')+'. Filing dates are distinct from event dates. Open the filing to check the business impact.'),
+        make('p','','The filing check runs twice a day and covers earnings, significant events and selected transaction forms for '+i.filingDates.join(', ')+'. Filing dates are distinct from event dates. Open the filing to check the business impact.'),
         listLinks([...i.sources,{label:'S&P · December changes',url:'https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf#page=1'}])));
     if(i.filingStatus!=='ok' && i.filingDates.join(',')==='2026-12-22,2026-12-21,2026-12-18'){
       const verified=make('p','meta','Manual check December 23 · All 54 tracked filings matched the SEC daily indexes for ');
@@ -1661,16 +1741,17 @@
     for(const c of companies){
       if(c.leadOnly)c.theme=refsFor(c.ticker)[0]?.g.industry;
       const single=src.names[c.ticker];
-      c.topics=[single?.name,single?.angle,single?.view,...refsFor(c.ticker).flatMap(({item,g,why})=>
+      c.topics=[...Object.values(entryFor(c.ticker)||{}),single?.name,single?.angle,single?.view,...refsFor(c.ticker).flatMap(({item,g,why})=>
         [item.author,g.industry,g.topic,why||g.view])].filter(Boolean).join(' ').toLowerCase();
     }
-    menu.replaceChildren(new Option('All topics',''),new Option('Recent research','research'),
+    menu.replaceChildren(new Option('All topics',''),new Option('Early review','early'),new Option('Recent research','research'),
       new Option('New companies','leads'),...Array.from(topics).sort().map(v=>new Option(v,v)));
     if([...menu.options].some(o=>o.value===previous))menu.value=previous;
   }
   function topicMatch(c){
     const topic=topicFilter();
     if(!topic)return true;
+    if(topic==='early')return priorities().includes(c.ticker);
     if(topic==='leads')return !!c.leadOnly;
     return refsFor(c.ticker).some(({g})=>topic==='research'||topic===g.industry);
   }
@@ -1754,7 +1835,7 @@
     names.append(make('strong','symbol',t),make('span','company',c.company));
     if(r){
       const state=badge(r.decision);
-      if(r.wait)state.textContent='Watch · '+watchNames[r.wait];
+      if(r.wait)state.textContent='Watch · '+watchLabel(r);
       names.append(state);
     }
     const group=c.leadOnly?c.theme:b.group;
@@ -1808,6 +1889,19 @@
       });
     }
     if(!c.leadOnly){
+      const info=entryFor(t);
+      if(info){
+        const forecast=summary.querySelector('.forecast');
+        if(priorities().includes(t)){
+          const take=make('span','call-short timing-preview',info.whyNow);
+          forecast.querySelector('.call-short')?.remove();
+          forecast.append(take);
+        }
+        box.addEventListener('toggle',()=>{
+          const body=box.querySelector(':scope > .dossier');
+          if(body&&box.open&&!body.querySelector(':scope > .entry-case'))body.prepend(entryCase(c));
+        });
+      }
       const r=effective(c),line=make('span','case-quote');
       line.append(make('span','',r.price>0?money(r.price,r.currency)+' · '+compactDay(r.priceDate):'Price unavailable'),
         make('span','',r.band?'12m range '+rangeText(r):'Range withheld'));
@@ -1954,7 +2048,7 @@
     }
     const opposing=b.challenge||f?.challenge;
     const proof=focus?.trigger||b.test||r.next;
-    if(opposing)open.append(note('How a rival could win',opposing));
+    if(opposing&&opposing!==entryFor(t)?.breaks)open.append(note('How a rival could win',opposing));
     open.append(note(b.test&&!focus?'What would weaken that objection':'The next decision',proof));
     if(b.test&&!focus)open.append(make('p','meta','Check the next two results against the same periods one year earlier. First checkpoint by March 31, 2027. Reopen the thesis if this test fails. Missing disclosure leaves it open.'));
     if(focus)open.append(note('What the headline hides',focus.math),note('What could go wrong',focus.risk),listLinks(focus.sources));
@@ -1966,7 +2060,7 @@
       const context=operating!=null&&investment!=null&&income>0&&b.metric!=='P/B'?' Cash after fixed investment was '+figure(operating-investment)+' million dollars against '+figure(income)+' million in profit.':'';
       open.append(note('How much this can matter',support+context+' Based on the period ended '+d+'. This isolates one change with a fixed share count.'));
     }
-    if(b.why)open.append(note('Why '+r.decision,b.why));
+    if(b.why&&(!entryFor(t)||r.decision==='Skip'))open.append(note('Why '+r.decision,b.why));
     if(!b.model&&b.test)open.append(note('Original decision condition · '+stamp(r.asOf),r.next+' This is separate from the new rival test.'));
     box.append(open);
     const evidence=evidenceFor(c);
@@ -1992,7 +2086,7 @@
         note('Can management deliver?',src.guides[t]?'Check the same-period guidance record above, then compare investment with subsequent cash.':'No five-year series of original guidance and matched results here. Find the original commitment and review the use of retained cash.'),
         note('Could the gain disappear?',src.groups[b.group][2]+' Check whether dilution and new obligations consume the incremental profit.'),
         note('Would the same shock hit another name?',b.group+' includes these other index members. This count measures common industry exposure only. It cannot establish customer overlap, holdings or market correlation.'),basket);
-      if(b.model)checks.append(make('p','meta','Screen dated '+src.date+' · Public mark from the December 21 IVV holdings file. Verify the latest completed session, listing and corporate actions before using a price alert. The alert divides the named estimate by 1.20 and prompts a review only.'),
+      if(b.model)checks.append(make('p','meta','Screen dated '+src.date+' · Public mark from the December 21 IVV holdings file. Verify the latest completed session, listing and corporate actions before using a price alert. The alert divides the named estimate by 1.20. It prompts a review and sets no minimum return.'),
         listLinks([{label:'iShares · IVV holdings',url:'https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf'},{label:'Nasdaq listings',url:'https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt'},{label:'Other listed securities',url:'https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt'}]));
       box.append(checks);
     }
@@ -2029,7 +2123,7 @@
       button.append(make('strong','',t),make('span','stock-name',c.company));
       identity.append(button);
       rating.append(badge(r.decision));
-      if(r.wait)rating.append(make('small','',({Price:'Price',Proof:'Evidence',Both:'Both'})[r.wait]));
+      if(r.wait)rating.append(make('small','',!r.band?(r.wait==='Proof'?'Inputs':'Price + inputs'):({Price:'Price',Proof:'Business',Both:'Both'})[r.wait]));
       sector.textContent=row.sector;
       sector.title=sector.textContent;
       sector.append(make('small','',row.weight.toFixed(2)+'% weight'+(row.filings.length?' · '+row.filings.length+(row.filings.length===1?' filing':' filings'):'')));
@@ -2058,8 +2152,9 @@
         td.colSpan=classes.length;
         line.after(details);
         const entry=make('div','desk-entry');
-        entry.append(make('div','meta',c.company+' · '+t+' · '+r.decision+' on '+stamp(r.asOf)+(r.wait?' · Waiting for '+watchNames[r.wait].toLowerCase():'')));
+        entry.append(make('div','meta',c.company+' · '+t+' · '+r.decision+' on '+stamp(r.asOf)+(r.wait?' · '+watchLabel(r):'')));
         if(row?.tickers.length>1)entry.append(make('p','meta','Index classes · '+row.tickers.join(' / ')+'. The price and range apply to '+t+'.'));
+        if(entryFor(t))entry.append(entryCase(c,true));
         entry.append(notebook(c));
         if(row)entry.append(filingView(row));
         td.append(entry);
@@ -2098,6 +2193,7 @@
     el('discount-filter').setAttribute('aria-pressed',String(focusFilter==='discount'));
     const found=updatesOnly?affected:eligible;
     el('watch-filter').hidden=selected!=='Watch';
+    el('entry-intro').hidden=topicFilter()!=='early'||!el('signals').hidden;
     const displayed=found.filter(c=>watchMatches(c)&&(selected==='All'||c.decision===selected));
     function rank(c){
       if(c.leadOnly){
@@ -2108,6 +2204,8 @@
       const v=factsFor(c),r=effective(c),u=(r?.named?tradeoff(r):v?.screen.upside)??-200;
       if(el('sort').value==='upside')return r.band&&r.price>0?r.band[0]/r.price-1:-Infinity;
       if(el('sort').value==='news')return data.events.filter(e=>e.tickers.includes(c.ticker)).length;
+      if(topicFilter()==='early')return -priorities().indexOf(c.ticker);
+      if(priorities().includes(c.ticker))return 920-priorities().indexOf(c.ticker);
       if(c.indexOnly)return (r.decision==='Buy'?1050:r.decision==='Watch'?410:-100)+c.indexRow.weight;
       if(r?.named)return (r.decision==='Buy'?1100:['NVDA','HAS'].includes(c.ticker)?900:r.decision==='Watch'?550:0)+(u===-200?0:Math.max(-95,Math.min(95,100*u)));
       if(data.briefs?.[c.ticker]?.recheck)return 750;
@@ -2150,11 +2248,11 @@
     el('source-total').textContent = status;
     el('updated').textContent = 'Last check · ' + stamp(data.asOf);
     el('warning').hidden = !stale && total > 0 && !checks.some(s=>s.status==='failed');
-    el('warning').textContent = stale ? 'The daily check is overdue. Treat this as an older edition.' :
+    el('warning').textContent = stale ? 'The source check is overdue. Treat this as an older edition.' :
       total === 0 ? 'Daily checks have yet to report. Showing the latest published reviews.' :
         'Some feeds returned incomplete results. Check the source log for coverage gaps.';
     el('method-stamp').replaceChildren(
-      make('strong', '', 'Daily at 22:37 UTC'),
+      make('strong', '', 'Daily at 6 AM and 8 PM · Toronto'),
       make('span', 'meta', 'Latest check · ' + stamp(data.asOf)));
     if (data.runUrl) el('method-stamp').append(external('View workflow run', data.runUrl));
     const filter = el('source-filter');
@@ -2232,8 +2330,8 @@
     if(hash.startsWith('#theme-')){
       const group=[...byTheme.keys()].find(name=>themeHash(name)===hash);
       if(group)setTheme(group,false);
-    }else if(hash==='#brief'||hash==='#research'||(!hash&&(topicFilter()||active))){
-      setTheme('',false,hash==='#research'?'research':'');
+    }else if(hash==='#brief'||hash==='#research'||hash==='#early'||(!hash&&(topicFilter()||active))){
+      setTheme('',false,hash==='#early'?'early':hash==='#research'?'research':'');
     }
     if(hash.startsWith('#review-')){
       const symbol=aliases.get(hash.slice(8).toUpperCase());
@@ -2304,11 +2402,11 @@
   for(const b of el('signal-mode').children)b.addEventListener('click',()=>{mode=b.value;visible=size;window.history.replaceState(null,'',mode==='checks'?'#checks':'#signals');renderStream();});
   el('industry-filter').addEventListener('change',()=>{
     visible=size;
-    if(topicFilter()==='leads'){
+    if(['early','leads'].includes(topicFilter())){
       selected='All';etfOnly=false;focusFilter='';updatesOnly=false;
       active=null;el('business-type').value='';el('watch-filter').value='';
     }
-    if(el('signals').hidden)window.history.replaceState(null,'',topicFilter()==='research'?'#research':themeHash(active?.id));
+    if(el('signals').hidden)window.history.replaceState(null,'',['research','early'].includes(topicFilter())?'#'+topicFilter():themeHash(active?.id));
     renderMatches();
   });
   el('watch-filter').addEventListener('change',()=>{visible=size;renderMatches();});

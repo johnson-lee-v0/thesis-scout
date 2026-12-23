@@ -116,6 +116,13 @@ class Publication(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.first()
 
+    def test_toronto_schedule(self):
+        workflow = (p.ROOT / ".github/workflows/daily.yml").read_text()
+        self.assertEqual(workflow.count("cron:"), 1)
+        self.assertIn("    - cron: '0 6,20 * * *'\n      timezone: 'America/Toronto'", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("branches: [main]", workflow)
+
     def test_permission_syntax_is_narrow(self):
         manifest = ".github/workflows/daily.yml"
         field = "persist-" + "credentials" + ": "

@@ -72,13 +72,17 @@ def named(t, r, prior, peers, own):
                 value=round(forecast*exit_mult, 2))
 
 
-def rate(r, low, high, target):
-    # Research decisions only. Missing operating proof cannot be supplied by a mark.
+def rate(r, low, high, target, *, early=True):
+    # The first screen cannot issue a Buy. An independently reviewed case can, before the next results.
     f = r["facts"]
     declining = (f["recent"] or 0) < -5 and (f["trend"] or 0) < 1
     strained = (r["metric"] == "P/E" and (f["cf"] is not None and f["cf"] < .35)
                 and (f["margin"] or 0) > (f["mid"] or 0))
     risk = r["confidence"] == "Low"
+    if early and r.get("hold"):
+        return "Watch", r["hold"]
+    if early and r["model"]["direct"]:
+        return "Watch", "The issuer forecast differs from the industry screen. Put the competing assumptions side by side before relying on the apparent discount."
     if r.get("hold"):
         return "Watch", "Reconcile the change in the business or accounting basis before relying on the old economics."
     if r["model"]["direct"]:
@@ -88,6 +92,14 @@ def rate(r, low, high, target):
                         if declining else "Cash after capital spending trails profit even with above-normal margins. I need evidence the spending will earn a return.")
     if r["price"] > high * 1.20 and (risk or strained or declining or (f["recent"] or 0) < 5):
         return "Skip", "Both methods fall well short of the mark. Current growth or cash quality makes a sustained premium difficult to defend."
+    if early:
+        if r["price"] > high:
+            return "Watch", "The mark exceeds both estimates. An early entry depends on better operating results or a more durable premium than either model assumes."
+        if r["price"] < low:
+            return "Watch", "Both estimates exceed the mark. The risk is that both overstate sustainable profit or cash. Test that shared assumption now."
+        if target > r["price"]:
+            return "Watch", "The named case has upside but the anonymous case does not. An early entry depends on how much growth the business can keep after reinvestment."
+        return "Watch", "Only the more optimistic assumptions can justify this mark. The named case leaves little room for an operating setback."
     if r["price"] > high:
         return "Watch", "Both approaches need stronger economics at this price. The operating test would help justify a higher multiple."
     if r["price"] < low:
@@ -99,6 +111,11 @@ def rate(r, low, high, target):
 
 CLOSE_PEERS = {"EXPE": {"ABNB", "BKNG"}, "DECK": {"NKE", "LULU", "RL", "TPR"},
                "CVS": {"CI", "HUM", "UNH", "ELV", "CNC"}}
+
+
+def watch_reason(price, band):
+    # Crossing an alert directs attention. It never sets the required return.
+    return "Both" if band and price > band[0] else "Proof"
 
 
 def calc(doc, notes, sources):
@@ -136,10 +153,9 @@ def calc(doc, notes, sources):
             c["band"] = None
         if new:
             a, z = c["band"] or (None, None)
-            c["decision"], r["why"] = rate(r, a, z, c["target"])
+            c["decision"], r["why"] = rate(r, a, z, c["target"], early="entry" in sources)
             c["alert"] = round(c["target"]/1.2, 2) if c["band"] else None
-            c["wait"] = None if c["decision"] == "Skip" else (
-                "Both" if a and c["price"] > min(a, c["alert"]) else "Proof")
+            c["wait"] = None if c["decision"] == "Skip" else watch_reason(c["price"], c["band"])
         elif c["decision"] == "Watch" and c["band"] and c["price"] > c["band"][0] and c["wait"] == "Proof":
             c["wait"] = "Both"
     doc.update(notebook=notes, outlooks=sources)
@@ -171,8 +187,25 @@ def validate_research(src, rated):
     check(set(groups) == {key for key, _ in assigned})
 
 
+def validate_entry(entry, notes, calls, stamp):
+    check(date.fromisoformat(entry["asOf"]) <= stamp.date())
+    items, priority = entry["cases"], entry["priority"]
+    check(set(items) == set(calls))
+    check(priority and len(priority) == len(set(priority)) and set(priority) <= set(items))
+    for t, item in items.items():
+        check(all(isinstance(item.get(k), str) and item[k].strip()
+                  for k in ("view", "signal", "breaks")))
+        if t in priority:
+            check(item.get("whyNow") and calls[t]["decision"] == "Watch")
+        c = calls[t]
+        if notes[t].get("model") and c["decision"] == "Watch":
+            check(c["wait"] == watch_reason(c["price"], c.get("band")))
+
+
 def validate(doc, stamp):
     notes, src = doc["notebook"], doc["outlooks"]
+    if "entry" in src:  # Retain validation of older editions and their original explanations.
+        validate_entry(src["entry"], notes, doc["decisions"], stamp)
     for t in src.get("pauses", []):
         check(t in src["events"] and notes[t].get("hold"))
     index = {q["tickers"][0] for q in doc["indexScan"]["rows"]}
@@ -204,7 +237,7 @@ def validate(doc, stamp):
             check(r["own"] == sample(r["history"]) and r["peer"] == sample(r["peers"]))
             check(a == named(t, r, src["groups"][r["group"]], r["peer"], r["own"]))
             check(c["target"] == (None if r.get("hold") else a["value"]))
-            check((c["decision"], r["why"]) == rate(r, *(c["band"] or [None,None]), c["target"]))
+            check((c["decision"], r["why"]) == rate(r, *(c["band"] or [None,None]), c["target"], early="entry" in src))
         if r.get("hold"):
             check(c["band"] is None)
         else:

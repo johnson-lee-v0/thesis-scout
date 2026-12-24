@@ -2706,7 +2706,7 @@
       total === 0 ? 'Daily checks have yet to report. Showing the latest published reviews.' :
         'Some feeds returned incomplete results. Check the source log for coverage gaps.';
     el('method-stamp').replaceChildren(
-      make('strong', '', 'Daily at 6 AM and 8 PM · Toronto'),
+      make('strong', '', 'Edition targets · By 7 AM and 8 PM Toronto time'),
       make('span', 'meta', 'Latest check · ' + stamp(data.asOf)));
     if (data.runUrl) el('method-stamp').append(external('View workflow run', data.runUrl));
     const filter = el('source-filter');

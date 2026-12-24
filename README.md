@@ -95,7 +95,9 @@ The [company cards](https://johnson-lee-v0.github.io/thesis-scout/#brief) and [i
 
 ## What runs automatically
 
-GitHub Actions checks the public sources in monitor.py at 6 AM and 8 PM every day in Toronto (America/Toronto, including daylight saving time), on a push to main or by manual dispatch. Each edition includes a link to its run, source health, publication times and first sightings. A publication can be delayed. Check the date on the site.
+Scout aims to have fresh public sources available **by 7 AM and 8 PM Toronto time** every day, including during daylight saving time. The collection windows open at 4 AM and 5 PM. GitHub Actions can deliver scheduled jobs hours late, so several checks are queued around each window, away from the top of the hour. Each uses the actual Toronto time and the live edition’s `asOf`. The first check with a missing edition collects and publishes. If it fails, later checks can retry. Once the edition is live, the remaining scheduled checks skip collection and deployment. Pushes to main and manual runs still refresh immediately.
+
+Delivery times are targets. Check the latest source timestamp and linked run for actual coverage. A fresh collection does not advance the date of a thesis review or turn a headline into an assessment.
 
 Public research feeds, issuer releases, selected Pulse AI Market links, news searches and central bank announcements are checked without sign-in. Pulse entries must match their recorded reading review and lead to an approved publisher. Where available the dated Pulse interpretation appears beside the publisher link. Scout company reviews have their own sources and dates. Tantalus Systems and Radisson Mining use their company-specific TMX Newsfile feeds. Each channel must match the issuer. Search matches are leads. A company mention can be ambiguous. The source log distinguishes a failed check from a successful check with zero matching stories.
 

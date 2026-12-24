@@ -1,7 +1,7 @@
 """Assemble a self-contained, read-only daily research edition."""
 import argparse
 import hashlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import math
 import os
@@ -11,6 +11,7 @@ import shutil
 import tempfile
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zoneinfo import ZoneInfo
 
 import guard
 import desk
@@ -369,6 +370,25 @@ def build(out, prior, run_url=None):
     print("Companies", len(companies), "headlines", len(doc["events"]), "new", doc["runs"][0]["newCount"])
     for status in ("ok", "partial", "failed"):
         print(status, ", ".join(s["id"] for s in doc["sources"] if s["status"] == status) or "none")
+
+
+def scheduled_due(now, as_of):
+    """Use actual start time and the last live edition, even after a queued run."""
+    local = now.astimezone(ZoneInfo("America/Toronto"))
+    start = local.replace(hour=17 if local.hour >= 17 else 4, minute=0, second=0, microsecond=0)
+    if local.hour < 4:
+        start = (start - timedelta(days=1)).replace(hour=17)
+    previous = iso(as_of)
+    check(previous <= now)
+    return previous < start
+
+
+def refresh_due():
+    """Only skip scheduled retries. Pushes and manual runs always rebuild."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule" or os.environ.get("GITHUB_RUN_NUMBER") == "1":
+        return True
+    as_of = hosted_previous()["asOf"]
+    return scheduled_due(datetime.now(timezone.utc), as_of)
 
 
 def main():

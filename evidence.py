@@ -1,0 +1,357 @@
+"""Immutable evidence snapshots and a listing-aware research queue."""
+from datetime import datetime, timedelta, timezone, date
+from zoneinfo import ZoneInfo
+import hashlib
+import json
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+import guard
+
+ROOT = Path(__file__).resolve().parent
+TZ = ZoneInfo("America/Toronto")
+MODEL = "gpt-6.3-astra"
+PUBLIC = ("snapshot.json", "reports.json", "review_log.json")
+PROMPTS = json.loads((ROOT / "prompts.json").read_bytes())
+
+
+def require(ok):
+    if not ok:
+        raise ValueError("Inconsistent thesis review")
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def digest(value):
+    return hashlib.sha256(encode(value)).hexdigest()[:24]
+
+
+def when(value):
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def roster(d):
+    """One research subject per issuer. Keep legal share classes and local lines."""
+    o = d["outlooks"]
+    rows = {}
+    def put(t, name, group):
+        rows.setdefault(t, dict(name=name, theme=group, aliases=[]))
+    for c in d["companies"] + d["prospects"]:
+        put(c["ticker"], c["company"], c["theme"])
+    for r in d["indexScan"]["rows"]:
+        t = r["tickers"][0]
+        put(t, r["company"], r["sector"])
+        rows[t]["aliases"] = r["tickers"][1:]
+    for r in o["nasdaq100"]["rows"]:
+        put(r["ticker"], r["name"], "Nasdaq 100")
+    for r in o["taiwan50"]["rows"]:
+        put(r["ticker"], r["ename"], r["industry"])
+    for t, x in o["names"].items():
+        put(t, x["name"], "Discovery")
+    return rows
+
+
+def listing(d, t):
+    tw = d["outlooks"]["taiwan50"]
+    if t=="ASX":
+        return tw["decisions"]["3711"]
+    if t.endswith(".TW") and t[:-3] in tw["decisions"]:
+        return tw["decisions"][t[:-3]]
+    return d["decisions"].get(t, {})
+
+
+def baseline(d, t):
+    call = listing(d, t)
+    entry = d["outlooks"]["entry"]["cases"].get(t, {})
+    name = d["outlooks"]["names"].get(t, {})
+    prediction = d["forecasts"].get(t, {}).get("prediction") or entry.get("view") or name.get("angle")
+    if t=="ASX" or (t.endswith(".TW") and t[:-3] in d["outlooks"]["taiwan50"]["decisions"]):
+        prediction = next(r["view"] for r in d["outlooks"]["taiwan50"]["rows"] if r["ticker"] == t)
+    return dict(date=call.get("asOf"), decision=call.get("decision", "Discovery"),
+                prediction=prediction or "No published prediction",
+                test=call.get("next") or entry.get("signal") or "Establish a dated operating test.")
+
+
+def history(d, t):
+    company = next((c for c in d["companies"] if c["ticker"] == t), {})
+    prior = d.get("reviewLoop", {}).get("records", [])
+    return dict(original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
+                forecast=d["forecasts"].get(t), thesis=d["theses"].get(t),
+                notebook=d["notebook"].get(t), decision=listing(d, t),
+                comparison=d["valuations"].get(t, {}).get("willingness"),
+                studies=[d["studies"].get(x["lead"]["id"]) for x in d["cases"] if x["ticker"] == t],
+                entry=d["outlooks"]["entry"]["cases"].get(t),
+                impacts=[x for x in d["impacts"] if t in x["tickers"]],
+                previous=[x for x in prior if x["ticker"] == t][:4])
+
+
+def plan(d, prior):
+    updates = {}
+    cutoff = when(d["asOf"])
+    today = cutoff.astimezone(TZ).date()
+    since = when(prior["asOf"]) if prior.get("reviewLoop") else cutoff - timedelta(days=1)
+    previous = prior.get("reviewLoop", {})
+    already = {e["id"] for e in prior.get("events", [])} if previous else set()
+    used = {report["id"] for impact in d["impacts"] for report in impact["reports"]}
+    used.update(k for row in previous.get("records", []) for k in row["reports"])
+    old_filings = {f["url"] for r in prior.get("indexScan", {}).get("rows", []) for f in r["filings"]} if previous else set()
+    filings = {r["tickers"][0]: [f for f in r["filings"] if f["url"] not in old_filings]
+               for r in d["indexScan"]["rows"]}
+    story = re.compile(r"\b(contract|acquir\w+|merger|guidance|recall|restat\w+|terminated|delist\w+|halt\w*|split|clear\w*|approv\w+|acquisition|launch\w*|capacity|bankrupt\w*|trial|suspend\w*|incident|orders?|shipped|shipments|customer|renew\w+|liquidat\w+|revers\w+|forecast|breach|regulator|ruling|settlement|lawsuit|debt|refinanc\w+|cash flow|earnings|outage|shortage)\b", re.I)
+    active = [e for e in d["events"] if e["id"] not in (already|used) and (previous or when(e["firstSeen"]) >= since)]
+    missing = set(next((s.get("missedTickers", []) for s in d["sources"] if s["id"] == "news"), []))
+    retained = {e["id"] for e in d["events"]} - used
+    for t in roster(d):
+        a = baseline(d, t)
+        reasons = []
+        if t in previous.get("open", {}):
+            reasons.append("Open review")
+        if filings.get(t):
+            reasons.append("Filing")
+        leads = [e["id"] for e in active if t in e["tickers"] and story.search(e["title"])]
+        if leads:
+            reasons.append("News lead")
+        if re.search(r"20\d\d-\d\d-\d\d", a["test"]):
+            for value in re.findall(r"20\d\d-\d\d-\d\d", a["test"]):
+                if (a["date"] or "") < value <= today.isoformat():
+                    reasons.append("Dated test")
+                    break
+        most_recent = next((r for r in previous.get("records", []) if r["ticker"] == t), None)
+        if most_recent and most_recent["due"] <= today.isoformat():
+            reasons.append("Due")
+        if previous and previous.get("versions", {}).get(t) != digest(a):
+            reasons.append("Revised thesis")
+        if t in previous.get("pending", []):
+            last = previous["candidates"][t]
+            carry = [k for k in last["reports"] if k in retained and k not in leads]
+            carried_filings = [v for v in last["filings"] if v not in filings.get(t, [])]
+            reasons.append("Prior lead")
+            leads.extend(carry)
+            filings.setdefault(t, []).extend(carried_filings)
+        if reasons:
+            updates[t] = dict(reasons=reasons, reports=leads, filings=filings.get(t, []))
+    return dict(candidates=updates, missing=sorted(missing), new=[e["id"] for e in active],
+                versions={t:digest(baseline(d,t)) for t in roster(d)})
+
+
+def link_ok(url):
+    u = urlsplit(url)
+    return (u.scheme == "https" and u.netloc in guard.HOSTS and u.path.startswith("/")
+            and (not u.query or guard.issuer_notice(url)) and not u.fragment and len(url) < 400 and not re.search(r"[<>\s]",url))
+
+
+FIELDS = {"ticker","event","publication","sources","finding","effect","counter","prediction","confidence",
+          "next","due","judgment","action","reports"}
+LABELS = ("Context", "Supports", "Challenges", "Resolves")
+ACTIONS = ("Reopen", "Price check", "Monitor", "Closed")
+
+
+def check_row(x, asof):
+    require(x["judgment"] in LABELS and x["action"] in ACTIONS and x["confidence"] in ("Low","Medium","High"))
+    require(all(isinstance(x[k],str) and 16 <= len(x[k]) <= 700 and "<" not in x[k] and ">" not in x[k]
+                for k in ("finding","effect","counter","prediction","next")))
+    require(1 <= len(x["sources"]) <= 5 and all(link_ok(url) for url in x["sources"]))
+    require(isinstance(x["reports"],list) and len(x["reports"]) == len(set(x["reports"])) <= 25)
+    require(all(re.fullmatch("[0-9a-f]{24}", v) for v in x["reports"]))
+    require(date.fromisoformat(x["event"]) <= date.fromisoformat(x["publication"]) <= asof)
+    require(asof < date.fromisoformat(x["due"]) <= asof + timedelta(days=1827))
+    require(x["action"] != "Price check" or x["judgment"] == "Context")
+
+
+def record(d, draft, reviewed):
+    require(set(draft) == FIELDS)
+    t = draft["ticker"]
+    require(t in roster(d))
+    check_row(draft, when(reviewed).astimezone(TZ).date())
+    reports = {e["id"]:e for e in d["events"] if t in e["tickers"]}
+    require(all(k in reports for k in draft["reports"]))
+    a = baseline(d,t)
+    if a["date"] and draft["event"] <= a["date"]:
+        require(draft["judgment"] == "Context")
+    require(draft["action"] != "Closed" or draft["judgment"] == "Resolves")
+    return dict(draft, original=a, reviewed=reviewed, firstSeen=min(
+        (reports[k]["firstSeen"] for k in draft["reports"]),default=reviewed),
+        key=digest([t,draft["event"],sorted(draft["sources"])]))
+
+
+def validate(d):
+    log = d["reviewLoop"]
+    require(set(log) == {"model","prompt","reviewed","versions","records","open","candidates","missing",
+                         "new","screened","gaps","verified","previous","marks","receipt","pending"})
+    require(log["model"] == MODEL and log["prompt"] == digest(PROMPTS))
+    require(when(log["reviewed"]) >= when(d["asOf"]))
+    members = set(roster(d))
+    require(log["versions"] == {t:digest(baseline(d,t)) for t in members})
+    require(set(log["screened"]) == members and len(log["screened"]) == len(members))
+    require(set(log["gaps"]) <= members and set(log["open"]) <= members and set(log["candidates"]) <= members)
+    require(set(log["pending"]) <= set(log["candidates"]) and len(set(log["pending"])) == len(log["pending"]))
+    require(set(log["receipt"]) == {"analyst","challenger","reconcile","verify"})
+    require(all(isinstance(x,int) and x>=0 for x in log["receipt"].values()))
+    require(log["receipt"]["challenger"]==len(members))
+    require(log["receipt"]["reconcile"]>=log["verified"] and log["receipt"]["verify"]>=log["verified"])
+    require(when(log["previous"]) < when(d["asOf"]) and d["runs"][1]["asOf"]==log["previous"])
+    require(set(log["missing"]) == set(next(x for x in d["sources"] if x["id"]=="news")["missedTickers"]))
+    marks=log["marks"]
+    require(set(marks)=={"date","previous","rows","status"} and marks["status"] in ("ok","partial","unavailable"))
+    require(len(marks["rows"])==50 if marks["status"]=="ok" else len(marks["rows"])<50)
+    if marks["rows"]:
+        require(date.fromisoformat(marks["previous"]) < date.fromisoformat(marks["date"])
+                <= when(d["asOf"]).astimezone(ZoneInfo("Asia/Taipei")).date())
+    for t,q in marks["rows"].items():
+        require(t.endswith(".TW") and t[:-3] in d["outlooks"]["taiwan50"]["decisions"])
+        require(set(q)=={"close","prior"} and all(type(v) in (int,float) and 0<v<10000000 for v in q.values()))
+    for t,item in log["candidates"].items():
+        require(set(item) in ({"reasons","reports","filings"},{"reasons","reports","filings","localQuote"}))
+        require(set(item["reasons"]) <= {"Open review","Filing","News lead","Dated test","Due","Revised thesis","Price check","Issuer notice","Prior lead","Research lead"})
+        require(set(item["reports"])<={e["id"] for e in d["events"] if t in e["tickers"]})
+        if "localQuote" in item:
+            q=item["localQuote"]
+            require(q==dict(marks["rows"][q["symbol"]],symbol=q["symbol"],date=marks["date"],
+                           priorDate=marks["previous"],currency="TWD"))
+        for f in item["filings"]:
+            require(set(f)=={"form","date","url"} and link_ok(f["url"]))
+            require(f["url"].startswith(("https://www.sec.gov/Archives/","https://openapi.twse.com.tw/v1/opendata/")))
+
+    require(set(log["new"]) <= {e["id"] for e in d["events"]})
+    require(len(log["records"]) <= 400)
+    seen = set()
+    for x in log["records"]:
+        require(set(x)==FIELDS|{"original","reviewed","firstSeen","key"})
+        require(x["key"] == digest([x["ticker"],x["event"],sorted(x["sources"])]) and x["key"] not in seen)
+        seen.add(x["key"])
+        require(when(x["firstSeen"]) <= when(x["reviewed"]) <= when(log["reviewed"]))
+        check_row(x,when(x["reviewed"]).astimezone(TZ).date())
+        a = x["original"]
+        require(set(a)=={"date","decision","prediction","test"})
+        require(x["judgment"]=="Context" or not a["date"] or a["date"] < x["event"])
+        if x["reviewed"]==log["reviewed"]:
+            require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
+    require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
+    for t, key in log["open"].items():
+        require(any(x["ticker"]==t and x["key"]==key and x["action"]=="Reopen" for x in log["records"]))
+
+
+def freeze(d):
+    snap = {k:d[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
+    snap["history"] = {c["ticker"]:c["history"] for c in d["companies"]}
+    snap["roster"] = d["outlooks"]["taiwan50"]["roster"]
+    snap["result"] = digest(d)
+    return snap, d["events"], d["reviewLoop"]
+
+
+def replay(snap, events, log):
+    """Deterministically regenerate large static sections. No live calls in CI."""
+    import publish as p
+    stamp = when(snap["asOf"])
+    d = {k:snap[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
+    rows = p.load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
+    for c in rows:
+        c["history"] = snap["history"][c["ticker"]]
+    d.update(companies=rows, events=events, reviewLoop=log)
+    d.update(p.valuation.build(rows,snap["market"],stamp))
+    p.enrich(d, snap, stamp, online=False)
+    d["outlooks"]["taiwan50"]["roster"] = snap["roster"]
+    require(freeze(d)[0] == snap)
+    p.validate(d,datetime.now(timezone.utc))
+    return d
+
+
+def taiwan_marks(d):
+    """Use two official closes with live trading and corporate action checks."""
+    import monitor
+    from datetime import time
+    here = when(d["asOf"]).astimezone(ZoneInfo("Asia/Taipei"))
+    day = here.date() - timedelta(days=int(here.time() < time(14,30)))
+    def get(path):
+        return json.loads(monitor._fetch_once("https://www.twse.com.tw/rwd/zh/"+path))
+    def registry(path):
+        return json.loads(monitor._fetch_once("https://openapi.twse.com.tw/v1/"+path))
+    try:
+        sessions = []
+        for offset in range(10):
+            dt = day - timedelta(days=offset)
+            if dt.weekday() > 4:
+                continue
+            payload = get(f"afterTrading/MI_INDEX?date={dt:%Y%m%d}&type=ALLBUT0999&response=json")
+            if payload.get("stat")!="OK":
+                continue
+            require(payload["date"]==dt.strftime("%Y%m%d"))
+            tbl = next(x for x in payload["tables"] if "收盤價" in x.get("fields",[]))
+            lookup = {row[0]:dict(zip(tbl["fields"],row)) for row in tbl["data"]}
+            sessions.append((dt,lookup))
+            if len(sessions)==2:
+                break
+        (now, current),(before, previous) = sessions
+        require((day-now).days<=4)
+        live = {r["公司代號"] for r in registry("opendata/t187ap03_L")}
+        halted = {x["Code"] for x in registry("exchangeReport/TWTAWU")}
+        actions = get(f"exRight/TWT49U?startDate={before:%Y%m%d}&endDate={now:%Y%m%d}&response=json")
+        require(actions["stat"]=="OK" and "data" in actions)
+        excluded = halted | {r[1] for r in actions["data"]}
+        rows = {}
+        for code in d["outlooks"]["taiwan50"]["decisions"]:
+            if code not in live or code in excluded or code not in current or code not in previous:
+                continue
+            def number(r, col):
+                return float(r[code][col].replace(",",""))
+            if min(number(tab,"成交股數") for tab in (previous,current))<=0:
+                continue
+            try:
+                close,prior = [number(r,"收盤價") for r in (current,previous)]
+                # Reference-price resets, splits and ambiguous adjustments stay out.
+                if min(close,prior)<=0 or abs(abs(close-prior)-number(current,"漲跌價差"))>.001:
+                    continue
+            except ValueError:
+                continue
+            rows[code+".TW"] = dict(close=close,prior=prior)
+        return dict(rows=rows,date=now.isoformat(),previous=before.isoformat(),
+                    status="ok" if len(rows)==50 else "partial")
+    except (OSError,ValueError,KeyError,TypeError,IndexError,StopIteration):
+        return dict(status="unavailable",rows={},date=None,previous=None)
+
+
+def add_marks(plan,d,marks,prior):
+    if not marks.get("rows"):
+        return
+    last = prior.get("reviewLoop",{}).get("marks",{}).get("date")
+    if last and marks["date"]<=last:
+        return
+    for row in d["outlooks"]["taiwan50"]["rows"]:
+        code = row["code"]
+        q = marks["rows"].get(code+".TW")
+        if not q:
+            continue
+        a = d["outlooks"]["taiwan50"]["decisions"][code]
+        levels = [a["alert"]]+(a["band"] or [])
+        if any(level and (q["prior"]<=level)!=(q["close"]<=level) for level in levels) or abs(q["close"]/q["prior"]-1)>=.08:
+            item=plan["candidates"].setdefault(row["ticker"],dict(reasons=[],reports=[],filings=[]))
+            item["reasons"].append("Price check")
+            item["localQuote"]=dict(q,symbol=code+".TW",date=marks["date"],currency="TWD",priorDate=marks["previous"])
+
+
+def notices(plan,d):
+    """Route issuer notices to review without treating descriptions as verified results."""
+    import monitor
+    aliases={r["code"]:r["ticker"] for r in d["outlooks"]["taiwan50"]["rows"]}
+    try:
+        rows=json.loads(monitor._fetch_once("https://openapi.twse.com.tw/v1/opendata/t187ap04_L"))
+        for r in rows:
+            code=r["公司代號"]
+            if code not in aliases:
+                continue
+            value=r["發言日期"]
+            day=datetime.strptime(str(int(value[:3])+1911)+value[3:],"%Y%m%d").date()
+            if not 0 <= (when(d["asOf"]).astimezone(ZoneInfo("Asia/Taipei")).date()-day).days <= 3:
+                continue
+            item=plan["candidates"].setdefault(aliases[code],dict(reasons=[],reports=[],filings=[]))
+            if "Issuer notice" not in item["reasons"]:
+                item["reasons"].append("Issuer notice")
+            filing=dict(form="TWSE notice",date=day.isoformat(),
+                        url="https://openapi.twse.com.tw/v1/opendata/t187ap04_L")
+            if filing not in item["filings"]:
+                item["filings"].append(filing)
+    except (KeyError,ValueError,TypeError,OSError):
+        print("Taiwan notice feed unavailable")

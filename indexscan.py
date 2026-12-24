@@ -55,7 +55,7 @@ def _daily(d):
 
 def _get(url):
     req = Request(url, headers={"User-Agent": "ThesisScout/1.0 (+https://github.com/johnson-lee-v0)"})
-    with urlopen(req, timeout=6) as response:
+    with urlopen(req, timeout=20) as response:
         _check(response.geturl().split("/")[2] == url.split("/")[2])
         payload = response.read(LIMIT + 1)
     _check(0 < len(payload) <= LIMIT)

@@ -118,11 +118,9 @@ class Publication(unittest.TestCase):
 
     def test_toronto_schedule(self):
         workflow = (p.ROOT / ".github/workflows/daily.yml").read_text()
-        self.assertEqual(workflow.count("cron:"), 1)
-        self.assertIn("    - cron: '17 0-6,12-19,23 * * *'\n      timezone: 'America/Toronto'", workflow)
-        self.assertIn("publish.refresh_due()", workflow)
-        self.assertEqual(workflow.count("if: steps.window.outputs.due == 'true'"), 3)
-        self.assertIn("if: needs.build.outputs.due == 'true'", workflow)
+        self.assertNotIn("cron:", workflow)
+        self.assertNotIn("--hosted", workflow)
+        self.assertIn("scout.py stage", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("branches: [main]", workflow)
 
@@ -142,16 +140,6 @@ class Publication(unittest.TestCase):
                     self.assertFalse(p.scheduled_due(late, stamp(start)))
         with self.assertRaises(ValueError):
             p.scheduled_due(self.now, monitor._stamp(self.next))
-
-    def test_only_scheduled_runs_skip_a_live_edition(self):
-        for event, run, expected in [("schedule", "10", False), ("schedule", "1", True),
-                                     ("push", "10", True), ("workflow_dispatch", "10", True)]:
-            with self.subTest(event=event, run=run), \
-                    patch.dict(p.os.environ, GITHUB_RUN_NUMBER=run, GITHUB_EVENT_NAME=event), \
-                    patch.object(p, "hosted_previous", return_value=self.first()) as fetch, \
-                    patch.object(p, "scheduled_due", return_value=False):
-                self.assertEqual(p.refresh_due(), expected)
-                self.assertEqual(fetch.called, not expected)
 
     def test_permission_syntax_is_narrow(self):
         manifest = ".github/workflows/daily.yml"

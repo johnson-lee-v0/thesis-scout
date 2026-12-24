@@ -101,7 +101,10 @@ def validate(document, now):
     version7 = version6 | {"earlier", "research", "variants"}
     version8 = version7 | {"decisions", "impacts", "indexScan"}
     version9 = version8 | {"notebook", "outlooks"}
-    rich = set(document) in (version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
+    if "reviewLoop" in document:
+        import evidence
+        evidence.validate(document)
+    rich = set(document) in (version9 | {"reviewLoop"}, version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -381,14 +384,6 @@ def scheduled_due(now, as_of):
     previous = iso(as_of)
     check(previous <= now)
     return previous < start
-
-
-def refresh_due():
-    """Only skip scheduled retries. Pushes and manual runs always rebuild."""
-    if os.environ.get("GITHUB_EVENT_NAME") != "schedule" or os.environ.get("GITHUB_RUN_NUMBER") == "1":
-        return True
-    as_of = hosted_previous()["asOf"]
-    return scheduled_due(datetime.now(timezone.utc), as_of)
 
 
 def main():

@@ -251,7 +251,129 @@
       anchor('See '+c.ticker+' evidence →','#review-'+c.ticker));
     return item;
   }
+  const reviewRows=()=>data.reviewLoop?.records||[];
+  const reviewLocal=t=>({TSM:'2330.TW',ASX:'3711.TW'})[t]||t;
+  const reviewActive=r=>!!r.key&&data.reviewLoop?.open?.[r.ticker]===r.key;
+  const reviewOrder=(a,b)=>Number(reviewActive(b))-Number(reviewActive(a))||
+    (b.reviewed||'').localeCompare(a.reviewed||'')||Number(b.action==='Reopen')-Number(a.action==='Reopen')||
+    (b.event||'').localeCompare(a.event||'')||a.ticker.localeCompare(b.ticker);
+  function reviewMark(t){
+    const marks=data.reviewLoop?.marks,symbol=reviewLocal(t),row=marks?.rows?.[symbol];
+    if(!row||!Number.isFinite(row.close))return null;
+    const cash=n=>money(n,symbol.endsWith('.TW')?'TWD':record(t)?.currency||'USD');
+    return make('p','loop-mark',symbol+' · '+stamp(marks.date)+' close '+cash(row.close)+
+      (Number.isFinite(row.prior)?' · '+stamp(marks.previous)+' close '+cash(row.prior):'')+
+      ' · Price comparison only');
+  }
+  function reviewNote(r,withLink=true){
+    const item=make('details','loop-note'+(reviewActive(r)?' loop-active':''));
+    const summary=make('summary'),title=make('span','loop-line'),a=r.original||{};
+    const action=reviewActive(r)?'Reopen case':r.action==='Reopen'?'Reopening requested':r.action;
+    title.append(make('strong','',r.ticker),make('span','loop-action',action),
+      make('span','meta',({Supports:'Supports the case',Challenges:'Challenges the case',Resolves:'Test resolved',Context:'Context'})[r.judgment]||r.judgment),
+      make('span','meta',stamp(r.event)));
+    summary.append(title,make('span','loop-preview',r.finding));
+    item.append(summary);
+    // Build the full comparison only when the reader opens an assessment.
+    item.addEventListener('toggle',()=>{
+      if(!item.open||item.children.length>1)return;
+      const content=make('div','loop-body');
+      content.append(note('Original test'+(a.date?' · '+stamp(a.date):''),(a.decision?a.decision+' · ':'')+(a.test||'No dated test recorded.')));
+      if(a.prediction&&a.prediction!==r.prediction)content.append(note('Original prediction',a.prediction));
+      if(a.date&&r.event<=a.date)content.append(make('p','loop-warning',r.event===a.date?
+        'The event and original review share a date. Their order is uncertain, so this counts only as context.':
+        'The event predates the original review. Later publication cannot confirm the prediction.'));
+      content.append(note('What happened · '+stamp(r.event),r.finding),
+        make('p','meta','Published '+stamp(r.publication)+' · First seen '+stamp(r.firstSeen)+' · Reviewed '+stamp(r.reviewed)+' · Toronto time'),
+        note('Effect on the case',r.effect),note('What could point the other way',r.counter),
+        note('Operating prediction · '+(r.confidence||'Unspecified')+' confidence',r.prediction),
+        note('Next check · '+stamp(r.due),r.next));
+      const mark=reviewMark(r.ticker);
+      if(mark)content.append(mark);
+      const sources=(r.sources||[]).map((url,i)=>{
+        const link=external('',url);
+        return {label:(i+1)+' · '+(link.hostname?.replace(/^www\./,'')||'Source'),url};
+      });
+      content.append(listLinks(sources));
+      if(withLink&&directoryByTicker.has(r.ticker))content.append(anchor('Open '+r.ticker+' case →','#review-'+encodeURIComponent(r.ticker)));
+      item.append(content);
+    });
+    return item;
+  }
+  function reviewQueue(rows){
+    const fold=panel('Awaiting verification ('+rows.length+')');
+    fold.append(make('p','meta','These leads came from the screen. A lead alone leaves the rating unchanged.'));
+    const list=make('ul','loop-queue');
+    for(const [t,candidate] of rows){
+      const li=make('li'),reasons=candidate?.reasons||[];
+      li.append(directoryByTicker.has(t)?anchor(t,'#review-'+encodeURIComponent(t)):make('strong','',t),
+        make('span','',reasons.join(' · ')||'Needs review'));
+      list.append(li);
+    }
+    fold.append(list);
+    return fold;
+  }
+  function reviewStream(matching,restrict,filter,source){
+    const root=el('review-loop'),log=data.reviewLoop;
+    root.replaceChildren();
+    root.hidden=!log||mode==='macro'||el('signals').hidden;
+    if(root.hidden)return;
+    const current=r=>r.reviewed===log.reviewed;
+    const done=new Set(reviewRows().filter(current).map(r=>r.ticker));
+    const exact=filter&&aliases.get(filter.toUpperCase());
+    const included=t=>exact?t===exact&&(!restrict||matching.has(t)):
+      matching.has(t)||(!restrict&&(!filter||t.toLowerCase().includes(filter)));
+    const ids=source&&mode==='all'?new Set(data.events.filter(e=>e.source===source).map(e=>e.id)):null;
+    const selectedReports=r=>!ids||r.reports?.some(id=>ids.has(id));
+    const rows=reviewRows().filter(r=>included(r.ticker)&&selectedReports(r)&&(!updatesOnly||current(r))).sort(reviewOrder);
+    const queue=Object.entries(log.candidates||{}).filter(([t,r])=>included(t)&&log.pending?.includes(t)&&!done.has(t)&&selectedReports(r))
+      .sort(([a],[b])=>a.localeCompare(b));
+    const receipt=log.receipt||{},gaps=log.gaps||[],missing=log.missing||[];
+    const top=make('div','loop-top');
+    top.append(make('h3','','Evidence review'),make('span','meta','Reviewed '+stamp(log.reviewed)+' · Toronto'));
+    root.append(top,make('p','loop-counts',(log.screened?.length||0)+' issuers screened · '+(log.verified??0)+
+      ' notes verified this run · '+Object.keys(log.open||{}).length+' cases to reopen'),
+      make('p','meta','Feed snapshot '+stamp(data.asOf)+' · Toronto. These research checks leave published ratings unchanged.'));
+    const audit=panel('Coverage and sources · '+gaps.length+' evidence gaps · '+missing.length+' missed searches',
+      make('p','meta','Research task model · '+(log.model||'Unavailable')),
+      make('p','','Initial analysis '+(receipt.analyst??0)+' · Independent challenges '+(receipt.challenger??0)+
+        ' · Reconciliations '+(receipt.reconcile??0)+' · Verification checks '+(receipt.verify??0)),
+      make('p','meta','Coverage counts span the full screen. Only notes with cited evidence count as verified. Times use Toronto. A first observation can coincide with the review when there is no linked report.'));
+    if(gaps.length)audit.append(note('Evidence gaps',gaps.join(', ')));
+    if(missing.length)audit.append(note('Missed searches',missing.join(', ')));
+    if(log.marks?.status)audit.append(make('p','meta','Taiwan price check · '+log.marks.status+' · '+Object.keys(log.marks.rows||{}).length+' listings'));
+    root.append(audit,make('h4','loop-label','Verified notes in this selection · '+rows.length));
+    for(const r of rows.slice(0,4))root.append(reviewNote(r));
+    if(rows.length>4)root.append(panel('More verified notes ('+(rows.length-4)+')',...rows.slice(4).map(r=>reviewNote(r))));
+    if(queue.length)root.append(reviewQueue(queue));
+    if(!rows.length&&!queue.length)root.append(make('p','meta','No evidence notes or outstanding leads match these filters.'));
+  }
+  function companyReviews(c,box){
+    const log=data.reviewLoop,t=c.ticker;
+    if(!log)return box;
+    box.addEventListener('toggle',()=>{
+      const body=box.querySelector(':scope > .dossier');
+      if(!box.open||!body||body.querySelector(':scope > .loop-company'))return;
+      const rows=reviewRows().filter(r=>r.ticker===t).sort(reviewOrder);
+      const mark=reviewMark(t),area=make('section','loop-company');
+      const queued=log.pending?.includes(t);
+      if(!rows.length&&!queued&&!mark&&!log.screened?.includes(t))return;
+      area.append(make('h3','','Evidence review · '+t));
+      if(mark&&!rows.length)area.append(mark);
+      if(queued)area.append(reviewQueue([[t,log.candidates[t]]]));
+      if(!rows.some(r=>r.reviewed===log.reviewed))area.append(make('p','meta',
+        (log.screened?.includes(t)?'Screened '+stamp(log.reviewed)+'. ':'')+'No new verified note for this issuer.'));
+      if(log.gaps?.includes(t)||log.missing?.includes(t))area.append(make('p','loop-warning','Source coverage is incomplete for this issuer.'));
+      for(const r of rows)area.append(reviewNote(r,false));
+      body.prepend(area);
+    });
+    return box;
+  }
   function explainReport(event,node,tags) {
+    const assessments=reviewRows().filter(r=>r.reports?.includes(event.id)&&event.tickers.includes(r.ticker)).sort(reviewOrder);
+    if(assessments.length){
+      node.append(make('p','loop-label','Scout · Verified evidence'),...assessments.map(r=>reviewNote(r,tags)));
+    }
     const amended=event.tickers.find(t=>data.briefs[t]?.recheck && data.briefs[t].sources.some(s=>s.url===event.url));
     if(amended){
       node.append(make('p','signal-reading',data.briefs[amended].recheck),anchor(amended+' · Read the corrected case →','#review-'+amended));
@@ -264,9 +386,10 @@
       node.append(anchor(linked.ticker+' · '+linked.verdict+' · See thesis check →',caseHash(linked)));
     }
     const checked=data.impacts.find(x=>x.reports.some(report=>report.id===event.id));
-    if(checked){node.append(impactView(checked));return;}
+    if(checked)node.append(impactView(checked));
     const targets=event.tickers.map(t=>directoryByTicker.get(t))
-      .filter(c=>c && c.ticker!==linked?.ticker && c.ticker!==amended);
+      .filter(c=>c && c.ticker!==linked?.ticker && c.ticker!==amended &&
+        !checked?.tickers.includes(c.ticker)&&!assessments.some(r=>r.ticker===c.ticker));
     if(targets.length){
       const details=make('details','report-test');
       details.append(make('summary','',tags?'What to check · Unassessed':'Compare with the test'));
@@ -1426,6 +1549,7 @@
     const eligible = newsCases().filter(c => inScope(c) && watchMatches(c) && (selected === 'All' || selected === decisionFor(c)));
     const symbols = new Set(eligible.map(c => c.ticker));
     const matching = new Set(eligible.filter(c => matches(c, filter)).map(c => c.ticker));
+    reviewStream(matching,restrict,filter,source);
     const desk=el('decisions-log');
     let showDesk=false;
     [...desk.children].filter(a=>a.classList.contains('impact')).forEach((a,j)=>{
@@ -1441,9 +1565,9 @@
         (!updatesOnly||reportDay(c.lead)>=universe.find(row=>row.ticker===c.follow).reviewDate));
       const pending=eligible.filter(c=>!c.leadOnly&&matching.has(c.ticker)&&(!updatesOnly||recent(c).length));
       pending.sort((a,b)=>Number(alertReached(b,factsFor(b)))-Number(alertReached(a,factsFor(a)))||a.ticker.localeCompare(b.ticker));
-      el('signals-summary').textContent=checks.length+' reviewed '+(checks.length===1?'event':'events')+' · '+pending.length+' current '+(pending.length===1?'test':'tests');
+      el('signals-summary').textContent=checks.length+' earlier '+(checks.length===1?'case study':'case studies')+' · '+pending.length+' current '+(pending.length===1?'test':'tests');
       el('stream').replaceChildren(...checks.map(thesisCheck));
-      if(!checks.length)el('stream').append(make('p','meta','No published event assessment matches this selection.'));
+      if(!checks.length)el('stream').append(make('p','meta','No earlier case studies match this selection.'));
       if(pending.length){
         const tests=make('details','test-list');
         tests.open=pending.length<=5;
@@ -2260,6 +2384,9 @@
     return box;
   }
   function companyCard(c){
+    return companyReviews(c,baseCompanyCard(c));
+  }
+  function baseCompanyCard(c){
     if(useLocal(c))return localCard(c);
     if(record(c.ticker)?.sessionReview&&!c.tw)return freshCard(c);
     const t=c.ticker;

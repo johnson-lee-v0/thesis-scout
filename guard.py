@@ -29,6 +29,7 @@ SOURCE = {"web/" + name for name in WEB} | {
     "README.md", ".gitignore",
 }
 SOURCE |= {"twrating.py", "twreviews.json", "taiwan.py", "taiwan50.json", "test_taiwan.py", "closing.py", "closing.json", "ratios.json", "recheck.py", "independent.py", "indexqueries.json", "desk.py", "test_desk.py", "outlooks.json"} | {f"coverage-{i}.json" for i in range(10)}
+SOURCE |= {"scout.py", "evidence.py", "test_loop.py", "prompts.json", "snapshot.json", "reports.json", "review_log.json"}
 LIMIT = 8 * 1024 * 1024
 
 
@@ -86,6 +87,11 @@ HEADLINE = re.compile(rf"(?<=/)(?:{WORD}[-_]){{3,}}{WORD}(?=[/.]|$)")
 NEWS_ID = re.compile(r"https[:]//news\.google\.com/rss/articles/[A-Za-z0-9_=-]+")
 PIN = re.compile(r"(?m)^\s*-?\s*uses:\s*actions/[\w.-]+@[a-fA-F0-9]{40}\b")
 
+def issuer_notice(raw):
+    return bool(re.fullmatch(
+        r"https[:]//mopsov[.]twse[.]com[.]tw/mops/web/ajax_t05sr01_1[?]firstin=true&stp=1&step=1&SEQ_NO=[0-9]{1,3}&SPOKE_TIME=[0-9]{6}&SPOKE_DATE=20[0-9]{6}&COMPANY_ID=[0-9]{4}", raw))
+
+
 def _urls(text, data, test=False):
     if data:
         require(not re.search(r"(?<!:)//[a-z0-9.-]+\.[a-z]{2,}", text, re.I),
@@ -116,12 +122,14 @@ def _urls(text, data, test=False):
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
         require(host in HOSTS or fixture, "unapproved source")
         if data:
-            require(not url.query, "unapproved source")
+            require(not url.query or issuer_notice(raw), "unapproved source")
             require(url.netloc == host and not url.path.startswith("//"), "ambiguous URL")
 
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    www2.paloaltonetworks.com ir.qnityelectronics.com www.merck.com
+    mopsov.twse.com.tw www.paloaltonetworks.com www.deltaww.com www.transdigm.com
     www.liteon.com www.bizlinktech.com press.asus.com www.foxconn.com www.wistron.com www.accton.com
     corporate.fetnet.net www.wiwynn.com www.winbond.com www.emctw.com
     chartexchange.com investors.fico.com ir.asteralabs.com ir.expediagroup.com ir.medline.com

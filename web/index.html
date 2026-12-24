@@ -166,13 +166,14 @@
             <h2 id="signals-title">Latest signals</h2>
             <a href="#sources" class="meta">Source log</a>
           </div>
+          <div id="signal-mode" role="group" aria-label="Signal view">
+            <button type="button" value="all" aria-pressed="true">Reports</button>
+            <button type="button" value="checks" aria-pressed="false">Thesis checks</button>
+            <button type="button" value="macro" aria-pressed="false">Macro</button>
+          </div>
+          <section id="review-loop" aria-label="Evidence reviews" hidden></section>
           <div id="decisions-log"></div>
           <div class="signal-panel">
-            <div id="signal-mode" role="group" aria-label="Signal view">
-              <button type="button" value="all" aria-pressed="true">Reports</button>
-              <button type="button" value="checks" aria-pressed="false">Thesis checks</button>
-              <button type="button" value="macro" aria-pressed="false">Macro</button>
-            </div>
             <div class="signal-intro">
               <p id="signals-summary"></p>
               <label id="source-label">
@@ -281,6 +282,8 @@
         <p>The 25 new models show individual peer and fiscal year-end observations, with sample standard deviations only where available. In the original interactive charts, historical medians need three prior positive observations. Peer medians need two other companies with positive values on the same price date. The comparison groups are examples of similar businesses and may differ in profitability or product mix.</p>
         <p>The 3.75% USD reference is shown as the difference between target price return and cash, before dividends, tax, fees or currency effects. Cash, peer discounts, the blind estimate and the cash-flow model inform the decision. No single one can rule out a Buy.</p>
         <h2>Research method</h2>
+        <p>Start with the customer’s decision. Who controls the budget, what would make them switch, and how does that change the supplier’s cash flow? The analyst makes a dated prediction. A separate challenger looks for reasons it could fail. Both work without the earlier rating or valuation. A reviewer then compares evidence with the original condition. An independent check tests the facts before a note appears in <a href="#signals">Signals</a>.</p>
+        <p><b>Reopen case</b> means an assumption needs another look. The existing rating stays dated. A share price move can trigger a price check. Resolving a business question requires evidence for the same period and measure. The next run carries forward open cases and unfinished checks.</p>
         <p>Older anonymous estimates kept per-share fundamentals flat and allowed a partial return to historical multiples. For the 23 ETF studies and the new Nvidia and Hasbro reviews, a separate analyst forecasts growth and an exit multiple from anonymous data. Possible recognition invalidates that run. Read the independent assessment alongside both estimates.</p>
         <p>The five AI layers follow <a href="https://blogs.nvidia.com/blog/ai-5-layer-cake/" target="_blank" rel="noopener noreferrer">Jensen Huang’s framework</a>. Scout assigns companies to their areas of exposure.</p>
       </section>
@@ -291,6 +294,7 @@
         </div>
         <div class="links" id="index-check"></div>
         <div id="tw-source"></div>
+        <div class="links"><a href="#signals">Evidence review →</a><a href="https://github.com/johnson-lee-v0/thesis-scout/blob/main/prompts.json" target="_blank" rel="noopener noreferrer">Agent prompts ↗</a><a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/review_log.json" target="_blank" rel="noopener noreferrer">Assessment history ↗</a></div>
         <p class="subline">PulseAI items link to the original publication and show the date and interpretation from Pulse AI Market when available. Their reading review is separate from Scout’s company decision. Counts include repeat items from the last check. Earlier items can remain for up to 30 days after publication. Review citations may include sources outside these daily checks.</p>
         <div id="source-list"></div>
         <div id="research-sources"></div>

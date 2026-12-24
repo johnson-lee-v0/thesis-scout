@@ -1,10 +1,5 @@
-name: Monitor and publish
+name: Publish reviewed edition
 on:
-  schedule:
-    # Allow for late cron delivery. Only the first due check per Toronto
-    # window publishes. Later checks retry if the edition is still missing.
-    - cron: '17 0-6,12-19,23 * * *'
-      timezone: 'America/Toronto'
   workflow_dispatch:
   push:
     branches: [main]
@@ -17,8 +12,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    outputs:
-      due: ${{ steps.window.outputs.due }}
     permissions:
       contents: read
     env:
@@ -27,26 +20,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check source boundary and live edition
-        id: window
+      - name: Verify committed evidence and run offline tests
         run: |
           python3 -B guard.py source .
-          python3 -B -c 'import publish; print("due=" + str(publish.refresh_due()).lower())' >> "$GITHUB_OUTPUT"
-      - name: Run offline tests
-        if: steps.window.outputs.due == 'true'
-        run: python3 -B -m unittest discover -p 'test_*.py'
-      - name: Collect, validate and stage the public edition
-        if: steps.window.outputs.due == 'true'
+          python3 -B -m unittest discover -p 'test_*.py'
+      - name: Reproduce the locally reviewed edition without collecting new data
         run: |
-          python3 -B publish.py "$RUNNER_TEMP/brief" --hosted
+          python3 -B scout.py stage "$RUNNER_TEMP/brief"
           python3 -B guard.py site "$RUNNER_TEMP/brief"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: steps.window.outputs.due == 'true'
         with:
           path: ${{ runner.temp }}/brief
   deploy:
     needs: build
-    if: needs.build.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

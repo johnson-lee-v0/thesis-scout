@@ -596,7 +596,7 @@ def collect(companies, previous, now=None):
     failures, successes = set(), set()
     # Send one news query at a time. Respect an explicit limit for the rest of the check.
     stopped = False
-    deadline = time.monotonic() + 240
+    deadline = time.monotonic() + 660
     started = False
 
     def search(url):
@@ -615,7 +615,11 @@ def collect(companies, previous, now=None):
 
     with ThreadPoolExecutor(max_workers=5) as pool, ThreadPoolExecutor(max_workers=1) as news:
         jobs = {}
-        for key, url in _requests():
+        missed = {ticker for source in previous.get("sources", []) if source["id"] == "news"
+                  for ticker in source.get("missedTickers", [])}
+        # Give previously missed issuers the first opportunity on a limited feed.
+        for key, url in sorted(_requests(), key=lambda pair:
+                               -len(missed.intersection(NEWS_BATCHES.get(pair[1], ())))):
             op = (news.submit(search, url) if key == "news"
                   else pool.submit(_read, key, url, companies, now))
             jobs[op] = (key, url)

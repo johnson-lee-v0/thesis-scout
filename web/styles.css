@@ -1312,6 +1312,9 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .idea-intro {max-width:84ch;line-height:1.5;margin:24px 0}
 .idea-intro h2 {margin:8px 0;font:normal clamp(24px,3.4vw,35px)/1.16 Georgia,serif;letter-spacing:-.025em}
 .idea-intro .f-row {gap:8px 22px;margin:12px 0}
+.idea-intro .idea-menu {font-size:14px;align-items:center}
+#fund .idea-intro .revisions {margin:8px 0;padding:8px 0;font-size:14px}
+.idea-credit a {margin-right:10px}
 .idea-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 24px}
 .idea-picks a {padding:15px 18px;border-top:3px solid var(--sea);background:var(--white);color:var(--ink);text-decoration:none;line-height:1.5;font-size:15px}
 .idea-picks strong {display:block;margin-bottom:6px;color:var(--sea)}
@@ -1320,7 +1323,7 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .idea-card {background:var(--white);border:1px solid var(--line);border-radius:9px;margin:9px 0}
 .idea-card summary {display:grid;grid-template-columns:2.2em 1fr auto 16px;align-items:center;gap:18px;padding:18px 22px;cursor:pointer;list-style:none}
 .idea-card summary::-webkit-details-marker {display:none}
-.idea-num {color:var(--sea);font:24px Georgia,serif}
+.idea-num {color:var(--sea);font:24px Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .idea-claim {line-height:1.45;max-width:80ch}
 .idea-status {display:grid;gap:6px;text-align:right;font-size:13px}
 .idea-status b {color:var(--sea);font-weight:600}
@@ -1335,7 +1338,7 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 @media(max-width:720px){
   .idea-picks {grid-template-columns:1fr;gap:7px}
   .idea-picks a {padding:10px 12px;font-size:14px}
-  .idea-card summary {grid-template-columns:1.4em 1fr 14px;align-items:start;gap:9px;padding:15px 12px}
+  .idea-card summary {grid-template-columns:26px minmax(0,1fr) 14px;align-items:start;gap:9px;padding:15px 12px}
   .idea-status {grid-column:2;display:flex;flex-wrap:wrap;text-align:left;gap:4px 10px;align-items:baseline}
   .idea-toggle {grid-column:3;grid-row:1}
   .idea-num {font-size:18px}

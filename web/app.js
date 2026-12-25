@@ -3126,7 +3126,7 @@
       note('Test the sale separately','Mailchimp’s $667m trailing segment profit at a 24% tax rate implies about $'+fx(c.loss)+'m of annual cash at risk if overhead remains. Using '+c.shares+'m diluted shares gives '+cost(c.core)+' of annual cash per share before any sale proceeds. At signing the conditional cash and stock consideration was '+cost(c.gross)+' per share gross, before tax and adjustments. If retained instead, the middle scenario including Mailchimp gives '+cost(c.retained)+' with no proceeds.'),
       note('How the calculation works','Grow current owner cash to month 12. Discount the next five annual payments back to that date, then add the discounted continuing value using 2.5% perpetual growth. Equity cash already reflects interest, so there is no second debt deduction. The 10% central return is a rounded sensitivity near the independent estimate’s 9.5% return. The outer cases move it one point either way. Neither growth nor discount rates are observed facts. There is no interim dividend credit.'),
       note('What would change this view','At the January 2027 quarter check net loan investment and payment revenue per active business. At July year end, rebuild trailing cash with the actual tax bill, dilution and sale terms. Falling net fees or faster credit losses would weaken the case even if reported EPS rises.'));
-    for(const [i,url] of c.sources.entries())math.append(external(['FY2026 annual filing','October 2026 quarter','Mailchimp segment recast'][i]+' ↗',url));
+    for(const [i,url] of c.sources.entries())math.append(external(['FY2026 annual filing','October 2026 quarter','Mailchimp segment recast'][i],url));
     n.append(math);
     return n;
   }
@@ -3398,10 +3398,10 @@
     inner.append(note(r.symbols.length?'Who pays and why':'Who changes behavior',r.need),note('Where the economics land',r.mechanism));
     const pair=make('div','f-pair');
     const fact=note('Starting evidence',r.fact);
-    fact.append(external('Evidence · '+stamp(r.date)+' ↗',r.url));
-    if(r.url2)fact.append(external('Additional source · '+stamp(r.date2)+' ↗',r.url2));
+    fact.append(external('Evidence · '+stamp(r.date),r.url));
+    if(r.url2)fact.append(external('Additional source · '+stamp(r.date2),r.url2));
     const challenge=note(r.counterUrl===r.url?'Counterpoint from the same source':'Strongest challenge',r.challenge);
-    challenge.append(external((r.counterLabel||'Check · '+stamp(r.counterDate))+' ↗',r.counterUrl));
+    challenge.append(external((r.counterLabel||'Check · '+stamp(r.counterDate)),r.counterUrl));
     pair.append(fact,challenge);
     const verdict=note('Scout’s judgment · '+r.confidence.toLowerCase()+' confidence',r.take);
     verdict.append(make('p','meta',r.gap));
@@ -3416,7 +3416,7 @@
       inner.append(tickers);
     }
     const origin=make('div','idea-credit');
-    origin.append(make('span','meta',r.origin+' '),external('Public source ↗',data.fund.ideas.sources[r.source].url),anchor('Link to idea '+r.id,'#citrini-'+r.id));
+    origin.append(make('span','meta',r.origin+' '),external('Public source',data.fund.ideas.sources[r.source].url),anchor('Link to idea '+r.id,'#citrini-'+r.id));
     inner.append(origin);
     box.append(inner);
     return box;
@@ -3427,13 +3427,15 @@
     intro.append(make('h2','','Citrini’s 27 trades for 2027'),
       make('p','','Scout’s operating forecasts as of '+stamp(study.cutoff)+'. Each has a counterargument and a dated test. Company ratings and target ranges stay separate.'));
     const sources=make('div','f-row');
-    for(const s of study.sources)sources.append(external(s.label+' ↗',s.url));
-    intro.append(make('p','meta',study.scope),sources,anchor('Companies from all industry readings →','#industry-companies'));
-    host.append(intro);
+    for(const s of study.sources)sources.append(external(s.label,s.url));
+    const info=panel('About the sources and what Scout added',make('p','meta',study.scope),sources);
+    const menu=make('div','f-row idea-menu');
+    menu.append(anchor('Companies from all industry readings →','#industry-companies'));
+    intro.append(info,menu);
     const picked=rows.find(r=>r.id===selected);
     if(picked){
       const only=studyCard(picked);only.open=true;
-      host.append(anchor('← All 27 ideas','#research'),only);
+      host.append(anchor('← All 27 ideas','#research'),only,intro);
       document.title=picked.title+' · Thesis Scout';
       return;
     }
@@ -3442,7 +3444,7 @@
       const jump=anchor('','#citrini-'+r.id);
       jump.append(make('strong','',r.focus),make('span','',r.take));picks.append(jump);
     }
-    host.append(make('h3','','Where I’d start'),picks);
+    host.append(intro,make('h3','','Where I’d start'),picks);
     const bar=make('div','idea-filter');
     const search=make('input'),group=make('select'),reset=make('button','','Reset');
     search.type='search';search.placeholder='Search ideas or tickers';search.setAttribute('aria-label',search.placeholder);

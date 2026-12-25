@@ -81,6 +81,45 @@ class ResearchBook(unittest.TestCase):
             with self.assertRaises(guard.Blocked):
                 guard.inspect("data.json",json.dumps({"url":link}).encode())
 
+    def test_collector_distinguishes_feed_from_selection(self):
+        import shutil
+        import subprocess
+        node=shutil.which("node")
+        if not node:
+            self.skipTest("The collection inspector test uses Node")
+        script=(ev.ROOT/"web/app.js").read_text()
+        helper=script[script.index("  function collectionInputs("):script.index("  function inspectCollection(")]
+        checks="""
+const assert=require('node:assert/strict');
+const doc={
+  sources:[{id:'news',checkedTickers:['A'],missedTickers:['B']}],
+  indexScan:{rows:[{tickers:['A','A2']}]},
+  events:[{id:'one',tickers:['A','A2']},{id:'two',tickers:['A2']},{id:'one',tickers:['A']},
+          {id:'three',tickers:['1234.TW']}],
+  reviewLoop:{screened:['A','B','C','OLD'],new:['one'],candidates:{
+    A:{reasons:['Research lead'],reports:[],filings:[]},
+    B:{reasons:['Prior lead'],reports:['three'],filings:[{form:'TWSE notice'}]},
+    C:{reasons:['Open review'],reports:[],filings:[]}
+  }}
+};
+const a=collectionInputs(doc,'A','A').fields;
+assert.equal(a.news_search,'Checked');
+assert.deepEqual(a.report_ids,['one','two']);
+assert.deepEqual(a.report_counts,{retained:2,new:1,selected:0});
+const b=collectionInputs(doc,'B','1234.TW').fields;
+assert.equal(b.news_search,'Missed');
+assert.deepEqual(b.selected_report_ids,['three']);
+assert.equal(b.filing_lead_count,1);
+const c=collectionInputs(doc,'C','C').fields;
+assert.equal(c.news_search,'Not listed');
+assert.match(c.report_status,/no retained/i);
+assert.deepEqual(c.review_reasons,['Open review']);
+const absent=collectionInputs(doc,'D','D').fields;
+assert.match(absent.screen_status,/absent/);
+assert.equal(absent.report_counts.selected,undefined);
+"""
+        subprocess.run([node,"-e",helper+checks],check=True,timeout=15)
+
     def test_research_walkthrough(self):
         from html.parser import HTMLParser
         ids=[]

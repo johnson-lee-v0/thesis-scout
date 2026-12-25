@@ -1401,6 +1401,12 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .tour-rule {color:var(--amber);font-size:14px;font-weight:550}
 .tour-fields {margin:19px 0 0;border-top:1px solid #c7dacf;padding-top:10px}
 .tour-fields summary {font-size:13px;font-weight:650;color:var(--sea)}
+.tour-reports {display:grid;gap:8px;margin-top:12px;min-width:0}
+.tour-reports p.meta {margin:0}
+.tour-report-list {padding:0;margin:0;list-style:none;max-height:21rem;overflow:auto}
+.tour-report-list li {display:grid;gap:2px;padding:10px 12px;margin-bottom:7px;background:var(--white);border-radius:8px;overflow-wrap:anywhere}
+.tour-report-list code {color:var(--muted);font-size:12px}
+.tour-feed-state {color:var(--sea);font-size:12px;font-weight:650}
 .tour-fields pre {white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#143d39;color:#dcf6ed;border-radius:9px;max-height:300px;overflow:auto;font-size:12px;line-height:1.6}
 .tour-actions {justify-content:space-between;margin:15px 0 24px}
 .tour-actions button,.tour-paths button {font-size:14px;padding:9px 14px}

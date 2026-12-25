@@ -3544,11 +3544,64 @@
     const f=data.fund,base=f.cases[t],rec=recommendations()[t],r=rec||base||{};
     const legacy=data.outlooks.names[t]||{},prior=base?.symbol.endsWith('.TW')&&!rec?
       data.outlooks.taiwan50.decisions[base.symbol.slice(0,4)]:decisionAt(t);
-    const log=data.reviewLoop||{},symbol=base?.symbol||t;
+    const symbol=base?.symbol||t;
     const note=reviewRows().filter(x=>x.ticker===t&&x.action!=='Price check').sort((a,b)=>b.reviewed.localeCompare(a.reviewed))[0];
     const groups=[base?(symbol.endsWith('.TW')?'Taiwan 0050':'Nasdaq 100'):'',pickFor(t)?'Citrini via TechFlow':''].filter(Boolean);
-    return {t,symbol,name:r.name||legacy.name||t,groups,prior,record:r,note,lead:log.candidates?.[t],
+    return {t,symbol,name:r.name||legacy.name||t,groups,prior,record:r,note,
       url:r.source||r.url||legacy.url,prediction:r.claim||legacy.angle,test:r.test||prior.next};
+  }
+  // A retained ticker match, a selected lead and a verified note are separate facts.
+  function collectionInputs(doc,t,symbol){
+    const log=doc.reviewLoop||{},news=doc.sources.find(s=>s.id==='news');
+    const classes=doc.indexScan?.rows?.find(row=>row.tickers[0]===t)?.tickers||[];
+    const keys=new Set([t,symbol,...classes]);
+    const key=[...keys].find(k=>log.screened?.includes(k));
+    const lead=key?log.candidates?.[key]:undefined;
+    const search=[...keys].find(k=>news?.checkedTickers?.includes(k)||news?.missedTickers?.includes(k));
+    const check=!search?'Not listed':news.checkedTickers?.includes(search)?'Checked':'Missed';
+    const fresh=new Set(log.new),selected=new Set(lead?.reports),filings=lead?.filings||[];
+    const reports=new Map();
+    for(const e of doc.events){
+      if(e.tickers.some(k=>keys.has(k))&&!reports.has(e.id))reports.set(e.id,e);
+    }
+    const rows=[...reports.values()].sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))||
+      Number(fresh.has(b.id))-Number(fresh.has(a.id))||b.firstSeen.localeCompare(a.firstSeen));
+    const counts={retained:rows.length,new:rows.filter(e=>fresh.has(e.id)).length};
+    if(key)counts.selected=selected.size;
+    const empty=check==='Missed'?'News search missed. No retained feed matches.':
+      check==='Checked'?'Search completed. No retained feed matches.':'No search recorded and no retained feed matches.';
+    const fields={news_search:check,report_counts:counts};
+    if(rows.length)fields.report_ids=rows.map(e=>e.id);
+    else fields.report_status=empty;
+    if(!key)fields.screen_status='Issuer absent from the published screen';
+    if(selected.size)fields.selected_report_ids=[...selected];
+    if(lead?.reasons?.length)fields.review_reasons=lead.reasons;
+    if(key)fields.filing_lead_count=filings.length;
+    if(filings.length)fields.filings=filings;
+    return {key,lead,rows,selected,fresh,filings,fields};
+  }
+  function inspectCollection(host,inputs,caseUrl,caseLabel){
+    const {rows,selected,fresh,filings,fields}=inputs;
+    const sources=make('div','tour-reports');
+    if(rows.length){
+      sources.append(make('strong','','Feed matches · Toronto time'),
+        make('p','meta','A ticker match can be incidental. Selected means sent for review. Neither confirms a business change.'));
+      const list=make('ol','tour-report-list');
+      for(const e of rows){
+        const item=make('li'),source=publishers.get(e.source)?.name||e.source;
+        const outlet=e.source==='news'&&e.title.includes(' - ')?e.title.split(' - ').at(-1):'';
+        const label=outlet?outlet+' via Google News':source;
+        const state=[fresh.has(e.id)?'New to run':'Retained',selected.has(e.id)?'Selected for review':''].filter(Boolean);
+        item.append(external(label+' ↗',e.url),make('span','tour-feed-state',state.join(' · ')),
+          make('span','meta',e.published?'Published '+stamp(e.published):'Publication time unknown'),
+          make('span','meta','First seen '+stamp(e.firstSeen)),make('code','',e.id));
+        list.append(item);
+      }
+      sources.append(list);
+    }else sources.append(make('p','meta',fields.report_status));
+    for(const f of filings)sources.append(external(f.form+' · '+stamp(f.date)+' ↗',f.url));
+    if(caseUrl)sources.append(external('Separate case source · '+caseLabel+' ↗',caseUrl));
+    host.append(sources);
   }
   function researchTour(){
     const root=el('agent-tour');
@@ -3564,7 +3617,7 @@
       picker.append(new Option((base?.symbol||t)+' · '+name,t));
     }
     picker.value=tourState.ticker;
-    bar.append(label,picker,make('span','meta',current?'Run recorded '+stamp(log.reviewed)+' Toronto':'Example using public cases · Last run covered an earlier roster'));
+    bar.append(label,picker,make('span','meta',log.reviewed?'Published run · '+stamp(log.reviewed)+' Toronto'+(current?'':' · Earlier roster'):'No published run'));
     const rail=make('div','tour-rail'),body=make('section','tour-body');
     rail.setAttribute('role','group');rail.setAttribute('aria-label','Select a research step');
     body.setAttribute('aria-live','polite');
@@ -3589,10 +3642,13 @@
     forward.onclick=()=>{tourState.stage=(tourState.stage+1)%stages.length;draw();};
     controls.append(back,counter,forward);
     function draw(){
-      const i=tourState.stage,{t,symbol,name,groups,prior,record:r,note:n,lead,url,prediction,test}=tourIssuer(tourState.ticker);
-      const match=current&&lead,news=data.sources.find(s=>s.id==='news');
-      const status=current?[log.open?.[t]?'Open review':'',log.pending?.includes(t)?'Pending check':'',log.gaps?.includes(t)?'Evidence gap':''].filter(Boolean):[];
-      const why=match?lead.reasons.join(' · '):current?'No reconciliation requested':'No matching run for this roster';
+      const i=tourState.stage,{t,symbol,name,groups,prior,record:r,note:n,url,prediction,test}=tourIssuer(tourState.ticker);
+      const inputs=collectionInputs(data,t,symbol),{key,lead,fields:collection}=inputs;
+      const counts=collection.report_counts;
+      const status=key?[log.open?.[key]?'Open review':'',log.pending?.includes(key)?'Pending check':'',log.gaps?.includes(key)?'Evidence gap':''].filter(Boolean):[];
+      const why=lead?lead.reasons.join(' · '):key?'No reconciliation requested':'Issuer absent from the published screen';
+      const summary=counts.retained?counts.retained+' feed '+(counts.retained===1?'match':'matches')+' · '+counts.new+' new to this run':collection.report_status;
+      const selected=key?counts.selected+' selected for review · '+inputs.filings.length+' filing '+(inputs.filings.length===1?'lead':'leads'):collection.screen_status;
       const disputed=r.challenge||(typeof r.counterGap==='string'?r.counterGap:'')||'No independent counterexample is attached to this public case.';
       const sourceTitle=r.date?'Starting evidence · '+stamp(r.date):'Original research';
       const pub=n?.sources?.[0];
@@ -3602,8 +3658,8 @@
           'Match tickers and share classes, remove repeat stories and keep event, publication and first-seen dates separate.',
           'One identity per issuer. The collector also sets aside news, filing, price and open-review leads for later comparison.',
           'A headline can trigger research. It cannot change a decision.',
-          'Issuer match',name+' · '+groups.join(' + '),current?((lead?.reports||[]).length+' linked reports · '+(lead?.filings||[]).length+' filing leads for this case.'):'This example uses the current investment universe.',
-          {symbol,universe:groups,news_search:current?news?.checkedTickers?.includes(t)||news?.checkedTickers?.includes(symbol):null,report_ids:match?lead.reports:[],filings:match?lead.filings:[]},'Source log','#sources'],
+          'Issuer match',name+' · '+groups.join(' + '),summary+' · '+selected,
+          {symbol,issuer:t,universe:groups,feed_as_of:data.asOf,...collection},'Source log','#sources'],
         ['What will the customer do next?',
           'Analyst · High','Company identity, theme and aliases. The analyst looks up product descriptions, risks, demos, contracts and operating sections of filings, presentations and calls.',
           'Identify the buyer, budget, alternatives and recurring need. Predict one observable choice and name an early warning.',
@@ -3624,7 +3680,7 @@
           'Propose a note, affirm no change or keep the case pending. A new lead from either worker can enter here.',
           'A price crossing only requests review. Earlier facts cannot count as a successful forecast.',
           'Original test',test||'No separate test published.',why,
-          {case:symbol,review_reasons:match?lead.reasons:[],prior_call:prior.decision,call_date:prior.asOf,original_test:test,check_by:r.due},'Open the case','#review-'+t],
+          {case:symbol,review_reasons:lead?.reasons||[why],prior_call:prior.decision,call_date:prior.asOf,original_test:test,check_by:r.due},'Open the case','#review-'+t],
         ['Can a fresh reviewer reproduce the claim?',
           'Verifier · Persistent','Each proposed note comes with its original test, open issue and issuer evidence. A separate check handles any proposed exchange close.',
           'Reopen primary documents, verify dates and arithmetic, and reject a mismatch. A disputed note gets one repair attempt and a fresh check.',
@@ -3639,7 +3695,7 @@
           'The next run reads the published record and reopens unresolved tests. A new rating or target requires a separate named and blind valuation review.',
           'The website deploys a checked result. It does not launch another collection.',
           'Retained decision',prior.decision+' · '+stamp(prior.asOf),n?.next||test||'No additional dated business test is published.',
-          {case:symbol,decision:prior.decision,decision_date:prior.asOf,check_by:n?.due||r.due,coverage:current?status:null,documents:['snapshot.json','reports.json','review_log.json']},'See the published case','#review-'+t]
+          {case:symbol,decision:prior.decision,decision_date:prior.asOf,check_by:n?.due||r.due,coverage:key?(status.length?status:['Screened with no open flags']):[collection.screen_status],documents:['snapshot.json','reports.json','review_log.json']},'See the published case','#review-'+t]
       ];
       const [question,role,input,task,output,limit,tag,example,detail,fields,link,href]=steps[i];
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -3650,10 +3706,14 @@
       }
       main.append(make('p','tour-rule',limit));
       aside.append(make('p','eyebrow',symbol+' · Public example'),make('h3','',tag),make('p','tour-sample',example),make('p','',detail));
-      if(i===5&&status.length)aside.append(make('p','tour-rule',status.join(' · ')));
+      if(i===0&&lead?.reasons?.length)aside.append(make('p','meta','Review reason · '+why));
+      if(i===5&&status.length)aside.append(make('p','tour-rule','Published run · '+status.join(' · ')));
       if(href)aside.append(href.startsWith('#')?anchor(link+' →',href):external(link+' ↗',href));
       const more=make('details','tour-fields');
-      more.append(make('summary','','Inspect public fields'),make('pre','',JSON.stringify(fields,null,2)));
+      more.append(make('summary','','Inspect public fields'));
+      if(i===0)inspectCollection(more,inputs,url,sourceTitle);
+      more.append(make('pre','',JSON.stringify(fields,null,2)));
+      more.open=!!body.querySelector('.tour-fields')?.open;
       aside.append(more);
       body.replaceChildren(main,aside);
       counter.textContent='Step '+(i+1)+' of '+steps.length;

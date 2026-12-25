@@ -209,13 +209,16 @@ def _fetch(url):
 
 # Only the pre-approved query map can create network requests. Company notes,
 # reviewer text, prior snapshots and matched headlines never enter a search.
+_VENUES = {"V":"TSXV","TO":"TSX","TW":"TWSE","TWO":"TPEX","HK":"HKEX",
+           "KS":"KRX","SH":"SSE","T":"TSE","ST":"STO","PA":"EPA","BR":"EBR","DE":"ETR","AX":"ASX","L":"LON"}
+
 def _public_queries(body, name="themes.json"):
     guard.inspect(name, body)
     terms = json.loads(body)["queries"]
     if not isinstance(terms, dict) or not terms or len(terms) > 500:
         raise ValueError
     for ticker, name in terms.items():
-        if (not re.fullmatch(r"[A-Z0-9]{1,8}(?:\.(?:V|TW|TO|B))?", ticker)
+        if (not re.fullmatch(r"[A-Z0-9]{1,8}(?:\.(?:V|TW|TO|B|TWO|HK|KS|SH|T|ST|PA|BR|DE|AX|L))?", ticker)
                 or not isinstance(name, str) or name != name.strip()
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 '&-]{1,59}", name)
                 or re.search(r"\b(?:OR|AND|NOT|NEAR)\b", name)
@@ -230,15 +233,24 @@ NEWS_TERMS = _public_queries((Path(__file__).resolve().parents[1]/"research/univ
 
 
 INDEX_TERMS = _public_queries((Path(__file__).resolve().parents[1]/"research/universe/indexqueries.json").read_bytes(), "indexqueries.json")
+# Isolated allowlist. The decision text and agent output cannot create search queries.
+INDUSTRY_TERMS = _public_queries((Path(__file__).resolve().parents[1]/"research/universe/industryqueries.json").read_bytes(), "industryqueries.json")
+if INDUSTRY_TERMS.keys() & INDEX_TERMS.keys():
+    raise ValueError("Duplicate issuer")
+INDEX_TERMS.update(INDUSTRY_TERMS)
 if INDEX_TERMS.keys() & NEWS_TERMS.keys():
     raise ValueError("Duplicate issuer")
 NEWS_TERMS.update(INDEX_TERMS)
 
 
-def _news_requests():
+FOCUS=frozenset(json.loads((Path(__file__).resolve().parents[1]/"research/universe/industryqueries.json").read_bytes())["active"])
+if not FOCUS <= NEWS_TERMS.keys() or len(FOCUS)!=195:
+    raise ValueError("Review issuer membership before changing the screen")
+
+def _news_requests(symbols=NEWS_TERMS):
     # Interleave the sorted symbols so the monitored names fit into balanced
     # batches. Keep the precise server-side phrases quoted and URL encoded.
-    tickers = sorted(NEWS_TERMS)
+    tickers = sorted(symbols)
     count = (len(tickers) + 5) // 6
     for offset in range(count):
         group = tuple(tickers[offset::count])
@@ -249,18 +261,21 @@ def _news_requests():
 
 
 NEWS_BATCHES = dict(_news_requests())
+FOCUS_BATCHES = dict(_news_requests(FOCUS))
 
 
-def _requests():
+def _requests(focused=False):
     for key, row in SOURCES.items():
+        if focused and key in ISSUERS and ISSUERS[key] not in FOCUS:
+            continue
         if key != "news":
             yield key, row["url"]
         else:
-            for url in NEWS_BATCHES:
+            for url in (FOCUS_BATCHES if focused else NEWS_BATCHES):
                 yield key, url
 
 
-_ALLOWED_REQUESTS = frozenset(url for _, url in _requests())
+_ALLOWED_REQUESTS = frozenset(url for _, url in _requests()) | FOCUS_BATCHES.keys()
 
 
 def _rss(body, issuer=None):
@@ -389,8 +404,13 @@ STX TRU UNH VRSK VRT WDC WMT XOM
 NAMES.update({"SMCI": r"Supermicro", "BKNG": r"Booking[.]com", "KO": r"Coca-Cola(?! Euro)",
               "BRK.B": r"Berkshire Hathaway", "P": r"Pure Storage", "MMM": r"3M (?:stock|shares|reports)"})
 
+NAMES.update({"ELF":r"e[.]l[.]f[.] Beauty","SSP":r"E[.]W[.] Scripps","MANU":r"Manchester United (?:plc|reports|stock|earnings)",
+              "AUTO.L":r"Autotrader Group","8299.TWO":r"Phison","LFTO":r"Liftoff (?:stock|shares|reports)"})
+
 def _patterns(ticker, name):
     names = [re.escape(name) + (r"(?! Freight)" if ticker == "FDX" else "")]
+    if ticker=="BLK":
+        names[0]+=r"(?! Income Trust)"
     if ticker in NAMES:
         names.append(NAMES[ticker])
     company = re.compile(r"(?<!\w)(?:" + "|".join(names) + r")(?!\w)", re.I)
@@ -404,9 +424,9 @@ def _patterns(ticker, name):
     if ticker == "GOOGL":
         aliases.append(r"\bGOOG")
     if "." in ticker and not ticker.endswith(".B"):
-        exchange = {"V": "TSXV", "TO": "TSX", "TW": "TWSE"}[ticker.split(".")[1]]
+        exchange = _VENUES[ticker.split(".")[1]]
         aliases.append(r"\b" + exchange + r":\s*" + ticker.split(".")[0])
-        if exchange == "TWSE":
+        if exchange not in ("TSXV","TSX"):
             aliases.append(r"\b" + symbol)
     return company, re.compile("(?:" + "|".join(aliases) + r")\b")
 
@@ -566,6 +586,8 @@ def collect(companies, previous, now=None):
     """Public snapshots only. Keep last good rows during feed failures for 30 days."""
     now = _time(now or datetime.now(UTC))
     active = {c["ticker"] for c in companies}
+    focused=active==FOCUS
+    batches=FOCUS_BATCHES if focused else NEWS_BATCHES
     if active - NEWS_TERMS.keys():
         raise ValueError("A reviewed issuer needs an approved news phrase.")
     checked = set()
@@ -618,8 +640,8 @@ def collect(companies, previous, now=None):
         missed = {ticker for source in previous.get("sources", []) if source["id"] == "news"
                   for ticker in source.get("missedTickers", [])}
         # Give previously missed issuers the first opportunity on a limited feed.
-        for key, url in sorted(_requests(), key=lambda pair:
-                               -len(missed.intersection(NEWS_BATCHES.get(pair[1], ())))):
+        for key, url in sorted(_requests(True) if focused else _requests(), key=lambda pair:
+                               -len(missed.intersection(batches.get(pair[1], ())))):
             op = (news.submit(search, url) if key == "news"
                   else pool.submit(_read, key, url, companies, now))
             jobs[op] = (key, url)
@@ -637,7 +659,7 @@ def collect(companies, previous, now=None):
                 continue
             successes.add(key)
             if key == "news":
-                checked.update(NEWS_BATCHES[url])
+                checked.update(batches[url])
             if partial:
                 failures.add(key)
             for row in rows:
@@ -653,7 +675,11 @@ def collect(companies, previous, now=None):
 
     sources, history = [], []
     for key, source in SOURCES.items():
+        if focused and key in ISSUERS and ISSUERS[key] not in active:
+            continue
         events[key].update(accepted[key])
+        if focused and key in ("news","resources","compounders","pulse"):
+            events[key]={k:v for k,v in events[key].items() if v["tickers"]}
         observed = set(accepted[key])
         if key == "news":
             events[key], observed = _syndication(events[key], observed)

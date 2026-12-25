@@ -426,7 +426,8 @@ def finish(work, d, prior, result, *, external=False):
     assessed = {r["ticker"] for r in new}
     require(set(result["unchanged"]) <= set(plan["candidates"]) - assessed)
     pending = set(plan["candidates"]) - assessed - set(result["unchanged"])
-    opened = dict(older.get("open",{}))
+    # The previous public revision retains out-of-scope work. Never call it cleared.
+    opened = {t:k for t,k in older.get("open",{}).items() if t in plan["versions"]}
     for x in new:
         if x["action"]=="Reopen":
             opened[x["ticker"]] = x["key"]
@@ -504,7 +505,7 @@ def main():
         finish(w,d,prior,read(w/"result.json"),external=True)
     else:
         prior=p.hosted_previous()
-        if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]):
+        if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]) and set(prior.get("reviewLoop",{}).get("screened",[]))==p.monitor.FOCUS:
             print("Current edition already live")
             return
         w.mkdir(mode=0o700)

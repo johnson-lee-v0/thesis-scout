@@ -1224,7 +1224,7 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .f-ledger span { border-bottom:1px solid var(--line); padding:5px; text-align:right }
 .f-ledger span:nth-child(3n+1) { text-align:left }
 .f-line { grid-template-columns:minmax(80px,1fr) 5fr 1.8fr; gap:14px; align-items:start; border-bottom:1px solid var(--line); padding:14px 0 }
-.f-overlap .f-row,.f-body .f-row { margin:14px 0 }
+.f-body .f-row { margin:14px 0 }
 @media(max-width:860px){
   .f-controls { grid-template-columns:1fr 1fr }
   .f-controls input { grid-column:1/-1 }
@@ -1352,3 +1352,14 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .dcf-grid>div {background:var(--white);padding:13px;display:grid;gap:4px;font-size:14px}
 .dcf-grid strong {font:normal 26px Georgia,serif;color:var(--sea)}
 @media(max-width:680px){.dcf-grid{grid-template-columns:1fr}.method-check{padding:12px}}
+
+.study-company { flex-basis:100%; display:grid; grid-template-columns:7rem 5rem 1fr; gap:10px; align-items:start; padding:10px 0; border-top:1px solid var(--line); line-height:1.5 }
+.study-company .badge { justify-self:start }
+.study-company a { overflow-wrap:anywhere }
+.coverage-card .f-story strong { font-size:17px; line-height:1.4 }
+.coverage-card .f-body { overflow-wrap:anywhere }
+.coverage-card .f-body .note { margin-bottom:12px }
+@media(max-width:680px){
+  .study-company { grid-template-columns:1fr 1fr }
+  .study-company span:last-child { grid-column:1 / -1 }
+}

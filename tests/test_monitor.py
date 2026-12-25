@@ -108,6 +108,8 @@ class MonitorTests(unittest.TestCase):
         tw = json.loads((root / "research/universe/taiwan50.json").read_text())["rows"]
         self.assertEqual(set(approved), {r["ticker"] for r in issued + leads + tw} |
                          {r["tickers"][0] for r in companies} | {r["ticker"] for r in roster["rows"]})
+        approved.update(json.loads((root / "research/universe/industryqueries.json").read_text())["queries"])
+        self.assertEqual(len(approved),len(m.NEWS_TERMS))
         actual = []
         for key, url in m._requests():
             if key != "news":
@@ -149,6 +151,8 @@ class MonitorTests(unittest.TestCase):
         for symbol, phrase in m.NEWS_TERMS.items():
             self.assertEqual(m._tickers("news", phrase + " reports Q4 earnings - News", stocks), [symbol])
         cases = {
+            "TPEX:8299 reports and 01810.HK announces results": ["01810.HK","8299.TWO"],
+            "E.W. Scripps reports earnings": ["SSP"],
             "Google and Nvidia invest in Anthropic": ["ANT", "GOOGL", "NVDA"],
             "Lowe’s outlook and Home Depot results - Stock News": ["HD","LOW"],
             "Earnings at TSX:GRID, TWSE:2049 and TSXV:RDS": ["2049.TW", "GRID.TO", "RDS.V"],

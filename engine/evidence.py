@@ -52,11 +52,20 @@ def roster(d):
         put(r["ticker"], r["ename"], r["industry"])
     for t, x in o["names"].items():
         put(t, x["name"], "Discovery")
+    # Never backfill a historical screen with companies discovered later.
+    if fund.fresh(d):
+        active=set(d["fund"]["cases"])|set(d["fund"]["coverage"]["picks"])
+        require(active<=rows.keys())
+        return {t:r for t,r in rows.items() if t in active}
     return rows
 
 
 def listing(d, t):
     tw = d["outlooks"]["taiwan50"]
+    review=fund.recommendation(d,t) if fund.fresh(d) else None
+    if review:
+        return dict(decision=review["decision"],asOf=review["asOf"],next=review["test"],
+                    wait=review.get("wait"),currency=review["currency"])
     if fund.applicable(d,t) and t=="TSM":
         return tw["decisions"]["2330"]
     if t=="ASX":
@@ -70,7 +79,7 @@ def baseline(d, t):
     call = listing(d, t)
     active=fund.applicable(d,t)
     if active:
-        return dict(date=d["fund"]["date"],decision=call.get("decision","Discovery"),
+        return dict(date=active.get("asOf",d["fund"]["date"]),decision=call.get("decision","Discovery"),
                     prediction=active["claim"],test=active["test"]+" By "+active["due"])
     entry = d["outlooks"]["entry"]["cases"].get(t, {})
     name = d["outlooks"]["names"].get(t, {})
@@ -88,7 +97,7 @@ def history(d, t):
     current=fund.case(d,t)
     if current:
         prior=[x for x in prior if x["reviewed"]>=d["fund"]["started"]]
-    return dict(activeCase=current,industryIdeas=fund.linked(d,t),
+    return dict(activeCase=current,coverageReview=fund.recommendation(d,t),industryIdeas=fund.linked(d,t),
                 valuationCheck=d.get("fund",{}).get("crosschecks",{}).get(t),original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
                 forecast=d["forecasts"].get(t), thesis=d["theses"].get(t),
                 notebook=d["notebook"].get(t), decision=listing(d, t),
@@ -218,7 +227,7 @@ def quote_request(d,t):
     if not call.get("decision") or unit not in ("USD","CAD"):
         return None
     day=close_session(d["asOf"],unit)
-    if not day or day<call["priceDate"]:
+    if not day or day<(call.get("priceDate") or call.get("asOf","")):
         return None
     if unit=="CAD":
         if not t.endswith((".TO",".V")):return None
@@ -228,7 +237,7 @@ def quote_request(d,t):
         if not re.fullmatch(r"[A-Z]{1,6}([.-][A-Z])?",t):return None
         url="https://www.nasdaq.com/market-activity/stocks/"+t.lower().replace(".","-")+"/historical"
         links=[url,url+"-nocp","https://www.nyse.com/quote/XNYS:"+t]
-    return dict(symbol=t,date=day,currency=unit,history=links,decisionBasis=call["priceDate"])
+    return dict(symbol=t,date=day,currency=unit,history=links,decisionBasis=call.get("priceDate") or call.get("asOf"))
 
 
 def validate_close(d,t,q):
@@ -245,7 +254,7 @@ def validate_close(d,t,q):
                  {"www.tsx.com","money.tmx.com"}))
     require(q["actions"]!=q["listing"])
     ref=listing(d,t)
-    if ref["priceDate"]==q["date"]:
+    if ref.get("priceDate")==q["date"]:
         require(abs(q["price"]-ref["price"])<0.011)
 
 
@@ -310,7 +319,7 @@ def validate(d):
             require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
     require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
     if fund.fresh(d):
-        for t in d["fund"]["cases"]:
+        for t in set(d["fund"]["cases"])|set(d["fund"].get("coverage",{}).get("rows",{})):
             require(len(fund.scored(d,t,baseline(d,t),log["records"]))<=1)
     for t, key in log["open"].items():
         require(any(x["ticker"]==t and x["key"]==key and x["action"]=="Reopen" for x in log["records"]))

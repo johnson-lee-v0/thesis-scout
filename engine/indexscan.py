@@ -111,8 +111,9 @@ def _order(f):
     return (f["date"], f["form"], f["url"])
 
 
-def _refresh_filings(obj, today):
+def _refresh_filings(obj, today, active=None):
     rows = {r["cik"]: r for r in obj["rows"]}
+    eligible = {k:v for k,v in rows.items() if active is None or v["tickers"][0] in active}
     dates = set(obj["filingDates"])
     newest = _day(max(dates))
     obj["filingStatus"] = "stale"
@@ -125,7 +126,7 @@ def _refresh_filings(obj, today):
         if d < newest or len(loaded) == 3:
             break
         try:
-            loaded[d.isoformat()] = _read_day(_get(_daily(d)), d, rows)
+            loaded[d.isoformat()] = _read_day(_get(_daily(d)), d, eligible)
         except (OSError, ValueError, HTTPException):
             failures.add(d.isoformat())
     if not loaded:
@@ -209,7 +210,7 @@ def validate(obj, now):
         raise ValueError("Invalid index screen") from exc
 
 
-def build(now, prior=None, online=False):
+def build(now, prior=None, online=False, *, active=None):
     from copy import deepcopy
     today = _today(now)
     obj = _snapshot()
@@ -225,9 +226,15 @@ def build(now, prior=None, online=False):
     if online:
         for refresh, key, failure in ((_refresh_filings, "filingStatus", "stale"),
                                       (_refresh_roster, "rosterStatus", "unavailable")):
+            if active is not None and key=="rosterStatus":
+                obj[key]="unavailable"
+                continue
             candidate = deepcopy(obj)
             try:
-                refresh(candidate, today)
+                if active is None:
+                    refresh(candidate, today)
+                else:
+                    _refresh_filings(candidate, today, active)
                 validate(candidate, now)
             except (OSError, ValueError, StopIteration, csv.Error, KeyError, IndexError, HTTPException):
                 obj[key] = failure

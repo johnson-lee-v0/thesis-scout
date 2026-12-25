@@ -24,6 +24,34 @@ class ResearchBook(unittest.TestCase):
         self.assertIsNone(ev.quote_request(self.future,"TSM"))
         self.assertEqual(ev.listing(self.future,"TSM")["currency"],"TWD")
 
+    def test_company_standard(self):
+        book=self.doc["fund"]["coverage"]
+        self.assertEqual(len(book["picks"]),46)
+        self.assertEqual(book["picks"]["8299.TWO"]["side"],"Short")
+        self.assertEqual(book["picks"]["YEXT"]["side"],"Study")
+        self.assertNotIn("BILL",ev.roster(self.future))
+        self.assertEqual(len(ev.roster(self.future)),195)
+        from engine import monitor
+        self.assertEqual(set(ev.roster(self.future)),monitor.FOCUS)
+        self.assertEqual(set(self.cases)|set(book["picks"]),monitor.FOCUS)
+        self.assertEqual({t for group in monitor.FOCUS_BATCHES.values() for t in group},monitor.FOCUS)
+        self.assertTrue(all(url in monitor._ALLOWED_REQUESTS and key not in monitor.ISSUERS for key,url in monitor._requests(True)))
+        self.assertEqual(set(book["rows"])-{"NBIS"},monitor.INDUSTRY_TERMS.keys())
+        self.assertIn("coverageReview",ev.history(self.future,"NBIS"))
+        self.assertNotIn("decision",ev.roster(self.future)["U"])
+        for t in ev.roster(self.future):
+            call=ev.listing(self.future,t)
+            self.assertIn(call["decision"],("Buy","Watch","Skip"),t)
+            self.assertTrue(call["next"].strip(),t)
+        for t,r in book["rows"].items():
+            original=ev.baseline(self.future,t)
+            self.assertEqual(original["date"],r["asOf"])
+            self.assertEqual(original["prediction"],r["claim"])
+            self.assertIn(r["due"],original["test"])
+        r=book["rows"]["NBIS"]
+        for broken in [dict(r,why=" "),dict(r,decision="Pending"),dict(r,blind=dict(r["blind"],recognized=True)),dict(r,value=-1)]:
+            with self.assertRaises(ValueError):fund.check_recommendation(broken)
+
     def test_evidence(self):
         for row in self.cases.values():
             self.assertIn(row["review"],("limited","verified"))

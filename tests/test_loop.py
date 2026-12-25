@@ -87,16 +87,19 @@ class EvidenceTests(unittest.TestCase):
                          "TWD" if ev.fund.fresh(self.doc) else "USD")
         self.assertEqual(ev.listing(self.doc,"ASX")["currency"],"TWD")
         self.assertEqual(ev.listing(self.doc,"2301.TW")["currency"],"TWD")
-        self.assertTrue(set(self.doc["decisions"])<=set(everyone))
+        if ev.fund.fresh(self.doc):
+            self.assertEqual(set(everyone),set(self.doc["fund"]["cases"])|set(self.doc["fund"]["coverage"]["picks"]))
+        else:
+            self.assertTrue(set(self.doc["decisions"])<=set(everyone))
         self.assertTrue(set(self.doc["outlooks"]["names"])<=set(everyone))
 
     def test_versioned_comparison_and_isolation(self):
-        identity = ev.roster(self.doc)["NKE"]
+        identity = ev.roster(self.doc)["INTU"]
         self.assertEqual(set(identity),{"name","theme","aliases"})
-        text = scout.prompt("analyst",{"NKE":identity},self.doc["asOf"])
-        prior = ev.baseline(self.doc,"NKE")
+        text = scout.prompt("analyst",{"INTU":identity},self.doc["asOf"])
+        prior = ev.baseline(self.doc,"INTU")
         self.assertNotIn(prior["test"],text)
-        self.assertIn(prior["test"],json.dumps(ev.history(self.doc,"NKE")))
+        self.assertIn(prior["test"],json.dumps(ev.history(self.doc,"INTU")))
         self.assertEqual(ev.PROMPTS["model"],"gpt-6.3-astra")
         self.assertNotEqual(scout.prompt("challenger",{},self.doc["asOf"]),text)
         self.assertEqual(ev.digest(self.doc),self.bundle[0]["result"])

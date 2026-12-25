@@ -178,12 +178,12 @@ def _retain(company, old, new, asof):
     return new
 
 
-def collect(companies, previous, now=None):
+def collect(companies, previous, now=None, *, active=None):
     """Return one verified or explicitly unavailable price observation per listing."""
     now = now or datetime.now(UTC)
     quotes = {}
     try:
-        taiwan = json.loads(_get(TWSE)) if any(c["currency"] == "TWD" for c in companies) else None
+        taiwan = json.loads(_get(TWSE)) if any(c["currency"] == "TWD" and (active is None or c["ticker"] in active) for c in companies) else None
     except Exception:
         taiwan = None
     for company in companies:
@@ -194,7 +194,7 @@ def collect(companies, previous, now=None):
             quotes[symbol] = _quote(company, "failed", "canada")
         else:
             try:
-                _require(taiwan is not None, "unavailable")
+                _require(taiwan is not None and (active is None or symbol in active), "unavailable")
                 result = _tw(company, taiwan, now)
             except Rejected as exc:
                 result = _quote(company, "failed", str(exc))

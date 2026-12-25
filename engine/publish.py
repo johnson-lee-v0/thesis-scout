@@ -156,7 +156,12 @@ def validate(document, now):
                 tw = document["outlooks"]["taiwan50"]
                 existing = symbols | set(document["outlooks"]["names"])
                 symbols |= taiwan.validate(tw, existing, stamp)
-                check(symbols == monitor.NEWS_TERMS.keys())
+                # Preserve the exact coverage of the last historical receipt.
+                check(symbols == monitor.NEWS_TERMS.keys() - monitor.INDUSTRY_TERMS.keys())
+                if "fund" in document and fund.fresh(document):
+                    symbols = set(monitor.FOCUS)
+                    if "reviewLoop" in document:
+                        check(symbols == set(evidence.roster(document)))
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -305,7 +310,7 @@ def validate_decisions(doc, stamp):
 
 def enrich(doc, prior, now, online=False):
     doc.update(decisions=decisions(doc), impacts=valuation.load("impacts.json"),
-               indexScan=indexscan.build(now, prior, online=online))
+               indexScan=indexscan.build(now, prior, online=online, active=monitor.FOCUS))
     desk.extend(doc)
     taiwan.add(doc, now, online)
     from engine import fund
@@ -322,15 +327,18 @@ def edition(companies, prior, now, run_url=None, *, research=False, online=False
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     if research:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            job = pool.submit(market.collect, companies, prior, now)
-            extra_terms = [dict(ticker=t) for t in monitor.INDEX_TERMS]
-            result = monitor.collect(companies + valuation.load("themes.json")["prospects"] + extra_terms, prior, now)
+            from engine import fund
+            focused=stamp>fund.register()["collection"]
+            active=monitor.FOCUS if focused else monitor.NEWS_TERMS.keys()-monitor.INDUSTRY_TERMS.keys()
+            job = pool.submit(market.collect, companies, prior, now, active=active)
+            result = monitor.collect([dict(ticker=t) for t in sorted(active)], prior, now)
             extra = valuation.build(companies, job.result(), now)
     else:
         result = monitor.collect(companies, prior, now)
         extra = {}
     events, sources = result["events"], result["sources"]
-    check({s["id"] for s in sources} == set(monitor.SOURCES))
+    excluded={k for k,t in monitor.ISSUERS.items() if t not in monitor.FOCUS} if research and focused else set()
+    check({s["id"] for s in sources} == set(monitor.SOURCES)-excluded)
     for s in sources:
         check(all(s[k] == v for k, v in monitor.SOURCES[s["id"]].items()))
     if not prior:

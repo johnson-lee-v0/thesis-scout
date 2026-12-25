@@ -239,6 +239,52 @@ def crosscheck(d,t,r):
     return check("Reverse discounted cash flow",why,note,[p/factor for p in band])
 
 
+def check_recommendation(r):
+    decision=r["decision"]
+    require(decision in ("Buy","Watch","Skip") and len(r["why"].strip())>45)
+    require(r.get("wait") in (("Proof","Price","Both") if decision=="Watch" else (None,)))
+    day=date.fromisoformat(r["asOf"])
+    require(day < date.fromisoformat(r["due"]) <= day.replace(year=day.year+5))
+    require(all(r.get(k) for k in ("claim","test","driver","challenge","evidence","rationale","name","currency","period","metric")))
+    require(r["confidence"] in ("Low","Medium","High"))
+    for k in ("source","counterUrl","source2","referenceUrl","changeUrl"):
+        if k in r:
+            stamp=dict(source="date",counterUrl="counterDate",source2="date2",referenceUrl="referenceDate",changeUrl="changeDate")[k]
+            require(valuation.guard.research_link(r[k]) and date.fromisoformat(r[stamp])<=day)
+    require(r["source"] and r["counterUrl"] and r["base"]>0 and isfinite(r["claims"]))
+    require(r["blind"]["recognized"] is False and r["blind"]["reason"].strip())
+    for v in (r,r["blind"]):
+        require(isfinite(v["growth"]) and -1<v["growth"] and 0<v["multiple"]<500)
+        require(v["value"]==max(0,round(r["base"]*(1+v["growth"])*v["multiple"]-r["claims"],2)))
+    require(not {"price","target","band"}.intersection(r))
+
+def coverage(d):
+    book=valuation.load("recommendations.json")
+    extra=book["rows"]
+    for t,r in extra.items():
+        require(t not in d["decisions"] and r["ticker"]==t)
+        check_recommendation(r)
+    groups=d["outlooks"]["readings"][0]["groups"]
+    picks={}
+    # Preserve the public summary's direction separately from Scout's call.
+    for g in groups:
+        for t in g["tickers"]:
+            require(t not in picks)
+            picks[t]=dict(theme=g["industry"],side=book["directions"][t])
+    require(set(picks)==set(book["directions"]))
+    require([sum(p["side"]==k for p in picks.values()) for k in ("Long","Short","Study")]==[36,8,2])
+    require(len(picks)==46 and set(book["priorNotes"])==set(picks)-set(extra))
+    issuers=set(identities(d)) | set(picks)
+    from engine import monitor
+    require(issuers==monitor.FOCUS and set(extra)<=issuers)
+    tw=d["outlooks"]["taiwan50"]["decisions"]
+    for t in issuers-set(extra):
+        symbol={"ASX":"3711","TSM":"2330"}.get(t,t.removesuffix(".TW"))
+        call=tw.get(symbol) or d["decisions"].get(t,{})
+        require(call.get("decision") in ("Buy","Watch","Skip") and call.get("asOf") and call.get("next","").strip())
+    require(all(len(x.strip())>45 for x in book["priorNotes"].values()))
+    return dict(rows=extra,priorNotes=book["priorNotes"],picks=picks)
+
 def build(d):
     book=register()
     index=identities(d)
@@ -257,13 +303,16 @@ def build(d):
             risk=round(max(0,v["base"]*driver["factor"]*driver["exit"]-v["claims"]),2)
         fin=None if symbol.endswith(".TW") else period_values(d["notebook"].get(t,{}))
         entries[t]=dict(e,model=v,risk=risk,financials=fin)
-    return dict(book,cases=entries,ideas=industry(),crosschecks={t:crosscheck(d,t,r) for t,r in entries.items()})
+    return dict(book,cases=entries,coverage=coverage(d),ideas=industry(),crosschecks={t:crosscheck(d,t,r) for t,r in entries.items()})
 
 def validate(d):
     require(d["fund"]==build(d))
 
 def applicable(d,t):
-    return case(d,t) if fresh(d) else None
+    return (recommendation(d,t) or case(d,t)) if fresh(d) else None
+
+def recommendation(d,t):
+    return d.get("fund",{}).get("coverage",{}).get("rows",{}).get(t)
 
 def outcome(row):
     if row.get("judgment")!="Resolves":return None

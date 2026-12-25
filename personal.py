@@ -33,6 +33,11 @@ def overlay(public, now, live=False):
     screen = public.get("indexScan", {})
     extra = [dict(ticker=t, currency="USD", priceDate=screen["asOf"])
              for row in screen.get("rows", []) for t in row["tickers"] if t not in names]
+    if "fund" in public:
+        allowed={r["ticker"] for r in public["outlooks"]["nasdaq100"]["rows"]} | set(public["fund"].get("coverage",{}).get("picks",{}))
+        if "GOOGL" in allowed:
+            allowed.add("GOOG")
+        rated,others,extra=([r for r in group if r["ticker"] in allowed] for group in (rated,others,extra))
     bars = alpaca_feed.collect(rated + others + extra, now, live=live)
     if not any(q["status"] == "ok" for q in bars.values()):
         raise ValueError("No confirmed sessions")

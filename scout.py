@@ -44,34 +44,247 @@ def split(rows, size):
     return [{t:rows[t] for t in list(rows)[i:i+size]} for i in range(0,len(rows),size)]
 
 
-MATERIALS=("filing","presentation","earnings_call")
+MATERIALS=ev.BUSINESS_DOCS
+COMPARISONS=ev.RESULT_DOCS
+BUSINESS_FIELDS=("buyer","usage","edge","downside")
+
+
+def source_entry(row, key, day):
+    """Read a dated reference. Never expose the observation or raw worker text."""
+    published, period, url, locator, note=(v.strip() for v in row[key].split("|",4))
+    require(date.fromisoformat(published).isoformat()==published and published<=day)
+    require(12<=len(note)<=1600 and "|" not in note)
+    if locator=="Unavailable":
+        return None
+    source=urlsplit(url)
+    require(source.scheme=="https" and "." in (source.hostname or "") and source.username is None
+            and source.port is None and not source.hostname.endswith((".internal",".local",".local"+"host",".lan"))
+            and not source.hostname.rsplit(".",1)[-1].isdigit() and not re.search(r"[\s\\<>]",url)
+            and not guard.PRIVATE.search(url) and not guard.SENSITIVE.search(url)
+            and source.path not in ("","/") and len(url)<1400)
+    # Search matches are leads. A document must point to the underlying source.
+    host=source.hostname.removeprefix("www.").rstrip(".")
+    require(not re.fullmatch(r"(?:news[.])?google[.](?:com|[a-z]{2}|com[.][a-z]{2}|co[.][a-z]{2})",host))
+    require(host not in ("bing.com","news.yahoo.com","search.yahoo.com","duckduckgo.com"))
+    require(date.fromisoformat(period).isoformat()==period and len(locator)<=180)
+    require(period<=published if key!="promise" else published<=period<=day)
+    if key in MATERIALS:
+        require(url in row["sources"])
+    # Reduce locators to fixed source coordinates. No pasted prose, names or instructions.
+    places=re.findall(r"\b(?:item|p|page|slide|section|para|paragraph|part)\.?\s*\d{1,4}[a-z]?\b|\b\d{1,2}:\d{2}(?::\d{2})?\b",locator,re.I)
+    require(places)
+    label=" · ".join(places[:3])
+    # Older filings cannot establish the latest cycle without another check.
+    age=(date.fromisoformat(day)-date.fromisoformat(period)).days
+    if key=="annual":require(age<=550)
+    if key=="quarter_latest":require(age<=185)
+    if key=="annual" or key.startswith("quarter_"):
+        annual=key=="annual"
+        require(not guard.issuer_notice(url) and not re.search(r"/(?:ajax_)?t05sr01(?:_1)?(?:/|$)",source.path,re.I))
+        require(not re.search(r"\b(?:notice|alert|filing index|8-K)\b",locator,re.I))
+        pattern=r"\b(?:10-K|20-F|40-F|annual report)\b" if annual else r"\b(?:10-Q|quarterly report|interim report|Q[1-4] results)\b"
+        require(re.search(pattern,locator,re.I))
+        if source.hostname in ("www.sec.gov","sec.gov"):
+            require(source.path.startswith("/Archives/edgar/data/") and not re.search(r"-index[.]html?$",source.path,re.I))
+    if key.startswith("call_"):
+        require(not re.search(r"prepared (?:remarks|script)|slides only",locator,re.I))
+        require(re.search(r"\bQ\s*(?:&|and)\s*A\b",locator,re.I))
+        label="Q&A · "+label
+    if key in COMPARISONS:
+        metric,sep,value=note.partition("=")
+        require(sep and re.fullmatch(r"[^=|]{2,100}\([^()]{1,55}\)",metric.strip()) and value.strip())
+    return dict(date=published,period=period,url=url,locator=label)
+
+
+def checked_docs(row,day,keys):
+    entries={}
+    for key in keys:
+        try:
+            entry=source_entry(row,key,day)
+            entries[key]=dict(status="cited",**entry) if entry else dict(status="missing")
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+            entries[key]=dict(status="invalid")
+    def valid(*names):
+        return all(entries[k]["status"]=="cited" for k in names)
+    def invalid(*names):
+        for k in names:entries[k]=dict(status="invalid")
+    def same_url(a,b):
+        return entries[a]["url"].split("#")[0]==entries[b]["url"].split("#")[0]
+    if keys==COMPARISONS:
+        if valid(*keys):
+            p,r=entries["promise"],entries["result"]
+            labels=[" ".join(row[k].split("|",4)[-1].split("=")[0].casefold().split()) for k in keys]
+            if (p["period"]!=r["period"] or p["date"]>=r["date"] or
+                    same_url(*keys) or labels[0]!=labels[1]):
+                invalid(*keys)
+        return entries
+    for prefix in ("quarter_","call_"):
+        a,b=prefix+"latest",prefix+"previous"
+        if valid(a,b):
+            interval=(date.fromisoformat(entries[a]["period"])-date.fromisoformat(entries[b]["period"])).days
+            if not 60<=interval<=120 or entries[a]["date"]<=entries[b]["date"] or same_url(a,b):
+                invalid(a,b)
+    for when in ("latest","previous"):
+        q,c="quarter_"+when,"call_"+when
+        if valid(q,c) and entries[q]["period"]!=entries[c]["period"]:
+            invalid(c)
+    if valid("annual","quarter_latest") and entries["annual"]["period"]>entries["quarter_latest"]["period"]:
+        invalid("quarter_latest")
+    for k in ("quarter_latest","quarter_previous"):
+        if valid("annual",k) and same_url("annual",k) and entries[k]["period"]!=entries["annual"]["period"]:
+            invalid(k)
+    # A product page or a company-hosted testimonial cannot serve as independent customer evidence.
+    issuer={urlsplit(v["url"]).hostname.removeprefix("www.") for k,v in entries.items()
+            if k in ("annual","quarter_latest","quarter_previous","presentation") and v["status"]=="cited"}
+    for key in ("competitor","customer"):
+        if valid(key):
+            host=urlsplit(entries[key]["url"]).hostname.removeprefix("www.")
+            if (host in issuer and host not in ("sec.gov","mopsov.twse.com.tw","mops.twse.com.tw")) or any(
+                    same_url(key,k) for k in MATERIALS if k not in ("competitor","customer") and valid(k)):
+                invalid(key)
+    if valid("competitor","customer") and same_url("competitor","customer"):
+        invalid("customer")
+    return entries
 
 
 def material_check(row, day):
-    """Check the citation shape, not the truth of the claim. Retry absences once."""
-    missing, unavailable = [], []
-    for key in MATERIALS:
+    docs=checked_docs(row,day,MATERIALS)
+    return ([k for k,v in docs.items() if v["status"]!="cited"],
+            [k for k,v in docs.items() if v["status"]=="invalid"])
+
+
+def business_complete(row, day):
+    if row.get("gap") is not False or not row.get("sources") or not row.get("finding","").strip():
+        return False
+    if "claim" in row:
         try:
-            stamp, url, locator, clue = (s.strip() for s in row.get(key,"").split("|",3))
-            source = urlsplit(url)
-            if (date.fromisoformat(stamp).isoformat()!=stamp or stamp>day or
-                    source.scheme!="https" or "." not in (source.hostname or "") or
-                    source.username is not None or source.hostname.endswith((".local",".internal")) or
-                    guard.PRIVATE.search(url) or guard.SENSITIVE.search(url) or
-                    source.hostname.rsplit(".",1)[-1].isdigit() or re.search(r"[\s\\]",url) or
-                    len(locator)<3 or len(clue)<12):
-                raise ValueError()
-            if locator=="Unavailable":
-                unavailable.append(key)
-            elif url not in row["sources"] or locator.lower() in ("missing","none","unknown","n/a"):
-                raise ValueError()
-        except (ValueError,AttributeError,KeyError,TypeError):
-            missing.append(key)
-    # An omitted document is a gap. A documented absence can be acceptable
-    # when another primary document actually supports the operating case.
-    if len(unavailable)==len(MATERIALS):
-        missing.extend(unavailable)
-    return sorted(set(missing+unavailable)), missing
+            limit=date.fromisoformat(day)
+            due=date.fromisoformat(row["score_by"])
+            anniversary=limit.replace(year=limit.year+5,day=28 if (limit.month,limit.day)==(2,29) else limit.day)
+            if not limit<due<=anniversary:
+                return False
+        except (KeyError,TypeError,ValueError):
+            return False
+        if not direction(row):return False
+        keys=BUSINESS_FIELDS
+    else:
+        keys=("countertest",)
+    return all(len(row.get(k,"").strip())>=12 for k in keys) and not material_check(row,day)[0]
+
+
+def comparison_complete(row,day):
+    return all(v["status"]=="cited" for v in checked_docs(row,day,COMPARISONS).values())
+
+
+def save_business_passes(work,analyst,challenger):
+    for name,rows in (("analyst",analyst),("challenger",challenger)):
+        write(work/(name+".json"),rows)
+
+
+def save_comparisons(work,proposals):
+    write(work/"reconcile.json",dict(rows=list(proposals.values())))
+
+
+def add_review_candidates(plan,analyst,challenger):
+    require(set(analyst)==set(challenger)==set(plan["versions"]))
+    for t in analyst:
+        pair=(analyst[t],challenger[t])
+        for reason,needed in (("Research lead",any(r.get("investigate") and r.get("sources") for r in pair)),
+                              ("Business review",any(r.get("gap") for r in pair))):
+            if needed:
+                item=plan["candidates"].setdefault(t,dict(reasons=[],reports=[],filings=[]))
+                if reason not in item["reasons"]:item["reasons"].append(reason)
+
+
+def public_docs(entries):
+    # Retain only allowlisted links and structured coordinates. Other references stay local.
+    result={}
+    for k,v in entries.items():
+        if v["status"]=="cited":
+            if not ev.disclosable(v):
+                v=dict(status="withheld")
+        result[k]=v
+    return result
+
+
+def load_passes(work,role):
+    rows=read(work/(role+".json"))
+    if set(rows)=={"rows"}:
+        seq=rows["rows"]
+        rows={x["ticker"]:x for x in seq}
+        require(len(seq)==len(rows))
+    require(all(t==r["ticker"] for t,r in rows.items()))
+    return rows
+
+
+def check_reporting_periods(doc,analyst,challenger):
+    """After isolated research, compare the citations with known public filing dates and IDs."""
+    day=ev.when(doc["asOf"]).astimezone(ev.TZ).date().isoformat()
+    roster={r["tickers"][0]:r for r in doc.get("indexScan",{}).get("rows",[])}
+    issues=set()
+    for t in analyst:
+        book=doc.get("notebook",{}).get(t) or {}
+        index=roster.get(t,{})
+        cik=book.get("cik") or index.get("cik")
+        periods={"annual":(book.get("annual") or [[""]])[-1][0],
+                 "quarter_latest":max((book.get("latest") or [""])[0] or "",index.get("end") or "")}
+        pair=(analyst[t],challenger[t])
+        records=[checked_docs(row,day,MATERIALS) for row in pair]
+        conflicts={k for k in ("annual","quarter_latest","quarter_previous")
+                   if len({r[k]["period"] for r in records if r[k]["status"]=="cited"})>1}
+        for row,docs in zip(pair,records):
+            bad=list(conflicts)
+            for key in ("annual","quarter_latest","quarter_previous"):
+                ref=docs[key]
+                if ref["status"]!="cited":continue
+                path=urlsplit(ref["url"])
+                identity=re.search(r"/edgar/data/(\d+)/",path.path)
+                if identity and cik and identity[1].lstrip("0")!=str(cik).lstrip("0"):
+                    bad.append(key)
+                if key=="quarter_previous":continue
+                forms=("10-K","20-F","40-F") if key=="annual" else ("10-Q",)
+                if (ref["period"]<(periods[key] or "") or
+                    any(f["form"] in forms and f["date"]>ref["date"] for f in index.get("filings",[]))):
+                    bad.append(key)
+            if bad:
+                row["gap"]=True
+                issues.add(t)
+            row["filing_mismatch"]=sorted(set(bad))
+    return issues
+
+
+def review_materials(work,d,plan,result):
+    """Apply the same completeness rules to CLI, Mac and externally supplied passes."""
+    day=ev.when(d["asOf"]).astimezone(ev.TZ).date().isoformat()
+    members=set(plan["versions"])
+    a,c,r=(load_passes(work,role) for role in ("analyst","challenger","reconcile"))
+    require(set(a)==set(c)==members==set(result["screened"]))
+    require(set(r)==set(plan["candidates"]))
+    require(result["receipt"]["analyst"]==len(a) and result["receipt"]["challenger"]==len(c)
+            and result["receipt"]["reconcile"]==len(r))
+    attempted,missing={},check_reporting_periods(d,a,c)
+    for t in sorted(members):
+        require("claim" in a[t] and "claim" not in c[t])
+        doc=attempted[t]={}
+        for role,row in (("analyst",a[t]),("challenger",c[t])):
+            docs=checked_docs(row,day,MATERIALS)
+            for k in row.get("filing_mismatch",[]):docs[k]=dict(status="invalid")
+            doc[role]=public_docs(docs)
+            if not business_complete(row,day):missing.add(t)
+        if t in r:
+            doc["reconcile"]=public_docs(checked_docs(r[t],day,COMPARISONS))
+            if not comparison_complete(r[t],day):missing.add(t)
+    # One issuer cannot be marked as reviewed using incompatible reporting periods.
+    # Count a gap even when a worker failed to set its own flag. Never clear it silently.
+    require(missing<=set(r))
+    require(not missing.intersection(result["unchanged"]))
+    require(not missing.intersection(x["ticker"] for x in result["assessments"]))
+    require(all(r[t]["disposition"]=="clear" and cleared(r[t],a[t],c[t]) for t in result["unchanged"]))
+    for note in result["assessments"]:
+        t=note["ticker"]
+        require(r[t]["disposition"]=="proposal" and all(r[t][k]==note[k] for k in ev.FIELDS))
+    result["gaps"]=sorted(set(result["gaps"])|missing)
+    return dict(version=2,rows=attempted)
 
 
 def direction(row):
@@ -97,6 +310,9 @@ def schema(role):
             field(key)
         if role=="analyst":
             field("claim")
+            for key in (*BUSINESS_FIELDS,"score_by"):field(key)
+        else:
+            field("countertest")
         field("finding")
         field("gap","boolean")
         field("investigate","boolean")
@@ -110,6 +326,7 @@ def schema(role):
         field("confidence", choices=["Low","Medium","High"])
         field("judgment",choices=ev.LABELS)
         field("action",choices=ev.ACTIONS+("No change",))
+        for key in COMPARISONS:field(key)
         field("close_evidence")
         field("disposition",choices=("proposal","clear","pending"))
         field("reason")
@@ -132,12 +349,17 @@ def prompt(role, cases, cutoff):
                 identity["retry_materials"]=[k for k in MATERIALS if k in case["retry_materials"]]
             clean[ticker]=identity
         cases=clean
-        instruction.append("""Begin independently with the latest issuer filing, investor presentation and earnings call available by cutoff. Use only business descriptions, product and risk sections, customer examples, operational commentary and Q&A. Exclude financials, projections, guidance, stock prices, prior opinions, ratings and valuation. Compare the prior description for a real change. Check investor relations, regulator and exchange archives, local-language material, product demos, customer accounts, rivals and independent reporting. Weigh adoption, complaints, usage, substitution and selection bias.
-In each of filing, presentation and earnings_call write YYYY-MM-DD | public HTTPS URL | precise section, page, slide, speaker or timestamp | specific qualitative clue. Use the document publication date, include the URL in sources and distinguish management claims from observations. If inaccessible or absent use check date | actual archive URL checked | Unavailable | specific reason. Never fabricate a locator. Where retry_materials is supplied, try a different issuer or regulator archive and return a complete row. Mark material missing evidence as a gap. Do not force a change or an opinion when evidence is insufficient.""")
+        instruction.append("""Begin independently. Read business descriptions, product risks, customer examples and Q&A only. Avoid prices, financial results and guidance until reconciliation. Look for a change across periods. Check issuer and exchange archives, including local-language materials. Separate actual paid usage from pilots and marketing. Quote no unpublished data.
+Supply annual, quarter_latest, quarter_previous, call_latest, call_previous, presentation, capital_allocation, competitor and customer. Each must be YYYY-MM-DD | YYYY-MM-DD | public HTTPS URL | document type and locator | specific qualitative clue of at least twelve characters. First date is publication, second is fiscal period end (for a standalone observation use its observation date). Include each cited URL in sources. Give exact coordinates such as Item 1, p. 24, slide 7, paragraph 6 or a timestamp. No general archive link or news aggregator as a substantive citation. Open the actual underlying document.
+Use the latest 10-K, 20-F, 40-F or local annual report. Use the two latest consecutive quarters, 10-Q or local quarterly report, interim report or Q4 results, with fiscal dates. Name the document type in the locator. Read the live questions for each matching quarter. Both call locators must identify Q&A, the speaker and a page or timestamp. Prepared remarks alone are insufficient. Identify management capital allocation choices without figures. Use a rival document and an independent paying customer or purchasing record, not issuer promotion. Record bias and alternatives. Never infer switching from renewals.
+For a missing document write check date | unknown | HTTPS archive checked | Unavailable | specific reason. Mark gap true. If retry_materials is supplied try another source for those slots and return the entire row. Do not manufacture a prediction to fill a gap.""")
         if role=="analyst":
-            instruction.append("Write claim as a single directional operating sentence in words only. No numbers, rating, confidence, guidance, financial terms or links in claim. Put rationale, competing explanation, timeframe, confidence and dated falsifier in finding.")
+            instruction.append("Write claim as one directional operating sentence with no numbers, financial terms, links or ratings. Write buyer (user and budget holder), usage (reason for actual repeat spend), edge (specific competitive mechanism) and downside (strongest alternative) separately, at least twelve characters each. Give score_by as YYYY-MM-DD within five years. Include confidence with reasons, a leading clue and the dated falsifier in finding.")
+        else:
+            instruction.append("In countertest name the buyer action that would overturn the claim and the concrete evidence to check. Distinguish indirect comparisons. Return an explicit gap for missing contrary evidence.")
         instruction.append("Set investigate true only for a specific dated development that could change the operating case. State the date, primary source and its significance in the finding.")
     if role=="reconcile":
+        instruction.append("""Always fill promise and result, including on a clear disposition. These two evidence fields stay separate from the assessment sources. Use publication YYYY-MM-DD | fiscal period end YYYY-MM-DD | public HTTPS URL | precise locator (page, slide, paragraph, item or timestamp) | Metric (unit) = value. Use the identical metric label, unit, period end and perimeter on both rows. Cite an original forecast published on or before that period end and a separate subsequent report of the actual outcome. Prefer the latest comparable completed quarter. Explain the comparison, management capital allocation vs actual investment and the consequence for owners in reason. Never claim a beat against an unrelated period. If either side is unverifiable, use check date | unknown | HTTPS archive checked | Unavailable | specific reason and stay pending. Evidence gaps in either independent pass also require pending. Record a separately supported close even if the business review stays pending.""")
         instruction.append("""Now read the financial sections. Separate the dated guidance baseline and actual result from the incremental operating driver investors might overlook. Compare price-implied assumptions only where supportable. Never invent consensus or count guidance as a new prediction. For each forecast compare a dated, matched period, scope and unit with the latest verified expectation. Distinguish consensus, management guidance, a price-implied hurdle and a prior result. Name the customer choice that could produce a beat or miss, why it might be missing from the baseline, and the evidence against that inference. Quantify the difference with a reproducible sensitivity when possible. Never label a guidance difference as market mispricing. With no comparable expectation, test a rival operating explanation and disclose the gap. A growth percentage alone cannot support a proposal. Quantify retained units after substitution, unit contribution and cash after reinvestment, or give a sourced break-even hurdle. Give the strongest competing explanation and dated disproof.
 Preserve the original dated rationale. Identify each still-valid driver and what the latest evidence adds, weakens or overturns. Compare incremental gross contribution with the prior matched period on the same units and basis. If costs are undisclosed, label the gap and separate revenue from profit. Distinguish a measurable market-implied assumption from speculation about what investors may be missing.
 Use disposition proposal for a supported change. For an open review, address the original issue, what changed, its cash consequence, what remains uncertain and the next test. Keep the review open unless matched evidence resolves it. Never recycle old commentary as fresh. With no material change use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
@@ -250,21 +472,20 @@ def packets(d, prior, plan, analyst, challenger):
 
 def business_pass(role, inputs, cutoff):
     day=ev.when(cutoff).astimezone(ev.TZ).date().isoformat()
-    rows=batches(role,inputs,cutoff,22)
+    rows=batches(role,inputs,cutoff,4)
     def incomplete(row):
-        return (row["gap"] or not row["sources"] or not row["finding"].strip()
-                or (role=="analyst" and not direction(row)))
+        return not business_complete(row,day) or (role=="analyst" and not direction(row))
     retry={}
     for t,row in rows.items():
         needed,_=material_check(row,day)
         if needed or incomplete(row):
             retry[t]=dict(inputs[t],retry_materials=needed or list(MATERIALS))
     if retry:
-        for t,row in batches(role,retry,cutoff,12).items():
+        for t,row in batches(role,retry,cutoff,2).items():
             old=rows[t]
             if old["investigate"] and old["sources"] and not (row["investigate"] and row["sources"]):
                 continue
-            if not material_check(row,day)[1] or material_check(old,day)[1]:
+            if not incomplete(row) or len(material_check(row,day)[0])<=len(material_check(old,day)[0]):
                 rows[t]=row
     for row in rows.values():
         if incomplete(row) or material_check(row,day)[1]:
@@ -376,44 +597,59 @@ def finish_closes(work,d,plan,result,*,external):
 
 
 def research(work, d, prior):
-    cases = read(work/"identities.json")
-    cutoff = d["asOf"]
+    cases=read(work/"identities.json")
+    cutoff=d["asOf"]
+    day=ev.when(cutoff).astimezone(ev.TZ).date().isoformat()
     analyst=business_pass("analyst",cases,cutoff)
     inputs={t:dict(identity,claim=direction(analyst[t])) for t,identity in cases.items()}
     challenge=business_pass("challenger",inputs,cutoff)
-    plan = read(work/"plan.json")
-    for t in cases:
-        if any(r[t]["investigate"] and r[t]["sources"] for r in (analyst,challenge)):
-            plan["candidates"].setdefault(t,dict(reasons=["Research lead"],reports=[],filings=[]))
+    check_reporting_periods(d,analyst,challenge)
+    save_business_passes(work,analyst,challenge)
+    plan=read(work/"plan.json")
+    add_review_candidates(plan,analyst,challenge)
     write(work/"plan.json",plan)
-    pack = packets(d,prior,plan,analyst,challenge)
-    proposals = batches("reconcile",pack,cutoff,5)
-    price_checks=verify_closes(d,plan,proposals,lambda checks:batches("verify",checks,cutoff,5))
+    pack=packets(d,prior,plan,analyst,challenge)
+    proposals=batches("reconcile",pack,cutoff,3)
+    price_checks=verify_closes(d,plan,proposals,lambda checks:batches("verify",checks,cutoff,3))
     write(work/"plan.json",plan)
-    proposed=proposals_only(proposals)
-    # A rejected claim may be repaired once, then it remains in the queue.
-    accepted = []
-    checked = set()
+    incomplete={t for t in cases if analyst[t]["gap"] or challenge[t]["gap"]}
+    retry={t:dict(pack[t],correction="Recheck the original promise and actual result on the same basis. Use another source. Return pending if unavailable.")
+           for t,r in proposals.items() if not comparison_complete(r,day)}
+    if retry:
+        proposals.update(batches("reconcile",retry,cutoff,2))
+    eligible={t:r for t,r in proposals.items() if t not in incomplete and comparison_complete(r,day)}
+    proposed=proposals_only(eligible)
+    accepted=[]
+    checked=set()
     for attempt in range(2):
-        tests = {t:dict(proposed=x,original=ev.baseline(d,t),openReview=pack[t]["openReview"],issuerMaterials=analyst[t]) for t,x in proposed.items()}
-        results = batches("verify",tests,cutoff,5)
-        retry = {}
+        if not proposed:break
+        tests={t:dict(proposed=x,original=ev.baseline(d,t),openReview=pack[t]["openReview"],
+                      issuerMaterials=analyst[t],challengerMaterials=challenge[t],
+                      promise=proposals[t]["promise"],result=proposals[t]["result"])
+               for t,x in proposed.items()}
+        results=batches("verify",tests,cutoff,3)
+        retry={}
         for t,x in proposed.items():
             checked.add(t)
-            reason = results[t]["reason"]
+            reason=results[t]["reason"]
             try:
                 require(results[t]["accepted"] is True and reason.strip())
                 ev.record(d,x,p.monitor._stamp(datetime.now(UTC)))
                 guard.inspect("review_log.json",ev.encode(x))
             except (ValueError, KeyError, TypeError):
-                retry[t] = dict(pack[t],rejected=x,correction=reason)
+                retry[t]=dict(pack[t],rejected=x,correction=reason)
             else:
                 accepted.append(x)
-        if not retry or attempt: break
-        proposed=proposals_only(batches("reconcile",retry,cutoff,3))
-    return dict(assessments=accepted, screened=sorted(cases),
-                unchanged=sorted(t for t,x in proposals.items() if cleared(x,analyst[t],challenge[t])),
-                gaps=sorted(t for t in cases if any(r[t]["gap"] or not r[t]["sources"] for r in (analyst,challenge))),
+        if not retry or attempt:break
+        revised=batches("reconcile",retry,cutoff,2)
+        proposals.update(revised)
+        proposed=proposals_only({t:r for t,r in revised.items() if comparison_complete(r,day)})
+    save_comparisons(work,proposals)
+    incomplete.update(t for t,r in proposals.items() if not comparison_complete(r,day))
+    return dict(assessments=accepted,screened=sorted(cases),
+                unchanged=sorted(t for t,x in proposals.items() if t not in incomplete and t not in checked
+                                 and cleared(x,analyst[t],challenge[t])),
+                gaps=sorted(incomplete),
                 receipt=dict(analyst=len(analyst),challenger=len(challenge),reconcile=len(pack),verify=len(checked)+price_checks))
 
 
@@ -440,6 +676,8 @@ def finish(work, d, prior, result, *, external=False):
     require(set(result)=={"assessments","screened","gaps","receipt","unchanged"})
     plan = read(work/"plan.json")
     require(plan["versions"]=={t:ev.digest(ev.baseline(d,t)) for t in ev.roster(d)})
+    require(set(ev.plan(d,prior)["candidates"])<=set(plan["candidates"]))
+    materials=review_materials(work,d,plan,result)
     finish_closes(work,d,plan,result,external=external)
     older = prior.get("reviewLoop",{})
     stamp = p.monitor._stamp(datetime.now(UTC))
@@ -457,7 +695,7 @@ def finish(work, d, prior, result, *, external=False):
         elif x["action"]=="Closed":
             opened.pop(x["ticker"],None)
     records = retain(new,old,opened)
-    d["reviewLoop"] = dict(plan, model=ev.MODEL, prompt=ev.digest(ev.PROMPTS), reviewed=stamp,
+    d["reviewLoop"] = dict(plan, materials=materials, model=ev.MODEL, prompt=ev.digest(ev.PROMPTS), reviewed=stamp,
                            screened=result["screened"], gaps=result["gaps"], receipt=result["receipt"],
                            pending=sorted(pending),records=records,open=opened,verified=len(new),previous=prior["asOf"],marks=read(work/"marks.json"))
     ev.validate(d)
@@ -535,7 +773,7 @@ def main():
         d=collect(w,prior)
         prepare(w,d,prior)
         if args.command=="prepare":
-            print('Keep combined reconcile rows in reconcile.json under the work directory. '
+            print('Save keyed analyst.json and challenger.json and full reconcile.json rows in the external work directory. Use the latest prompt and schema. Never publish raw passes. '
                   'Run python3 -B scout.py close-packets WORK before finish. '
                   'Missing quote checks leave prices unavailable. Keep all drafts out of result.json.')
             return

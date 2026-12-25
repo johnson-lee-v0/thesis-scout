@@ -127,6 +127,9 @@ def plan(d, prior):
     for t in roster(d):
         a = baseline(d, t)
         reasons = []
+        # The first complete business review is an issuer check, not a new investment call.
+        if fund.fresh(d) and t not in previous.get("materials",{}).get("rows",{}):
+            reasons.append("Business review")
         covered=fund.applicable(d,t)
         resolved=covered and fund.scored(d,t,a,previous.get("records",[]))
         if (a.get("decision")=="Buy" or covered) and quote_request(d,t):
@@ -258,6 +261,53 @@ def validate_close(d,t,q):
         require(abs(q["price"]-ref["price"])<0.011)
 
 
+BUSINESS_DOCS=("annual","quarter_latest","quarter_previous","call_latest","call_previous",
+               "presentation","capital_allocation","competitor","customer")
+RESULT_DOCS=("promise","result")
+# The previous edition was signed before role-specific material receipts existed.
+LEGACY_PROMPT="9fc7bad0bdc9494885ea1599"
+
+
+def disclosable(ref):
+    try:
+        if set(ref)!={"status","date","period","url","locator"} or ref["status"]!="cited":
+            return False
+        locator=ref["locator"]
+        place=r"(?:(?:item|p|page|slide|section|para|paragraph|part)\.?\s*\d{1,4}[a-z]?|\d{1,2}:\d{2}(?::\d{2})?)"
+        if len(locator)>80 or not re.fullmatch(r"(?:Q&A · )?"+place+r"(?: · "+place+r"){0,2}",locator,re.I):
+            return False
+        url=ref["url"]
+        if not (link_ok(url) or guard.research_link(url)):
+            return False
+        if len(url)>360 or not urlsplit(url).path.strip("/"):return False
+        guard.inspect("review_log.json",encode(ref))
+        return True
+    except (guard.Blocked,ValueError,TypeError,KeyError,AttributeError):
+        return False
+
+
+def validate_materials(log,members,day):
+    refs=log["materials"]
+    require(set(refs)=={"version","rows"} and refs["version"]==2 and set(refs["rows"])==members)
+    for t,roles in refs["rows"].items():
+        expected={"analyst","challenger"}
+        if t in log["candidates"]:expected.add("reconcile")
+        require(set(roles)==expected)
+        for role,docs in roles.items():
+            require(set(docs)==set(RESULT_DOCS if role=="reconcile" else BUSINESS_DOCS))
+            for name,ref in docs.items():
+                if ref.get("status") in ("missing","invalid","withheld"):
+                    require(set(ref)=={"status"})
+                    if ref["status"]!="withheld":require(t in log["gaps"] and t in log["pending"])
+                    continue
+                require(disclosable(ref))
+                for field in ("date","period"):
+                    require(date.fromisoformat(ref[field]).isoformat()==ref[field]<=day)
+                require(ref["date"]<=ref["period"] if name=="promise" else ref["period"]<=ref["date"])
+    require(log["receipt"]["analyst"]==len(members))
+    require(log["receipt"]["reconcile"]==len(log["candidates"]))
+
+
 def validate(d):
     log = d["reviewLoop"]
     if "closes" in log:
@@ -267,13 +317,16 @@ def validate(d):
         require(set(closes["rows"])<=set(closes["requested"]))
         for symbol,q in closes["rows"].items():
             validate_close(d,symbol,q)
-    require(set(log)-{"closes"} == {"model","prompt","reviewed","versions","records","open","candidates","missing",
+    require(set(log)-{"closes","materials"} == {"model","prompt","reviewed","versions","records","open","candidates","missing",
                          "new","screened","gaps","verified","previous","marks","receipt","pending"})
-    require(log["model"] == MODEL and log["prompt"] == digest(PROMPTS))
+    require(log["model"] == MODEL)
+    require(log["prompt"]==(digest(PROMPTS) if "materials" in log else LEGACY_PROMPT))
     require(when(log["reviewed"]) >= when(d["asOf"]))
     members = set(roster(d))
     require(log["versions"] == {t:digest(baseline(d,t)) for t in members})
     require(set(log["screened"]) == members and len(log["screened"]) == len(members))
+    if "materials" in log:
+        validate_materials(log,members,when(d["asOf"]).astimezone(TZ).date().isoformat())
     require(set(log["gaps"]) <= members and set(log["open"]) <= members and set(log["candidates"]) <= members)
     require(set(log["pending"]) <= set(log["candidates"]) and len(set(log["pending"])) == len(log["pending"]))
     require(set(log["receipt"]) == {"analyst","challenger","reconcile","verify"})
@@ -293,7 +346,7 @@ def validate(d):
         require(set(q)=={"close","prior"} and all(type(v) in (int,float) and 0<v<10000000 for v in q.values()))
     for t,item in log["candidates"].items():
         require(set(item) in ({"reasons","reports","filings"},{"reasons","reports","filings","localQuote"}))
-        require(set(item["reasons"]) <= {"Open review","Filing","News lead","Dated test","Due","Revised thesis","Price check","Issuer notice","Prior lead","Research lead"})
+        require(set(item["reasons"]) <= {"Open review","Filing","News lead","Dated test","Due","Revised thesis","Price check","Issuer notice","Prior lead","Research lead","Business review"})
         require(set(item["reports"])<={e["id"] for e in d["events"] if t in e["tickers"]})
         if "localQuote" in item:
             q=item["localQuote"]

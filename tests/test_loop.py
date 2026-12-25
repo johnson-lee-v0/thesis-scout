@@ -20,11 +20,25 @@ class IssuerMaterialTests(unittest.TestCase):
     identity={"name":"Example","theme":"Software","aliases":[]}
 
     def sample(self):
-        return dict(ticker="TEST",finding="Procurement narrowed the renewal scope.",
-                    gap=False,investigate=False,sources=[self.url],
-                    claim="Renewing customers will retain fewer seats",
-                    **{k:f"{self.day} | {self.url} | {k} section | Buyers removed optional seats."
-                       for k in scout.MATERIALS})
+        sample=dict(ticker="TEST",finding="Employers narrowed the scope at renewal.",
+                    gap=False,investigate=False,sources=[],
+                    claim="Renewing customers will retain fewer seats",score_by="2027-11-30",
+                    **{k:"An observable customer choice." for k in scout.BUSINESS_FIELDS})
+        for k in scout.MATERIALS:
+            quarter=k.startswith(("call_","quarter_"))
+            period="2026-06-30" if k.endswith("_previous") else "2026-09-30" if quarter else "2026-07-31"
+            day="2026-08-20" if k.endswith("_previous") else "2026-11-01"
+            locator=("10-K Item 1 p. 5" if k=="annual" else "10-Q p. 4" if k.startswith("quarter_")
+                     else "Q&A Smith p. 5" if k.startswith("call_") else "slide 5")
+            link=self.url+"edgar/data/10/"+k+".htm"
+            sample[k]=f"{day} | {period} | {link} | {locator} | Buyers removed optional seats."
+            sample["sources"].append(link)
+        return sample
+
+    def comparison(self):
+        return dict(ticker="TEST",disposition="clear",action="No change",reason="The original buyer retained the contract.",
+                    promise=f"2026-08-10 | 2026-09-30 | {self.url}prior.htm | p. 4 | Orders (units) = 120",
+                    result=f"2026-10-10 | 2026-09-30 | {self.url}latest.htm | p. 3 | Orders (units) = 100")
 
     def test_direction_only_and_independent_source_checks(self):
         for role in ("analyst","challenger"):
@@ -44,19 +58,107 @@ class IssuerMaterialTests(unittest.TestCase):
     def test_material_retry_and_absence(self):
         base=self.sample()
         self.assertEqual(scout.material_check(base,self.day),([],[]))
-        for broken in ["",base["filing"].replace(self.day,"2026-12-25"),
-                       base["filing"].replace(self.url,"https://www.sec.gov/other")]:
-            self.assertEqual(scout.material_check(dict(base,filing=broken),self.day)[1],["filing"])
-        absent=f"{self.day} | {self.url} | Unavailable | No public call in the archive."
-        row=dict(base,earnings_call=absent)
-        self.assertEqual(scout.material_check(row,self.day),(["earnings_call"],[]))
+        self.assertTrue(scout.business_complete(base,self.day))
+        for broken in ["",base["annual"].replace("2026-11-01","2026-12-25"),
+                       base["annual"].replace(self.url,"https://www.sec.gov/other"),
+                       base["annual"].replace("10-K","TWSE notice")]:
+            self.assertIn("annual",scout.material_check(dict(base,annual=broken),self.day)[1])
+        absent=f"{self.day} | unknown | {self.url} | Unavailable | No public call in the archive."
+        row=dict(base,call_latest=absent)
+        self.assertEqual(scout.material_check(row,self.day),(["call_latest"],[]))
         with patch("scout.batches",side_effect=[{"TEST":row},{"TEST":base}]) as batches:
             self.assertEqual(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"],base)
-            self.assertEqual(batches.call_args.args[1]["TEST"],dict(self.identity,retry_materials=["earnings_call"]))
-        none=dict(base,**{k:absent for k in scout.MATERIALS})
-        with patch("scout.batches",return_value={"TEST":none}) as batches:
+            self.assertEqual(batches.call_args.args[1]["TEST"],dict(self.identity,retry_materials=["call_latest"]))
+        with patch("scout.batches",return_value={"TEST":row}) as batches:
             self.assertTrue(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"]["gap"])
             self.assertEqual(batches.call_count,2)
+
+    def test_call_and_quarter_boundaries(self):
+        r=self.sample()
+        for change in [dict(quarter_previous=r["quarter_latest"]),dict(call_latest=r["call_previous"]),
+                       dict(call_latest=r["call_latest"].replace("Q&A","Prepared remarks")),
+                       dict(call_latest=r["call_latest"].replace("2026-09-30","2026-09-29")),
+                       dict(quarter_latest=r["annual"]),dict(customer=r["presentation"]),
+                       dict(competitor=r["customer"]),dict(score_by="2032-01-01"),dict(buyer=""),
+                       dict(annual=r["annual"].replace("10-K","8-K notice"))]:
+            self.assertFalse(scout.business_complete(dict(r,**change),self.day),change.keys())
+
+    def test_notice_age_issuer_and_newer_known_filing(self):
+        r=self.sample()
+        stale=dict(r,annual=r["annual"].replace("2026-07-31","2023-07-31"))
+        self.assertFalse(scout.business_complete(stale,self.day))
+        for example in (dict(cik=999),dict(annual=[["2026-08-31"]]),dict(latest=["2026-10-31"])):
+            a,c=dict(TEST=self.sample()),dict(TEST=self.sample())
+            d=dict(asOf=self.cutoff,notebook=dict(TEST=example))
+            self.assertEqual(scout.check_reporting_periods(d,a,c),{"TEST"})
+            self.assertTrue(a["TEST"]["gap"] and c["TEST"]["gap"])
+        a,c=dict(TEST=self.sample()),dict(TEST=self.sample())
+        d=dict(asOf=self.cutoff,indexScan={"rows":[dict(tickers=["TEST"],filings=[dict(form="10-Q",date="2026-12-01")])]})
+        self.assertEqual(scout.check_reporting_periods(d,a,c),{"TEST"})
+        self.assertEqual(c["TEST"]["filing_mismatch"],["quarter_latest"])
+
+    def test_aggregators_issuer_notices_and_disagreeing_periods(self):
+        for link in ("https://news.google.com/articles/lead",
+                     "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1"):
+            row=self.sample()
+            row["annual"]=row["annual"].replace(row["sources"][0],link)
+            row["sources"][0]=link
+            self.assertIn("annual",scout.material_check(row,self.day)[1])
+        a,c=dict(TEST=self.sample()),dict(TEST=self.sample())
+        for key in ("quarter_latest","call_latest"):
+            c["TEST"][key]=c["TEST"][key].replace("2026-09-30","2026-09-27")
+        self.assertTrue(scout.business_complete(c["TEST"],self.day))
+        self.assertEqual(scout.check_reporting_periods(dict(asOf=self.cutoff),a,c),{"TEST"})
+        for row in (a["TEST"],c["TEST"]):
+            self.assertTrue(row["gap"])
+            self.assertEqual(row["filing_mismatch"],["quarter_latest"])
+
+    def test_management_comparison(self):
+        r=self.comparison()
+        self.assertTrue(scout.comparison_complete(r,self.day))
+        for before,after in [("units","dollars"),("Orders","Shipments"),("2026-09-30","2026-06-30"),
+                             ("latest","prior"),("2026-10-10","2026-08-09"),("2026-10-10","2027-01-02")]:
+            self.assertFalse(scout.comparison_complete(dict(r,result=r["result"].replace(before,after)),self.day))
+
+    def test_finish_receipts_have_no_worker_text(self):
+        a=self.sample()
+        c=dict(a,countertest="An existing rival offers the same tool.")
+        c.pop("claim")
+        r=self.comparison()
+        plan=dict(versions={"TEST":"v"},candidates={"TEST":{}})
+        result=dict(screened=["TEST"],unchanged=["TEST"],gaps=[],assessments=[],
+                    receipt=dict(analyst=1,challenger=1,reconcile=1,verify=0))
+        with tempfile.TemporaryDirectory() as scratch:
+            folder=Path(scratch)
+            d=dict(asOf=self.cutoff)
+            scout.save_business_passes(folder,{"TEST":a},{"TEST":c})
+            scout.save_comparisons(folder,{"TEST":r})
+            materials=scout.review_materials(folder,d,plan,result)
+            cited=materials["rows"]["TEST"]["analyst"]["annual"]
+            self.assertEqual(cited["status"],"cited")
+            self.assertEqual(cited["period"],"2026-07-31")
+            self.assertNotIn("Buyers removed",json.dumps(materials))
+            self.assertNotIn("Orders (units)",json.dumps(materials))
+            self.assertNotIn("Smith",json.dumps(materials))
+            self.assertNotIn("claim",json.dumps(materials))
+            log=dict(materials=materials,receipt=result["receipt"],gaps=[],pending=[],candidates=plan["candidates"])
+            ev.validate_materials(log,{"TEST"},self.day)
+            cited["draft"]="Not a public field"
+            with self.assertRaises(ValueError):ev.validate_materials(log,{"TEST"},self.day)
+            c["annual"]=""
+            scout.save_business_passes(folder,{"TEST":a},{"TEST":c})
+            with self.assertRaises(ValueError):scout.review_materials(folder,d,plan,result)
+            result["unchanged"]=[]
+            materials=scout.review_materials(folder,d,plan,result)
+            self.assertEqual(result["gaps"],["TEST"])
+            self.assertEqual(materials["rows"]["TEST"]["challenger"]["annual"],{"status":"invalid"})
+            with self.assertRaises(ValueError):
+                scout.review_materials(folder,d,plan,dict(result,assessments=[dict(ticker="TEST")]))
+
+    def test_unapproved_reference_is_withheld(self):
+        src={"date":"2026-10-01","period":"2026-09-30","status":"cited",
+             "locator":"p. 1","url":"https://evidence.example/statement"}
+        self.assertEqual(scout.public_docs({"annual":src}),{"annual":{"status":"withheld"}})
 
     def test_open_coverage_cannot_be_silently_cleared(self):
         clear=dict(action="No change",disposition="clear",reason="Current filing still describes the same customer mix.")
@@ -103,6 +205,18 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(ev.PROMPTS["model"],"gpt-6.3-astra")
         self.assertNotEqual(scout.prompt("challenger",{},self.doc["asOf"]),text)
         self.assertEqual(ev.digest(self.doc),self.bundle[0]["result"])
+
+    def test_first_material_cycle_covers_all_active_cases(self):
+        new=dict(self.doc,asOf="2026-12-26T14:00:00Z")
+        prior=copy.deepcopy(self.doc)
+        prior["reviewLoop"].pop("materials",None)
+        plan=ev.plan(new,prior)
+        self.assertEqual(set(plan["candidates"]),set(ev.roster(new)))
+        self.assertEqual(len(plan["candidates"]),195)
+        self.assertTrue(all("Business review" in r["reasons"] for r in plan["candidates"].values()))
+        prior["reviewLoop"]["materials"]={"version":2,"rows":{t:{} for t in plan["versions"]}}
+        again=ev.plan(new,prior)
+        self.assertFalse(any("Business review" in r["reasons"] for r in again["candidates"].values()))
 
     def test_altered_evidence_is_not_publishable(self):
         for edit in (dict(model="unknown"),dict(screened=[]),dict(versions={}),dict(verified=-1)):

@@ -26,19 +26,23 @@
     if (text != null) node.textContent = String(text);
     return node;
   }
-  function external(label, raw) {
+  function publicUrl(raw) {
+    if(typeof raw!=='string'||/[\\\r\n\t]/.test(raw))return;
     try {
       const url = new URL(raw);
       if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
-          /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname) && !url.hostname.endsWith('.local')) {
-        const a = make('a', 'external', label);
-        a.href = url.href;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        return a;
-      }
+          /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname) && !/\.(local(host)?|internal|lan)$/.test(url.hostname))
+        return url;
     } catch { /* Leave the attribution as plain text when the URL is invalid. */ }
-    return make('span', '', label);
+  }
+  function external(label, raw) {
+    const url=publicUrl(raw);
+    if(!url)return make('span', '', label);
+    const a = make('a', 'external', label);
+    a.href = url.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
   }
   function listLinks(items) {
     const box = make('div', 'links');
@@ -411,6 +415,7 @@
       confidence:'Medium',through:'2027-06-30'
     }
   };
+  const priorIntuitQuarter='https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm';
   function editorialView(c,rows){
     const t=c.ticker,activeRow=rows.find(reviewActive);
     const latest=rows.slice().sort((a,b)=>b.reviewed.localeCompare(a.reviewed))[0];
@@ -435,7 +440,7 @@
     const sources=t==='TSM'?[...data.research.TSM.sources.slice(0,3),
       {label:'6-K · Dec 23, 2026',url:'https://www.sec.gov/Archives/edgar/data/1046179/000104617926000884/tsm-monthend6kx20261223.htm'}]:
       filing?filing.map(s=>({label:s.title+' · '+stamp(s.date),url:s.url})):c.tw?.source?[c.tw.source]:[];
-    if(t==='INTU')sources.push({label:'Prior October quarter · 10-Q, Item 2',url:'https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm'});
+    if(t==='INTU')sources.push({label:'Prior October quarter · 10-Q, Item 2',url:priorIntuitQuarter});
     if(t==='2360.TW')sources.push(
       {label:'Chroma Q3 deck · p. 9',url:'https://www.chromaate.com/downloads/investors/pdf/quarterly_reports/2026/20261029_Q3_quarterly_reports_presentation_en.pdf'},
       {label:'Q3 accounts · pp. 5–9',url:'https://www.chromaate.com/downloads/investors/pdf/financial_reports/2026/2026Q3_consolidated_financial_report_en.pdf'});
@@ -3231,7 +3236,7 @@
     if(origin){
       const memo=note('Original driver · December 24',origin.original||origin.title);
       memo.append(note('What was already known',origin.clue),note('Cash consequence',origin.economics),note('Separate test',origin.test));
-      if(t==='INTU')memo.append(external('October 2025 filing ↗','https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm'),external('October 2026 filing ↗','https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm'));
+      if(t==='INTU')memo.append(external('October 2025 filing ↗',priorIntuitQuarter),external('October 2026 filing ↗','https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm'));
       root.append(memo);
     }
     const lead=make('div','f-pair');
@@ -3580,7 +3585,7 @@
     if(filings.length)fields.filings=filings;
     return {key,lead,rows,selected,fresh,filings,fields};
   }
-  function inspectCollection(host,inputs,caseUrl,caseLabel){
+  function inspectCollection(host,inputs){
     const {rows,selected,fresh,filings,fields}=inputs;
     const sources=make('div','tour-reports');
     if(rows.length){
@@ -3600,8 +3605,142 @@
       sources.append(list);
     }else sources.append(make('p','meta',fields.report_status));
     for(const f of filings)sources.append(external(f.form+' · '+stamp(f.date)+' ↗',f.url));
-    if(caseUrl)sources.append(external('Separate case source · '+caseLabel+' ↗',caseUrl));
     host.append(sources);
+  }
+  const operatingDocuments={
+    annual:'Latest annual report',quarter_latest:'Latest quarterly report',quarter_previous:'Previous quarterly report',
+    call_latest:'Latest earnings call with Q&A',call_previous:'Previous earnings call with Q&A',
+    presentation:'Investor presentation',capital_allocation:'Capital allocation',
+    competitor:'Competitor evidence',customer:'Independent customer evidence'
+  };
+  const documentRoles=[
+    ['analyst','Analyst',operatingDocuments],['challenger','Challenger',operatingDocuments],
+    ['reconcile','Reconciliation',{promise:'Prior management promise',result:'Reported result for the same period'}]
+  ];
+  // Project only the public fields. An earlier edition without receipts cannot establish what anyone read.
+  function documentReview(materials,t){
+    const record=materials?.version===2?materials.rows?.[t]:undefined;
+    const review={};
+    for(const [role,,slots] of documentRoles){
+      review[role]={};
+      for(const key of Object.keys(slots)){
+        const item=record?.[role]?.[key];
+        const status=!item?'unrecorded':['missing','withheld'].includes(item.status)?item.status:'invalid';
+        const url=item?.status==='cited'&&publicUrl(item.url);
+        if(url&&typeof item.date==='string'&&isDay(item.date)&&typeof item.period==='string'&&isDay(item.period)&&
+           typeof item.locator==='string'&&item.locator.trim()&&item.locator.length<=80&&
+           !/https?:|[<>\r\n]/i.test(item.locator)){
+          review[role][key]={status:'cited',date:item.date,period:item.period,url:url.href,locator:item.locator};
+        }else review[role][key]={status};
+      }
+    }
+    return review;
+  }
+  // Existing case and model references are separate from receipts for the selected run.
+  function archivedMaterials(t,symbol,r,note){
+    const out=data.outlooks,book=data.notebook?.[t],seen=new Map();
+    const add=(title,raw,date,period,locator)=>{
+      const url=publicUrl(raw);
+      if(!url)return;
+      const item=seen.get(url.href)||{title,url:url.href};
+      if(isDay(date)&&!item.date)item.date=date;
+      if(isDay(period)&&!item.period)item.period=period;
+      const page=url.hash.match(/^#page=(\d+)/i);
+      if(page)item.locator='Page '+page[1];
+      else if(locator&&!item.locator)item.locator=locator;
+      seen.set(url.href,item);
+    };
+    const legacy=out.names[t],f=r.financials,guide=guidanceCases[t],view=commentary[t];
+    add('Separate case source · Operating evidence',r.source||r.url,r.date);
+    add('Additional case evidence',r.source2,r.date2);
+    add('Counterpoint'+(r.indirect?' · Indirect comparison':''),r.counterUrl,r.counterDate);
+    add('Later development',r.changeUrl,r.changeDate);
+    if(legacy)add((seen.size?'Earlier case · ':'Separate case source · ')+legacy.label,legacy.url);
+    const annual=book?.annual?.at(-1);
+    if(annual?.[1]&&book.cik){
+      const [period,accession]=annual;
+      const index='https://www.sec.gov/Archives/edgar/data/'+book.cik+'/'+accession.replaceAll('-','')+'/'+accession+'-index.htm';
+      const primary=data.fund.crosschecks?.[t]?.sources?.find(url=>url.includes('/'+accession.replaceAll('-','')+'/'));
+      add(t==='INTU'?'10-K · Annual financial inputs':'Annual financial inputs',primary||index,
+        book.latest?.[1]===accession?book.filed:undefined,period,'SEC accession '+accession);
+    }
+    const tw=symbol.endsWith('.TW')?out.taiwan50.decisions[symbol.slice(0,4)]:undefined;
+    const closing=out.closing?.reviews?.[t];
+    if(f)add('Financial inputs · '+f.kind,f.source,f.filed,f.periods?.[0]);
+    if(t==='INTU')add('10-Q · Prior-year comparison',priorIntuitQuarter,undefined,'2025-10-31','Item 2');
+    if(guide)add(t==='INTU'?'Q1 FY27 earnings call · Guidance':'Management guidance · '+guide.metric,articleSource(t,guide),guide.date);
+    for(const s of (tw||closing)?.named?.sources||[]){
+      add(s.title||s.label||'Valuation source',s.url,s.date,s.title==='10-Q'?closing?.named.latestPeriod:undefined);
+    }
+    if(view)add('Scout view · Supporting evidence',articleSource(t,view),view.date);
+    const challenge=out.reassessment?.challenges?.[t];
+    if(challenge?.url)add(challenge.label||'Earlier counterpoint',challenge.url);
+    for(const s of data.research?.[t]?.sources||[])add(s.label||'Research source',s.url,s.date);
+    for(const [year,low,high,actual,promise,result] of (out.guides?.[t]||[]).slice().reverse()){
+      const metric='FY'+year+' Q3 revenue';
+      add('Management forecast',promise,undefined,undefined,metric+' guidance · US$'+low+'–'+high+'bn');
+      add('Reported revenue',result,undefined,undefined,metric+' result · US$'+actual+'bn');
+    }
+    for(const url of note?.sources||[])add('Published assessment',url,note.publication);
+    return [...seen.values()];
+  }
+  function inspectDocuments(host,fields,previous,lead){
+    const review=fields.document_review,archive=fields.archived_materials;
+    const section=make('section','tour-documents');
+    const disclosure=(key,title)=>{
+      const cls='tour-doc-'+key,box=make('details',cls);
+      box.open=!!previous.querySelector('.'+cls)?.open;
+      box.append(make('summary','',title));section.append(box);
+      return box;
+    };
+    function sourceLine(li,item){
+      const link=publicUrl(item.url);
+      const dates=[item.date?(item.status?'Published ':'')+stamp(item.date):'',item.period?'Period ending '+stamp(item.period):''].filter(Boolean);
+      li.append(external(link.hostname.replace(/^www\./,'')+' ↗',link.href));
+      if(dates.length)li.append(make('span','meta',dates.join(' · ')));
+      if(item.locator)li.append(make('span','tour-locator',item.locator));
+    }
+    const missing={unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
+    const logged=Object.values(review).some(role=>Object.values(role).some(v=>v.status!=='unrecorded'));
+    section.append(make('strong','','Document review · This run'));
+    if(!logged){
+      section.append(make('p','meta','No review receipts for this company. What the analyst, challenger and reconciler read is unknown.'));
+      const box=disclosure('scope','Which documents are unconfirmed?');
+      box.append(make('strong','','Analyst and challenger'),
+        make('p','meta',Object.values(operatingDocuments).join(' · ')),
+        make('strong','','Reconciliation'),make('p','meta','Prior management promise and reported result for the same period.'));
+    }else{
+      section.append(make('p','meta','A citation shows which source the reviewer identified. It does not establish a full reading or independent verification.'));
+      for(const [role,label,slots] of documentRoles){
+        const rows=Object.entries(slots),cited=rows.filter(([k])=>review[role][k].status==='cited').length;
+        if(role==='reconcile'&&!lead&&rows.every(([k])=>review[role][k].status==='unrecorded')){
+          section.append(make('p','meta','No reconciliation requested for this company.'));
+          continue;
+        }
+        const box=disclosure(role,label+' · '+cited+' of '+rows.length+' cited');
+        const list=make('ul','tour-doc-list');
+        for(const [key,title] of rows){
+          const li=make('li'),item=review[role][key];
+          li.append(make('strong','',title));
+          if(item.status==='cited'){
+            li.append(make('span','tour-feed-state','Source cited'));
+            sourceLine(li,item);
+          }else li.append(make('span','tour-doc-gap',missing[item.status]));
+          list.append(li);
+        }
+        box.append(list);
+      }
+    }
+    if(archive?.length){
+      const box=disclosure('archive','Archived case sources · '+archive.length);
+      box.append(make('p','meta','These links come from the published case and financial models. They do not establish which materials were reviewed this run. Dates and locations appear where recorded.'));
+      const list=make('ol','tour-doc-list');
+      for(const item of archive){
+        const li=make('li');li.append(make('strong','',item.title));sourceLine(li,item);list.append(li);
+      }
+      box.append(list);
+    }
+    host.append(section);
   }
   function researchTour(){
     const root=el('agent-tour');
@@ -3711,8 +3850,17 @@
       if(href)aside.append(href.startsWith('#')?anchor(link+' →',href):external(link+' ↗',href));
       const more=make('details','tour-fields');
       more.append(make('summary','','Inspect public fields'));
-      if(i===0)inspectCollection(more,inputs,url,sourceTitle);
-      more.append(make('pre','',JSON.stringify(fields,null,2)));
+      if(i===0){
+        fields.document_review=documentReview(log.materials,t);
+        const archive=archivedMaterials(t,symbol,r,n);
+        if(archive.length)fields.archived_materials=archive;
+        inspectDocuments(more,fields,body,lead);
+        inspectCollection(more,inputs);
+        const raw=make('details','tour-doc-json');
+        raw.open=!!body.querySelector('.tour-doc-json')?.open;
+        raw.append(make('summary','','Public fields as JSON'),make('pre','',JSON.stringify(fields,null,2)));
+        more.append(raw);
+      }else more.append(make('pre','',JSON.stringify(fields,null,2)));
       more.open=!!body.querySelector('.tour-fields')?.open;
       aside.append(more);
       body.replaceChildren(main,aside);

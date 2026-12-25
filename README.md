@@ -35,6 +35,20 @@ Original operating tests and signed ratings keep their own dates. The dated comm
 3. Scout requests GPT-6.3-Astra with high reasoning effort for analysis, challenge and reconciliation. Independent verification requests persistent reasoning effort. This setting applies to one invocation. The scheduler controls when work starts. Worker counts on [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) track coverage. They do not certify that every source was accessible.
 4. Commit only the verified public snapshot, reports and review log for an edition. Keep drafts and worker transcripts outside the repository. Existing decisions and signed targets need their own valuation review.
 
+## Business review standard · December 25, 2026
+
+The first edition under version 2 schedules all 195 active issuers for business review, including unchanged companies and Skips. Previously signed ratings, targets, valuation dates and operating tests carry forward. A new dossier or a new quote alone cannot change a call.
+
+The analyst and challenger independently identify the latest annual report, the latest two consecutive quarterly reports and the matching two earnings calls including questions, the investor presentation, capital allocation decisions, a rival source and independent customer evidence. Use local-language filings and local equivalents. If a company does not publish an equivalent or the original cannot be verified, record the gap. An exchange notice, a press summary or prepared remarks cannot substitute for a missing document.
+
+Identify the product, user, budget holder, repeated need, bargaining power, actual usage and a credible reason to switch. Explain the advantage, who keeps the incremental revenue and what could disprove the prediction within five years. Financial results and the signed investment history enter only after the two isolated business passes.
+
+Reconciliation compares an earlier management promise with a later reported result on the same scope, unit and fiscal period. The verifier independently checks each proposed change. Unresolved evidence leaves the business review pending. Quotes have an independent verification path.
+
+[Step 1](https://johnson-lee-v0.github.io/thesis-scout/#how) separates feed matches, prior case references and source records for each role. A citation records what a worker identified, without certifying a complete reading. Older editions lack these records. Missing, invalid and withheld references have distinct labels. Only allowlisted URLs, dates and document coordinates may accompany the status. Case drafts and the private observations stay local.
+
+For an external run, use the current role prompts and schemas. Keep analyst.json and challenger.json keyed by ticker in the external work directory, then save reconcile.json with one complete row per candidate. Recheck missing documents once. Preserve the prepared candidate list, add dated leads and unresolved gaps, and keep the source files outside the public folder. The finish step checks completeness before writing the usual three public files. Historical prompt receipts remain readable.
+
 ## What gets priority
 
 A concern tag summarizes the specific issue in the signed case. Filter by price, business risk, both or Skip. The priority filter includes active open reviews, due operating tests and dated editorial exceptions. The December 25 exceptions revisit dealer retention, paid listings, cash after construction and tenant commitments through March 2027. They expire after that quarter or when the case is settled or replaced. A priority is a reason to investigate, never a new investment call.

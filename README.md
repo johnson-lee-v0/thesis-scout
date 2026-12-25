@@ -16,6 +16,23 @@ The percentage range compares both original 12-month targets with the latest ver
 
 Opening a supported US case on the public site loads the TradingView Single Ticker in a separate frame. Only the public symbol and visual settings configure it. TradingView supplies its own delayed quote and session change. No quote is read from that frame. TWSE cases use the local symbol and link directly to TradingView. The offline Mac view never requests the external frame. An optional entry price stays in the browser and only recalculates the two target returns for that case.
 
+## How Scout assigns research
+
+[Follow the interactive workflow](https://johnson-lee-v0.github.io/thesis-scout/#how). Select an issuer, inspect the public fields at each handoff and compare the paths for a verified change, missing source, rejected claim, price check or separate valuation decision. The walkthrough reconstructs examples from public fields. It never displays a worker transcript.
+
+[Role prompts](research/prompts.json) and [the runner](scout.py) specify the work. The runner builds each prompt and validates its response schema. The scheduled job supplies isolated workers. A repository instruction file is optional and cannot start a run. GitHub Pages checks and displays the accepted edition.
+
+1. One collection produces dated public identity packets. Analysts start with business sections of issuer filings, presentations and calls. A different worker sees the issuer and operating claim and tests it against public evidence.
+2. Reconciliation adds the original review, conflicting observations, financial data, price checks and open tests. A separate verifier examines each proposed change against its primary source. A rejected item gets one repair attempt. Missing evidence stays visible.
+3. Scout requests GPT-6.3-Astra with high reasoning effort for analysis, challenge and reconciliation. Independent verification requests persistent reasoning effort. This setting applies to one invocation. The scheduler controls when work starts. Worker counts on [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) track coverage. They do not certify that every source was accessible.
+4. Commit only the verified public snapshot, reports and review log for an edition. Keep drafts and worker transcripts outside the repository. Existing decisions and signed targets need their own valuation review.
+
+## What gets priority
+
+A concern tag summarizes the specific issue in the signed case. Filter by price, business risk, both or Skip. The priority filter includes active open reviews, due operating tests and dated editorial exceptions. The December 25 exceptions revisit dealer retention, paid listings, cash after construction and tenant commitments through March 2027. They expire after that quarter or when the case is settled or replaced. A priority is a reason to investigate, never a new investment call.
+
+The [investment philosophy](https://johnson-lee-v0.github.io/thesis-scout/#philosophy) keeps dated lessons. On each edition it pairs the latest verified support, challenge or resolution with the original prediction, competing explanation and next test. Older observations, same-day ambiguity and price checks cannot earn prediction credit. Preserve prior lessons and cite the evidence and reversal condition when a general principle changes.
+
 ## Start with the current research
 
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/#brief) begins a new operating record on December 24, 2026. Its original 100 Nasdaq issuers and 50 Taiwan 0050 issuers remain available through their own filters. Other company cards show industry research. Alphabet shares one operating test across two classes. Taiwan prices and models use the domestic listing, including 2330 and 3711. The older research archive remains available for reference.

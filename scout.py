@@ -158,10 +158,11 @@ def invoke(role, cases, cutoff):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         write(root/"schema.json",schema(role))
+        effort = "persistent" if role == "verify" else ev.PROMPTS["effort"]
         cmd = ["codex","exec","--ephemeral","--skip-git-repo-check","--ignore-user-config",
                "--sandbox","read-only","-m",ev.MODEL,"-c",'approval_policy="never"',
                "-c",'web_search="live"',"-c","features.shell_tool=false","-c","features.shell_snapshot=false",
-               "-c",'model_reasoning_effort="'+ev.PROMPTS["effort"]+'"',
+               "-c",'model_reasoning_effort="'+effort+'"',
                "--json","--output-schema",str(root/"schema.json"),"-o",str(root/"result.json"),"-"]
         result = subprocess.run(cmd, input=prompt(role,cases,cutoff), cwd=root, env=env,
                                 capture_output=True, text=True,timeout=1200)

@@ -1363,3 +1363,70 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .study-company { grid-template-columns:1fr 1fr }
   .study-company span:last-child { grid-column:1 / -1 }
 }
+
+.f-concern {display:inline-block;justify-self:start;max-width:100%;overflow-wrap:anywhere;background:#f3eee4;color:#594222;font:600 12px/1.4 system-ui,sans-serif;padding:4px 8px;border-radius:6px}
+.f-priority {display:block;font-size:13px;font-weight:600;color:var(--sea);margin-top:6px}
+.f-breakdown {margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px}
+.f-breakdown summary {cursor:pointer;font-weight:650;color:var(--sea)}
+.f-controls>* {min-width:0;max-width:100%}
+@media(min-width:901px){#fund .f-controls {grid-template-columns:1.55fr 1.3fr 1.2fr 1.25fr auto}}
+@media(max-width:900px){#fund .f-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#fund .f-controls input {grid-column:1/-1}}
+/* A public reconstruction of the handoffs between independent workers. */
+#how {padding-top:28px}
+.tour-intro,.tour-bar,.tour-actions,.tour-paths,.tour-foot {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tour-intro {justify-content:space-between;align-items:end;margin:0 0 22px}
+.tour-intro h1 {font:normal clamp(34px,4.5vw,52px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:6px 0 10px}
+.tour-intro p {margin:0;max-width:68ch}
+.tour-bar {margin:18px 0}
+.tour-bar label,.tour-main strong {font-weight:650;color:var(--sea)}
+.tour-bar select {font-size:14px;padding:10px 13px;width:min(365px,100%);min-width:0}
+.tour-bar .meta {margin-left:auto}
+.tour-rail {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px;margin:14px 0 18px}
+.tour-step {background:var(--white);color:var(--sea);text-align:left;position:relative;display:grid;align-content:start;gap:3px;min-width:0;padding:13px 12px 14px;border-radius:12px;font-size:13px;line-height:1.4}
+.tour-step:not(:last-child)::after {content:'→';width:20px;color:var(--muted);position:absolute;left:100%;top:40%;text-align:center}
+.tour-step .tour-number {font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.06em}
+.tour-step strong {font-size:16px;letter-spacing:-.025em}
+.tour-step span:last-child {font-size:12px;font-weight:450}
+.tour-step:hover {border-color:var(--sea)}
+.tour-step[aria-pressed=true],.tour-next,.tour-paths button[aria-pressed=true] {color:white;background:#09574f;border-color:#09574f}
+.tour-body {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tour-main,.tour-example {padding:clamp(17px,2.6vw,33px);min-width:0}
+.tour-body h2 {font-size:clamp(21px,2vw,26px);margin:6px 0 14px;line-height:1.23;letter-spacing:-.035em}
+.tour-body h3 {font-size:17px;line-height:1.4;margin:5px 0 10px}
+.tour-body p {margin:10px 0}
+.tour-body .eyebrow {margin:0}
+.tour-pair {display:grid;grid-template-columns:78px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.tour-example {background:#e7f0ea;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.tour-sample {font:20px/1.36 Georgia,serif;color:#163f3b}
+.tour-rule {color:var(--amber);font-size:14px;font-weight:550}
+.tour-fields {margin:19px 0 0;border-top:1px solid #c7dacf;padding-top:10px}
+.tour-fields summary {font-size:13px;font-weight:650;color:var(--sea)}
+.tour-fields pre {white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#143d39;color:#dcf6ed;border-radius:9px;max-height:300px;overflow:auto;font-size:12px;line-height:1.6}
+.tour-actions {justify-content:space-between;margin:15px 0 24px}
+.tour-actions button,.tour-paths button {font-size:14px;padding:9px 14px}
+.tour-actions button:disabled {opacity:.5;cursor:default}
+.tour-paths {padding:20px 0 13px;border-top:1px solid var(--line)}
+.tour-paths strong {margin-right:8px}
+.tour-route {min-height:65px;margin:0 0 18px;max-width:90ch}
+.tour-route b {color:var(--sea)}
+.tour-foot {margin:0 0 38px;gap:10px 22px}
+@media(max-width:960px){
+ .tour-rail {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .tour-step::after {display:none}
+ .tour-bar .meta {margin-left:0}
+}
+@media(max-width:700px){
+ .tour-body {grid-template-columns:minmax(0,1fr)}
+ .tour-intro .stamp {display:none}
+ .tour-step {padding:9px 6px;gap:0;border-radius:8px}
+ .tour-step strong {font-size:13px}
+ .tour-step span:last-child {font-size:11px}
+ .tour-rail {gap:6px}
+ .tour-pair {grid-template-columns:1fr;gap:3px;font-size:14px}
+ .tour-actions {gap:4px}
+ .tour-actions button,.tour-paths button {padding:9px 10px;font-size:13px}
+ .tour-paths {gap:7px}
+ .tour-paths strong {width:100%}
+ .tour-bar {gap:7px}
+ .tour-sample {font-size:18px}
+}

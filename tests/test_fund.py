@@ -14,6 +14,35 @@ class ResearchBook(unittest.TestCase):
         cls.cases=cls.doc["fund"]["cases"]
         cls.future=dict(cls.doc,asOf=(ev.when(cls.doc["asOf"])+timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
+    def test_concern_tags_match_reviewed_universe(self):
+        import json
+        script=(ev.ROOT/"web/app.js").read_text()
+        labels=json.JSONDecoder().raw_decode(script.split("const concernLabels=",1)[1])[0]
+        coverage=self.doc["fund"]["coverage"]
+        for t in set(self.cases)|set(coverage["picks"]):
+            symbol=self.cases.get(t,{}).get("symbol","")
+            call=coverage["rows"].get(t) or (self.doc["outlooks"]["taiwan50"]["decisions"][symbol[:4]]
+                if symbol.endswith(".TW") else self.doc["decisions"][t])
+            if call["decision"] in ("Watch","Skip"):
+                self.assertTrue(4<=len(labels[t])<=42,t)
+        self.assertIn('id="belief-updates"',(ev.ROOT/"web/index.html").read_text())
+        self.assertIn("r.event>r.original.date",script)
+
+    def test_research_walkthrough(self):
+        from html.parser import HTMLParser
+        ids=[]
+        class Tags(HTMLParser):
+            def handle_starttag(self,tag,attrs):
+                value=dict(attrs).get("id")
+                if value:
+                    ids.append(value)
+        page=(ev.ROOT/"web/index.html").read_text()
+        Tags().feed(page)
+        for key in ("how","agent-tour","tour-home","tour-sources","tour-route","outcome-choices","sources","pricing"):
+            self.assertEqual(ids.count(key),1,key)
+        self.assertIn("blob/main/research/prompts.json",page)
+        self.assertNotIn("blob/main/prompts.json",page)
+
     def test_universe_and_separation(self):
         self.assertEqual(len(self.cases),150)
         self.assertEqual(len(set(x["symbol"] for x in self.cases.values())),150)

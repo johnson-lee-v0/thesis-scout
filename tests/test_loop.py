@@ -242,6 +242,17 @@ class EvidenceTests(unittest.TestCase):
             answer([],scout.read(work/"close-packets.json")["batch"])
             self.assertEqual(finish(),{})
 
+    def test_independent_verifier_effort(self):
+        for role in ("analyst","challenger","reconcile","verify"):
+            with self.subTest(role=role), patch("scout.subprocess.run",return_value=subprocess.CompletedProcess([],1)) as run:
+                with self.assertRaises(ValueError):
+                    scout.invoke(role,{"INTU":{}},self.doc["asOf"])
+                cmd=run.call_args.args[0]
+                expected="persistent" if role=="verify" else "high"
+                self.assertIn('model_reasoning_effort="'+expected+'"',cmd)
+                self.assertIn("gpt-6.3-astra",cmd)
+                self.assertEqual(run.call_count,1)
+
     def test_model_failure_stops_before_publication(self):
         with patch("scout.subprocess.run",return_value=subprocess.CompletedProcess([],1)) as run:
             with self.assertRaises(ValueError):

@@ -2995,6 +2995,25 @@
       ' linked to an issuer assessment. Of '+fresh.size+' new reports, '+linked+' have a linked assessment. '+
       (data.reviewLoop?.pending?.length||0)+' issuer reviews are pending. A single assessment can cover several reports or cite a primary source directly.';
     const log=data.reviewLoop;
+    const counts=log?.receipt;
+    const details=el('agent-coverage');
+    details.replaceChildren();
+    if(log?.screened?.length===195){
+      if(log.closes)details.append(make('p','meta','North American closes verified · '+Object.keys(log.closes.rows).length+' of '+log.closes.requested.length+' requested. A historical comparison retains its original date.'));
+      if(log.marks?.date)details.append(make('p','meta','Taiwan · '+Object.keys(log.marks.rows||{}).length+' listing checks · '+stamp(log.marks.date)));
+      const gaps=log.gaps||[], pending=log.pending||[];
+      for(const [label,tickers] of [['Evidence gaps',gaps],['Pending checks',pending],['Open reviews',Object.keys(log.open||{})]]){
+        if(!tickers.length)continue;
+        const group=make('details','f-breakdown'),links=make('div','links');
+        group.append(make('summary','',label+' · '+tickers.length));
+        for(const t of [...tickers].sort())if(inBook(t))links.append(anchor(t,'#review-'+t));
+        group.append(links);details.append(group);
+      }
+    }
+    el('agent-counts').textContent=counts?
+      log.model+' · '+counts.analyst+' analyst responses · '+counts.challenger+' challenges · '+
+      counts.reconcile+' cases compared with prior research · '+counts.verify+' proposed changes or quotes independently checked. '+
+      'These are work counts. A checked item can be rejected and a screened company can have an evidence gap.':'No research receipt in this edition.';
     const verified=(log?.records||[]).filter(r=>r.reviewed===log.reviewed);
     const context=verified.filter(r=>r.judgment==='Context').length;
     const delta=verified.length-context;
@@ -3057,13 +3076,14 @@
     researchSources();
     coverage();
     renderSources();
+    beliefUpdates();
     caseMenu();
     renderMatches();
   }
   const fp=x=>Number.isFinite(x)?(x>0?'+':'')+(x*100).toFixed(1)+'%':'—';
   const fx=x=>Number.isFinite(x)?Number(x.toFixed(2)).toLocaleString('en-US'):'—';
   const fchange=(x,y)=>Number.isFinite(x)&&y>0?x/y-1:null;
-  const bookState={term:'',call:'All',sort:'Decision first',group:'',basket:new Set(),scope:'',page:'#brief'};
+  const bookState={concern:'',term:'',call:'All',sort:'Decision first',group:'',basket:new Set(),scope:'',page:'#brief'};
   function researchCase([t,r]){
     const tw=r.symbol.endsWith('.TW'),symbol=r.symbol,m=r.model;
     const prior=tw?data.outlooks.taiwan50.decisions[symbol.slice(0,4)]:decisionAt(t);
@@ -3237,7 +3257,7 @@
     const check=priceFlag?'Reconsideration level reached. Verify the operating case before acting. ':!x.fresh?'A verified current close is missing. ':'';
     root.append(note('Price risk · '+x.flag,alert+check+(r.path||'A cheaper share does not repair falling profit or cash. Check the business separately.')));
     if(prior.decision==='Watch'){
-      const risk=prior.wait==='Proof'&&price>(prior.band?.[0]??prior.target??Infinity)?'Price and business risk':watchLabel(prior);
+      const risk=watchNames[concernKind(x)];
       root.append(note('Watch · '+(risk||'Business risk'),prior.next||r.test));
     }
     root.append(caseCash(x),caseValuation(x));
@@ -3288,10 +3308,411 @@
   const callOrder=['Buy','Watch','Skip'];
   const callName=call=>call;
   const decisionPill=call=>badge(call);
-  function callQualifier(x){
-    if(x.call!=='Watch')return x.prior.asOf?stamp(x.prior.asOf):'';
-    const both=x.prior.wait==='Proof'&&x.price>(x.band?.[0]??x.prior.target??Infinity);
-    return both?'Price and business risk':watchLabel(x.prior)||'Business risk';
+  // Summarize the economic question in each signed review. Never infer a new call here.
+  const concernLabels={
+  "01810.HK": "Test drives to orders",
+  "02577.HK": "Chip qualification",
+  "042700.KS": "Deferred equipment orders",
+  "1216.TW": "Food waste",
+  "1301.TW": "Plant losses",
+  "1303.TW": "Materials mix",
+  "2059.TW": "Repeat rack orders",
+  "2303.TW": "Wafer pricing",
+  "2308.TW": "System margins",
+  "2317.TW": "Assembly margins",
+  "2327.TW": "Component premium",
+  "2344.TW": "Memory cycle",
+  "2345.TW": "Share dilution",
+  "2357.TW": "Server margins",
+  "2379.TW": "Rival chip designs",
+  "2382.TW": "Parts financing",
+  "2383.TW": "Laminate pricing",
+  "2395.TW": "Design reuse",
+  "2408.TW": "Memory cycle",
+  "2412.TW": "Slow cash growth",
+  "2454.TW": "Accelerator margins",
+  "2603.TW": "Freight rates",
+  "2880.TW": "Credit losses",
+  "2881.TW": "Insurance returns",
+  "2882.TW": "Policy commissions",
+  "2883.TW": "Fee retention",
+  "2884.TW": "Integration cost",
+  "2885.TW": "Fee compression",
+  "2886.TW": "Corporate lending",
+  "2887.TW": "Branch savings",
+  "2890.TW": "Deposit valuation",
+  "2891.TW": "Deposit valuation",
+  "2892.TW": "Export credit",
+  "3008.TW": "Lens volumes",
+  "3017.TW": "Cooling substitution",
+  "3037.TW": "Panel yields",
+  "3045.TW": "Service adoption",
+  "3081.TWO": "Export concentration",
+  "3231.TW": "Assembly margins",
+  "3443.TW": "Wafer pass-through",
+  "3653.TW": "Cooling substitution",
+  "3665.TW": "Wiring margins",
+  "3778.T": "GPU rental costs",
+  "4904.TW": "Handset subsidies",
+  "4958.TW": "Factory utilization",
+  "5880.TW": "Funding costs",
+  "6446.TW": "Prescriber uptake",
+  "6505.TW": "Working capital",
+  "6669.TW": "Rack margins",
+  "688008.SH": "Rival chipsets",
+  "6976.T": "Component mix",
+  "7769.TW": "Test equipment orders",
+  "8046.TW": "Panel yields",
+  "8299.TWO": "Inventory days",
+  "9432.T": "Plan upgrades",
+  "AAOI": "Factory spending",
+  "AAPL": "Service profit per device",
+  "ABNB": "Booking growth",
+  "ADBE": "Paid upgrades",
+  "ADI": "Distributor inventory",
+  "ADP": "Client retention",
+  "ADSK": "Contract backlog",
+  "AEP": "Construction funding",
+  "ALAB": "Design retention",
+  "AMAT": "Equipment premium",
+  "AMD": "Cash vs sales multiple",
+  "AMGN": "Drug substitution",
+  "AMZN": "Cash after investment",
+  "ANT": "Dilution and cash burn",
+  "APP": "Incremental ad sales",
+  "ARM": "Royalty displacement",
+  "ASML": "Upgrade demand",
+  "ASX": "Testing margins",
+  "AUTO.L": "Dealer retention",
+  "AVGO": "Cash conversion",
+  "AXON": "Software bookings",
+  "BKNG": "Acquisition cost",
+  "BKR": "Order margins",
+  "CARG": "Leads to sales",
+  "CCEP": "Volume after price hikes",
+  "CDNS": "Recurring revenue mix",
+  "CECO": "Backlog conversion",
+  "CEG": "Restart cost",
+  "CMCSA": "Debt and retention",
+  "COST": "Membership premium",
+  "CPRT": "Insurance volumes",
+  "CRWD": "Cash after stock pay",
+  "CSCO": "Cash conversion",
+  "CSX": "Freight pricing",
+  "CTAS": "Route margins",
+  "DASH": "Delivery margins",
+  "DDOG": "Customer spending",
+  "DTM": "Pipeline premium",
+  "EXC": "Usage per account",
+  "FANG": "Well productivity",
+  "FAST": "Site profitability",
+  "FER": "Cash distributions",
+  "FRMI": "Tenant commitment",
+  "FRVO": "Drilling costs",
+  "FTNT": "Service growth",
+  "G24.DE": "Marketplace premium",
+  "GEHC": "Imaging orders",
+  "GILD": "HIV market share",
+  "GM": "Pickup margins",
+  "GOOGL": "Cash after investment",
+  "GTN": "Debt repayment",
+  "HEM.ST": "Paid listings",
+  "HLT": "Room additions",
+  "HON": "Automation margins",
+  "HONA": "Aftermarket sales",
+  "HPQ": "Component savings",
+  "IDXX": "Tests per visit",
+  "INTC": "Server chip margins",
+  "ISRG": "Procedure premium",
+  "KDP": "Pod demand",
+  "KLAC": "Inspection margins",
+  "KMB": "Volume and margins",
+  "LFTO": "Ad budget retention",
+  "LIN": "Contract margins",
+  "LITE": "Merger terms",
+  "LRCX": "Equipment premium",
+  "MANU": "Wages and debt",
+  "MAR": "Room additions",
+  "MDLN": "Product mix",
+  "MDLZ": "Volume after price hikes",
+  "MELI": "Credit losses",
+  "META": "Cash after investment",
+  "MITK": "Check volumes",
+  "MNST": "Pricing per case",
+  "MPWR": "Module margins",
+  "MRNA": "Vaccine uptake",
+  "MRVL": "Cash conversion",
+  "MSFT": "Cloud investment",
+  "MSTR": "Senior claims per share",
+  "MTZ": "Grid spending premium",
+  "MU": "Memory pricing",
+  "NBIS": "Funding dilution",
+  "NFLX": "Content spending",
+  "NVDA": "Cash collections",
+  "NXPI": "Channel inventory",
+  "NXST": "Acquired revenue mix",
+  "ORA": "Plant availability",
+  "ORLY": "Parts margins",
+  "OSPN": "Passkey substitution",
+  "OVH.PA": "Paid plan upgrades",
+  "PANW": "Subscription margins",
+  "PAYX": "Client retention",
+  "PCAR": "Truck margins",
+  "PDD": "Merchant ad returns",
+  "PEP": "Snack volumes",
+  "PLTR": "Spending per customer",
+  "PROX.BR": "Cash after fiber build",
+  "PYPL": "Checkout margins",
+  "QCOM": "Cash conversion",
+  "RBLX": "Paying player mix",
+  "REA.AX": "Listing premium",
+  "REGN": "Drug switching",
+  "RKLB": "Launch funding",
+  "RMBS": "Chip royalty premium",
+  "ROP": "Software margins",
+  "ROST": "Merchandise margins",
+  "SBGI": "Debt and cord cutting",
+  "SBUX": "Traffic recovery",
+  "SHOP": "Profit per sale",
+  "SIVE.ST": "Qualification costs",
+  "SMID": "Rental utilization",
+  "SMWB": "Search substitution",
+  "SNDK": "Memory margins",
+  "SNPS": "Cash after stock pay",
+  "SONO": "Repeat purchases",
+  "SPCX": "Fleet financing",
+  "SPXC": "Cooling premium",
+  "SSP": "Debt repayment",
+  "STX": "Drive margins",
+  "TER": "Test equipment cash flow",
+  "TMUS": "Subscriber churn",
+  "TRI": "Paid expansion",
+  "TSLA": "Profit per paid mile",
+  "TTWO": "Repeat spending",
+  "TXN": "Factory utilization",
+  "U": "Ad budget retention",
+  "VRTX": "Drug substitution",
+  "WAY": "Billing software premium",
+  "WDAY": "Subscription backlog",
+  "WDC": "Cash conversion",
+  "WMT": "Cash after investment",
+  "XEL": "Usage per account",
+  "YEXT": "Listing demand",
+  "YOU": "Cheaper alternatives",
+  "ZETA": "Integration risk"
+};
+  const researchExceptions={
+    'PROX.BR':'Both earnings cases look attractive. Does lower fiber spending translate into more cash per share?',
+    'AUTO.L':'Can dealers keep paying more without cutting how many cars they advertise?',
+    'HEM.ST':'Are deferred fees merely late, or are sellers switching to free listings?',
+    FRMI:'Check the December 31 tenant condition. Who bears construction risk if lease talks fail?'
+  };
+  function priorityReason(x){
+    if(x.call==='Buy')return '';
+    if(data.reviewLoop?.open?.[x.t])return 'An earlier review is still open.';
+    if(x.due)return 'The operating test is due.';
+    if(x.score==='Open'&&x.prior.asOf==='2026-12-25'&&isoDay.format(new Date())<='2027-03-31')
+      return researchExceptions[x.t]||'';
+    return '';
+  }
+  function concernKind(x){
+    if(x.call!=='Watch')return x.call;
+    return x.prior.wait==='Proof'&&x.price>(x.band?.[0]??x.prior.target??Infinity)?'Both':x.prior.wait;
+  }
+  const concerns=[['Priority','Priority review'],['Proof','Watch · Business only'],['Price','Watch · Price only'],
+    ['Both','Watch · Both'],['Skip','Skip · Revisit the risk']];
+  function matchesConcern(x,k){
+    return !k||(k==='Priority'?!!priorityReason(x):concernKind(x)===k);
+  }
+  function concernSelect(){
+    const select=make('select');
+    select.setAttribute('aria-label','Review priority or concern');
+    select.append(new Option('All concerns',''));
+    for(const [key,title] of concerns)select.append(new Option(title,key));
+    return select;
+  }
+  function riskTag(x,name,story){
+    if(x.call==='Buy')return;
+    const kind=concernKind(x),reason=priorityReason(x);
+    const category=({Proof:'Business',Price:'Price',Both:'Price + business'})[kind];
+    const tag=make('span','f-concern',(category?category+' · ':'')+(concernLabels[x.t]||'Check the original test'));
+    name.append(tag);
+    if(reason)story.append(make('span','f-priority','Priority review · '+reason));
+  }
+  const tourState={ticker:'INTU',stage:0};
+  function tourIssuer(t){
+    const f=data.fund,base=f.cases[t],rec=recommendations()[t],r=rec||base||{};
+    const legacy=data.outlooks.names[t]||{},prior=base?.symbol.endsWith('.TW')&&!rec?
+      data.outlooks.taiwan50.decisions[base.symbol.slice(0,4)]:decisionAt(t);
+    const log=data.reviewLoop||{},symbol=base?.symbol||t;
+    const note=reviewRows().filter(x=>x.ticker===t&&x.action!=='Price check').sort((a,b)=>b.reviewed.localeCompare(a.reviewed))[0];
+    const groups=[base?(symbol.endsWith('.TW')?'Taiwan 0050':'Nasdaq 100'):'',pickFor(t)?'Citrini via TechFlow':''].filter(Boolean);
+    return {t,symbol,name:r.name||legacy.name||t,groups,prior,record:r,note,lead:log.candidates?.[t],
+      url:r.source||r.url||legacy.url,prediction:r.claim||legacy.angle,test:r.test||prior.next};
+  }
+  function researchTour(){
+    const root=el('agent-tour');
+    if(!root||!data.fund)return;
+    const pool=[...new Set([...Object.keys(data.fund.cases),...Object.keys(data.fund.coverage?.picks||{})])].sort();
+    const log=data.reviewLoop||{},counts=log.receipt||{};
+    const current=pool.length===log.screened?.length&&pool.every(t=>log.screened.includes(t));
+    const picker=make('select'),bar=make('div','tour-bar'),label=make('label','','Follow a company');
+    picker.id='tour-company';label.setAttribute('for',picker.id);
+    if(!pool.includes(tourState.ticker))tourState.ticker=pool[0];
+    for(const t of pool){
+      const base=data.fund.cases[t],name=base?.name||recommendations()[t]?.name||data.outlooks.names[t]?.name||t;
+      picker.append(new Option((base?.symbol||t)+' · '+name,t));
+    }
+    picker.value=tourState.ticker;
+    bar.append(label,picker,make('span','meta',current?'Run recorded '+stamp(log.reviewed)+' Toronto':'Example using public cases · Last run covered an earlier roster'));
+    const rail=make('div','tour-rail'),body=make('section','tour-body');
+    rail.setAttribute('role','group');rail.setAttribute('aria-label','Select a research step');
+    body.setAttribute('aria-live','polite');
+    const stages=[
+      ['Collect','Public sources',(log.new||[]).length+' new links'],
+      ['Analyst','Operating view',counts.analyst+' responses'],
+      ['Challenger','Opposing case',counts.challenger+' challenges'],
+      ['Reconcile','Compare evidence',counts.reconcile+' cases'],
+      ['Verify','Independent check',counts.verify+' items checked'],
+      ['Publish','Review history',log.verified+' notes added']
+    ];
+    const buttons=stages.map(([title,caption,total],i)=>{
+      const b=make('button','tour-step');b.type='button';
+      b.setAttribute('aria-controls','tour-inspector');
+      b.append(make('span','tour-number','0'+(i+1)),make('strong','',title),make('span','',current?total:caption));
+      b.onclick=()=>{tourState.stage=i;draw();};rail.append(b);return b;
+    });
+    body.id='tour-inspector';
+    const controls=make('div','tour-actions'),back=make('button','','← Back'),forward=make('button','tour-next'),counter=make('span','meta');
+    back.type=forward.type='button';
+    back.onclick=()=>{if(tourState.stage>0)tourState.stage--;draw();};
+    forward.onclick=()=>{tourState.stage=(tourState.stage+1)%stages.length;draw();};
+    controls.append(back,counter,forward);
+    function draw(){
+      const i=tourState.stage,{t,symbol,name,groups,prior,record:r,note:n,lead,url,prediction,test}=tourIssuer(tourState.ticker);
+      const match=current&&lead,news=data.sources.find(s=>s.id==='news');
+      const status=current?[log.open?.[t]?'Open review':'',log.pending?.includes(t)?'Pending check':'',log.gaps?.includes(t)?'Evidence gap':''].filter(Boolean):[];
+      const why=match?lead.reasons.join(' · '):current?'No reconciliation requested':'No matching run for this roster';
+      const disputed=r.challenge||(typeof r.counterGap==='string'?r.counterGap:'')||'No independent counterexample is attached to this public case.';
+      const sourceTitle=r.date?'Starting evidence · '+stamp(r.date):'Original research';
+      const pub=n?.sources?.[0];
+      const steps=[
+        ['Which reports belong together?',
+          'Collector · Python','Company news, regulatory filings, exchange notices, research feeds and central bank releases.',
+          'Match tickers and share classes, remove repeat stories and keep event, publication and first-seen dates separate.',
+          'One identity per issuer. The collector also sets aside news, filing, price and open-review leads for later comparison.',
+          'A headline can trigger research. It cannot change a decision.',
+          'Issuer match',name+' · '+groups.join(' + '),current?((lead?.reports||[]).length+' linked reports · '+(lead?.filings||[]).length+' filing leads for this case.'):'This example uses the current investment universe.',
+          {symbol,universe:groups,news_search:current?news?.checkedTickers?.includes(t)||news?.checkedTickers?.includes(symbol):null,report_ids:match?lead.reports:[],filings:match?lead.filings:[]},'Source log','#sources'],
+        ['What will the customer do next?',
+          'Analyst · High','Company identity, theme and aliases. The analyst looks up product descriptions, risks, demos, contracts and operating sections of filings, presentations and calls.',
+          'Identify the buyer, budget, alternatives and recurring need. Predict one observable choice and name an early warning.',
+          'A directional claim, evidence locators, confidence, time horizon and a dated test. Gaps get a second search.',
+          'No prior ratings, models, prices, financial results or earlier conclusions.',
+          'Published operating claim',prediction||'No separate operating claim published.',r.clue||r.driver||'See the original case for its assumptions.',
+          {case:symbol,source_date:r.date,operating_prediction:prediction,confidence:r.confidence,test_by:r.due},sourceTitle,url],
+        ['What else could explain the same observation?',
+          'Challenger · High','A separate worker receives identity and the directional claim. It searches for rivals, customer complaints, lower usage, substitution and switching.',
+          'Test the weakest premise in either direction. Distinguish a direct counterexample from a comparison with another business.',
+          'A sourced objection or an explicit evidence gap. Both can coexist with an unchanged decision.',
+          'The first worker’s reasoning, confidence, numbers and prior rating stay out of this handoff.',
+          'Published counterexample',disputed,r.indirect?'This is an indirect comparison.':'A plausible alternative is a reason to check the evidence again.',
+          {case:symbol,counterpoint:disputed,source_date:r.counterDate,comparison:r.indirect?'indirect':undefined},'Counterpoint · '+stamp(r.counterDate),r.counterUrl],
+        ['Does the evidence change the original case?',
+          'Reconciler · High','Selected cases bring together both operating views, original tests, prior decisions, valuation work, pending checks and matched reports.',
+          'Compare the same period, units and currency. Estimate incremental volume, substitution, reinvestment and the cash the owner keeps.',
+          'Propose a note, affirm no change or keep the case pending. A new lead from either worker can enter here.',
+          'A price crossing only requests review. Earlier facts cannot count as a successful forecast.',
+          'Original test',test||'No separate test published.',why,
+          {case:symbol,review_reasons:match?lead.reasons:[],prior_call:prior.decision,call_date:prior.asOf,original_test:test,check_by:r.due},'Open the case','#review-'+t],
+        ['Can a fresh reviewer reproduce the claim?',
+          'Verifier · Persistent','Each proposed note comes with its original test, open issue and issuer evidence. A separate check handles any proposed exchange close.',
+          'Reopen primary documents, verify dates and arithmetic, and reject a mismatch. A disputed note gets one repair attempt and a fresh check.',
+          'A supported note may enter the log. An unresolved claim stays out. A failed model or release check stops publication.',
+          'Only proposals reach verification. A screen count cannot tell you how many claims passed.',
+          n?'Last published assessment · '+stamp(n.reviewed):'Verification status',n?.finding||'No verified business note since the reset for this issuer.',
+          n?n.judgment+' · '+n.effect:'The public record does not identify a private rejection or its reason.',
+          {case:symbol,latest_public_note:n?.judgment||null,event:n?.event,publication:n?.publication,first_seen:n?.firstSeen,reviewed:n?.reviewed,sources:n?.sources},pub?'Check primary evidence':'See coverage',pub||'#sources'],
+        ['What carries into the next edition?',
+          'Local checks → GitHub Pages','The publisher checks the finished snapshot, report history and public review log. Private working files stay outside the release.',
+          'Run the tests and rebuild the same data from the three files. Check the Git parent, publish together and compare the live data with the checked copy.',
+          'The next run reads the published record and reopens unresolved tests. A new rating or target requires a separate named and blind valuation review.',
+          'The website deploys a checked result. It does not launch another collection.',
+          'Retained decision',prior.decision+' · '+stamp(prior.asOf),n?.next||test||'No additional dated business test is published.',
+          {case:symbol,decision:prior.decision,decision_date:prior.asOf,check_by:n?.due||r.due,coverage:current?status:null,documents:['snapshot.json','reports.json','review_log.json']},'See the published case','#review-'+t]
+      ];
+      const [question,role,input,task,output,limit,tag,example,detail,fields,link,href]=steps[i];
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      const main=make('div','tour-main'),aside=make('aside','tour-example');
+      main.append(make('p','eyebrow',role),make('h2','',question));
+      for(const [key,value] of [['Input',input],['Work',task],['Output',output]]){
+        const row=make('div','tour-pair');row.append(make('strong','',key),make('span','',value));main.append(row);
+      }
+      main.append(make('p','tour-rule',limit));
+      aside.append(make('p','eyebrow',symbol+' · Public example'),make('h3','',tag),make('p','tour-sample',example),make('p','',detail));
+      if(i===5&&status.length)aside.append(make('p','tour-rule',status.join(' · ')));
+      if(href)aside.append(href.startsWith('#')?anchor(link+' →',href):external(link+' ↗',href));
+      const more=make('details','tour-fields');
+      more.append(make('summary','','Inspect public fields'),make('pre','',JSON.stringify(fields,null,2)));
+      aside.append(more);
+      body.replaceChildren(main,aside);
+      counter.textContent='Step '+(i+1)+' of '+steps.length;
+      back.disabled=i===0;forward.textContent=i===5?'Start again ↺':'Next · '+stages[i+1][0]+' →';
+    }
+    picker.onchange=()=>{tourState.ticker=picker.value;draw();};
+    const outcomes=[
+      ['Verified change','Verify → Record → Revisit','A supported change gets a dated note and next test. Only a later result matching the original condition can settle it. The next collection compares against this record.'],
+      ['Missing evidence','Search again → Keep pending','The worker tries another issuer or regulator archive. If critical evidence is still missing, the gap remains visible. No new business result is inferred.'],
+      ['Rejected claim','Verify → Repair once → Verify again','A reconciler receives the failed check. An independent verifier checks the repaired proposal. If the evidence still falls short, the claim stays out of the public notes.'],
+      ['Price only','Check listing → Verify close → Review price','A verified regular close can trigger a price review. The original business prediction stays open and a price move cannot reset the target.'],
+      ['New rating','Named and blind valuations → Independent reconciliation','This is a separate decision process. A masked reviewer checks for recognition. A reviewer then reconciles both estimates against primary evidence. The daily evidence loop preserves the existing call.']
+    ];
+    const options=el('outcome-choices'),route=el('tour-route');
+    const variants=outcomes.map(([label,path,description],i)=>{
+      const b=make('button','',label);b.type='button';b.setAttribute('aria-controls','tour-route');
+      b.onclick=()=>{variants.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+        route.replaceChildren(make('b','',path),make('br'),document.createTextNode(description));};
+      return b;
+    });
+    options.replaceChildren(make('strong','','What if the evidence changes?'),...variants);
+    variants[0].onclick();
+    root.replaceChildren(bar,rail,body,controls);
+    draw();
+  }
+  function beliefUpdates(){
+    const host=el('belief-updates');
+    if(!host)return;
+    host.replaceChildren();
+    const tests=reviewRows().filter(r=>r.action!=='Price check'&&r.judgment!=='Context'&&r.original?.prediction&&
+      r.event>r.original.date&&r.publication>r.original.date&&r.sources?.length)
+      .sort((a,b)=>b.reviewed.localeCompare(a.reviewed));
+    const seen=new Set();
+    for(const r of tests){
+      if(seen.has(r.ticker))continue;
+      seen.add(r.ticker);
+      const card=make('article');
+      const meaning={Supports:'More confidence',Challenges:'Less confidence',Resolves:'Test settled'};
+      card.append(make('div','meta',stamp(r.reviewed)+' Toronto · '+meaning[r.judgment]),
+        make('h3','',r.ticker+' · '+r.original.prediction),make('p','',r.finding),make('p','',r.effect),
+        make('p','',r.counter),make('p','','Next check · '+stamp(r.due)+' · '+r.next),
+        anchor('Read the case →','#review-'+r.ticker),listLinks(r.sources.map((url,i)=>({label:'Evidence '+(i+1)+' · '+stamp(r.publication),url}))));
+      host.append(card);
+      if(seen.size===3)break;
+    }
+    if(!seen.size)host.append(make('p','','As of '+stamp(data.asOf)+' Toronto, no later verified result has changed these starting assumptions. Earlier disclosures stay with the company cases.'));
+  }
+  function longBreakdown(reading){
+    const longs=Object.keys(reading.picks).filter(t=>reading.picks[t].side==='Long').map(decisionAt);
+    const count=k=>longs.filter(r=>r.decision===k).length;
+    const byRisk=k=>longs.filter(r=>r.decision==='Watch'&&r.wait===k).length;
+    const box=make('details','f-breakdown');
+    box.append(make('summary','','Why these calls? '+longs.length+' longs · '+callOrder.map(k=>count(k)+' '+k).join(' · ')),
+      make('p','','Of the Watches, '+byRisk('Price')+' depend on price alone, '+byRisk('Proof')+' on the business alone and '+byRisk('Both')+' on both. Short ideas and companies to study are excluded.'),
+      make('p','','December 25, 2026 · Proximus and Auto Trader looked inexpensive under both earnings estimates. Network spending could absorb the first company’s profits. Smaller dealers cutting listings could erase the second company’s pricing gains. Fermi has a different risk. A possible tenant can still walk away before committing capital.'),
+      make('p','','Use Priority review to find open reviews, due tests and selected exceptions worth revisiting. Priority never changes the rating.'));
+    const links=make('div','f-row');
+    for(const [label,t] of [['Proximus','PROX.BR'],['Auto Trader','AUTO.L'],['Fermi','FRMI']])links.append(anchor(label+' →','#review-'+t));
+    links.append(anchor('How this changed my thinking →','#philosophy'));box.append(links);return box;
   }
   function targetReturn(x){
     if(!x.band||x.low==null||x.high==null)return null;
@@ -3338,8 +3759,9 @@
     first.append(decisionPill(call),make('strong','',r.symbol));
     name.append(first,make('span','f-company',r.name+(r.short?' · '+r.short:'')));
     if(pickFor(x.t))name.append(make('span','meta','TechFlow · '+pickFor(x.t).side));
-    if(callQualifier(x))name.append(make('span','meta',callQualifier(x)));
+    if(x.prior.asOf)name.append(make('span','meta',stamp(x.prior.asOf)));
     story.append(make('strong','',r.claim),make('span','meta',r.exposure+' · '+r.confidence+' confidence'));
+    riskTag(x,name,story);
     if(x.updates.length)story.append(make('span','f-highlight',x.updates[0].judgment+' · '+x.updates[0].finding));
     const warnings=[r.review!=='verified'?'Evidence limited':'',!r.date||Date.parse(data.asOf.slice(0,10))-Date.parse(r.date)>90*86400000?'Older starting evidence':'',x.flag.startsWith('Profit')||x.flag==='Thesis challenged'?x.flag:''].filter(Boolean);
     if(warnings.length)story.append(make('span','f-limit',warnings.join(' · ')));
@@ -3415,9 +3837,10 @@
     const name=make('div','f-name'),id=make('div','f-identity'),story=make('div','f-story'),value=make('div','f-val');
     id.append(badge(call),make('strong','',t));name.append(id,make('span','f-company',r.name),make('span','meta',stamp(prior.asOf)));
     story.append(make('strong','',opinionAt(t)),make('span','meta',r.exposure+(review?' · '+review.confidence+' confidence':'')));
+    riskTag(x,name,story);
     if(x.updates.length)story.append(make('span','f-highlight',x.updates[0].judgment+' · '+x.updates[0].finding));
     if(pick)value.append(make('span','meta','TechFlow · '+pick.side));
-    if(prior.wait)value.append(make('strong','',watchNames[prior.wait]));
+
     value.append(make('span','meta',prior.band?'Original range · '+prior.band.map(v=>money(v,prior.currency)).join(' – '):'Target range withheld'));
     head.append(name,story,value,make('span','f-chevron','+'));card.append(head);
     function expand(){
@@ -3455,7 +3878,8 @@
       external('Public copy · '+stamp(origin.date),origin.sources[0].url),external('Citrini preview',data.fund.ideas.sources[0].url));
     intro.append(make('h2','','46 companies in TechFlow’s summary of Citrini'),
       make('p','','TechFlow identified 36 longs, eight shorts and two companies to study. Each badge gives Scout’s own decision. A Skip means pass on the shares, with no recommendation to short.'),links);
-    const tools=make('div','f-controls'),input=make('input'),side=make('select'),call=make('select'),clear=make('button','','Reset');
+    intro.append(longBreakdown(reading));
+    const tools=make('div','f-controls'),input=make('input'),side=make('select'),call=make('select'),concern=concernSelect(),clear=make('button','','Reset');
     input.type='search';input.placeholder='Ticker, company or industry';input.setAttribute('aria-label',input.placeholder);
     for(const [select,title,options] of [[call,'Scout decision',callOrder],[side,'TechFlow view',['Long','Short','Study']]]){
       select.setAttribute('aria-label',title);
@@ -3466,13 +3890,13 @@
     count.setAttribute('aria-live','polite');
     function draw(){
       const found=origin.groups.flatMap(g=>g.tickers).map(coverageCase).filter(x=>
-        (!side.value||reading.picks[x.t].side===side.value)&&(!call.value||x.call===call.value)&&
-        x.text.includes((input.value||'').trim().toLowerCase()));
+        matchesConcern(x,concern.value)&&(!side.value||reading.picks[x.t].side===side.value)&&(!call.value||x.call===call.value)&&
+        (x.text+' '+(concernLabels[x.t]||'').toLowerCase()).includes((input.value||'').trim().toLowerCase()));
       count.textContent=found.length+' of 46 · '+callOrder.map(k=>found.filter(x=>x.call===k).length+' '+k).join(' · ');
       list.replaceChildren(...found.map(x=>coverageCard(x)));
     }
-    input.oninput=side.onchange=call.onchange=draw;clear.onclick=()=>{input.value=side.value=call.value='';draw();};
-    tools.append(input,call,side,clear);host.append(intro,tools,count,list);draw();
+    input.oninput=side.onchange=call.onchange=concern.onchange=draw;clear.onclick=()=>{input.value=side.value=call.value=concern.value='';draw();};
+    tools.append(input,call,side,concern,clear);host.append(intro,tools,count,list);draw();
   }
   const ideaRows=()=>data.fund?.ideas?.rows||[];
   function studyLinks(t){
@@ -3609,7 +4033,7 @@
     const scope=h.startsWith('#0050')?'0050':h.startsWith('#nasdaq100')?'Nasdaq 100':'';
     const rows=all.filter(x=>!scope||data.fund.cases[x.t]&&(scope==='0050')===x.tw);
     if(!signal&&!score&&!industry){
-      if(bookState.scope!==scope)Object.assign(bookState,{term:'',group:'',call:'All',scope});
+      if(bookState.scope!==scope)Object.assign(bookState,{term:'',group:'',concern:'',call:'All',scope});
       bookState.page=h;
       bookState.call=ratingRoute?callOrder.find(k=>callName(k).toLowerCase()===ratingRoute[2]):'All';
     }
@@ -3629,6 +4053,7 @@
     }
     if(signal){
       const updates=reviewRows().filter(y=>y.action!=='Price check');
+      if(updates.length&&updates.every(y=>y.judgment==='Context'))host.append(make('p','meta','Background only. These notes explain the existing cases. No operating prediction has been settled or rating changed by these notes.'));
       if(!updates.length)host.append(note('No new assessments since the reset','Only independently checked business changes appear here. Earlier research is preserved in the repository.'));
       for(const row of updates){
         const box=bookUpdate(row);
@@ -3656,7 +4081,7 @@
     result.setAttribute('aria-live','polite');
     function refresh(){
       const s=bookState;
-      const eligible=rows.filter(x=>(!s.term||x.text.includes(s.term.toLowerCase().trim()))&&(!s.group||x.r.exposure===s.group));
+      const eligible=rows.filter(x=>matchesConcern(x,s.concern)&&(!s.term||(x.text+' '+(concernLabels[x.t]||'').toLowerCase()).includes(s.term.toLowerCase().trim()))&&(!s.group||x.r.exposure===s.group));
       for(const [call,pill] of pills){
         const n=call==='All'?eligible.length:eligible.filter(x=>x.call===call).length;
         pill.lastElementChild.textContent=String(n);
@@ -3674,6 +4099,7 @@
         if(order==='Next test')return (a.r.due||'9999').localeCompare(b.r.due||'9999');
         if(order==='Cash deterioration')return Number(b.flag.startsWith('Profit'))-Number(a.flag.startsWith('Profit'))||a.symbol.localeCompare(b.symbol);
         if(order==='Downside first')return (a.fresh?a.stress??Infinity:Infinity)-(b.fresh?b.stress??Infinity:Infinity)||a.symbol.localeCompare(b.symbol);
+        if(order==='Research priority'&&!!priorityReason(a)!==!!priorityReason(b))return Number(!!priorityReason(b))-Number(!!priorityReason(a));
         if(order==='Decision first'||order==='Research priority')return Number(b.due)-Number(a.due)||b.updates.length-a.updates.length||rank(b)-rank(a)||(a.r.due||'9999').localeCompare(b.r.due||'9999')||a.symbol.localeCompare(b.symbol);
         return a.symbol.localeCompare(b.symbol);
       });
@@ -3683,7 +4109,7 @@
     input.oninput=()=>{bookState.term=input.value;refresh();};controls.append(input);
     function choices(title,key,options){
       const sel=make('select');sel.setAttribute('aria-label',title);
-      for(const v of options)sel.append(new Option(v||(key==='group'?'All risks':title),v));
+      for(const v of options)sel.append(new Option(v||(key==='group'?'All exposures':title),v));
       sel.value=bookState[key];sel.onchange=()=>{bookState[key]=sel.value;refresh();};
       controls.append(sel);return sel;
     }
@@ -3706,18 +4132,21 @@
       pill.onclick=()=>selectCall(call);
       pills.set(call,pill);callBar.append(pill);
     }
+    const concern=concernSelect();concern.value=bookState.concern;
+    concern.onchange=()=>{bookState.concern=concern.value;refresh();};
+    controls.append(concern);
     const group=choices('Exposure','group',['',...new Set(rows.map(x=>x.r.exposure).sort())]);
     const sort=choices('Sort cases','sort',['Decision first','Target return','Research priority','Downside first','Cash deterioration','Next test','Ticker']);
     const reset=make('button','','Reset');
     reset.onclick=()=>{
-      bookState.term=input.value='';bookState.group=group.value='';
+      bookState.term=input.value='';bookState.group=group.value='';bookState.concern=concern.value='';
       bookState.sort=sort.value='Decision first';selectCall('All');
     };
     controls.append(reset);
     const hints=panel('How decisions and percentages work',
       make('p','','Buy, Watch and Skip are the most recent signed decisions. Watch identifies a business risk, an unattractive entry price or both. An open test follows the business independently. A withheld target means Scout has no signed 12-month price range.'),
       make('p','','Each percentage equals a target endpoint divided by the dated closing price, less one. The range excludes dividends, tax, fees and currency changes. Historical comparisons stay dated and never trigger a current alert.'),
-      make('p','','The default order groups decisions. Within each group, due tests and verified changes come first. Research priority also compares the lower-end return less a separate downside loss where current inputs exist. Target return sorts by the lower endpoint, with current comparisons first.'),
+      make('p','','The default order groups decisions. Within each group, due tests and verified changes come first. Priority review highlights open reviews, due operating tests and selected exceptions on Watch or Skip. Research priority puts those cases first and compares the lower-end return less a separate downside loss where current inputs exist. Target return sorts by the lower endpoint, with current comparisons first.'),
       make('p','','Alphabet has one test for both share classes. TSMC and ASE use domestic shares and NT dollars.'),
       make('p','meta',data.fund.limits));
     host.append(callBar,controls,result,list,hints);
@@ -3736,6 +4165,11 @@
     const philosophy=hash==='#philosophy';
     el('philosophy').hidden=!philosophy;
     el('how').hidden = !how;
+    const logView=hash==='#sources'||hash==='#pricing';
+    el('tour-home').hidden=!!example||logView;
+    el('tour-sources').hidden=!logView;
+    el('lab').hidden=!example;
+    if(how&&!logView&&!example)researchTour();
     el('brief').hidden = how||philosophy;
     const signals=hash==='#signals'||hash==='#checks';
     const switched=el('signals').hidden===signals;

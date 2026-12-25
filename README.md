@@ -8,6 +8,10 @@ The public research notebook covers 648 distinct companies. 605 companies have r
 
 ## Reading the December 24 edition
 
+Each selected case keeps the reason for the dated decision alongside the latest interpretation. Read the two together. A fee already included in an earnings forecast is not an extra source of upside unless volume, price or retained profit differs from that forecast. A multiple held fixed is a sensitivity. It cannot identify a market view of an individual product.
+
+For INTU, compare Item 2 in the [October 2025](https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm) and [October 2026](https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm) quarterly filings. The year-over-year increase in payments revenue less the increase in online payments cost narrowed from US$48 million to US$7 million. This is a comparison of two disclosed changes before other costs. It weakens the argument for incremental profit from payments while leaving the payroll and ledger argument open.
+
 The initial selection highlights a specific driver, contrary evidence and a dated test. Use **Browse all** or search to see the entire universe. A company can remain under review without a new story. An editorial reading of a prior disclosure has its own date and earns no credit as a prediction of that disclosure.
 
 Signals require a published assessment matched to both a report and an issuer. One report can affect only some of its ticker matches. The source log counts unmatched leads separately. A primary-source note can stand alone. Preserve the original opening note when a later check tests the same assumption. Duplicate evidence never settles a pending review.
@@ -232,5 +236,13 @@ python3 -B scout.py run "$(mktemp -d)/edition" --due --push
 ~~~
 
 A worker with native isolated agents can use the same pipeline. Run the prepare subcommand with a new external folder and the due flag. Read the identity packets first, then use the prompt and schema functions for each role. After independent analysis, build the comparison packets and send proposed changes for verification. Save result.json outside the checkout with assessments, screened symbols, unresolved gaps, unchanged symbols and role counts. Run the finish subcommand with that folder. Compare the staged edition before submitting only its three public files against the unchanged main revision. The local runner and native worker share the same inputs, checks and output. Never schedule both.
+
+### Exchange checks for the external workflow
+
+In the existing work folder, combine the final reconciliation outputs in `reconcile.json` with one `rows` array. Each eligible candidate has a `quoteRequest`. Keep its ticker and `close_evidence` together even if no business note was warranted. Store drafts outside the checkout.
+
+Run `python3 -B scout.py close-packets WORK`. This reads the frozen edition and exports only eligible price evidence for a separate check. With fresh independent verification workers use the `cases` and `cutoff` from `close-packets.json` in `prompt("verify", cases, cutoff)` and `schema("verify")`. Save `close-verdicts.json` with the original `batch` identifier and a combined `rows` array. Include actual price verifications in `receipt.verify`. No verdict means no accepted price. A report can still publish with an explicit gap. The in-process runner already handles these steps.
+
+Run `python3 -B scout.py finish WORK` as usual. Check `reviewLoop.closes.requested` and `reviewLoop.closes.rows` separately. Only the three standard derived files belong in a research release. An external history link helps readers check a close without importing that site's quotes. A reader-entered price is a temporary scenario and cannot fire alerts.
 
 The preflight checks exact file lists, public URL hosts, private information, credential patterns and unsafe file types. Only index.html, styles.css, app.js and data.json go to Pages. The build can read repository contents. A separate job deploys the checked artifact. This repository is public too. Review all changes and scan the commit before pushing. Never import private workspace files or runtime settings.

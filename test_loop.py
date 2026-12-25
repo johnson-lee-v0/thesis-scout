@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -181,6 +182,59 @@ class EvidenceTests(unittest.TestCase):
             self.assertFalse(collect(items[:i]+[v]+items[i+1:],True))
         self.assertEqual(collect(items,True)[symbol]["price"],123.45)
         self.assertEqual(original,sample["decisions"][symbol])
+
+    def test_external_closing_handoff_and_verification_receipt(self):
+        sample=dict(self.doc,asOf="2026-12-24T22:00:00Z")
+        plan={"candidates":{"INTU":{},"EXPE":{}}}
+        row=dict(ticker="INTU",finding="Draft rationale",close_evidence=(
+            "2026-12-24 | USD | INTU | 123.45 | https://www.nasdaq.com/market-activity/stocks/intu/historical-nocp"
+            " | https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt | https://www.sec.gov/Archives/"))
+        result=dict(assessments=[{}],receipt=dict(verify=2,reconcile=2))
+        verdict=dict(ticker="INTU",accepted=True,reason="Fixture exchange check")
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp)
+            def finish(external=True):
+                scout.finish_closes(work,sample,plan,result,external=external)
+                return plan["closes"]["rows"]
+            self.assertEqual(finish(),{})
+            self.assertEqual(plan["closes"]["requested"],["EXPE","INTU"])
+            scout.write(work/"reconcile.json",dict(rows=[row]))
+            scout.export_close_packets(work,sample,plan)
+            packet=scout.read(work/"close-packets.json")
+            self.assertNotIn("Draft rationale",json.dumps(packet))
+            self.assertEqual(set(packet["cases"]),{"INTU"})
+            self.assertEqual(finish(),{})
+            def answer(rows,batch=packet["batch"]):
+                scout.write(work/"close-verdicts.json",dict(batch=batch,rows=rows))
+            answer([dict(verdict,accepted=False)])
+            self.assertEqual(finish(),{})
+            answer([verdict])
+            self.assertEqual(finish()["INTU"]["price"],123.45)
+            result["receipt"]["verify"]=1
+            with self.assertRaises(ValueError):
+                finish()
+            result["receipt"]["verify"]=2
+            for rows in [[verdict,verdict],[dict(verdict,ticker="EXPE")],[dict(verdict,accepted="true")]]:
+                answer(rows)
+                with self.assertRaises(ValueError):
+                    finish()
+            answer([verdict],"other")
+            with self.assertRaises(ValueError):
+                finish()
+            answer([verdict])
+            self.assertIn("INTU",finish())
+            scout.write(work/"reconcile.json",dict(rows=[dict(row,close_evidence=row["close_evidence"].replace("123.45","234.56"))]))
+            with self.assertRaises(ValueError):
+                finish()
+            self.assertEqual(finish(external=False)["INTU"]["price"],123.45)
+            scout.write(work/"reconcile.json",dict(rows=[]))
+            with self.assertRaises(ValueError):
+                finish()
+            (work/"close-verdicts.json").unlink()
+            self.assertEqual(finish(),{})
+            scout.export_close_packets(work,sample,plan)
+            answer([],scout.read(work/"close-packets.json")["batch"])
+            self.assertEqual(finish(),{})
 
     def test_model_failure_stops_before_publication(self):
         with patch("scout.subprocess.run",return_value=subprocess.CompletedProcess([],1)) as run:

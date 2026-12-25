@@ -1178,3 +1178,11 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .case-path {padding:16px 12px}
   .case-steps {grid-template-columns:1fr;gap:12px;margin:14px 0}
 }
+
+/* Keep the decision rationale visible when an update takes the headline. */
+.card-top .case-point {display:block;max-width:85ch;line-height:1.45;font-size:14px;color:#38534a;overflow-wrap:anywhere}
+.case-point strong {font-size:12px;color:var(--sea);margin-right:9px;font-weight:650}
+.case-path>.note {padding:12px 15px;background:#f3f7f4;border:0;margin:14px 0}
+.case-path>.note p {margin:4px 0 0;line-height:1.5}
+.case-path>.note h4 {font-size:14px;color:var(--sea)}
+@media(max-width:620px){.case-point strong{display:block;margin:2px 0}}

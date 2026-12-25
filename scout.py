@@ -139,6 +139,7 @@ In each of filing, presentation and earnings_call write YYYY-MM-DD | public HTTP
         instruction.append("Set investigate true only for a specific dated development that could change the operating case. State the date, primary source and its significance in the finding.")
     if role=="reconcile":
         instruction.append("""Now read the financial sections. Separate the dated guidance baseline and actual result from the incremental operating driver investors might overlook. Compare price-implied assumptions only where supportable. Never invent consensus or count guidance as a new prediction. Quantify retained units after substitution, unit contribution and cash after reinvestment, or give a sourced break-even hurdle. Give the strongest competing explanation and dated disproof.
+Preserve the original dated rationale. Identify each still-valid driver and what the latest evidence adds, weakens or overturns. Compare incremental gross contribution with the prior matched period on the same units and basis. If costs are undisclosed, label the gap and separate revenue from profit. Distinguish a measurable market-implied assumption from speculation about what investors may be missing.
 Use disposition proposal for a supported change. For an open review, address the original issue, what changed, its cash consequence, what remains uncertain and the next test. Keep the review open unless matched evidence resolves it. Never recycle old commentary as fresh. With no material change use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
 For proposals provide 16 to 700 characters each for finding, effect, counter, prediction and next. Dates use YYYY-MM-DD. Due must be after review, no later than five years. Include exact matched report IDs only, 1–5 approved public source URLs without fragments or queries except exact Taiwan MOPS issuer notice links. Leave original tests intact. No price as evidence of operating success.""")
     if role=="verify":
@@ -257,8 +258,8 @@ def cleared(row, analyst, challenger):
             and len(row["reason"].strip())>=16 and not analyst["gap"] and not challenger["gap"])
 
 
-def verify_closes(d,plan,proposals,verify):
-    """Price evidence has an independent veto and never clears an operating test."""
+def close_checks(d,plan,proposals):
+    """Only validated quote fields may leave the reconciliation context."""
     requested=sorted(t for t in plan["candidates"] if ev.quote_request(d,t))
     checks={}
     for t in requested:
@@ -277,11 +278,77 @@ def verify_closes(d,plan,proposals,verify):
             checks[t]=dict(exchangeClose=quote,request=request)
         except (ValueError,KeyError,TypeError,AttributeError):
             continue
-    decisions=verify(checks) if checks else {}
+    return requested,checks
+
+
+def verify_closes(d,plan,proposals,verify,*,check_empty=False):
+    """Price evidence has an independent veto and never clears an operating test."""
+    requested,checks=close_checks(d,plan,proposals)
+    decisions=verify(checks) if checks or check_empty else {}
     accepted={t:checks[t]["exchangeClose"] for t,v in decisions.items()
               if t in checks and v.get("accepted") is True and v.get("reason","").strip()}
     plan["closes"]=dict(requested=requested,rows=accepted)
     return len(decisions)
+
+
+def close_inputs(work,plan):
+    """Read combined external reconcile output without publishing its drafts."""
+    source=work/"reconcile.json"
+    proposals={}
+    if source.exists():
+        doc=read(source)
+        require(set(doc)=={"rows"} and isinstance(doc["rows"],list))
+        for row in doc["rows"]:
+            t=row["ticker"]
+            require(t in plan["candidates"] and t not in proposals)
+            proposals[t]={"close_evidence":row["close_evidence"]}
+    return proposals
+
+
+def close_batch(d,checks):
+    packet=dict(cutoff=d["asOf"],cases=checks)
+    return dict(packet,batch=ev.digest(packet))
+
+
+def export_close_packets(work,d,plan):
+    requested,checks=close_checks(d,plan,close_inputs(work,plan))
+    write(work/"close-packets.json",close_batch(d,checks))
+    print("Requested",len(requested),"| exchange rows to check",len(checks))
+    print('Use a fresh independent verifier with prompt("verify", cases, cutoff) and schema("verify"). '
+          'Save close-verdicts.json with the same batch and combined rows. Count these checks in receipt.verify.')
+
+
+def close_verdicts(work,d,checks):
+    source=work/"close-verdicts.json"
+    if not source.exists():
+        return {}
+    answers=read(source)
+    packet=close_batch(d,checks)
+    require(read(work/"close-packets.json")==packet)
+    require(set(answers)=={"batch","rows"} and answers["batch"]==packet["batch"]
+            and isinstance(answers["rows"],list))
+    verdicts={}
+    for row in answers["rows"]:
+        require(set(row)=={"ticker","accepted","reason"} and type(row["accepted"]) is bool
+                and isinstance(row["reason"],str) and row["reason"].strip())
+        t=row["ticker"]
+        require(t in checks and t not in verdicts)
+        verdicts[t]=row
+    return verdicts
+
+
+def finish_closes(work,d,plan,result,*,external):
+    """Only the in-process runner can carry a previously verified plan forward."""
+    if external or "closes" not in plan:
+        # Even an empty packet must not receive verdicts from a different batch.
+        count=verify_closes(d,plan,close_inputs(work,plan),lambda checks:close_verdicts(work,d,checks),
+                            check_empty=True)
+    else:
+        count=len(plan["closes"]["rows"])
+    receipt=result["receipt"]
+    require(type(receipt["verify"]) is int and receipt["verify"]>=len(result["assessments"])+count)
+    require(receipt["reconcile"]>=len(plan["closes"]["rows"]))
+    print("Verified closes",len(plan["closes"]["rows"]),"of",len(plan["closes"]["requested"]),"requested")
 
 
 def research(work, d, prior):
@@ -343,11 +410,12 @@ def novel_records(new,old):
     return fresh
 
 
-def finish(work, d, prior, result):
+def finish(work, d, prior, result, *, external=False):
     p.outlook.require_revision(prior,d)
     require(set(result)=={"assessments","screened","gaps","receipt","unchanged"})
     plan = read(work/"plan.json")
     require(plan["versions"]=={t:ev.digest(ev.baseline(d,t)) for t in ev.roster(d)})
+    finish_closes(work,d,plan,result,external=external)
     older = prior.get("reviewLoop",{})
     stamp = p.monitor._stamp(datetime.now(UTC))
     new = [ev.record(d,x,stamp) for x in result["assessments"]]
@@ -412,7 +480,7 @@ def ship(work):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command",choices=("stage","prepare","finish","run"))
+    parser.add_argument("command",choices=("stage","prepare","close-packets","finish","run"))
     parser.add_argument("path",type=Path,help="New external work folder, or prepared work folder for finish")
     parser.add_argument("--push",action="store_true")
     parser.add_argument("--due",action="store_true")
@@ -422,12 +490,16 @@ def main():
     if args.command=="stage":
         stage(w)
         return
-    if args.command=="finish":
+    if args.command in ("close-packets","finish"):
         prior=read(w/"previous.json")
         d=read(w/"collected"/"data.json")
         p.validate(d,datetime.now(UTC))
         require(d["runs"][1]["asOf"]==prior["asOf"])
-        finish(w,d,prior,read(w/"result.json"))
+        if args.command=="close-packets":
+            require(not args.push)
+            export_close_packets(w,d,read(w/"plan.json"))
+            return
+        finish(w,d,prior,read(w/"result.json"),external=True)
     else:
         prior=p.hosted_previous()
         if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]):
@@ -437,6 +509,9 @@ def main():
         d=collect(w,prior)
         prepare(w,d,prior)
         if args.command=="prepare":
+            print('Keep combined reconcile rows in reconcile.json under the work directory. '
+                  'Run python3 -B scout.py close-packets WORK before finish. '
+                  'Missing quote checks leave prices unavailable. Keep all drafts out of result.json.')
             return
         finish(w,d,prior,research(w,d,prior))
     if args.push:

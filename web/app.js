@@ -364,14 +364,20 @@
   };
   const editorialCases={
     INTU:{
-      title:'QuickBooks can earn more from each invoice even if another app writes it.',
-      claim:'Through July 2027, I expect more small firms to settle invoices inside QuickBooks. A bookkeeper saves a reconciliation step when a payment and its ledger entry arrive together.',
-      clue:'In the quarter to October 2026, payments contributed $62 million of the $92 million increase in Money revenue. Both the number of payments customers and volume per customer rose. Lending accounted for the other $30 million.',
-      economics:'A forecast built on subscriber growth alone misses transaction fees from existing accounts. If a rival owns the checkout and sends a finished entry to QuickBooks, Intuit keeps the subscription and loses the payment fee.',
-      test:'By July 2027 I want both active payments customers and volume per customer to keep rising. A loan-led increase with flat payment usage would weaken this view.',
+      title:'QuickBooks can earn more fees per customer. How much will Intuit keep?',
+      original:'Changing an AI assistant is easy. Moving payroll, bank rules and the accountant’s workflow is costly. The Buy case assumed payroll and payment growth without relying on free users converting.',
+      takeaway:'Higher payment volume added fees, but rising costs absorbed most of the increase. Payroll remains the stronger reason to own the business.',
+      claim:'Through July 2027, I expect more firms to take payments inside QuickBooks to avoid matching invoices to bank deposits by hand. That can lift fee revenue even with slow subscriber growth. A rival could take the payment and send QuickBooks the completed entry.',
+      clue:'In the quarter ended October 2026, payments revenue rose US$62m year over year and online payments costs rose US$55m. The difference was US$7m. In the October 2025 quarter it was US$48m, from increases of US$58m and US$10m. These differences exclude other costs.',
+      economics:'The original model already included fees. Extra upside needs more profit from each customer than that model assumed. The 2026 quarter gives me more conviction in payroll, where revenue grew US$76m and online payroll costs rose US$23m. Higher prices and mix also helped.',
+      test:'By July 2027, look for more payment customers, higher volume per customer and a wider gap between revenue growth and cost growth in dollars. If costs keep absorbing the extra fees, I would drop the payment upside. Track paid payroll adoption separately from price increases.',
+      prior:'Paid online tax return volume during filing season remains unresolved. Payment activity cannot answer that question.',
+      hurdle:'At the US$278.02 close used in the review, holding the 18× exit multiple fixed gives US$15.45 of earnings per share at the same price. Scout modeled US$22.71 for FY2028. That calculation cannot tell us how investors value transaction fees separately.',
       confidence:'Medium',through:'2027-07-31'
     },
     EXPE:{
+      original:'Banks can sell travel rewards through Expedia more cheaply than building their own network. The Buy case needs enough new travelers to outweigh the cost of moving existing ones to partner channels.',
+      takeaway:'Partner bookings are growing, but each additional revenue dollar is contributing less than the previous average.',
       title:'Expedia may buy the same traveler twice.',
       claim:'Through June 2027, I expect bank rewards bookings to expand faster than the profit Expedia keeps. A traveler who used to book direct can switch to a points portal and still reserve the same hotel.',
       clue:'In Q3 2026, partner revenue rose from $1,392 million to $1,708 million. Adjusted segment EBITDA rose from $402 million to $470 million. Just 22 cents of each extra revenue dollar reached this measure of profit, below the previous 29-cent average.',
@@ -380,6 +386,7 @@
       confidence:'Medium',through:'2027-06-30'
     },
     TSM:{
+      original:'Combining wafer fabrication and assembly can reduce the risk of a missed product launch. That gives customers a reason to keep both steps with TSMC.',
       title:'The scarce product may be a reliable launch date.',
       claim:'Through June 2027, I expect some chip designers to keep assembly with TSMC as well as wafer production. Every extra handoff makes it harder to diagnose defects before a launch.',
       clue:'Other products rose from 13.0% to 18.4% of sales in Q3 2026. That category includes more than packaging. The December 23 filing also groups packaging with other capacity, so it cannot establish how much assembly work customers have booked.',
@@ -427,20 +434,36 @@
     const sources=t==='TSM'?[...data.research.TSM.sources.slice(0,3),
       {label:'6-K · Dec 23, 2026',url:'https://www.sec.gov/Archives/edgar/data/1046179/000104617926000884/tsm-monthend6kx20261223.htm'}]:
       filing?filing.map(s=>({label:s.title+' · '+stamp(s.date),url:s.url})):c.tw?.source?[c.tw.source]:[];
+    if(t==='INTU')sources.push({label:'Prior October quarter · 10-Q, Item 2',url:'https://www.sec.gov/Archives/edgar/data/896878/000089687825000048/intu-20251031.htm'});
     if(t==='2360.TW')sources.push(
       {label:'Chroma Q3 deck · p. 9',url:'https://www.chromaate.com/downloads/investors/pdf/quarterly_reports/2026/20261029_Q3_quarterly_reports_presentation_en.pdf'},
       {label:'Q3 accounts · pp. 5–9',url:'https://www.chromaate.com/downloads/investors/pdf/financial_reports/2026/2026Q3_consolidated_financial_report_en.pdf'});
     if(!sources.length)return null;
-    return {...x,when:'2026-12-24',clue:x.clue||c.tw?.fact,sources};
+    return {...x,interpretation:true,when:'2026-12-24',clue:x.clue||c.tw?.fact,sources};
   }
-  function thesisPath(x){
+  function thesisOrigin(c,x,rows,preview){
+    const r=effective(c),opening=rows.find(reviewActive)?.original||rows[0]?.original;
+    const dated=opening?.date||r?.asOf,decision=opening?.decision||r?.decision;
+    const basis=x.original||opening?.prediction||r?.why||preview?.querySelector('.prediction')?.textContent;
+    if(!basis||[x.title,x.claim].includes(basis.trim()))return null;
+    return {label:'Original '+(decision?decision+' ':'')+'case'+(dated?' · '+stamp(dated):''),basis};
+  }
+  function point(label,body){
+    const row=make('span','case-point');
+    row.append(make('strong','',label),make('span','',body));
+    return row;
+  }
+  function thesisPath(x,origin){
     const path=make('section','case-path');
-    path.append(make('p','eyebrow',(x.open?'Reopened case':'Scout analysis')+'  /  '+stamp(x.when)+'  ·  '+x.confidence+' confidence'),
-      make('h3','',x.title),make('p','case-claim',x.claim));
+    const kind=x.interpretation?'Interpretation of prior evidence':x.open?'Reopened case':'Evidence update';
+    path.append(make('p','eyebrow',kind+'  /  '+stamp(x.when)+'  ·  '+x.confidence+' confidence'));
+    if(origin)path.append(note(origin.label,origin.basis));
+    path.append(make('h3','',x.interpretation?'What investors may miss':'How this affects the case'),make('p','case-claim',x.claim));
     const steps=make('div','case-steps');
     steps.append(note('What the evidence shows',x.clue),note(x.open?'The strongest challenge':'What changes the economics',x.economics),
       note('What to check by '+stamp(x.through),x.test));
     path.append(steps);
+    if(x.hurdle)path.append(note('What the original price implied at a fixed multiple',x.hurdle));
     if(x.prior)path.append(make('p','meta','Original test still open · '+x.prior));
     path.append(listLinks(x.sources));
     return path;
@@ -450,10 +473,15 @@
     if(!log)return box;
     const rows=reviewRows().filter(r=>r.ticker===t).sort(reviewOrder);
     const insight=editorialView(c,rows);
+    const preview=box.querySelector('.forecast');
+    const origin=insight&&thesisOrigin(c,insight,rows,preview);
     if(insight){
-      const preview=box.querySelector('.forecast');
-      if(preview)preview.replaceChildren(make('strong','prediction',insight.title),
-        make('span','reasoning',insight.claim));
+      if(preview){
+        preview.replaceChildren(make('strong','prediction',insight.title));
+        if(origin)preview.append(point(origin.label,origin.basis));
+        const label=insight.interpretation?'Scout view':insight.open?'Reopened':'Update';
+        preview.append(point(label+' · '+stamp(insight.when),insight.takeaway||insight.claim));
+      }
       box.dataset.featured=insight.open?'reopened':'case';
     }
     box.addEventListener('toggle',()=>{
@@ -470,7 +498,7 @@
       if(log.gaps?.includes(t)||log.missing?.includes(t))area.append(make('p','loop-warning','Source coverage is incomplete for this issuer.'));
       for(const r of rows)area.append(reviewNote(r,false));
       if(rows.length)body.prepend(area);
-      if(insight&&!body.querySelector(':scope > .case-path'))body.prepend(thesisPath(insight));
+      if(insight&&!body.querySelector(':scope > .case-path'))body.prepend(thesisPath(insight,origin));
     });
     return box;
   }
@@ -1588,13 +1616,17 @@
     el('overview').dataset.general='Which customer decision could change profit more than expected? Start with a case below or search all '+companies.length+' companies.';
     el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf):'Dated closes and historical prices · Price sources →';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
-    el('coverage').textContent=Object.keys(data.outlooks.closing.quotes).length+' U.S. December 22 prices. The Taiwan 50 has its own TWD ratings. '+checked+' of '+newsCases().length+' companies checked for news.';
+    const missed=new Set(news?.missedTickers||[]),searched=new Set([...(news?.checkedTickers||[]),...missed]);
+    el('coverage').textContent=Object.keys(data.outlooks.closing.quotes).length+' US December 22 comparison prices. The Taiwan 50 has its own TWD ratings. '+checked+' of '+searched.size+' planned ticker searches completed.';
     const missing=make('p','meta');
     const totals=['USD','CAD','TWD'].map(unit=>{
       const rows=[...Object.entries(data.decisions),...Object.entries(data.outlooks.taiwan50.decisions).map(([t,r])=>[t+'.TW',r])].filter(([,r])=>r.currency===unit);
       const valid=rows.filter(([t,r])=>closingView(t,r).entryClose);
       return unit+' '+valid.length+' of '+rows.length+(valid.length?' on '+stamp(sessionDate(unit)):'');
     });
+    const usBuys=Object.entries(data.decisions).filter(([,r])=>r.currency==='USD'&&r.decision==='Buy');
+    const liveBuys=usBuys.filter(([t,r])=>closingView(t,r)?.entryClose).length;
+    if(usBuys.length)el('quote-mode').textContent='Verified US Buy closes · '+liveBuys+' of '+usBuys.length+' for '+stamp(sessionDate('USD'))+' · Price sources →';
     missing.textContent='Verified closes for rated listings · '+totals.join(' · ')+'. Historical comparisons do not trigger price alerts.';
     el('price-gaps').replaceChildren(missing);
     if(news?.missedTickers?.length)el('price-gaps').append(panel('Missed searches · '+news.missedTickers.length,make('p','meta',news.missedTickers.join(', '))));
@@ -1776,6 +1808,14 @@
     const note=make('div','meta close-evidence');
     const source=q?.source||({USD:'Nasdaq',CAD:'TMX',TWD:'TWSE'})[currency];
     note.append(external(symbol+' · '+source+' history ↗',url));
+    if(!q&&currency==='USD'&&/^[A-Z]{1,6}([.-][A-Z])?$/.test(symbol)){
+      const alt='https://stockanalysis.com/stocks/'+symbol.toLowerCase().replace('.','-')+'/history/';
+      note.append(' · ',external('Check daily close ↗',alt));
+      const requested=data.reviewLoop?.closes?.requested;
+      note.append(' · '+(!requested?'This edition has no exchange verification record':
+        !requested.includes(symbol)?'Outside this edition’s price checks':
+        data.reviewLoop.closes.rows?.[symbol]?'The verified session is no longer current':'No eligible close passed verification'));
+    }
     note.append(q?' · '+money(r.price,currency)+' at the '+stamp(q.date)+' close. ':
       ' · Latest close unverified. Historical prices cannot trigger an entry review. ');
     if(prior)note.append('Decision dated '+stamp(prior.asOf)+' using '+money(prior.price,currency)+' on '+stamp(prior.priceDate)+'.');
@@ -3068,7 +3108,8 @@
     const good = checks.filter(s => s.status === 'ok').length;
     const stale = isStale(data.asOf);
     const total = checks.length;
-    const status = total ? good + ' of ' + total + ' sources complete' : 'No feed checks published';
+    const lost=checks.find(s=>s.id==='news')?.missedTickers?.length||0;
+    const status = total ? good + ' of ' + total + ' sources complete'+(lost?' · '+lost+' ticker searches missed':'') : 'No feed checks published';
     el('health').textContent = status;
     el('health').classList.toggle('issue', stale || good !== total || !total);
     el('source-total').textContent = status;
@@ -3077,7 +3118,12 @@
     el('assessment-coverage').textContent=data.events.length+' reports retained · '+assessedReports.length+
       ' linked to an issuer assessment. Of '+fresh.size+' new reports, '+linked+' have a linked assessment. '+
       (data.reviewLoop?.pending?.length||0)+' issuer reviews are pending. A single assessment can cover several reports or cite a primary source directly.';
-    el('updated').textContent = 'Last check · ' + stamp(data.asOf);
+    const log=data.reviewLoop;
+    const verified=(log?.records||[]).filter(r=>r.reviewed===log.reviewed);
+    const context=verified.filter(r=>r.judgment==='Context').length;
+    const delta=verified.length-context;
+    el('updated').textContent = 'Collected '+stamp(data.asOf)+(log?.reviewed?' · Reviewed '+stamp(log.reviewed):'');
+    if(log)el('assessment-coverage').textContent+=' This review added '+context+' context notes and '+delta+' other assessments. A context note does not resolve a business test.';
     el('warning').hidden = !stale && total > 0 && !checks.some(s=>s.status==='failed');
     el('warning').textContent = stale ? 'The source check is overdue. Treat this as an older edition.' :
       total === 0 ? 'Daily checks have yet to report. Showing the latest published reviews.' :

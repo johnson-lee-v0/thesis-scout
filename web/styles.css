@@ -1307,3 +1307,45 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .f-body { margin:0 12px }
   .f-head { padding:14px }
 }
+
+/* Operating studies in the company directory */
+.idea-intro {max-width:84ch;line-height:1.5;margin:24px 0}
+.idea-intro h2 {margin:8px 0;font:normal clamp(24px,3.4vw,35px)/1.16 Georgia,serif;letter-spacing:-.025em}
+.idea-intro .f-row {gap:8px 22px;margin:12px 0}
+.idea-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 24px}
+.idea-picks a {padding:15px 18px;border-top:3px solid var(--sea);background:var(--white);color:var(--ink);text-decoration:none;line-height:1.5;font-size:15px}
+.idea-picks strong {display:block;margin-bottom:6px;color:var(--sea)}
+.idea-picks a:hover strong,.idea-card summary:hover .f-story strong {text-decoration:underline}
+.idea-filter {display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin:24px 0 10px}
+.idea-card {background:var(--white);border:1px solid var(--line);border-radius:9px;margin:9px 0}
+.idea-card summary {display:grid;grid-template-columns:2.2em 1fr auto 16px;align-items:center;gap:18px;padding:18px 22px;cursor:pointer;list-style:none}
+.idea-card summary::-webkit-details-marker {display:none}
+.idea-num {color:var(--sea);font:24px Georgia,serif}
+.idea-claim {line-height:1.45;max-width:80ch}
+.idea-status {display:grid;gap:6px;text-align:right;font-size:13px}
+.idea-status b {color:var(--sea);font-weight:600}
+.idea-card[open] summary {background:var(--light);border-radius:9px 9px 0 0}
+.idea-toggle {color:var(--sea);font-size:22px;text-align:center}
+.idea-card[open] .idea-toggle {transform:rotate(45deg)}
+.idea-body {padding:10px clamp(16px,5vw,66px) 20px}
+.idea-body a,.idea-intro a,.study-links a {font-size:14px}
+.idea-body .external {display:inline-block;margin:4px 14px 4px 0}
+.idea-tickers,.study-links {margin:16px 0;font-size:14px;gap:9px 16px}
+.idea-credit {display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);margin-top:18px}
+@media(max-width:720px){
+  .idea-picks {grid-template-columns:1fr;gap:7px}
+  .idea-picks a {padding:10px 12px;font-size:14px}
+  .idea-card summary {grid-template-columns:1.4em 1fr 14px;align-items:start;gap:9px;padding:15px 12px}
+  .idea-status {grid-column:2;display:flex;flex-wrap:wrap;text-align:left;gap:4px 10px;align-items:baseline}
+  .idea-toggle {grid-column:3;grid-row:1}
+  .idea-num {font-size:18px}
+  .idea-filter {grid-template-columns:1fr auto}
+  .idea-filter input {grid-column:1/-1;font-size:16px}
+}
+.method-check {background:var(--light);padding:16px 20px;margin:15px 0;border-radius:8px;line-height:1.55;font-size:15px}
+.method-check h3 {font:normal 23px/1.2 Georgia,serif;margin:12px 0}
+.method-check .external {margin-right:12px}
+.dcf-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dcf-grid>div {background:var(--white);padding:13px;display:grid;gap:4px;font-size:14px}
+.dcf-grid strong {font:normal 26px Georgia,serif;color:var(--sea)}
+@media(max-width:680px){.dcf-grid{grid-template-columns:1fr}.method-check{padding:12px}}

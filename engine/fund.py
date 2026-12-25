@@ -111,6 +111,134 @@ def valuation_check(d,t,symbol):
                 gap=book.get("hold") if not band else None,own=own,peers=peers,stress=stress,period=n.get("metricPeriod") or n.get("period") or n.get("basisLabel") or a.get("period"),
                 historicalPrice=price.get("price",a.get("price")),historicalDay=price.get("date",a.get("priceDate")))
 
+@lru_cache(maxsize=1)
+def industry():
+    book=valuation.load("citrini.json")
+    cutoff=date.fromisoformat(book["cutoff"])
+    require([r["id"] for r in book["rows"]]==list(range(1,28)))
+    require(len(book["sources"])==3 and sum(bool(r.get("focus")) for r in book["rows"])==3)
+    for r in book["rows"]:
+        require(all(r.get(k) for k in ("need","claim","mechanism","take","fact","test","gap","challenge","title","origin","group")))
+        require(r["confidence"] in ("Low","Medium","High") and r["source"] in range(3))
+        require(cutoff < date.fromisoformat(r["due"]) <= cutoff.replace(year=cutoff.year+5))
+        require(len(set(r["symbols"]+r["related"]))==len(r["symbols"]+r["related"]))
+        for url,day in [("url","date"),("counterUrl","counterDate")]+([("url2","date2")] if "url2" in r else []):
+            require(date.fromisoformat(r[day])<=cutoff and r[url].startswith("https://"))
+    return book
+
+def linked(d,t):
+    f=d.get("fund",{})
+    symbol=f.get("cases",{}).get(t,{}).get("symbol",t)
+    return [r for r in f.get("ideas",{}).get("rows",[])
+            if {t,symbol}.intersection(r["symbols"]+r["related"])]
+
+def cash_factor(growth,rate,terminal=.025):
+    """Value at the measurement date per dollar of first forward annual equity cash."""
+    require(rate>terminal and growth>-1)
+    pv=sum((1+growth)**(n-1)/(1+rate)**n for n in range(1,6))
+    tail=(1+growth)**4*(1+terminal)/(rate-terminal)/(1+rate)**5
+    return pv+tail,tail/(pv+tail)
+
+def owner_cash():
+    # FY to July 2026 plus October 2026 quarter less October 2025 quarter, USD millions.
+    ocf=8838+1062-637
+    capex=175+75-38
+    stock=2056+495-543
+    loans=(6755-2210-4253)+(1798-781-1048)-(1297-213-876)
+    deferred=1279+52-58
+    wc=(-4-349+636)-(-93-35+23)
+    # Hold the FY software investment constant. Keep lease payments and interest.
+    adjusted=ocf-capex-46-stock-loans-deferred-wc
+    lost=(604+202-139)*.76
+    return adjusted,lost
+
+def intuit_check(band):
+    adjusted,lost=owner_cash()
+    shares=268
+    core=(adjusted-lost)/shares
+    # Each value is at month 12. The next payment is at month 24.
+    def scenario(g,k,base=core):
+        factor,share=cash_factor(g,k)
+        return dict(growth=g,rate=k,value=round(base*(1+g)**2*factor,2),tail=round(share,4))
+    scenarios=[scenario(.04,.11),scenario(.08,.10),scenario(.12,.09)]
+    def solve(target):
+        lo,hi=-.5,1.
+        for _ in range(60):
+            mid=(lo+hi)/2
+            if core*(1+mid)**2*cash_factor(mid,.10)[0]<target:lo=mid
+            else:hi=mid
+        return round(hi,5)
+    return dict(method="Discounted cash to shareholders",normalized=adjusted,loss=round(lost,2),shares=shares,
+        core=round(core,3),scenarios=scenarios,required=[solve(p) for p in band],
+        retained=scenario(.08,.10,adjusted/shares)["value"],lending=scenario(.08,.10,core-(292-53)/shares)["value"],
+        gross=round((3310+368)/shares,2),
+        sources=["https://www.sec.gov/Archives/edgar/data/896878/000089687826000037/intu-20260731.htm",
+                 "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm",
+                 "https://www.sec.gov/Archives/edgar/data/896878/000089687826000047/intu-20261119_d2.htm"])
+
+def crosscheck(d,t,r):
+    """Reverse the original endpoints independently. These are diagnostics, never ratings."""
+    m=r['model']
+    tw=r["symbol"].endswith(".TW")
+    a=d["outlooks"]["taiwan50"]["decisions"][r['symbol'][:4]] if tw else d["decisions"].get(t,{})
+    band=a.get('band')
+    metric=m['metric']
+    def check(method,why,detail,values=(),unit='money'):
+        return dict(method=method,why=why,detail=detail,values=[round(x,5) for x in values],unit=unit)
+    if not band:
+        method={"MRNA":"Pipeline value and cash runway","NBIS":"Contracted capacity and project cash flow","ANT":"Cash flow after dilution"}.get(t,"Normalized cash flow")
+        return check(method,"The original range is withheld. A second calculation would need comparable inputs.",m.get("gap") or a.get("next") or r['gap'] or r["test"])
+    if t=="INTU":
+        return intuit_check(band)
+    if t=="MSTR":
+        return check("Look through to bitcoin","Funding costs and senior claims can move common equity independently of the assets.",
+            "Implied dollars per bitcoin at each endpoint using the December 22 balance sheet, 855,000 coins, 454.681m shares and $13,257.575m net senior claims. Assumes no premium or further issuance.",
+            [(p*454.681+13257.575)/.855 for p in band])
+    if tw:
+        bv=a["financials"]["bv"]
+        if bv and bv>0:
+            finance=metric=="P/B"
+            k,g=(.10,.03) if finance else (.10,.04)
+            duration=10 if finance else 7
+            annuity=sum(((1+g)**(n-1))/(1+k)**n for n in range(1,duration+1))
+            return check("Residual income on book equity",
+                "Capital requirements tie distributions to returns on equity." if finance else "Test how much profit the company must earn on the capital it retains. Cyclical profits may fade before the model assumes.",
+                f"Required annual return on equity for {duration} years after the target date. September book of NT${bv:,.2f} per share grows {g:.0%} for one year and during the test. Excess returns then fall to zero. Illustrative cost of equity {k:.0%}.",
+                [k+(p/(bv*(1+g))-1)/annuity for p in band],"percent")
+    if metric=="P/S":
+        # Match the maturity date in each existing case, then price terminal cash independently.
+        years,g,k,margin={"CRWD":(3,.20,.11,.15),"RKLB":(4,.18,.12,.16),"SPCX":(4,.30,.13,.18)}[t]
+        return check("Required mature cash margin",
+            "Sales only create value after paying for growth and dilution.",
+            f"Cash margin needed after {years} years if sales per share start at ${m['basis']:.2f} and grow {g:.0%} annually. Compare with the original {margin:.0%} assumption. Discount at {k:.0%} and allow 2.5% growth thereafter. No interim distributions.",
+            [p*(1+k)**years*(k-.025)/(m['basis']*(1+g)**years*1.025) for p in band],"percent")
+    if t in ("AEP","XEL","EXC"):
+        return check("Dividend discount",
+            "Regulated utilities need new capital for grid spending. Earnings can rise faster than distributions.",
+            "Annual dividend required immediately after the target year at a 9% equity return and 4% perpetual dividend growth. Test against approved rate recovery and cash left after financing.",
+            [p*(.09-.04) for p in band])
+    exposure=r['exposure']
+    cyclical=exposure in ("Memory and storage pricing","Chip manufacturing investment","Freight volumes","Industrial production","Oil and refinery economics","Vehicle cycle")
+    g,k=(.03,.11) if cyclical else (.05,.10)
+    factor,share=cash_factor(g,k)
+    why={
+        "EV/EBITDA":"Depreciation understates the cost of replacing some assets. Test cash left after capital spending, interest and other senior claims.",
+        "P/FCF":"A single year of cash flow can reflect temporary working capital or spending cuts. Test a stream of sustainable distributions without an exit multiple.",
+        "P/E":"Accounting earnings can outrun distributable cash. Deduct recurring reinvestment and the economic cost of equity awards."
+    }[metric]
+    if cyclical:why="Use through-cycle cash rather than peak orders. "+why
+    if exposure in ("Drug access and reimbursement","Clinical procedures and equipment"):
+        why="Patent expiry can end excess returns. Require replacement-product spending before counting cash available to equity."
+    if exposure in ("Business software renewals","Payroll and workforce budgets","Cybersecurity consolidation"):
+        why="Subscription prepayments and share awards can inflate reported cash. Normalize collections and charge for compensation before comparing."
+    if exposure=="Data center investment":
+        why="Capacity commitments can consume profit before a customer pays. Deduct construction, inventory and financing needs before comparing."
+    note=(f"Annual equity cash per share required in the first year after the target date. Five annual payments growing {g:.0%}, then 2.5% in perpetuity, discounted at {k:.0%}. The terminal period contributes {share:.0%}. These are sensitivity assumptions.")
+    if metric=="P/FCF":
+        note+=f" Compare with the named model’s ${m['basis']:.2f} cash forecast, allowing for different periods."
+    return check("Reverse discounted cash flow",why,note,[p/factor for p in band])
+
+
 def build(d):
     book=register()
     index=identities(d)
@@ -129,7 +257,7 @@ def build(d):
             risk=round(max(0,v["base"]*driver["factor"]*driver["exit"]-v["claims"]),2)
         fin=None if symbol.endswith(".TW") else period_values(d["notebook"].get(t,{}))
         entries[t]=dict(e,model=v,risk=risk,financials=fin)
-    return dict(book,cases=entries)
+    return dict(book,cases=entries,ideas=industry(),crosschecks={t:crosscheck(d,t,r) for t,r in entries.items()})
 
 def validate(d):
     require(d["fund"]==build(d))

@@ -33,6 +33,38 @@ class ResearchBook(unittest.TestCase):
             self.assertLessEqual(row["date"],self.doc["fund"]["date"])
             self.assertLessEqual(row["counterDate"],self.doc["fund"]["date"])
 
+    def test_industry_review(self):
+        f=self.doc["fund"]
+        self.assertEqual([r["id"] for r in f["ideas"]["rows"]],list(range(1,28)))
+        self.assertEqual([x["id"] for x in ev.history(self.doc,"GTN")["industryIdeas"]],[18,19])
+        for r in f["ideas"]["rows"]:
+            for k in ("url","counterUrl","url2"):
+                if k in r:self.assertTrue(guard.research_link(r[k]))
+        html=(ev.ROOT/"web/index.html").read_text()
+        self.assertNotIn('href="#sp500"',html)
+        self.assertNotIn('id="sp500"',html)
+        self.assertTrue(self.doc["indexScan"]["rows"])
+
+    def test_distinct_valuation_checks(self):
+        cases=self.doc["fund"]["crosschecks"]
+        self.assertEqual(set(cases),set(self.cases))
+        self.assertEqual(cases["2881.TW"]["method"],"Residual income on book equity")
+        self.assertEqual(cases["AEP"]["method"],"Dividend discount")
+        self.assertEqual(cases["MSTR"]["method"],"Look through to bitcoin")
+        for t,r in cases.items():
+            call=ev.listing(self.future,t)
+            if t=="INTU":continue
+            values=r["values"]
+            self.assertEqual(len(values),2 if call.get("band") else 0,t)
+            self.assertEqual(values,sorted(values),t)
+        c=cases["INTU"]
+        self.assertEqual(c["normalized"],5283)
+        self.assertAlmostEqual(c["loss"],506.92,places=2)
+        self.assertEqual([x["value"] for x in c["scenarios"]],[237.92,331.09,468.86])
+        self.assertLess(c["lending"],c["scenarios"][1]["value"])
+        for p,g in zip(ev.listing(self.future,"INTU")["band"],c["required"]):
+            self.assertAlmostEqual(c["core"]*(1+g)**2*fund.cash_factor(g,.10)[0],p,delta=.04)
+
     def test_models(self):
         for t,row in self.cases.items():
             v=row["model"]

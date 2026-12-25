@@ -88,7 +88,8 @@ def history(d, t):
     current=fund.case(d,t)
     if current:
         prior=[x for x in prior if x["reviewed"]>=d["fund"]["started"]]
-    return dict(activeCase=current,original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
+    return dict(activeCase=current,industryIdeas=fund.linked(d,t),
+                valuationCheck=d.get("fund",{}).get("crosschecks",{}).get(t),original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
                 forecast=d["forecasts"].get(t), thesis=d["theses"].get(t),
                 notebook=d["notebook"].get(t), decision=listing(d, t),
                 comparison=d["valuations"].get(t, {}).get("willingness"),

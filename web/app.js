@@ -2649,6 +2649,10 @@
       if(!card.open||!body||body.querySelector(':scope > .close-evidence'))return;
       const source=closeEvidence(c);
       if(source)body.prepend(source);
+      if(!body.querySelector(':scope > .f-quote')){
+        const quote=quotePanel(useLocal(c)?c.tw.code+'.TW':c.ticker);
+        if(quote)body.prepend(quote);
+      }
     });
     return card;
   }
@@ -3176,7 +3180,7 @@
   const fp=x=>Number.isFinite(x)?(x>0?'+':'')+(x*100).toFixed(1)+'%':'—';
   const fx=x=>Number.isFinite(x)?Number(x.toFixed(2)).toLocaleString('en-US'):'—';
   const fchange=(x,y)=>Number.isFinite(x)&&y>0?x/y-1:null;
-  const bookState={term:'',call:'All',sort:'Research priority',group:'',basket:new Set(),scope:'',page:'#brief'};
+  const bookState={term:'',call:'All',sort:'Decision first',group:'',basket:new Set(),scope:'',page:'#brief'};
   function researchCase([t,r]){
     const tw=r.symbol.endsWith('.TW'),symbol=r.symbol,m=r.model;
     const prior=tw?data.outlooks.taiwan50.decisions[symbol.slice(0,4)]:data.decisions[t]||{};
@@ -3188,7 +3192,8 @@
     const settled=updates.find(x=>x.judgment==='Resolves'&&x.original?.prediction===r.claim&&x.original?.date===data.fund.date);
     const score=settled?.effect.split('.')[0]||'Open',due=score==='Open'&&r.due<=isoDay.format(new Date());
     const call=prior.decision||'Discovery',band=prior.band;
-    const low=fchange(band?.[0],price),high=fchange(band?.[1],price),stress=fchange(r.risk,price);
+    const basis=isDay(day)&&q.currency===unit&&Number.isFinite(price)&&price>0?price:null;
+    const low=fchange(band?.[0],basis),high=fchange(band?.[1],basis),stress=fchange(r.risk,basis);
     const f=r.financials;
     const challenged=updates[0]?.judgment==='Challenges';
     const weak=f&&((f.operating[0]!=null&&f.operating[1]!=null&&f.operating[0]<f.operating[1])||
@@ -3201,7 +3206,7 @@
     return {t,r,symbol,m,tw,q,prior,cost,price,day,fresh,dayMove,updates,score,due,call,band,low,high,stress,flag,rank,text};
   }
   function caseQuote(x){
-    return x.price?(x.fresh?'Close ':'Historical ')+x.cost(x.price)+' · '+stamp(x.day):'Close unavailable';
+    return x.price&&isDay(x.day)?(x.fresh?'Close · ':'Historical close · ')+stamp(x.day):'Close unavailable';
   }
   function caseRange(x){
     return x.band?x.band.map(x.cost).join(' – '):'Range withheld';
@@ -3237,21 +3242,21 @@
     area.append(note('Prior decision · '+(prior.asOf?stamp(prior.asOf):'No signed decision'),(prior.decision||'Discovery')+' · '+caseQuote(x)+'. Reconsider at '+(prior.alert?cost(prior.alert):'a business change')+'.'));
     if(prior.why)area.append(note('Original reasoning',prior.why));
     if(band){
-      area.append(note('Original 12-month range · '+(m.metric||'Per share'),caseRange(x)+' · '+fp(low)+' to '+fp(high)+' from the displayed price.'+(x.fresh?'':' Historical comparison only.')+(tw?'':' Compare with 3.75% annual USD cash over a full year.')),
+      area.append(note('Original 12-month range · '+(m.metric||'Per share'),caseRange(x)+' · '+fp(low)+' to '+fp(high)+' from the dated close.'+(x.fresh?'':' Historical comparison only.')+(tw?'':' Compare with 3.75% annual USD cash over a full year.')),
         note('Named case',show(m.basis,m.multiple)),note(m.substitute?'Reconciled second case':'Second estimate',show(m.second,m.other)));
       if(m.period)area.append(make('p','meta',String(m.period)));
       if(m.substitute)area.append(note('Why the range differs','Original blind value '+cost(m.rawBlind)+'. '+(m.reason||'The signed range uses a reconciled second estimate.')));
       if(m.assumptions||m.alternative)area.append(panel('Model inputs and differences',note('Named assumptions',m.assumptions||'No separate bridge.'),note('Independent assumptions',m.alternative||'No separate narrative.')));
       if(ratio>0&&m.multiple>0){
         const implied=(price+m.claims)/m.multiple;
-        area.append(note('What the price requires','At '+fx(m.multiple)+'×, the displayed price requires '+fx(implied)+' per share, '+fp(fchange(implied,m.base))+' versus the model base of '+fx(m.base)+'. This is a sensitivity, not a consensus estimate.'),
+        area.append(note('What the price requires','At '+fx(m.multiple)+'×, the dated close requires '+fx(implied)+' per share, '+fp(fchange(implied,m.base))+' versus the model base of '+fx(m.base)+'. This is a sensitivity, not a consensus estimate.'),
           note('Growth versus rerating','Named operating change '+fp(fchange(m.basis,m.base))+'. Exit multiple '+fx(m.multiple)+'× versus '+fx(ratio)+'× on the base. At a flat multiple the forecast is worth '+cost(m.basis*ratio-m.claims)+'.'));
       }
     }else area.append(note('Why the range is withheld',m.gap||prior.next||'No reconciled pair of valuations. Inclusion is discovery only.'));
-    if(m.metric)area.append(note(m.metric+' · displayed price on dated base',ratio>0?fx(ratio)+'×':'Unavailable'),
+    if(m.metric)area.append(note(m.metric+' · dated close on model base',ratio>0?fx(ratio)+'×':'Unavailable'),
       note('Own history · up to five years',comp(m.own)),note('Peer sample',comp(m.peers)),
       make('p','meta','Sparse or uneven periods and peer composition can distort comparisons. SD measures dispersion in multiple points.'));
-    if(r.risk!=null)area.append(note('Independent downside · one-year sensitivity',show(m.base*r.shock.factor,r.shock.exit)+' · '+fp(stress)+' from the displayed price. '+r.shock.reason),
+    if(r.risk!=null)area.append(note('Independent downside · one-year sensitivity',show(m.base*r.shock.factor,r.shock.exit)+' · '+fp(stress)+' from the dated close. '+r.shock.reason),
       make('p','meta','Anonymous financial ratios only. The scenario is neither a target nor a floor. Net claims are held constant.'));
     else area.append(note('Downside withheld','Insufficient comparable inputs for a separate anonymous stress case.'));
     if(r.risk!=null&&stress>=0&&price>0)area.append(note('This stress still assumes a recovery','The independent multiple offsets the operating decline. At the lower of the current and stress multiples, the same stress gives '+cost(Math.max(0,m.base*r.shock.factor*Math.min(r.shock.exit,ratio)-m.claims))+'. Excluded from the return ranking.'));
@@ -3272,6 +3277,7 @@
   function caseStory(x){
     const {t,r,tw,m,score,dayMove,prior,price,updates}=x;
     const root=make('div','f-body');
+    root.append(marketRead(x));
     if(updates.length)root.append(bookUpdate(updates[0]));
     const origin=editorialCases[t];
     if(origin){
@@ -3293,7 +3299,7 @@
       oppose.append(external('Counterevidence · '+stamp(r.counterDate)+' ↗',r.counterUrl));
       root.append(oppose);
     }
-    const test=note(score+' · test by '+stamp(r.due),r.test);
+    const test=note('Operating test · '+score+' · by '+stamp(r.due),r.test);
     test.classList.add('f-test');
     root.append(test,note('Evidence limits · '+r.confidence.toLowerCase()+' confidence',[r.reason,r.gap,r.counterGap].filter(Boolean).join(' ')));
     if(r.bridge)root.append(note('What would reach profit',r.bridge));
@@ -3322,21 +3328,107 @@
     root.append(anchor('Link to this case ↗','#review-'+r.symbol));
     return root;
   }
+  // The frame only presents a quote. It never provides inputs to Scout.
+  const singleQuote='https://www.tradingview-widget.com/embed-widget/single-quote/';
+  const symbolPage='https://www.tradingview.com/symbols/';
+  function quotePanel(symbol){
+    const local=/^\d{4}\.TW$/.test(symbol);
+    const exchange=local?'TWSE':data.outlooks?.closing?.quotes?.[symbol]?.exchange?.toUpperCase();
+    const code=local?symbol.slice(0,4):symbol;
+    if(!/^[A-Z0-9]{1,7}(?:\.[A-Z])?$/.test(code)||!['NASDAQ','NYSE','TWSE'].includes(exchange))return null;
+    const id=exchange+':'+code;
+    const box=make('div','f-quote');
+    const credit=make('div','tradingview-widget-copyright');
+    const url=symbolPage+exchange+'-'+code.replace('.','-')+'/';
+    credit.append(external(id+' stock price ↗',url),make('span','',' by TradingView'));
+    const online=location.protocol==='https:'&&!data.localDesk;
+    if(!local&&online){
+      const frame=make('iframe','f-widget');
+      const options={symbol:id,width:'100%',colorTheme:'light',isTransparent:false};
+      frame.title='TradingView · '+id+' · delayed quote';
+      frame.loading='lazy';
+      frame.referrerPolicy='no-referrer';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+      frame.src=singleQuote+'?locale=en#'+encodeURIComponent(JSON.stringify(options));
+      box.append(frame);
+    }
+    box.append(credit);
+    if(local)box.append(make('p','meta','Taiwan ordinary share · TWD. Open TradingView for this listing.'));
+    else box.append(make('p','meta',online?'Delayed quote. The widget shows the session move. Scout uses the dated close for target returns.':'Open the quote online. The offline copy keeps the dated calculation.'));
+    return box;
+  }
+  const callOrder=['Buy','Watch','Skip','Discovery'];
+  const callName=call=>call==='Discovery'?'Unrated':call;
+  function decisionPill(call){
+    return call==='Discovery'?make('span','badge unrated','Unrated'):badge(call);
+  }
+  function callQualifier(x){
+    if(x.call==='Discovery')return 'Discovery only';
+    if(x.call!=='Watch')return x.prior.asOf?stamp(x.prior.asOf):'';
+    const both=x.prior.wait==='Proof'&&x.price>(x.band?.[0]??x.prior.target??Infinity);
+    return both?'Price and business risk':watchLabel(x.prior)||'Business risk';
+  }
+  function targetReturn(x){
+    if(!x.band||x.low==null||x.high==null)return null;
+    const tone=x.low>0?'positive':x.high<0?'negative':'mixed';
+    const result=make('strong','f-return '+tone,fp(x.low)+' to '+fp(x.high));
+    result.setAttribute('aria-label','Price return to the 12-month target range, '+result.textContent);
+    return result;
+  }
+  function marketRead(x){
+    const area=make('div','f-market'),left=make('div','f-terms');
+    const change=targetReturn(x);
+    left.append(make('span','eyebrow','12-month target · '+(x.prior.asOf?stamp(x.prior.asOf):'No issued rating')),
+      make('strong','f-price-target',caseRange(x)));
+    if(change)left.append(change,make('span','meta','Price return · '+caseQuote(x)));
+    else left.append(make('span','meta',x.band?'Close unavailable':'No percentage without a signed range.'));
+    if(x.prior.alert)left.append(make('span','meta','Reconsider at '+x.cost(x.prior.alert)+' · Review only'));
+    if(x.band&&x.low!=null){
+      const scenario=panel('Try a different entry price');
+      const label=make('label','f-entry',x.tw?'Entry price in TWD':'Entry price in USD');
+      const field=make('input');
+      field.inputMode='decimal';field.type='text';field.autocomplete='off';field.placeholder='Your price';
+      const output=make('output','f-scenario','');
+      output.setAttribute('aria-live','polite');
+      field.oninput=()=>{
+        const raw=field.value.trim();
+        const p=/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/.test(raw)?Number(raw.replace(/,/g,'')):0;
+        output.textContent=!raw?'':p>0&&p<1e9?'At your price · '+fp(x.band[0]/p-1)+' to '+fp(x.band[1]/p-1):'Enter a positive price.';
+      };
+      label.append(field);
+      scenario.append(label,output,make('span','meta','Only in this tab. This scenario leaves ratings and targets unchanged.'));
+      left.append(scenario);
+    }
+    area.append(left);
+    const widget=quotePanel(x.symbol);
+    if(widget)area.append(widget);
+    return area;
+  }
   function caseCard(x,opened=false){
-    const {t,r,call,prior}=x;
-    const card=make('details','f-card'),head=make('summary','f-head'),name=make('div','f-name'),story=make('div','f-story'),value=make('div','f-val');
-    name.append(make('strong','',r.symbol),make('span','',r.name+(r.short?' · '+r.short:'')));
-    story.append(make('span','meta',r.exposure+' · '+r.confidence+' confidence · '+stamp(r.due)),make('strong','',r.claim));
+    const {r,call}=x;
+    const card=make('details','f-card'),head=make('summary','f-head');
+    const name=make('div','f-name'),story=make('div','f-story'),value=make('div','f-val');
+    const first=make('div','f-identity');
+    first.append(decisionPill(call),make('strong','',r.symbol));
+    name.append(first,make('span','f-company',r.name+(r.short?' · '+r.short:'')));
+    if(callQualifier(x))name.append(make('span','meta',callQualifier(x)));
+    story.append(make('strong','',r.claim),make('span','meta',r.exposure+' · '+r.confidence+' confidence'));
     if(x.updates.length)story.append(make('span','f-highlight',x.updates[0].judgment+' · '+x.updates[0].finding));
-    if(r.review!=='verified')story.append(make('span','f-limit','Evidence limited'));
-    const top=make('div','f-call');
-    top.append(call==='Discovery'?make('b','','Discovery'):badge(call),make('span','meta',prior.asOf?stamp(prior.asOf):'No rating'));
-    value.append(top,make('span','',caseQuote(x)),make('span','meta','12 mo · '+caseRange(x)));
-    if(x.rank!=null)value.append(make('span','f-points','Lower end '+fp(x.low)+' · Stress '+fp(x.stress)));
-    if(x.flag.startsWith('Profit')||x.flag==='Thesis challenged')story.append(make('span','f-limit',x.flag));
-    head.append(name,story,value,make('span','f-chevron','+'));
+    const warnings=[r.review!=='verified'?'Evidence limited':'',x.flag.startsWith('Profit')||x.flag==='Thesis challenged'?x.flag:''].filter(Boolean);
+    if(warnings.length)story.append(make('span','f-limit',warnings.join(' · ')));
+    const ret=targetReturn(x);
+    if(ret)value.append(ret);
+    value.append(make('span','f-band',x.band?'12 mo · '+caseRange(x):'Target range withheld'));
+    if(ret)value.append(make('span','meta',caseQuote(x)));
+    else value.append(make('span','meta',x.band?'Close unavailable':'Return unavailable'));
+    const plus=make('span','f-chevron','+');
+    plus.setAttribute('aria-hidden','true');
+    head.append(name,story,value,plus);
     card.append(head);
-    const expand=()=>{if(card.open&&card.childElementCount===1)card.append(caseStory(x));};
+    const expand=()=>{
+      if(card.open&&card.childElementCount===1)card.append(caseStory(x));
+      else if(!card.open&&card.childElementCount>1)card.lastElementChild.remove();
+    };
     card.addEventListener('toggle',expand);
     if(opened){card.open=true;expand();}
     return card;
@@ -3380,7 +3472,8 @@
     host.hidden=true;
     if(!data.fund)return false;
     const h=location.hash||'#brief',direct=h.startsWith('#review-')?h.slice(8).toUpperCase():'';
-    const known=/^#(brief|nasdaq100|0050|signals|checks|scorecard|overlap|0050-(buy|watch|skip))$/.test(h);
+    const ratingRoute=/^#(?:(0050|nasdaq100)-)?(buy|watch|skip|unrated)$/.exec(h);
+    const known=!!ratingRoute||/^#(brief|nasdaq100|0050|signals|checks|scorecard|overlap)$/.test(h);
     if(!known&&!direct)return false;
     const all=Object.entries(data.fund.cases).map(researchCase);
     const single=direct&&all.find(x=>x.t===direct||x.symbol===direct||x.symbol===direct+'.TW'||(direct==='GOOG'&&x.t==='GOOGL'));
@@ -3400,19 +3493,19 @@
       host.append(head,anchor('← All cases',bookState.page),caseCard(single,true));
       window.scrollTo(0,0);return true;
     }
-    const scope=h.startsWith('#0050')?'0050':h==='#nasdaq100'?'Nasdaq 100':'';
+    const scope=h.startsWith('#0050')?'0050':h.startsWith('#nasdaq100')?'Nasdaq 100':'';
     const rows=all.filter(x=>!scope||(scope==='0050')===x.tw);
     if(!signal&&!risk&&!score){
       if(bookState.scope!==scope)Object.assign(bookState,{term:'',group:'',call:'All',scope});
       bookState.page=h;
-      if(h.startsWith('#0050-'))bookState.call=h[6].toUpperCase()+h.slice(7);
+      bookState.call=ratingRoute?callOrder.find(k=>callName(k).toLowerCase()===ratingRoute[2]):'All';
     }
     const settled=rows.filter(x=>x.score!=='Open'),hits=rows.filter(x=>x.score==='Confirmed').length,misses=rows.filter(x=>x.score==='Disproved').length;
     const title=signal?'What changed?':score?'Prediction record':risk?'Shared risks':scope||'Investment cases';
     head.append(make('h1','',title));
     const links=make('div','f-row f-tabs');
     for(const [label,key] of [['All 150','brief'],['Nasdaq 100','nasdaq100'],['Taiwan 0050','0050'],['Scorecard','scorecard'],['Overlap','overlap'],['Wider universe','universe'],['Sources','sources']]){
-      const a=anchor(label,'#'+key);if(h==='#'+key||key==='0050'&&scope==='0050')a.setAttribute('aria-current','page');links.append(a);
+      const a=anchor(label,'#'+key);if(h==='#'+key||key==='0050'&&scope==='0050'||key==='nasdaq100'&&scope==='Nasdaq 100'||key==='brief'&&ratingRoute&&!scope)a.setAttribute('aria-current','page');links.append(a);
     }
     head.append(links);host.append(head);
     if(risk){host.append(bookRisk(all));window.scrollTo(0,0);return true;}
@@ -3431,30 +3524,42 @@
       rows.sort((a,b)=>Number(b.due)-Number(a.due)||a.r.due.localeCompare(b.r.due));
       for(const x of rows){
         const b=make('div','f-line');
-        b.append(anchor(x.symbol,'#review-'+x.symbol),make('span','',x.r.claim),make('span','meta',stamp(x.r.due)+' · '+(x.due?'Due':x.score)));
+        const identity=make('div','f-identity');
+        identity.append(decisionPill(x.call),anchor(x.symbol,'#review-'+x.symbol));
+        b.append(identity,make('span','',x.r.claim),make('span','meta',stamp(x.r.due)+' · '+(x.due?'Due':x.score)));
         host.append(b);
       }
       window.scrollTo(0,0);return true;
     }
-    const marks=rows.filter(x=>x.fresh).length;
-    host.append(make('p','f-intro',rows.length+' operating predictions · '+rows.filter(x=>x.r.review==='verified').length+' with both observations verified · '+marks+' current closes. Ratings and ranges retain their original dates.'));
     const controls=make('div','f-controls'),input=make('input');
     input.type='search';input.placeholder='Find a company, risk or product';input.value=bookState.term;input.setAttribute('aria-label',input.placeholder);
     const result=make('p','meta'),list=make('div','f-cards');
     result.setAttribute('aria-live','polite');
     function refresh(){
       const s=bookState;
-      const found=rows.filter(x=>(!s.term||x.text.includes(s.term.toLowerCase().trim()))&&(s.call==='All'||x.call===s.call)&&(!s.group||x.r.exposure===s.group));
+      const eligible=rows.filter(x=>(!s.term||x.text.includes(s.term.toLowerCase().trim()))&&(!s.group||x.r.exposure===s.group));
+      for(const [call,pill] of pills){
+        const n=call==='All'?eligible.length:eligible.filter(x=>x.call===call).length;
+        pill.lastElementChild.textContent=String(n);
+        pill.setAttribute('aria-pressed',String(call===s.call));
+        pill.hidden=call==='Discovery'&&!n&&s.call!==call;
+      }
+      const found=eligible.filter(x=>s.call==='All'||x.call===s.call);
       const order=s.sort;
       const rank=x=>x.rank??-Infinity;
       found.sort((a,b)=>{
+        if(order==='Decision first'&&a.call!==b.call)return callOrder.indexOf(a.call)-callOrder.indexOf(b.call);
+        if(order==='Target return'){
+          const tier=x=>x.low==null?0:x.fresh?2:1;
+          return tier(b)-tier(a)||(b.low??0)-(a.low??0)||a.symbol.localeCompare(b.symbol);
+        }
         if(order==='Next test')return a.r.due.localeCompare(b.r.due);
         if(order==='Cash deterioration')return Number(b.flag.startsWith('Profit'))-Number(a.flag.startsWith('Profit'))||a.symbol.localeCompare(b.symbol);
         if(order==='Downside first')return (a.fresh?a.stress??Infinity:Infinity)-(b.fresh?b.stress??Infinity:Infinity)||a.symbol.localeCompare(b.symbol);
-        if(order==='Research priority')return Number(b.due)-Number(a.due)||b.updates.length-a.updates.length||rank(b)-rank(a)||a.r.due.localeCompare(b.r.due)||a.symbol.localeCompare(b.symbol);
+        if(order==='Decision first'||order==='Research priority')return Number(b.due)-Number(a.due)||b.updates.length-a.updates.length||rank(b)-rank(a)||a.r.due.localeCompare(b.r.due)||a.symbol.localeCompare(b.symbol);
         return a.symbol.localeCompare(b.symbol);
       });
-      result.textContent=found.length+' of '+rows.length+' companies.'+(found.length?'':' Clear a filter or try another name.');
+      result.textContent=found.length?found.length+' of '+rows.length+' companies · Price return to the 12-month target range · '+found.filter(x=>x.fresh).length+' current closes':'No matches. Clear a filter or try another name.';
       list.replaceChildren(...found.map(x=>caseCard(x)));
     }
     input.oninput=()=>{bookState.term=input.value;refresh();};controls.append(input);
@@ -3464,15 +3569,40 @@
       sel.value=bookState[key];sel.onchange=()=>{bookState[key]=sel.value;refresh();};
       controls.append(sel);return sel;
     }
-    const call=choices('Prior decision','call',['All','Buy','Watch','Skip','Discovery']);
+    const callBar=make('div','f-calls'),pills=new Map();
+    callBar.setAttribute('role','group');
+    callBar.setAttribute('aria-label','Investment decision');
+    const baseHash=scope==='0050'?'#0050':scope?'#nasdaq100':'#brief';
+    function selectCall(next){
+      bookState.call=next;
+      const prefix=scope?baseHash+'-':'#';
+      const nextHash=next==='All'?baseHash:prefix+callName(next).toLowerCase();
+      bookState.page=nextHash;
+      window.history.replaceState(null,'',nextHash);
+      refresh();
+    }
+    for(const call of ['All',...callOrder]){
+      const pill=make('button','f-action '+call.toLowerCase());
+      pill.type='button';
+      pill.append(make('span','',callName(call)),make('b'));
+      pill.onclick=()=>selectCall(call);
+      pills.set(call,pill);callBar.append(pill);
+    }
     const group=choices('Exposure','group',['',...new Set(rows.map(x=>x.r.exposure).sort())]);
-    const sort=choices('Sort cases','sort',['Research priority','Downside first','Cash deterioration','Next test','Ticker']);
+    const sort=choices('Sort cases','sort',['Decision first','Target return','Research priority','Downside first','Cash deterioration','Next test','Ticker']);
     const reset=make('button','','Reset');
-    reset.onclick=()=>{bookState.term=input.value='';bookState.group=group.value='';bookState.call=call.value='All';bookState.sort=sort.value='Research priority';refresh();};
+    reset.onclick=()=>{
+      bookState.term=input.value='';bookState.group=group.value='';
+      bookState.sort=sort.value='Decision first';selectCall('All');
+    };
     controls.append(reset);
-    host.append(controls,panel('How to read this list',make('p','','Due tests and verified updates come first. For cases with verified evidence, a current close, a negative stress return and a dated range within a year, compare the lower-end return less the loss in a separate stress case. Others sort by next test. This research order is not a recommendation. Historical prices never trigger current signals.'),
-      make('p','','The prior call remains fixed until a new valuation review. The two share classes of Alphabet share one test. TSMC and ASE use the Taiwan share and NT dollars here.'),
-      make('p','meta',data.fund.limits)),result,list);
+    const hints=panel('How decisions and percentages work',
+      make('p','','Buy, Watch and Skip are the most recent signed decisions. Watch identifies a business risk, an unattractive entry price or both. An open test follows the business independently. Unrated companies have no signed decision.'),
+      make('p','','Each percentage equals a target endpoint divided by the dated closing price, less one. The range excludes dividends, tax, fees and currency changes. Historical comparisons stay dated and never trigger a current alert.'),
+      make('p','','The default order groups decisions. Within each group, due tests and verified changes come first. Research priority also compares the lower-end return less a separate downside loss where current inputs exist. Target return sorts by the lower endpoint, with current comparisons first.'),
+      make('p','','Alphabet has one test for both share classes. TSMC and ASE use domestic shares and NT dollars.'),
+      make('p','meta',data.fund.limits));
+    host.append(callBar,controls,result,list,hints);
     refresh();window.scrollTo(0,0);return true;
   }
 

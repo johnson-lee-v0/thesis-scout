@@ -6,6 +6,16 @@
 
 The public research notebook covers 648 distinct companies. 605 companies have ratings and 43 have research cases only. The 606 security decisions include separate ratings for TSMC in Taiwan and the United States. The December 22 comparison covers 550 US listings. Other markets retain separately dated local inputs. The personal edition can refresh US prices through Alpaca. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
 
+## Read the decision first
+
+[Buy](https://johnson-lee-v0.github.io/thesis-scout/#buy) · [Watch](https://johnson-lee-v0.github.io/thesis-scout/#watch) · [Skip](https://johnson-lee-v0.github.io/thesis-scout/#skip)
+
+The default order groups the last signed calls. Watch means a specific business or price risk remains. A case can have a Buy decision and an open test at the same time. Unrated discoveries stay outside the three decision counts. Scorecard dates track the operating question independently.
+
+The percentage range compares both original 12-month targets with the latest verified reference for the same listing. Each endpoint uses 100 times the ratio of target to close less 100. The date beside it identifies the session. Historical comparisons do not trigger current alerts. No target pair means no percentage. Display changes leave the underlying release, signed ranges and source history intact.
+
+Opening a supported US case on the public site loads the TradingView Single Ticker in a separate frame. Only the public symbol and visual settings configure it. TradingView supplies its own delayed quote and session change. No quote is read from that frame. TWSE cases use the local symbol and link directly to TradingView. The offline Mac view never requests the external frame. An optional entry price stays in the browser and only recalculates the two target returns for that case.
+
 ## Start with the current research
 
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/#brief) begins a new operating record on December 24, 2026. It covers 100 Nasdaq issuers and 50 Taiwan 0050 issuers. Alphabet shares one operating test across two classes. Taiwan prices and models use the domestic listing, including 2330 and 3711. The [wider universe](https://johnson-lee-v0.github.io/thesis-scout/#universe) remains available for reference.
@@ -23,7 +33,7 @@ The public research notebook covers 648 distinct companies. 605 companies have r
 
 The [scorecard](https://johnson-lee-v0.github.io/thesis-scout/#scorecard) starts empty. Earlier events and same-day reports receive no credit. Only a later verified resolution matching the original operating prediction, period and unit can count. Inconclusive results remain outside the hit rate. The reset preserves archived records, unresolved work and every original valuation. The date of the underlying feed remains distinct from the baseline review.
 
-The [overlap view](https://johnson-lee-v0.github.io/thesis-scout/#overlap) groups selected issuers by primary demand driver. The selection stays in memory. The research list prioritizes due tests and verified changes, then the lower end of the return range less the possible loss in an independent stress scenario. This comparison requires a current close, a signed range within a year, a loss under stress and fully checked source observations. All others remain searchable. Dated decisions are not refreshed by moving a quote.
+The [overlap view](https://johnson-lee-v0.github.io/thesis-scout/#overlap) groups selected issuers by primary demand driver. The selection stays in memory. Within each decision group the list prioritizes due tests and verified changes, then the lower end of the return range less the possible loss in an independent stress scenario. This comparison requires a current close, a signed range within a year, a loss under stress and fully checked source observations. All others remain searchable. Dated decisions are not refreshed by moving a quote.
 
 ### Stress and cash checks
 

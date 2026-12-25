@@ -56,6 +56,19 @@ class PublicationTest(unittest.TestCase):
         with self.assertRaises(guard.Blocked):
             guard.scan(self.source, "source")
 
+    def test_widget_is_for_display_only(self):
+        for url in guard._DISPLAY:
+            guard.inspect("web/app.js", ("const example='"+url+"';").encode())
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("data.json", ('{"source":"'+url+'"}').encode())
+            for suffix in ("other/", "?tracking=yes"):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect("web/app.js", (url+suffix).encode())
+        html=(guard.Path(guard.__file__).parent/"web/index.html").read_text()
+        self.assertIn("script-src 'self'",html)
+        self.assertIn("connect-src 'self'",html)
+        self.assertIn("frame-src "+next(x for x in guard._DISPLAY if 'single-quote' in x)+";",html)
+
     def test_sensitive_content(self):
         values = [
             "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",

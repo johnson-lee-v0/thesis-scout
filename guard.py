@@ -424,7 +424,12 @@ _CITATIONS = frozenset({
 def research_link(raw):
     return int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _CITATIONS
 
-def _urls(text, data, test=False):
+# The public client may use only the widget endpoint and symbol link.
+# No extra domains are permitted in data, filings or agent citations.
+_DISPLAY = frozenset(("https:"+"//www.tradingview-widget.com/embed-widget/single-quote/",
+                      "https:"+"//www.tradingview.com/symbols/"))
+
+def _urls(text, data, test=False, static=False):
     if data:
         require(not re.search(r"(?<!:)//[a-z0-9.-]+\.[a-z]{2,}", text, re.I),
                 "protocol-relative URL")
@@ -452,7 +457,7 @@ def _urls(text, data, test=False):
         else:
             raise Blocked("numeric address")
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
-        require(host in HOSTS or fixture, "unapproved source")
+        require(host in HOSTS or fixture or (static and raw in _DISPLAY), "unapproved source")
         if data:
             require(not url.query or issuer_notice(raw), "unapproved source")
             require(url.netloc == host and not url.path.startswith("//"), "ambiguous URL")
@@ -545,7 +550,7 @@ def _content(raw, data, static=False, test=False):
         require(not PROVIDER_PATTERN.search(text), "credential pattern")
         require(not SENSITIVE.search(text), "sensitive parameter")
         require(not PRIVATE.search(text), "private information")
-        _urls(text, data or static, test)
+        _urls(text, data or static, test, static)
         cleaned = NEWS_ID.sub("", PIN.sub("", text))
         # Split readable press-release slugs without exempting whole URLs.
         cleaned = URL.sub(lambda m: HEADLINE.sub(" ", m[0]).replace("/", " "), cleaned)

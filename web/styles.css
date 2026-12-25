@@ -1242,3 +1242,68 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .f-body { margin:0 14px }
   #fund .f-controls select { font-size:13px; padding:9px 5px }
 }
+
+/* Decisions and target returns */
+#fund .f-calls { display:flex; gap:9px; flex-wrap:wrap; margin:20px 0 16px }
+#fund .f-action { display:flex; align-items:center; justify-content:center; gap:12px; border:1px solid var(--line); padding:9px 17px; font-size:15px; font-weight:650; border-radius:24px; background:var(--white) }
+#fund .f-action b { font-variant-numeric:tabular-nums; font-weight:500; opacity:.86 }
+#fund .f-action[aria-pressed=true] { color:#fff; border-color:var(--ink); background:var(--ink) }
+#fund .f-action.buy[aria-pressed=true] { background:var(--sea); border-color:var(--sea) }
+#fund .f-action.watch[aria-pressed=true] { background:var(--amber); border-color:var(--amber) }
+#fund .f-action:focus-visible,.f-head:focus-visible { outline:3px solid #09877a; outline-offset:3px }
+.f-controls { grid-template-columns:2fr 1.2fr 1.15fr auto; margin:0 0 14px }
+.f-identity { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+.f-identity .badge { font-size:14px; padding:5px 11px }
+.f-identity .unrated { color:var(--muted); background:#eef0f0 }
+.f-name .f-identity strong { font:650 17px/1.25 system-ui,sans-serif; color:var(--ink) }
+.f-company { line-height:1.4 }
+.f-head { grid-template-columns:1.14fr 2.4fr 1.35fr 16px }
+.f-story { gap:7px }
+.f-story strong { font-size:20px }
+.f-return,.f-band,.f-price-target { font-variant-numeric:tabular-nums }
+.f-return { color:var(--ink); font-size:18px; letter-spacing:-.02em; line-height:1.3 }
+.f-return.positive { color:var(--sea) }
+.f-return.negative { color:#9c4234 }
+.f-band { font-size:14px; color:var(--ink) }
+.f-market { display:grid; gap:24px; align-items:start; grid-template-columns:minmax(0,1fr) minmax(290px,380px); border-bottom:1px solid var(--line); padding:12px 0 16px; margin-bottom:8px }
+.f-quote,.f-terms { display:grid; gap:5px; min-width:0 }
+.f-terms .eyebrow,.f-quote p { margin:0 }
+.f-terms .f-price-target { font-weight:600; font-size:20px }
+#fund .f-market .revisions { margin:8px 0 0; padding:8px 0 0; max-width:460px; font-size:14px }
+.f-entry { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:10px 0 }
+#fund .f-entry input { width:145px; font-size:16px }
+.f-scenario { display:block; color:var(--sea); font-weight:600 }
+.f-quote { max-width:380px; width:100%; align-content:start }
+.f-widget { width:100%; height:138px; border:0; display:block; background:white; border-radius:6px }
+.f-quote .tradingview-widget-copyright { color:var(--muted); font:13px/1.45 system-ui,sans-serif }
+.f-quote .tradingview-widget-copyright a { color:#2959c7; text-decoration:underline }
+.dossier>.f-quote { margin:10px 0 18px }
+.f-line { grid-template-columns:1.5fr 4.5fr 1.8fr }
+@media(max-width:860px){
+  #fund .f-controls { grid-template-columns:1fr 1fr auto }
+  #fund .f-controls input { grid-column:1/-1; font-size:16px }
+  .f-head { grid-template-columns:1fr 1.25fr 16px }
+  .f-story { grid-area:2/1/3/-1 }
+  .f-story strong { font-size:18px }
+  .f-identity { gap:6px }
+  .f-return { font-size:17px }
+  .f-line { grid-template-columns:1fr 2fr }
+}
+@media(max-width:680px){
+  #fund .f-calls { gap:6px }
+  #fund .f-action { gap:6px; font-size:14px; padding:7px 11px }
+  .f-market { grid-template-columns:minmax(0,1fr); gap:18px }
+  .f-quote { max-width:100% }
+  #fund .f-controls { gap:6px }
+  #fund .f-controls button { padding:8px 10px }
+  #fund .f-controls select { padding:9px 6px; font-size:14px }
+  .f-identity .badge { font-size:13px }
+}
+@media(max-width:480px){
+  .f-head { grid-template-columns:1fr 18px }
+  .f-name { gap:4px }
+  .f-head .f-val { grid-area:3/1/4/-1; border-top:1px solid var(--line); width:100%; padding-top:10px; gap:3px }
+  .f-company { font-size:14px }
+  .f-body { margin:0 12px }
+  .f-head { padding:14px }
+}

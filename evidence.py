@@ -107,6 +107,8 @@ def plan(d, prior):
     for t in roster(d):
         a = baseline(d, t)
         reasons = []
+        if a.get("decision")=="Buy" and quote_request(d,t):
+            reasons.append("Price check")
         if t in previous.get("open", {}):
             reasons.append("Open review")
         if filings.get(t):
@@ -177,9 +179,71 @@ def record(d, draft, reviewed):
         key=digest([t,draft["event"],sorted(draft["sources"])]))
 
 
+def close_session(stamp, unit):
+    """Latest completed regular session. Unsupported calendars withhold prices."""
+    require(unit in ("USD","CAD"))
+    when_local=when(stamp).astimezone(TZ)
+    day=when_local.date()
+    holidays={
+        "USD":{"2026-12-25","2027-01-01","2027-01-18","2027-02-15","2027-03-26",
+               "2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"},
+        "CAD":{"2026-12-25","2026-12-28","2027-01-01","2027-02-15","2027-03-26",
+               "2027-05-24","2027-07-01","2027-08-02","2027-09-06","2027-10-11","2027-12-27","2027-12-28"}}
+    early=day.isoformat()=="2026-12-24" or (unit=="USD" and day.isoformat()=="2027-11-26")
+    if when_local.hour < (13 if early else 16):
+        day-=timedelta(days=1)
+    while day.weekday()>=5 or day.isoformat() in holidays[unit]:
+        day-=timedelta(days=1)
+    return day.isoformat() if "2026-12-21"<=day.isoformat()<="2027-12-31" else None
+
+
+def quote_request(d,t):
+    call=listing(d,t)
+    unit=call.get("currency")
+    if not call.get("decision") or unit not in ("USD","CAD"):
+        return None
+    day=close_session(d["asOf"],unit)
+    if not day or day<call["priceDate"]:
+        return None
+    if unit=="CAD":
+        if not t.endswith((".TO",".V")):return None
+        url="https://money.tmx.com/en/quote/"+t.split(".")[0]
+        links=[url]
+    else:
+        if not re.fullmatch(r"[A-Z]{1,6}([.-][A-Z])?",t):return None
+        url="https://www.nasdaq.com/market-activity/stocks/"+t.lower().replace(".","-")+"/historical"
+        links=[url,url+"-nocp","https://www.nyse.com/quote/XNYS:"+t]
+    return dict(symbol=t,date=day,currency=unit,history=links,decisionBasis=call["priceDate"])
+
+
+def validate_close(d,t,q):
+    req=quote_request(d,t)
+    require(req and set(q)=={"currency","date","price","url","source","listing","actions"})
+    require(q["date"]==req["date"] and q["currency"]==req["currency"])
+    require(q["url"] in req["history"] and link_ok(q["url"]))
+    names={"www.nasdaq.com":"Nasdaq","www.nyse.com":"NYSE","money.tmx.com":"TMX"}
+    require(q["source"]==names[urlsplit(q["url"]).hostname])
+    require(type(q["price"]) in (int,float) and 0<q["price"]<10000000)
+    for k in ("listing","actions"):
+        require(link_ok(q[k]) and urlsplit(q[k]).hostname in
+                ({"www.nasdaqtrader.com","www.nasdaq.com","www.nyse.com","www.sec.gov"} if q["currency"]=="USD" else
+                 {"www.tsx.com","money.tmx.com"}))
+    require(q["actions"]!=q["listing"])
+    ref=listing(d,t)
+    if ref["priceDate"]==q["date"]:
+        require(abs(q["price"]-ref["price"])<0.011)
+
+
 def validate(d):
     log = d["reviewLoop"]
-    require(set(log) == {"model","prompt","reviewed","versions","records","open","candidates","missing",
+    if "closes" in log:
+        closes=log["closes"]
+        require(set(closes)=={"requested","rows"} and type(closes["rows"]) is dict)
+        require(closes["requested"]==sorted(t for t in log["candidates"] if quote_request(d,t)))
+        require(set(closes["rows"])<=set(closes["requested"]))
+        for symbol,q in closes["rows"].items():
+            validate_close(d,symbol,q)
+    require(set(log)-{"closes"} == {"model","prompt","reviewed","versions","records","open","candidates","missing",
                          "new","screened","gaps","verified","previous","marks","receipt","pending"})
     require(log["model"] == MODEL and log["prompt"] == digest(PROMPTS))
     require(when(log["reviewed"]) >= when(d["asOf"]))

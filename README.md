@@ -6,6 +6,16 @@
 
 The public research notebook covers 648 distinct companies. 605 companies have ratings and 43 have research cases only. The 606 security decisions include separate ratings for TSMC in Taiwan and the United States. The December 22 comparison covers 550 US listings. Other markets retain separately dated local inputs. The personal edition can refresh US prices through Alpaca. Investment calls and estimates are research opinions as of each review. They can be wrong. This site has no account or trading integration.
 
+## Reading the December 24 edition
+
+The initial selection highlights a specific driver, contrary evidence and a dated test. Use **Browse all** or search to see the entire universe. A company can remain under review without a new story. An editorial reading of a prior disclosure has its own date and earns no credit as a prediction of that disclosure.
+
+Signals require a published assessment matched to both a report and an issuer. One report can affect only some of its ticker matches. The source log counts unmatched leads separately. A primary-source note can stand alone. Preserve the original opening note when a later check tests the same assumption. Duplicate evidence never settles a pending review.
+
+For new research, both business roles independently seek issuer filings, slides and earnings calls first. Record date, URL, locator and an operating observation or the checked archive and access gap. Only the directional claim goes to the challenger. After the operating view, compare guidance with the customer behaviour that could make actual results different. Attribute disagreement to a particular assumption, quantify the consequence and identify contrary evidence. Leave a case quiet when nothing adds insight.
+
+The December 24 historical record remains intact. The valuation guard compares all rated securities including the separate Taiwan listings against the previous edition. Save both estimates and the full prior decision when changing a range. Revisions require newer evidence, a dated explanation, independent named and anonymous work, a recognition check and independent reconciliation. Quote refreshes preserve the complete decision chain.
+
 ## Start with the business
 
 Read the [investment philosophy](https://johnson-lee-v0.github.io/thesis-scout/#philosophy), then the [company decisions](https://johnson-lee-v0.github.io/thesis-scout/#brief) and [evidence review](https://johnson-lee-v0.github.io/thesis-scout/#signals). Predict a concrete customer decision before looking at the stock. Explain the alternative they could choose, why that option might win and the profit or cash left per share. Forecast the next unreported result and give a dated way to disprove it. One serious opposing check is required per company. A contrarian conclusion is optional.
@@ -171,7 +181,7 @@ Keep the three underlying points in theses.json dated to the review or research 
 
 ## How to read the numbers
 
-US public cards use frozen review snapshots with the original dates, including any older price embedded in that review. A historical quote never triggers a fresh price alert. A price change is separate from a change in a forecast. Taiwan uses [TWSE](https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL) and Canadian listings link to TMX. The public build does not read credentials or fetch US prices from a third-party repository.
+Entry prices and underwriting run on different clocks. Use eligible verified TWSE closes on the local shares. For US and Canadian Buy decisions and active candidates request an official session, active listing, currency and corporate-action check in the reconciliation pass. An independent price check must confirm the dated closing row and permission to display it. If that fails, withhold the alert and retain the historical mark. Price inputs on the page are local scenarios only. The published range remains fixed until the valuation is revised.
 
 ## Personal Alpaca view
 

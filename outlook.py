@@ -1,7 +1,8 @@
 """Keep editorial forecasts separate from evidence and purely arithmetic price sensitivities."""
-from datetime import date
+from datetime import date, datetime
 import math
 import re
+from zoneinfo import ZoneInfo
 
 
 def require(ok):
@@ -244,8 +245,84 @@ def validate_changes(earlier, variants, rows, models, briefs):
             require(abs(a["basis"]*old["margin"]/100 - b["basis"]) < .00005)
 
 
+def _valuation_basis(doc, ticker, taiwan=False):
+    """Inputs held outside the dated call. Exclude quotes and price sensitivities."""
+    if taiwan:
+        return {}  # The complete valuation travels with this listing's decision.
+    note = doc.get("notebook", {}).get(ticker, {})
+    closing = doc.get("outlooks", {}).get("closing", {}).get("reviews", {}).get(ticker, {})
+    return dict(model=doc.get("valuations", {}).get(ticker, {}).get("model"),
+                notebook={k: note[k] for k in ("base", "claims", "metric", "ratio", "period",
+                          "shares", "shareType", "model", "second", "hold") if k in note},
+                blind=note.get("recheck", {}).get("blind"),
+                closing={k: closing[k] for k in ("base", "named", "blind", "review") if k in closing})
+
+
+def _revised_value(side):
+    amount = side.get("metricValue", side.get("basis", side.get("forecast")))
+    multiple = side.get("multiple", side.get("exit"))
+    claims = side.get("claims", 0)
+    require(positive(amount) and positive(multiple) and type(claims) in (float, int) and math.isfinite(claims))
+    return amount * multiple - claims
+
+
+def _check_calls(prior, current, taiwan=False):
+    def calls(doc):
+        if taiwan:
+            return doc.get("outlooks", {}).get("taiwan50", {}).get("decisions", {})
+        return doc.get("decisions", {})
+
+    old, new = calls(prior), calls(current)
+    # Do not fold the local TSMC line into its ADR. A missing old listing
+    # requires explicit retirement outside the quote-refresh path.
+    require(old.keys() <= new.keys())
+    for key, before in old.items():
+        now = new[key]
+        ticker = key + ".TW" if taiwan else key
+        basis = _valuation_basis(prior, ticker, taiwan)
+        fields = ("symbol", "asOf", "currency", "decision", "target", "band", "alert",
+                  "next", "reference", "stress", "period", "horizon", "metric", "base",
+                  "financials", "named", "blind", "second", "alternative", "unchanged")
+        moved = (any(before.get(f) != now.get(f) for f in fields)
+                 or basis != _valuation_basis(current, ticker, taiwan))
+        if not moved:
+            require(before.get("previous") == now.get("previous"))
+            continue
+        # A changed quote, a new timestamp or a review note alone provides
+        # no permission to roll the model forward. Preserve the full chain.
+        require(now.get("previous") == before and now.get("currency") == before.get("currency"))
+        day = date.fromisoformat(now["asOf"])
+        then = date.fromisoformat(before["asOf"])
+        stamp = datetime.fromisoformat(current["asOf"].replace("Z", "+00:00"))
+        require(stamp.tzinfo and then < day <= stamp.astimezone(ZoneInfo("America/Toronto")).date())
+        outlooks = current.get("outlooks", {})
+        packet = outlooks.get("closing", {}).get("reviews", {}).get(ticker) if now.get("sessionReview") else None
+        packet = packet or outlooks.get("reassessment", {}).get("signed", {}).get(ticker) or now
+        review = packet.get("reconciliation") or packet.get("review") or {}
+        named, blind = packet.get("named", {}), packet.get("blind", {})
+        require(not basis or review.get("previousBasis") == basis)
+        require(blind.get("recognized") is False and blind.get("isolated") is True)
+        require(len({r.get("reviewer") for r in (named, blind, review) if r.get("reviewer")}) == 3)
+        require(review.get("basisChecked") is True and review.get("actionsChecked") is True)
+        if now.get("target") is not None:
+            values = [_revised_value(named), _revised_value(blind)]
+            require(positive(now["target"]) and abs(values[0] - now["target"]) <= .0051)
+            band = now.get("band")
+            require(isinstance(band, list) and len(band) == 2 and
+                    all(positive(p) and abs(p-v) <= .0051 for p,v in zip(band,sorted(values))))
+        else:
+            require(now.get("band") is None)
+        require(sentence(review.get("whyNow") or review.get("why"), 1200))
+        require(review.get("originalTest") == before.get("next") and before.get("next"))
+        require(any(isinstance(s, dict) and re.fullmatch(r"https[:]//[a-zA-Z0-9.-]+/\S+", s.get("url", ""))
+                    and s.get("date") and then < date.fromisoformat(s["date"]) <= day
+                    for s in named.get("sources", [])))
+
+
 def require_revision(prior, current):
-    """A new thesis test never silently takes the place of an earlier condition."""
+    """Keep every dated call and its underwriting intact across refreshes."""
+    _check_calls(prior, current)
+    _check_calls(prior, current, taiwan=True)
     if "earlier" not in prior:
         return
     past = {c["ticker"]: c for c in prior["companies"]}

@@ -167,7 +167,7 @@ HOSTS = frozenset("""
     www.novonordisk-us.com files.kff.org www.aboutamazon.com cloud.google.com spratings.spglobal.com
     www.uber.com zagdaily.com www.london.gov.uk yougov.com www.standard.co.uk www.reddit.com www.lyft.com waymo.com
     morfit.com investor.hasbro.com investor.salesforce.com
-    huggingface.co openapi.twse.com.tw money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
+    huggingface.co openapi.twse.com.tw www.tsx.com money.tmx.com www.globenewswire.com www.oracle.com www.marketwatch.com
     abc.xyz assets.claude.com bgandg.com corp.hasbro.com corporate.lowes.com funko.com greenstocknews.com
     investor.anthropic.com investor.atmeta.com investor.avinc.com investor.bloomenergy.com investor.cognex.com
     investor.factset.com investor.funko.com investor.iridium.com investor.lilly.com investor.nvidia.com investor.oracle.com

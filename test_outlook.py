@@ -252,6 +252,63 @@ class ForwardTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 outlook.require_revision(prior, new)
 
+    def test_quotes_move_independently_of_all_dated_calls(self):
+        us = v.load("models.json")["TSM"]
+        us["band"] = sorted([us["target"], us["blind"]["estimate"]])
+        tw = v.load("twreviews.json")["2330"]
+        local = dict(symbol="2330.TW", currency="TWD", price=100, asOf="2026-12-23",
+                     band=[120, 140], target=120, named=tw["named"], blind=tw["blind"])
+        book = v.load("closing.json")["reviews"]["INTU"]
+        call = dict(asOf="2026-12-23", price=278.02, target=408.78, band=[408.78,506.94],
+                    previous=dict(target=592.71, band=[319.75,592.71]), sessionReview=True)
+        prior = dict(asOf="2026-12-24T19:00:00Z",
+                     decisions=dict(TSM=us,INTU=call,A=dict(target=None,band=None)),
+                     notebook=dict(A=dict(base=20, model=dict(exit=10), second=dict(growth=4))),
+                     outlooks=dict(taiwan50=dict(decisions={"2330":local}), closing=dict(reviews=dict(INTU=book))))
+        new = deepcopy(prior)
+        new["decisions"]["TSM"].update(price=501, priceDate="2026-12-24", wait="Both")
+        new["outlooks"]["taiwan50"]["decisions"]["2330"].update(price=99, current=15)
+        new["notebook"]["A"].update(price=99, spot=["2026-12-24",11])
+        outlook.require_revision(prior, new)
+        for path in ("decisions TSM band", "decisions INTU previous band", "decisions A band",
+                     "decisions TSM named basis", "notebook A base", "notebook A model exit",
+                     "notebook A second growth", "outlooks closing reviews INTU blind exit",
+                     "outlooks taiwan50 decisions 2330 band", "outlooks taiwan50 decisions 2330 named exit",
+                     "outlooks taiwan50 decisions 2330"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                changed = deepcopy(new)
+                part = changed
+                *fields, final = path.split()
+                for f in fields:
+                    part = part[f]
+                if final=="2330":
+                    del part[final]
+                else:
+                    part[final] = [50,90] if final=="band" else 99
+                outlook.require_revision(prior, changed)
+
+    def test_rebuild_needs_prior_basis_and_later_evidence(self):
+        old = dict(asOf="2026-12-21", currency="USD", target=100, band=[90,100], next="Track orders.")
+        prior = dict(decisions=dict(A=old), notebook=dict(A=dict(base=10)))
+        updated = dict(old, previous=deepcopy(old), target=120, band=[90,120], asOf="2026-12-23",
+                       named=dict(reviewer="one", forecast=12, exit=10, sources=[dict(date="2026-12-22",url="https://issuer.example/results")]),
+                       blind=dict(reviewer="two", forecast=9, exit=10, recognized=False, isolated=True),
+                       reconciliation=dict(reviewer="three", previousBasis=outlook._valuation_basis(prior,"A"),
+                           actionsChecked=True, basisChecked=True, whyNow="New orders lift unit sales.", originalTest=old["next"]))
+        new = dict(asOf="2026-12-24T19:00:00Z", decisions=dict(A=updated), notebook=dict(A=dict(base=12)))
+        outlook.require_revision(prior, new)
+        for field in ("previous","basis","evidence","future","blind","math"):
+            bad = deepcopy(new)
+            row = bad["decisions"]["A"]
+            if field=="previous": row["previous"]["band"][0]=85
+            if field=="basis": row["reconciliation"]["previousBasis"]["notebook"]["base"]=11
+            if field=="evidence": row["named"]["sources"][0]["date"]="2026-12-21"
+            if field=="future": row["named"]["sources"][0]["date"]="2026-12-24"
+            if field=="blind": row["blind"]["recognized"]=True
+            if field=="math": row["blind"]["forecast"]=11
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                outlook.require_revision(prior,bad)
+
     def test_private_prices_never_cross_publication_boundary(self):
         import personal
         source = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",

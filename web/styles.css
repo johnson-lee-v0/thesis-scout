@@ -1150,3 +1150,31 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   .loop-preview {-webkit-line-clamp:3}
   .loop-queue li {grid-template-columns:5.3rem minmax(0,1fr)}
 }
+.close-evidence {margin:10px 0 14px;overflow-wrap:anywhere;line-height:1.55}
+.close-compare {margin-top:5px}
+.close-compare summary {color:var(--sea);font-weight:650;padding-block:3px}
+.compare-controls,.compare-controls label {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.compare-controls {margin:6px 0}
+.compare-controls input {width:8.5em;max-width:100%;font-size:16px;font-variant-numeric:tabular-nums;padding:5px 8px;border:1px solid var(--muted);border-radius:6px;background:var(--white)}
+.compare-controls input:focus-visible {outline:2px solid var(--sea);outline-offset:2px}
+.close-compare output,.close-compare small {display:block}
+.close-compare output {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.close-compare small {font-size:12px}
+
+/* Editorial view and evidence trail share the same company card. */
+#case-selection {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:16px 0 12px}
+#case-selection h2 {font-size:19px;letter-spacing:-.45px}
+#case-selection button {padding:7px 13px;margin-left:auto;font-size:13px;color:var(--sea)}
+.case-path {background:var(--white);border-top:3px solid var(--sea);padding:22px 24px;margin:0 0 18px}
+.dossier .case-path>h3 {font-size:clamp(20px,2.3vw,26px);line-height:1.18;margin:9px 0;letter-spacing:-.5px}
+.case-claim {max-width:80ch;line-height:1.58;font-size:16px}
+.case-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:18px 0}
+.case-steps>.note {border:0;border-top:1px solid var(--line);padding:12px 0 0;background:none;margin:0}
+.case-steps h4 {font-size:14px;color:var(--sea)}
+.case-steps p {margin:6px 0 0;font-size:14px;line-height:1.55}
+.case-path .links {margin-top:12px}
+@media(max-width:760px){
+  #case-selection button {margin-left:0}
+  .case-path {padding:16px 12px}
+  .case-steps {grid-template-columns:1fr;gap:12px;margin:14px 0}
+}

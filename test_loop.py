@@ -12,6 +12,63 @@ import guard
 import scout
 
 
+class IssuerMaterialTests(unittest.TestCase):
+    day="2026-12-24"
+    cutoff="2026-12-25T02:00:00Z"
+    url="https://www.sec.gov/Archives/"
+    identity={"name":"Example","theme":"Software","aliases":[]}
+
+    def sample(self):
+        return dict(ticker="TEST",finding="Procurement narrowed the renewal scope.",
+                    gap=False,investigate=False,sources=[self.url],
+                    claim="Renewing customers will retain fewer seats",
+                    **{k:f"{self.day} | {self.url} | {k} section | Buyers removed optional seats."
+                       for k in scout.MATERIALS})
+
+    def test_direction_only_and_independent_source_checks(self):
+        for role in ("analyst","challenger"):
+            source=dict(self.identity,**self.sample(),prior="Private test",price=123)
+            text=scout.prompt(role,{"TEST":source},self.cutoff)
+            case=json.loads(text.splitlines()[-1])["cases"]["TEST"]
+            expected=dict(self.identity)
+            if role=="challenger":
+                expected["claim"]=source["claim"]
+            self.assertEqual(case,expected)
+            self.assertIn("qualitative clue",text)
+            keys=scout.schema(role)["properties"]["rows"]["items"]["required"]
+            self.assertTrue(set(scout.MATERIALS)<=set(keys))
+        for bad in ["Shares trade at 45", "The rating is Watch", "Consensus expects lower earnings"]:
+            self.assertEqual(scout.direction(dict(claim=bad)),"")
+
+    def test_material_retry_and_absence(self):
+        base=self.sample()
+        self.assertEqual(scout.material_check(base,self.day),([],[]))
+        for broken in ["",base["filing"].replace(self.day,"2026-12-25"),
+                       base["filing"].replace(self.url,"https://www.sec.gov/other")]:
+            self.assertEqual(scout.material_check(dict(base,filing=broken),self.day)[1],["filing"])
+        absent=f"{self.day} | {self.url} | Unavailable | No public call in the archive."
+        row=dict(base,earnings_call=absent)
+        self.assertEqual(scout.material_check(row,self.day),(["earnings_call"],[]))
+        with patch("scout.batches",side_effect=[{"TEST":row},{"TEST":base}]) as batches:
+            self.assertEqual(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"],base)
+            self.assertEqual(batches.call_args.args[1]["TEST"],dict(self.identity,retry_materials=["earnings_call"]))
+        none=dict(base,**{k:absent for k in scout.MATERIALS})
+        with patch("scout.batches",return_value={"TEST":none}) as batches:
+            self.assertTrue(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"]["gap"])
+            self.assertEqual(batches.call_count,2)
+
+    def test_open_coverage_cannot_be_silently_cleared(self):
+        clear=dict(action="No change",disposition="clear",reason="Current filing still describes the same customer mix.")
+        self.assertTrue(scout.cleared(clear,self.sample(),self.sample()))
+        for row in (dict(clear,disposition="pending"),dict(clear,reason="")):
+            self.assertFalse(scout.cleared(row,self.sample(),self.sample()))
+        self.assertFalse(scout.cleared(clear,self.sample(),dict(self.sample(),gap=True)))
+        draft={k:"" for k in ev.FIELDS}
+        draft.update(disposition="proposal",action="Reopen",reason="Customer terms changed.")
+        self.assertEqual(set(scout.proposals_only({"A":draft,"B":clear})["A"]),ev.FIELDS)
+        self.assertEqual(scout.proposals_only({"B":clear}),{})
+
+
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -93,6 +150,37 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(len(kept),400)
         self.assertEqual(kept[0],rows[0])
         self.assertEqual(kept[-1],rows[-1])
+
+    def test_reopened_case_has_original_note_even_outside_recent_history(self):
+        plan=ev.plan(self.doc,self.doc)
+        dummy={t:{} for t in plan["candidates"]}
+        pack=scout.packets(self.doc,self.doc,plan,dummy,dummy)
+        for t,k in self.log["open"].items():
+            self.assertEqual(pack[t]["openReview"]["key"],k)
+        self.assertEqual(scout.novel_records([{"key":"past"},{"key":"fresh"},{"key":"fresh"}],
+                                             [{"key":"past"}]),[{"key":"fresh"}])
+
+    def test_independent_exchange_close_gate(self):
+        self.assertEqual(ev.close_session("2026-12-24T17:59:59Z","USD"),"2026-12-23")
+        self.assertEqual(ev.close_session("2026-12-24T18:00:00Z","USD"),"2026-12-24")
+        self.assertEqual(ev.close_session("2026-12-28T13:00:00Z","USD"),"2026-12-24")
+        self.assertEqual(ev.close_session("2026-12-28T22:00:00Z","CAD"),"2026-12-24")
+        sample=dict(self.doc,asOf="2026-12-24T22:00:00Z")
+        symbol="INTU"
+        plan={"candidates":{symbol:{}}}
+        original=copy.deepcopy(sample["decisions"][symbol])
+        items=["2026-12-24","USD",symbol,"123.45","https://www.nasdaq.com/market-activity/stocks/intu/historical-nocp",
+               "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt","https://www.sec.gov/Archives/"]
+        def collect(values,ok):
+            scout.verify_closes(sample,plan,{symbol:{"close_evidence":" | ".join(values)}},
+                                lambda checks:{symbol:dict(accepted=ok,reason="Fixture cross-check")})
+            return plan["closes"]["rows"]
+        self.assertFalse(collect(items,False))
+        for i,v in enumerate(["2026-12-23","TWD","TSM","-10","https://www.nasdaq.com/market-activity/stocks/expe/historical",
+                              "https://foo.example/","https://example.org/"]):
+            self.assertFalse(collect(items[:i]+[v]+items[i+1:],True))
+        self.assertEqual(collect(items,True)[symbol]["price"],123.45)
+        self.assertEqual(original,sample["decisions"][symbol])
 
     def test_model_failure_stops_before_publication(self):
         with patch("scout.subprocess.run",return_value=subprocess.CompletedProcess([],1)) as run:

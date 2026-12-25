@@ -8,12 +8,13 @@ import re
 from urllib.parse import urlsplit
 
 import guard
+from engine import fund
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 TZ = ZoneInfo("America/Toronto")
 MODEL = "gpt-6.3-astra"
 PUBLIC = ("snapshot.json", "reports.json", "review_log.json")
-PROMPTS = json.loads((ROOT / "prompts.json").read_bytes())
+PROMPTS = json.loads((ROOT / "research/prompts.json").read_bytes())
 
 
 def require(ok):
@@ -56,6 +57,8 @@ def roster(d):
 
 def listing(d, t):
     tw = d["outlooks"]["taiwan50"]
+    if fund.applicable(d,t) and t=="TSM":
+        return tw["decisions"]["2330"]
     if t=="ASX":
         return tw["decisions"]["3711"]
     if t.endswith(".TW") and t[:-3] in tw["decisions"]:
@@ -65,6 +68,10 @@ def listing(d, t):
 
 def baseline(d, t):
     call = listing(d, t)
+    active=fund.applicable(d,t)
+    if active:
+        return dict(date=d["fund"]["date"],decision=call.get("decision","Discovery"),
+                    prediction=active["claim"],test=active["test"]+" By "+active["due"])
     entry = d["outlooks"]["entry"]["cases"].get(t, {})
     name = d["outlooks"]["names"].get(t, {})
     prediction = d["forecasts"].get(t, {}).get("prediction") or entry.get("view") or name.get("angle")
@@ -78,7 +85,10 @@ def baseline(d, t):
 def history(d, t):
     company = next((c for c in d["companies"] if c["ticker"] == t), {})
     prior = d.get("reviewLoop", {}).get("records", [])
-    return dict(original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
+    current=fund.case(d,t)
+    if current:
+        prior=[x for x in prior if x["reviewed"]>=d["fund"]["started"]]
+    return dict(activeCase=current,original=baseline(d, t), company=company, earlier=d["earlier"].get(t),
                 forecast=d["forecasts"].get(t), thesis=d["theses"].get(t),
                 notebook=d["notebook"].get(t), decision=listing(d, t),
                 comparison=d["valuations"].get(t, {}).get("willingness"),
@@ -107,7 +117,9 @@ def plan(d, prior):
     for t in roster(d):
         a = baseline(d, t)
         reasons = []
-        if a.get("decision")=="Buy" and quote_request(d,t):
+        covered=fund.applicable(d,t)
+        resolved=covered and fund.scored(d,t,a,previous.get("records",[]))
+        if (a.get("decision")=="Buy" or covered) and quote_request(d,t):
             reasons.append("Price check")
         if t in previous.get("open", {}):
             reasons.append("Open review")
@@ -116,15 +128,15 @@ def plan(d, prior):
         leads = [e["id"] for e in active if t in e["tickers"] and story.search(e["title"])]
         if leads:
             reasons.append("News lead")
-        if re.search(r"20\d\d-\d\d-\d\d", a["test"]):
+        if not resolved and re.search(r"20\d\d-\d\d-\d\d", a["test"]):
             for value in re.findall(r"20\d\d-\d\d-\d\d", a["test"]):
                 if (a["date"] or "") < value <= today.isoformat():
                     reasons.append("Dated test")
                     break
         most_recent = next((r for r in previous.get("records", []) if r["ticker"] == t), None)
-        if most_recent and most_recent["due"] <= today.isoformat():
+        if most_recent and (not covered or most_recent["reviewed"]>=d["fund"]["started"]) and most_recent["due"] <= today.isoformat() and not fund.outcome(most_recent):
             reasons.append("Due")
-        if previous and previous.get("versions", {}).get(t) != digest(a):
+        if previous and previous.get("versions", {}).get(t) != digest(a) and not (covered and not fund.fresh(prior)):
             reasons.append("Revised thesis")
         if t in previous.get("pending", []):
             last = previous["candidates"][t]
@@ -173,6 +185,8 @@ def record(d, draft, reviewed):
     a = baseline(d,t)
     if a["date"] and draft["event"] <= a["date"]:
         require(draft["judgment"] == "Context")
+    if fund.applicable(d,t) and draft["judgment"]=="Resolves":
+        require(fund.outcome(draft) and draft["event"]>a["date"] and draft["publication"]>a["date"])
     require(draft["action"] != "Closed" or draft["judgment"] == "Resolves")
     return dict(draft, original=a, reviewed=reviewed, firstSeen=min(
         (reports[k]["firstSeen"] for k in draft["reports"]),default=reviewed),
@@ -294,6 +308,9 @@ def validate(d):
         if x["reviewed"]==log["reviewed"]:
             require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
     require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
+    if fund.fresh(d):
+        for t in d["fund"]["cases"]:
+            require(len(fund.scored(d,t,baseline(d,t),log["records"]))<=1)
     for t, key in log["open"].items():
         require(any(x["ticker"]==t and x["key"]==key and x["action"]=="Reopen" for x in log["records"]))
 
@@ -308,10 +325,10 @@ def freeze(d):
 
 def replay(snap, events, log):
     """Deterministically regenerate large static sections. No live calls in CI."""
-    import publish as p
+    from engine import publish as p
     stamp = when(snap["asOf"])
     d = {k:snap[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
-    rows = p.load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
+    rows = p.load_json("reviews.json", (ROOT / "research/notebook/reviews.json").read_bytes())
     for c in rows:
         c["history"] = snap["history"][c["ticker"]]
     d.update(companies=rows, events=events, reviewLoop=log)
@@ -325,7 +342,7 @@ def replay(snap, events, log):
 
 def taiwan_marks(d):
     """Use two official closes with live trading and corporate action checks."""
-    import monitor
+    from engine import monitor
     from datetime import time
     here = when(d["asOf"]).astimezone(ZoneInfo("Asia/Taipei"))
     day = here.date() - timedelta(days=int(here.time() < time(14,30)))
@@ -398,7 +415,7 @@ def add_marks(plan,d,marks,prior):
 
 def notices(plan,d):
     """Route issuer notices to review without treating descriptions as verified results."""
-    import monitor
+    from engine import monitor
     aliases={r["code"]:r["ticker"] for r in d["outlooks"]["taiwan50"]["rows"]}
     try:
         rows=json.loads(monitor._fetch_once("https://openapi.twse.com.tw/v1/opendata/t187ap04_L"))

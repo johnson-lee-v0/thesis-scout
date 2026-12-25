@@ -6,11 +6,11 @@ import unittest
 from unittest.mock import patch
 
 import guard
-import market
-import monitor
-import outlook
-import publish
-import valuation as v
+from engine import market
+from engine import monitor
+from engine import outlook
+from engine import publish
+from engine import valuation as v
 
 
 class ForwardTests(unittest.TestCase):

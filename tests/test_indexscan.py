@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 import json
 import unittest
 from unittest.mock import patch
-import indexscan as ix
+from engine import indexscan as ix
 
 NOW = date(2026, 12, 22)
 NEXT = date(2026, 12, 23)

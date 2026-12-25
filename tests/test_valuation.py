@@ -5,16 +5,16 @@ import unittest
 from unittest.mock import patch
 
 import guard
-import market
-import monitor
-import publish
-import valuation as v
+from engine import market
+from engine import monitor
+from engine import publish
+from engine import valuation as v
 
 
 class CompanyValue(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads(Path("reviews.json").read_bytes())
+        cls.rows = json.loads(Path("research/notebook/reviews.json").read_bytes())
         cls.companies = {r["ticker"]: r for r in cls.rows}
         cls.models = v.load("assumptions.json")
         cls.facts = v.load("fundamentals.json")

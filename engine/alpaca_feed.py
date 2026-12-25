@@ -6,7 +6,7 @@ import os
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
-import market
+from engine import market
 
 _CALENDAR = ("https://paper-api.alpaca.markets/v2/calendar", "https://api.alpaca.markets/v2/calendar")
 _ASSETS = ("https://paper-api.alpaca.markets/v2/assets", "https://api.alpaca.markets/v2/assets")

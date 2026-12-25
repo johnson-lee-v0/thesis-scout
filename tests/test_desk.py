@@ -2,19 +2,19 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import unittest
-import closing
-import desk
-import independent
-import indexscan
-import publish
-import valuation
+from engine import closing
+from engine import desk
+from engine import independent
+from engine import indexscan
+from engine import publish
+from engine import valuation
 
 
 class NotebookTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.when = datetime(2026, 12, 23, 6, tzinfo=timezone.utc)
-        import market
+        from engine import market
         from unittest.mock import patch
         rows = valuation.load("reviews.json")
         with patch.object(market, "_get", side_effect=OSError):

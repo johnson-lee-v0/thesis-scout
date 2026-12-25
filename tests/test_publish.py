@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 
 import guard
-import monitor
-import publish as p
+from engine import monitor
+from engine import publish as p
 
 
 def source_data(rows, prior, now):
@@ -24,7 +24,7 @@ def source_data(rows, prior, now):
 
 class Publication(unittest.TestCase):
     def setUp(self):
-        self.rows = json.loads((p.ROOT / "reviews.json").read_bytes())
+        self.rows = json.loads((p.ROOT / "research/notebook/reviews.json").read_bytes())
         self.now = datetime(2026, 12, 23, tzinfo=timezone.utc)
         self.rows = [next(row for row in self.rows if row["ticker"] == "XPEL")]
         self.rows[0]["reviewDate"] = "2026-12-22"

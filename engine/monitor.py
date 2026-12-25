@@ -226,10 +226,10 @@ def _public_queries(body, name="themes.json"):
     return terms
 
 
-NEWS_TERMS = _public_queries(Path(__file__).with_name("themes.json").read_bytes())
+NEWS_TERMS = _public_queries((Path(__file__).resolve().parents[1]/"research/universe/themes.json").read_bytes())
 
 
-INDEX_TERMS = _public_queries(Path(__file__).with_name("indexqueries.json").read_bytes(), "indexqueries.json")
+INDEX_TERMS = _public_queries((Path(__file__).resolve().parents[1]/"research/universe/indexqueries.json").read_bytes(), "indexqueries.json")
 if INDEX_TERMS.keys() & NEWS_TERMS.keys():
     raise ValueError("Duplicate issuer")
 NEWS_TERMS.update(INDEX_TERMS)

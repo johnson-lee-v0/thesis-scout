@@ -154,7 +154,7 @@ def _refresh_roster(obj, today):
 
 @lru_cache(maxsize=1)
 def _snapshot():
-    return json.loads(Path(__file__).with_name("sp500.json").read_text(encoding="utf-8"))
+    return json.loads((Path(__file__).resolve().parents[1]/"research/universe/sp500.json").read_text(encoding="utf-8"))
 
 
 def _validate(obj, today):

@@ -14,16 +14,16 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 import guard
-import desk
-import indexscan
-import monitor
-import market
-import valuation
-import outlook
-import taiwan
+from engine import desk
+from engine import indexscan
+from engine import monitor
+from engine import market
+from engine import valuation
+from engine import outlook
+from engine import taiwan
 from concurrent.futures import ThreadPoolExecutor
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PREVIOUS = "https://johnson-lee-v0.github.io/thesis-scout/data.json"
 ACTIONS = "https://github.com/johnson-lee-v0/thesis-scout/actions/runs/"
 REVIEW = set("decision headline target reviewer origin evidence".split())
@@ -102,9 +102,12 @@ def validate(document, now):
     version8 = version7 | {"decisions", "impacts", "indexScan"}
     version9 = version8 | {"notebook", "outlooks"}
     if "reviewLoop" in document:
-        import evidence
+        from engine import evidence
         evidence.validate(document)
-    rich = set(document) in (version9 | {"reviewLoop"}, version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
+    if "fund" in document:
+        from engine import fund
+        fund.validate(document)
+    rich = set(document) in (version9 | {"fund"}, version9 | {"fund","reviewLoop"}, version9 | {"reviewLoop"}, version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)
@@ -305,6 +308,9 @@ def enrich(doc, prior, now, online=False):
                indexScan=indexscan.build(now, prior, online=online))
     desk.extend(doc)
     taiwan.add(doc, now, online)
+    from engine import fund
+    if doc["asOf"] >= fund.register()["collection"]:
+        doc["fund"]=fund.build(doc)
 
 
 def edition(companies, prior, now, run_url=None, *, research=False, online=False):
@@ -359,7 +365,7 @@ def build(out, prior, run_url=None):
     out = out.resolve()
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
     guard.scan(ROOT, "source")
-    companies = load_json("reviews.json", (ROOT / "reviews.json").read_bytes())
+    companies = load_json("reviews.json", (ROOT / "research/notebook/reviews.json").read_bytes())
     doc = edition(companies, prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, research=True, online=True)
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
     guard.inspect("data.json", payload)

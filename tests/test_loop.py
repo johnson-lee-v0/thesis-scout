@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import evidence as ev
+from engine import evidence as ev
 import guard
 import scout
 
@@ -82,7 +82,9 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(set(everyone),set(self.log["screened"]))
         self.assertIn("GOOG",everyone["GOOGL"]["aliases"])
         self.assertNotIn("GOOG",everyone)
-        self.assertEqual(ev.listing(self.doc,"TSM")["currency"],"USD")
+        self.assertEqual(self.doc["decisions"]["TSM"]["currency"],"USD")
+        self.assertEqual(ev.listing(self.doc,"TSM")["currency"],
+                         "TWD" if ev.fund.fresh(self.doc) else "USD")
         self.assertEqual(ev.listing(self.doc,"ASX")["currency"],"TWD")
         self.assertEqual(ev.listing(self.doc,"2301.TW")["currency"],"TWD")
         self.assertTrue(set(self.doc["decisions"])<=set(everyone))
@@ -116,6 +118,7 @@ class EvidenceTests(unittest.TestCase):
                sources=["https://www.twse.com.tw/"],event="2026-12-23",publication="2026-12-23",
                judgment="Context",due="2027-03-31")
         now="2026-12-24T15:00:00Z"
+        x.update(event=ev.baseline(self.doc,t)["date"],publication=ev.baseline(self.doc,t)["date"])
         r=ev.record(self.doc,x,now)
         self.assertEqual(r["original"]["date"],x["event"])
         for edit in [dict(judgment="Resolves"),dict(judgment="Supports",action="Monitor"),

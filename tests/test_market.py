@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch, MagicMock
 
-import market as m
+from engine import market as m
 
 NOW = datetime(2026, 12, 22, 22, 37, tzinfo=timezone.utc)
 US = {"ticker": "CLS", "currency": "USD", "price": 230.11, "priceDate": "2026-12-16"}

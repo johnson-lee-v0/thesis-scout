@@ -1186,3 +1186,59 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 .case-path>.note p {margin:4px 0 0;line-height:1.5}
 .case-path>.note h4 {font-size:14px;color:var(--sea)}
 @media(max-width:620px){.case-point strong{display:block;margin:2px 0}}
+
+/* Shared research book */
+#fund { margin:32px auto 76px; max-width:1140px; overflow-wrap:anywhere }
+#fund .f-top h1 { margin:8px 0 20px; font:normal clamp(32px,5vw,53px)/1.06 Georgia,serif; letter-spacing:-.035em }
+.f-row,.f-call,.f-top,.f-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+.f-top { display:block; border-bottom:1px solid var(--line); margin-bottom:16px }
+.f-tabs { gap:10px 22px; padding-bottom:14px }
+.f-tabs a { color:var(--muted); font-size:14px; padding:4px 0; text-decoration:none }
+.f-tabs a[aria-current],.f-tabs a:hover { color:var(--sea); box-shadow:0 2px var(--sea) }
+.f-intro { color:var(--muted); font-size:15px }
+.f-controls { margin:22px 0 12px; display:grid; grid-template-columns:2fr 1fr 1.45fr 1.3fr auto }
+#fund input,#fund select,#fund button { background:var(--white); border:1px solid #bccac5; border-radius:6px; font:inherit; min-width:0; max-width:100%; padding:9px 12px; color:var(--ink) }
+#fund button:hover { background:var(--light) }
+.f-card,.f-box,.f-update { background:var(--white); border:1px solid var(--line); margin:10px 0; border-radius:10px }
+.f-box,.f-update { padding:clamp(14px,3.2vw,32px) }
+.f-head { display:grid; grid-template-columns:1fr 2.5fr 1.35fr 18px; gap:18px; align-items:center; cursor:pointer; padding:20px; list-style:none }
+.f-head::-webkit-details-marker { display:none }
+.f-card:hover,.f-card[open] { border-color:#7ca59e }
+.f-name,.f-val,.f-story { display:grid; align-content:start; gap:5px; font-size:14px }
+.f-name strong { font-size:19px; letter-spacing:-.02em; color:var(--sea) }
+.f-story strong { font:normal 19px/1.3 Georgia,serif; color:var(--ink) }
+.f-limit { font-size:12px; color:var(--amber) }
+.f-highlight { color:var(--sea) }
+.f-val { justify-items:end; text-align:right; font-variant-numeric:tabular-nums }
+.f-chevron { font-size:22px; text-align:center; color:var(--sea) }
+.f-card[open] .f-chevron { transform:rotate(45deg) }
+.f-body { border-top:1px solid var(--line); margin:0 20px; padding:12px 0 22px }
+.f-pair { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+#fund .note { padding:12px 0; margin:0; max-width:88ch }
+#fund .note p { margin:5px 0; font-size:15px; line-height:1.6 }
+#fund .f-test { padding:14px 18px; background:var(--light); border-left:3px solid var(--sea); max-width:none }
+#fund .revisions { margin:12px 0; padding:12px 0; border-top:1px solid var(--line) }
+#fund .revisions summary { cursor:pointer; color:var(--sea); font-weight:600 }
+.f-ledger,.f-line { display:grid; grid-template-columns:2fr 1fr 1fr; gap:4px; font-variant-numeric:tabular-nums }
+.f-ledger { max-width:630px }
+.f-ledger span { border-bottom:1px solid var(--line); padding:5px; text-align:right }
+.f-ledger span:nth-child(3n+1) { text-align:left }
+.f-line { grid-template-columns:minmax(80px,1fr) 5fr 1.8fr; gap:14px; align-items:start; border-bottom:1px solid var(--line); padding:14px 0 }
+.f-overlap .f-row,.f-body .f-row { margin:14px 0 }
+@media(max-width:860px){
+  .f-controls { grid-template-columns:1fr 1fr }
+  .f-controls input { grid-column:1/-1 }
+  .f-head { grid-template-columns:1fr 1.35fr 14px; gap:10px; padding:16px }
+  .f-story { grid-area:2/1/3/-1 }
+  .f-pair { grid-template-columns:1fr; gap:0 }
+  .f-line { grid-template-columns:1fr 2.3fr }
+  .f-line .meta { grid-column:2 }
+  .f-name,.f-val { font-size:13px }
+  .f-call { gap:4px; justify-content:flex-end }
+}
+@media(max-width:480px){
+  .f-head { grid-template-columns:1fr 20px }
+  .f-val { grid-area:3/1/4/-1; justify-items:start; text-align:left }
+  .f-body { margin:0 14px }
+  #fund .f-controls select { font-size:13px; padding:9px 5px }
+}

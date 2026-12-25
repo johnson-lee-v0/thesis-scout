@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-import taiwan
+from engine import taiwan
 
 
 NOW=datetime(2026,12,23,17,tzinfo=timezone.utc)
@@ -87,7 +87,7 @@ class TaiwanTests(unittest.TestCase):
                 taiwan.validate(book,self.existing,NOW)
 
     def test_independence(self):
-        import twrating
+        from engine import twrating
         source=twrating.valuation.load("twreviews.json")
         for field,v in (("recognized",True),("isolated",False),("reviewer",source["2330"]["named"]["reviewer"])):
             bad=deepcopy(source)

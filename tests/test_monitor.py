@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 import unittest
 from unittest.mock import patch, MagicMock
 
-import monitor as m
+from engine import monitor as m
 
 NOW = datetime(2026, 12, 22, 18, tzinfo=timezone.utc)
 COMPANIES = [{"ticker": "IA", "company": "Innovative Aerosystems"},
@@ -97,15 +97,15 @@ class MonitorTests(unittest.TestCase):
         output.assert_called_once_with("rds", "forbidden")
 
     def test_news_batches_cover_the_whole_public_book(self):
-        root = Path(__file__).resolve().parent
-        approved = json.loads((root / "themes.json").read_text())["queries"]
-        issued=json.loads((root / "reviews.json").read_text())
-        leads=json.loads((root / "themes.json").read_text())["prospects"]
+        root = Path(__file__).resolve().parents[1]
+        approved = json.loads((root / "research/universe/themes.json").read_text())["queries"]
+        issued=json.loads((root / "research/notebook/reviews.json").read_text())
+        leads=json.loads((root / "research/universe/themes.json").read_text())["prospects"]
         self.assertEqual(set(approved), {r["ticker"] for r in issued + leads})
-        companies = json.loads((root / "sp500.json").read_text())["rows"]
-        approved.update(json.loads((root / "indexqueries.json").read_text())["queries"])
-        roster=json.loads((root / "outlooks.json").read_text())["nasdaq100"]
-        tw = json.loads((root / "taiwan50.json").read_text())["rows"]
+        companies = json.loads((root / "research/universe/sp500.json").read_text())["rows"]
+        approved.update(json.loads((root / "research/universe/indexqueries.json").read_text())["queries"])
+        roster=json.loads((root / "research/notebook/outlooks.json").read_text())["nasdaq100"]
+        tw = json.loads((root / "research/universe/taiwan50.json").read_text())["rows"]
         self.assertEqual(set(approved), {r["ticker"] for r in issued + leads + tw} |
                          {r["tickers"][0] for r in companies} | {r["ticker"] for r in roster["rows"]})
         actual = []

@@ -8,10 +8,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import webbrowser
 
-import alpaca_feed
-import market
-import publish
-import valuation
+from engine import alpaca_feed
+from engine import market
+from engine import publish
+from engine import valuation
 
 WEB = Path(__file__).resolve().parent / "web"
 ADDRESS = "127.0.0.1"

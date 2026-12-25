@@ -8,11 +8,11 @@ from pathlib import Path
 from statistics import median
 
 import guard
-import outlook
-import dispersion
-import market
+from engine import outlook
+from engine import dispersion
+from engine import market
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RATIOS = ("ps", "pe", "ev", "pb")
 MODELS = {"EV/EBITDA": "ev", "P/FCF": "pfcf", "P/S": "ps", "P/E": "pe", "EV/adj. EBITDA": None, None: None}
 CASH = .0375
@@ -29,7 +29,7 @@ def positive(value):
 
 
 def load(name):
-    raw = (ROOT / name).read_bytes()
+    raw = (ROOT / guard.data_path(name)).read_bytes()
     guard.inspect(name, raw)
     return json.loads(raw)
 

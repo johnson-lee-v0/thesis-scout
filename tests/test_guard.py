@@ -95,7 +95,7 @@ class PublicationTest(unittest.TestCase):
         guard.inspect(".github/workflows/daily.yml", b"permissions: {pages: write, id-token" + b": write}")
         guard.inspect(".github/workflows/daily.yml", b"  - uses: actions/checkout@" + b"a" * 40)
         for name in ("guard.py", "test_guard.py"):
-            guard.inspect(name, Path(__file__).with_name(name).read_bytes())
+            guard.inspect(name, (Path(guard.__file__) if name=="guard.py" else Path(__file__)).read_bytes())
 
     def test_binary_invalid_and_duplicates(self):
         for body in (b"", b"{{", b'{"x":1,"x":2}', b"[]\x00", b"[NaN]", bytes([255])):

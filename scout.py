@@ -12,9 +12,9 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
-import evidence as ev
+from engine import evidence as ev
 import guard
-import publish as p
+from engine import publish as p
 
 ROOT, PUBLIC, require = ev.ROOT, ev.PUBLIC, ev.require
 UTC = timezone.utc
@@ -145,6 +145,7 @@ For proposals provide 16 to 700 characters each for finding, effect, counter, pr
     if role=="verify":
         instruction.append("Check the dated filing, presentation or call section behind the relevant claim. Distinguish reported performance, guidance and the inferred incremental driver. Test the unit bridge, rival explanation and falsifier. Reject unsupported consensus gaps and repetition on a reopened case.")
     if role=="reconcile":
+        instruction.append("""If current.activeCase exists, start reconciliation from its exact operating claim, rival explanation, dated test and cash consequences. Older studies and models are dated context only. Reopened cases need a new, specific observation. A price move never scores the business. Only use Resolves for that original operating test with verified later events and publications, matching period and units. Begin its effect with Confirmed. or Disproved. or Inconclusive. Once resolved, do not score the same test again. A price-only clear does not certify an operating development.""")
         instruction.append("""Only if quoteRequest is present, check the exact listing, date, share basis, corporate actions, suspension, successor and regular close. For a public exchange close permitted for display, return close_evidence as YYYY-MM-DD | currency | symbol | price | exact exchange history URL from the packet | public listing URL | public action-check URL. Use a plain decimal in the specified currency. No after-hours price, fund mark, search excerpt, delayed last trade or restricted data. Otherwise leave close_evidence empty. Never alter the original target or its range on a price update.""")
     if role=="verify":
         instruction.append("""For exchangeClose packets independently check the exchange's exact regular-session closing row, the active listing, currency and unchanged share basis since decisionBasis, actions, halts and rights to display. Reject a mismatch, unsupported redistribution, absent row, listing change or unverified date. This is separate from a business assessment.""")
@@ -395,7 +396,8 @@ def research(work, d, prior):
 
 def retain(new, old, opened):
     # Protect open cases from eviction, then restore chronology for date checks.
-    keep = [x for x in old if x["key"] in opened.values()]
+    keep = [x for x in old if x["key"] in opened.values() or ev.fund.outcome(x)]
+    require(len(new)+len(keep)<=400)
     rows = (new+keep+[x for x in old if x not in keep])[:400]
     return sorted(rows, key=lambda x:x["reviewed"], reverse=True)
 

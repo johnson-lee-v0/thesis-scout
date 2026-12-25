@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 import unittest
 
-import dispersion
+from engine import dispersion
 
 
 class MultipleDistance(unittest.TestCase):

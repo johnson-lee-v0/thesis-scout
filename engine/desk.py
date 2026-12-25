@@ -4,9 +4,9 @@ from statistics import median, stdev
 from datetime import date
 from functools import lru_cache
 from copy import deepcopy
-import valuation
-import independent
-import closing
+from engine import valuation
+from engine import independent
+from engine import closing
 
 # Issuer adjustments replace the cohort estimates. See the evidence in outlooks.
 FOCUS = {"EXPE": (18, 15), "DECK": (7.50, 12), "CVS": (7.40, 11)}
@@ -187,7 +187,7 @@ def run_cases(src):
 
 
 def review_all(doc, cases):
-    import recheck
+    from engine import recheck
     src = doc["outlooks"]
     rerun = src["reassessment"]
     ratios = valuation.load("ratios.json")
@@ -200,7 +200,7 @@ def review_all(doc, cases):
 
 
 def validate_pass(doc, stamp):
-    import recheck
+    from engine import recheck
     src = doc["outlooks"]
     ndx, run = src["nasdaq100"], src["reassessment"]
     calls = doc["decisions"]

@@ -4,8 +4,8 @@ import os
 import unittest
 from unittest.mock import patch
 
-import alpaca_feed as feed
-import market
+from engine import alpaca_feed as feed
+from engine import market
 
 NOW = datetime(2026, 12, 24, 18, 30, tzinfo=timezone.utc)
 A = dict(ticker="ABC", priceDate="2026-12-21", currency="USD", price=23)

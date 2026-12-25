@@ -1430,3 +1430,13 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
  .tour-bar {gap:7px}
  .tour-sample {font-size:18px}
 }
+
+#fund .outlook-menu { margin:0 0 16px; padding:8px 0 14px; display:flex; flex-wrap:wrap; background:transparent; position:static }
+#fund .outlook-heading { font-size:16px; line-height:1.4; color:var(--sea); margin:28px 0 12px }
+#fund .scout-view { border-left:3px solid var(--sea); padding:clamp(14px,2.3vw,24px); background:#f5f8f6; overflow-wrap:anywhere }
+#fund .scout-view .note { margin:0; padding:8px 0 }
+#fund .scout-view .meta { margin:8px 0; max-width:84ch }
+#fund .scout-view .eyebrow { margin:0 0 8px }
+#fund .scout-view a { font-size:14px }
+#fund .scout-view .links { margin-top:10px }
+#fund .outlook-menu a:focus-visible { outline:2px solid var(--sea); outline-offset:4px }

@@ -3223,7 +3223,7 @@
   function caseStory(x){
     const {t,r,tw,m,score,dayMove,prior,price,updates}=x;
     const root=make('div','f-body');
-    root.append(marketRead(x));
+    root.append(variantPanel(t,prior));
     const studies=studyLinks(t);
     if(studies)root.append(studies);
     if(updates.length)root.append(bookUpdate(updates[0]));
@@ -3247,7 +3247,7 @@
       oppose.append(external('Counterevidence · '+stamp(r.counterDate)+' ↗',r.counterUrl));
       root.append(oppose);
     }
-    const test=note('Operating test · '+score+' · by '+stamp(r.due),r.test);
+    const test=note('Original operating test · '+score+' · by '+stamp(r.due),r.claim+' '+r.test);
     test.classList.add('f-test');
     root.append(test,note('Evidence limits · '+r.confidence.toLowerCase()+' confidence',[r.reason,r.gap,r.counterGap].filter(Boolean).join(' ')));
     if(r.bridge)root.append(note('What would reach profit',r.bridge));
@@ -3260,7 +3260,7 @@
       const risk=watchNames[concernKind(x)];
       root.append(note('Watch · '+(risk||'Business risk'),prior.next||r.test));
     }
-    root.append(caseCash(x),caseValuation(x));
+    root.append(marketRead(x),caseCash(x),caseValuation(x));
     if(updates.length>1)root.append(panel('Earlier checks in this cycle',...updates.slice(1).map(bookUpdate)));
     const related=Object.values(data.fund.cases).filter(y=>y.exposure===r.exposure&&y!==r);
     if(related.length){
@@ -3760,7 +3760,7 @@
     name.append(first,make('span','f-company',r.name+(r.short?' · '+r.short:'')));
     if(pickFor(x.t))name.append(make('span','meta','TechFlow · '+pickFor(x.t).side));
     if(x.prior.asOf)name.append(make('span','meta',stamp(x.prior.asOf)));
-    story.append(make('strong','',r.claim),make('span','meta',r.exposure+' · '+r.confidence+' confidence'));
+    story.append(make('strong','',viewHeadline(x.t,r.claim)),make('span','meta',guidanceCases[x.t]?.metric||r.exposure+' · Original test by '+stamp(r.due)+' · '+r.confidence+' confidence'));
     riskTag(x,name,story);
     if(x.updates.length)story.append(make('span','f-highlight',x.updates[0].judgment+' · '+x.updates[0].finding));
     const warnings=[r.review!=='verified'?'Evidence limited':'',!r.date||Date.parse(data.asOf.slice(0,10))-Date.parse(r.date)>90*86400000?'Older starting evidence':'',x.flag.startsWith('Profit')||x.flag==='Thesis challenged'?x.flag:''].filter(Boolean);
@@ -3836,7 +3836,7 @@
     const card=make('details','f-card coverage-card'),head=make('summary','f-head');
     const name=make('div','f-name'),id=make('div','f-identity'),story=make('div','f-story'),value=make('div','f-val');
     id.append(badge(call),make('strong','',t));name.append(id,make('span','f-company',r.name),make('span','meta',stamp(prior.asOf)));
-    story.append(make('strong','',opinionAt(t)),make('span','meta',r.exposure+(review?' · '+review.confidence+' confidence':'')));
+    story.append(make('strong','',viewHeadline(t,opinionAt(t))),make('span','meta',r.exposure+(review?' · Original test by '+stamp(review.due)+' · '+review.confidence+' confidence':' · 12-month view')));
     riskTag(x,name,story);
     if(x.updates.length)story.append(make('span','f-highlight',x.updates[0].judgment+' · '+x.updates[0].finding));
     if(pick)value.append(make('span','meta','TechFlow · '+pick.side));
@@ -3846,8 +3846,9 @@
     function expand(){
       if(!card.open||card.childElementCount!==1)return;
       const body=make('div','f-body dossier');
+      body.append(variantPanel(t,prior),note('Why '+call+' · '+stamp(prior.asOf),opinionAt(t)));
       if(review){
-        body.append(note('What I expect',review.claim),note('Why customers might act',review.driver));
+        body.append(note('Original operating test',review.claim),note('Why customers might act',review.driver));
         const pair=make('div','f-pair'),counter=note('What could prove me wrong',review.challenge);
         counter.append(external('Counterpoint · '+stamp(review.counterDate),review.counterUrl));
         pair.append(counter,note('Check by '+stamp(review.due),review.test));body.append(pair);
@@ -3871,6 +3872,1703 @@
     if(opened){card.open=true;expand();}
     return card;
   }
+  // Outlook subjects and Scout comparisons are editorial context, never roster additions.
+  const reportsByKey={
+    goldman:{i:1,label:'Goldman Sachs',title:'Who can pay for the next server order?',
+      thesis:'Goldman shows roughly $800 billion in 2026 capital spending and $1.2 trillion in 2027 for five cloud companies, using consensus estimates. I expect collections and financing terms to separate their returns before the servers themselves do.',
+      check:'In the next two quarters compare billed usage and operating cash with capital spending, leases and customer advances. If paid usage catches up without new financing, my preference for businesses that fund their own growth weakens.',
+      attribution:'The seven companies appear in the coverage. A chart label is not an investment recommendation.',
+      groups:[['Cloud buyers','Chart subject',['AMZN','META','GOOGL','MSFT','ORCL']],['Funding and equipment','Chart subject',['CRWV','NVDA']],['Chip orders','Scout comparison',['AVGO','MRVL']],['Oil supply and hiring','Scout comparison',['FANG','PAYX','ADP']]],
+      links:[0,1],extra:['Original capex chart · p. 31','https://www.goldmansachs.com/pdfs/insights/goldman-sachs-research/2026-three-themes-in-charts/TOM-2026-Summary-Redacted.pdf#page=31']},
+    ubs:{i:2,label:'UBS',title:'A cheaper AI task can shrink the bill for software',
+      thesis:'UBS separates rising investment from returns on that investment. My 2027 view is that software tied to completed payments and transactions can capture more of the productivity gain than tools sold by the seat. A company can renew and buy less.',
+      check:'Compare transaction fees per customer, paid seats and account expansion with power costs and depreciation. If seat-based vendors increase spending per retained account without deeper discounts, the distinction matters less.',
+      attribution:'The reviewed UBS pages describe a framework. These are Scout’s applications, with no stock recommendations attributed to UBS.',
+      groups:[['Software and advertising','Scout comparison',['INTU','ADBE','WDAY','GOOGL','META','AMZN']],['Power and hardware','Scout comparison',['CEG','AEP','CRWV','ORCL','AMD','NVDA']],['Labor and customer concentration','Scout comparison',['WMT','COST','SBUX','AVGO','MRVL']]],links:[0,1,2]},
+    jefferies:{i:3,label:'Jefferies',title:'Packaging capacity and pricing can move in opposite directions',
+      thesis:'The shared Jefferies summary models 70–75% use of advanced packaging capacity at $1.44 trillion of cloud spending in 2028 and full use at $2.10 trillion. These are scenarios from a secondary source. My view is that extra testing steps can still earn money when factories have spare assembly capacity.',
+      check:'Compare shipments, package yields, test time and gross margin through 2028. More capacity without repeat customer orders weakens the thesis. If suppliers cut testing time per chip, even rising shipments may not help ASE.',
+      attribution:'Three picks are identified in the shared summary. Other subjects and Scout comparisons are labeled separately. The complete proprietary report was unavailable.',
+      groups:[['Names highlighted in the summary','Reported pick',['TSM','2454.TW','ASX']],['Customers, suppliers and rivals','Report subject',['INTC','GOOGL','NVDA']],['Other ways to test the thesis','Scout comparison',['AMAT','KLAC','LRCX','ASML','AVGO','MRVL']]],links:[0,1,2,5]},
+    macro:{i:4,label:'Macro outlooks',title:'Does investment spread beyond construction?',
+      thesis:'BlackRock sees roughly 2% US growth in 2027. Vanguard sees about 3%. I lean toward the lower path if new orders concentrate in a handful of server hubs. I would expect the difference to show up in freight and everyday factory orders before it reaches the annual GDP figure.',
+      check:'My early test is a broad increase in fastener sales and merchandise carloads through mid-2027. If industrial customers outside data centers start reordering, I would move closer to Vanguard’s view.',
+      attribution:'Oktay Kavrak compiled the directory. Scout selected the companies below to test the five highlighted outlooks. They are not picks attributed to the authors.',
+      groups:[['Cloud demand and adoption','Scout comparison',['MSFT','AMZN','GOOGL','ORCL','DDOG']],['Breadth of the recovery','Scout comparison',['FAST','CSX']],['Shared investment risk','Scout comparison',['CRWV','MU','TSM','NVDA']]],links:[1,2,3,4,5]}
+  };
+  const commentaryDate="2026-12-25";
+  const decisionContext={
+  "2454.TW": "An accelerator buyer can keep the architecture in-house and press MediaTek on price. The shares need enough profit per design to fund the next chip. A shipment beat with a weaker margin would leave both Watch concerns intact.",
+  "ADBE": "The market for simple design work can weaken before subscriptions expire. An extra week and prepaid contracts can support the quarter even if casual users leave. I need better paid conversion for the longer-term case.",
+  "ADP": "A hiring slowdown reaches payroll fees before employers cancel software contracts. I want higher worker counts at existing clients and new bookings before paying for both sources of growth.",
+  "AEP": "A utility can finish its side of the connection before a tenant is ready. The decisive question is who pays for idle capacity. I would require an allowance for the financing gap and proof that customers absorb it.",
+  "AMAT": "Customers trying to stretch existing factories may buy process upgrades ahead of a new production line. That protects service demand. My Watch is about price because a useful upgrade still earns less than a complete new tool sale.",
+  "AMD": "A cloud operator benefits from qualifying a second supplier even if it uses that supplier mainly to negotiate lower prices. I would pass at the reviewed valuation until repeat paid use supports the cost of maintaining another software stack.",
+  "AMZN": "I prefer a business that can sell more work on servers already installed. Amazon also funds warehouses and fast delivery. A cloud revenue beat can disappear in those two budgets, which limits what I would pay.",
+  "ASML": "A shortage of advanced assembly capacity can delay a scanner order even when demand for the finished chip is strong. Paid field upgrades could cushion the delay. I would watch service receipts and new orders together.",
+  "ASX": "A more expensive chip makes a missed defect costlier. That can justify extra paid testing even if packaging lines run below capacity. I would watch the testing margin after equipment costs before paying for the volume increase.",
+  "AVGO": "A sales beat would help, but I would still pass at the reviewed price. One large buyer delaying an accelerator can hit custom chips and networking at once. I want to see extra sales turn into cash after the cost of supporting both products.",
+  "CEG": "Scarce electricity gives a working plant an advantage. A restart still needs permission to deliver power. I would pass because delays can consume cash before a premium contract produces billable output.",
+  "COST": "A membership lets Costco collect some of the savings shoppers find by buying in bulk. That makes it more resilient to weak hiring than many retailers. The Watch is about the price paid for that resilience.",
+  "CRWV": "Deposits reduce borrowing needs today. They also bring forward money that will be unavailable when equipment needs replacing. I would pass while a delayed customer start can interrupt receipts without interrupting interest costs.",
+  "CSX": "More intermodal freight may simply reflect a shortage of trucks. Higher merchandise carloads alongside stable prices would make me more confident that orders are spreading beyond a few construction projects.",
+  "DDOG": "Software use is a better test of broad adoption than the amount spent on buildings. A large customer exceeding minimum spend could lift the quarter while smaller customers still cut usage. I need a broader base of paid expansion to justify a premium.",
+  "FANG": "This is an oil supply comparison. If Gulf exports recover, lower realized prices can cost Diamondback more per barrel than longer wells save. I would pass unless the wells produce more oil per dollar of drilling.",
+  "FAST": "A factory has to refill bins when actual production rises. More vending machines alone can divide the same orders among more locations. Higher daily sales per active site would push me toward the stronger growth scenario.",
+  "GOOGL": "A longer AI conversation can replace several paid searches. I want to see bookings that advertisers will pay for rise faster than the cost of answering those questions. Owning the chips helps costs but cannot force the merchant to buy an ad.",
+  "INTC": "Winning packaging work is useful only if repeat batches cover the cost of the line. Customers can keep wafer fabrication elsewhere. I would pass while a packaging win could leave the most expensive factories underused.",
+  "INTU": "The existing Buy rests on earning more from clients who already use the ledger. Transaction fees can rise even if automation reduces the number of paid seats. A shift to cheaper payment rails or rising credit losses would make the original valuation less convincing.",
+  "KLAC": "Inspection can be worth buying even when capacity is ample. Scrapping a defective chip before stacking saves the value of the other layers. If yields improve without extra inspections, the customer can keep those savings and skip the tool.",
+  "LRCX": "A memory producer can add etch steps without adding a new production line. That creates repeat equipment demand even in a spending slowdown. The question is how much of that advantage the entry price already requires.",
+  "META": "A retailer will bid more for a completed sale. If a shopping assistant intercepts the purchase before an ad is shown, Meta may need more computing power to sell fewer clicks. I would pay more only if the ad gain survives that spending.",
+  "MRVL": "A single rack order can support several suppliers’ forecasts. I would pass because a buyer can specify a rival cable or redesign the rack before Marvell recovers development costs. Repeat production orders would matter more than another design announcement.",
+  "MSFT": "Selling more Azure hours on each installed server can lift cash sooner than building another site. If lower costs instead flow straight to customers through discounts, growth may require another round of leases. That makes price and free cash flow matter together.",
+  "MU": "Cloud customers can lock in high-bandwidth memory while phone and storage buyers postpone orders. I would watch both price and the breadth of demand. A strong server cycle alone may not cover the cash cost of adding capacity across the business.",
+  "NVDA": "Cloud buyers can borrow to keep placing orders while taking longer to pay. That would make reported demand look safer than cash collection. The Watch needs both better collections and a price that allows for a costly product transition.",
+  "ORCL": "A contract does not tell me when cash arrives. A customer-funded building is worth more to Oracle than the same booked demand financed with debt. The Watch needs better underlying cash generation and room in the price for a delay.",
+  "PAYX": "Outsourcing benefits can expand even when small companies stop hiring. The key is whether the same employers keep paying payroll fees. Insurance sales can rise with premiums alone, so a segment beat would leave the core retention and valuation risks open.",
+  "SBUX": "A faster queue can lift sales during the morning rush. If weaker households cut the afternoon visit, extra staffed hours could consume the morning gain. I would pass until store profit improves alongside transactions.",
+  "TSM": "The Taiwan Buy rests on collecting fabrication revenue whichever chip design wins. A packaging rival could take some assembly work without taking the wafer order. Persistent idle capacity would be more damaging than one quarter of start-up costs.",
+  "WDAY": "A recruiting assistant can shorten a search and reduce the number of paid recruiter seats. I would pay for the add-on only if the total renewal bill grows after that reduction. A high renewal rate cannot answer this.",
+  "WMT": "Faster fulfillment could absorb the savings from automation if households make smaller, more frequent orders. I would pass unless denser routes lift cash per delivery after the additional picking and handling."
+};
+  const commentary={
+  "01810.HK": {
+    "angle": "I expect connected features to sell some second family cars, where pairing and charging convenience matter. But a larger phone audience can mask lower conversion. If BYD forces a matching discount, Xiaomi could meet its delivery test without earning more per car.",
+    "basis": "More devices in use vs fewer cars delivered in Q3.",
+    "date": "2026-11-24",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "02577.HK": {
+    "angle": "I expect compact chargers to generate repeat orders sooner than server power systems. Server buyers have more to lose from a failure. Counting evaluation units alongside production orders overstates how quickly higher-value designs can cover factory costs.",
+    "basis": "AI chip shipments vs power designs qualified for volume production.",
+    "date": "2026-08-28",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "042700.KS": {
+    "angle": "I would bet against a smooth equipment recovery. A memory producer can upgrade the busiest part of a line while deferring a new tool. Higher output can therefore coexist with weaker orders and poor factory cost absorption.",
+    "basis": "New orders vs producers reusing installed bonding equipment.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "1216.TW": {
+    "angle": "Uni-President can reach offices too small for staffed convenience stores by adding vending machines. The savings on wages look attractive until drivers have to refill scattered sites where sales barely cover each trip, leaving more locations but little extra profit.",
+    "basis": "Compare the October 2027 Taiwan network with 8,341 outlets, including stores and smart vending machines.",
+    "date": "2026-11-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "1301.TW": {
+    "angle": "Formosa Plastics already buys packaging back from converters. If they keep the blend unchanged, higher bag and pallet orders may increase total recycling while leaving virgin material costs per package unchanged at constant resin prices.",
+    "basis": "Compare the 2027 recycled share with 15.2% in the same 2025 report table.",
+    "date": "2026-08-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "1303.TW": {
+    "angle": "Nan Ya Plastics could benefit from Nittobo even if cloth deliveries stay flat. Reliable specialty yarn could reduce interruptions in Nan Ya’s own laminate plants, while the real test of additional weaving income is how much finished cloth Nittobo accepts.",
+    "basis": "Compare accepted 2027 cloth volume with 2026, excluding qualification samples.",
+    "date": "2025-11-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2059.TW": {
+    "angle": "King Slide could keep rail orders if rack builders reuse mountings already tested under heavy loads. A change in tray dimensions would force fresh testing, giving competitors an opening and raising engineering costs even if King Slide ultimately wins.",
+    "basis": "Compare confirmed rail deliveries after Vera Rubin with supply across current NVIDIA platforms.",
+    "date": "2026-05-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2301.TW": {
+    "angle": "LiteOn could spread engineering costs over more racks if QCT orders the 110 kW shelf it demonstrated with LiteOn. Should QCT choose a rival, LiteOn could still meet its wider production forecast without earning another dollar from that collaboration.",
+    "basis": "Management expected fourth-quarter volume production of 110 kW solutions without specifying a QCT production order.",
+    "date": "2026-10-30",
+    "kind": "Scenario",
+    "source": "https://www.liteon.com/en/news/press-center/content/quarterly-third-eps-2026"
+  },
+  "2303.TW": {
+    "angle": "UMC’s qualified embedded flash gives controller designers a shortcut through automotive reliability testing. A supplier that uses it in a shipping controller could bring UMC years of wafer orders. Customers sticking with an existing chip family leave that capacity earning less.",
+    "basis": "Compare a named commercial controller with the jointly qualified UMC and SST reference platform.",
+    "date": "2026-01-16",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2308.TW": {
+    "angle": "Delta could earn more per installation if data center operators buy cooling and power together to simplify fault repairs. An operator that already has a preferred cooling supplier could buy the high voltage rack alone, leaving Delta with a smaller order.",
+    "basis": "Compare a named site running both Delta’s 800 volt rack and coolant distribution unit with the summit display.",
+    "date": "2026-10-15",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2317.TW": {
+    "angle": "Hon Hai could earn a better cash return by filling Visionbay’s existing Taiwan cluster before building another. Customers booking spare computing hours would help cover equipment costs immediately, while a second cluster would require cash before its first paying workload.",
+    "basis": "Compare commissioned commercial capacity with the initial five megawatts, excluding signed contracts for existing machines.",
+    "date": "2026-07-31",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2327.TW": {
+    "angle": "Yageo’s KEMET could sell more flexible capacitors to automotive engineers who want to prevent cracking as boards bend. Extending an already qualified family could reduce selling costs per order, unless new variants merely displace existing parts and add inventory.",
+    "basis": "Compare distinct VW80808 compliant high voltage X7R parts with April 2026, excluding packaging changes.",
+    "date": "2026-04-24",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2344.TW": {
+    "angle": "Winbond can help device makers add memory without redesigning boards. But distributors that stock several new LPDDR4 versions could split the same orders across more parts, making the catalogue look healthier. Slow distributor sales could delay repeat orders and leave Winbond holding finished stock.",
+    "basis": "Compare distinct stocked 16 nanometer LPDDR4 configurations with December 2026, excluding packaging duplicates.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2345.TW": {
+    "angle": "Accton could win switch orders from operators who want field technicians to replace a failed optical module without replacing the switch. If removable modules require expensive cooling, operators may choose integrated optics and leave Accton unable to recover development costs.",
+    "basis": "Compare a shipping 102.4 terabit switch with removable 1.6 terabit modules against the engineering design.",
+    "date": "2026-03-09",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2357.TW": {
+    "angle": "ASUS has a cost advantage if it can reuse the Zenbook A16 chassis for another Snapdragon generation. That advantage could evaporate in markdowns if US shoppers choose a similarly sized AMD laptop to keep their existing applications running.",
+    "basis": "Look for a newer Snapdragon model on sale in the US, excluding leftover A16 inventory.",
+    "date": "2026-04-07",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2360.TW": {
+    "angle": "Chroma’s modular 61860HF lets labs handle heavier loads without replacing a test bench. That could earn repeat orders for additional power sources, yet leave Chroma with less gross profit than selling a whole new automated system.",
+    "basis": "Compare documented automated configurations supporting the source with December 2026, excluding standalone demonstrations.",
+    "date": "2026-08-03",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2368.TW": {
+    "angle": "Gold Circuit could earn more by reducing scrap on existing boards than by pushing beyond 56 layers. Server designers may pay extra for denser routing, but one alignment error late in production can waste every layer already built.",
+    "basis": "The November capability chart stops at 56 layers, so additional machines alone leave the technical ceiling unchanged.",
+    "date": "2026-11-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2379.TW": {
+    "angle": "I expect the cheaper end of the router market to adopt faster Wi-Fi once manufacturers can reuse an existing board design. Realtek benefits only on the designs it retains. Early competing samples could shift the gain to router makers through lower chip prices.",
+    "basis": "Wireless upgrade cycle vs rival suppliers winning the same routers.",
+    "date": "2026-03-02",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "2382.TW": {
+    "angle": "Quanta’s QCT could save operators time by reusing NVIDIA rack assembly and testing procedures. Yet several builders already serve Vera Rubin, giving buyers room to demand lower assembly fees even if Quanta retains a production role on the next platform.",
+    "basis": "Compare confirmed QCT production on the successor platform with the existing Vera Rubin supplier list.",
+    "date": "2026-05-31",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2383.TW": {
+    "angle": "Elite Material’s mixed layers could make its premium resins affordable to more board makers. Yet engineers can reserve the expensive material for just the fastest signal paths, cutting profit per board compared with an all-premium design even as the catalogue expands.",
+    "basis": "Compare resin families explicitly approved for mixed layers with December 2026.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2395.TW": {
+    "angle": "Advantech could cut installation costs if a second manufacturer adopts the automatic machine setup it built for Career Technology. If every buyer needs custom software to connect existing equipment, engineering hours could swallow much of the profit from each sale.",
+    "basis": "Compare a second named manufacturer running WISE on a production line with the existing Career deployment.",
+    "date": "2026-11-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2408.TW": {
+    "angle": "Nanya’s new memory process could lower the cost of each DDR5 chip if module makers approve routine deliveries. A long qualification would keep factory costs running while sample wafers generate little cash, even if the first samples arrive on time.",
+    "basis": "Nanya outlined early 2027 sampling, leaving commercial 1C DDR5 shipments as a separate milestone.",
+    "date": "2026-10-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2412.TW": {
+    "angle": "If Chunghwa keeps premium access bundled after June 2027, it could attract regular standalone network users without collecting higher fees if existing premium subscribers dominate usage. Customers on cheaper plans who keep renewing paid passes may contribute more incremental cash than customers who already qualify for bundled access.",
+    "basis": "Check December 2027 plan terms before comparing bundled users with buyers who paid for passes in consecutive months. The original promotion ran through June.",
+    "date": "2026-12-21",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2454.TW": {
+    "angle": "Vivo has a reason to keep Dimensity in the next X series. Reusing camera and power tuning could shorten launches and spread MediaTek’s engineering costs over more chips. A rival winning the most popular variant could still take much of that profit.",
+    "basis": "The X500 used Dimensity 9600 Pro, so look for a commercially available successor carrying MediaTek silicon.",
+    "date": "2026-11-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2603.TW": {
+    "angle": "Evergreen could preserve all 41 Ocean Alliance services and still earn less per voyage. Exporters choosing weekly departures give carriers a reason to share ships, but sailing with empty space can cost more than suspending a lightly booked route.",
+    "basis": "Compare the 2027 schedule with the Day Ten network using consistent route definitions.",
+    "date": "2026-01-20",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2880.TW": {
+    "angle": "Hua Nan’s biggest payroll saving may come from departments already running bots. If managers give trained staff another repetitive task to automate, the bank can avoid overtime even if the share of departments using bots stays flat through December 2027.",
+    "basis": "Most departments already use automation, so compare coverage with December 2026.",
+    "date": "2026-01-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2881.TW": {
+    "angle": "Fubon Life could save agents a return visit when applicants sign documents with a mobile verification code. But customers already signing digitally may be the main beneficiaries of simpler verification, leaving the cost of chasing paper applications largely unchanged.",
+    "basis": "Compare the share of eligible applications signed on mobile devices in 2027 and 2026.",
+    "date": "2026-05-25",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2882.TW": {
+    "angle": "Cathay risks paying FitBack rewards to policyholders who would have renewed anyway. Agents can use anniversary points to start a conversation about coverage, but adding eligible policies could raise costs faster than it prevents cancellations.",
+    "basis": "Compare distinct policies offering FitBack points with December 2026, excluding renamed products.",
+    "date": "2026-09-24",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2883.TW": {
+    "angle": "KGI’s Asian stock screener could send more trades to its own brokerage if customers screen stocks repeatedly and place orders there. Investors who open the app just to check rankings cost money to serve while generating little extra commission.",
+    "basis": "Compare consecutive months of screener use in late 2027 with late 2026, excluding general app visits.",
+    "date": "2026-09-02",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2884.TW": {
+    "angle": "E.SUN gives shopkeepers a reason to route TWQR and Alipay payments through one bank. A single settlement statement cuts reconciliation work. If merchants keep choosing E.SUN every month in the final quarter of 2027, it could earn more processing fees from the same storefronts.",
+    "basis": "Compare repeat settlement outlets with the final quarter of 2026, holding QR acceptance constant.",
+    "date": "2025-12-16",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2885.TW": {
+    "angle": "Yuanta’s recurring purchase option could make commission income steadier if investors authorize automatic debits. But customers who simply replace manual orders with scheduled ones could lift the 2027 account count without paying Yuanta an extra dollar in fees.",
+    "basis": "Compare scheduled debit accounts in the same annual disclosure for 2027 and 2026.",
+    "date": "2026-12-18",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2886.TW": {
+    "angle": "Mega could collect more trust fees on larger balances without signing another employer. Payroll teams can add new hires to existing share plans more easily than they can move employee records to a rival. That would lift contributions while leaving the December 2027 employer count flat.",
+    "basis": "Compare employers actually remitting contributions with December 2026, excluding headcount changes within each plan.",
+    "date": "2026-12-23",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2887.TW": {
+    "angle": "Taishin may end up paying richer rewards on purchases it already handled. If regular Richart users simply switch categories, reward costs could rise without a lift in the share of cards in active use by November 2027.",
+    "basis": "Compare active cards as a share of issued cards with November 2026 on the same merged basis.",
+    "date": "2026-12-23",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2890.TW": {
+    "angle": "SinoPac’s automatic currency conversion could earn more foreign exchange income before it adds another destination. Families who previously exchanged money elsewhere can now let the bank handle both steps, even if its direct transfer network stays at eight countries through 2027.",
+    "basis": "The launch covered eight destinations, excluding conventional wire transfers.",
+    "date": "2026-03-11",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2891.TW": {
+    "angle": "CTBC’s stored payees give existing customers a reason to keep transferring money through its app. That could cut branch processing costs even if the shared transfer app captures new users and CTBC’s digital customer count stalls through 2027.",
+    "basis": "Compare year-end digital users with 2026 under the same definition, separating repeat transactions from registrations.",
+    "date": "2026-01-18",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "2892.TW": {
+    "angle": "First Bank can save teller time when shift workers activate labor benefits on an existing card through iLEO. Those savings could disappoint if customers still apply at branches and open the app afterward only to check their records.",
+    "basis": "Compare completed online activations with branch activations in the second half of 2027.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3008.TW": {
+    "angle": "Largan could earn more from the same alignment equipment if phone makers order autofocus lenses for additional sensor resolutions. If buyers improve focusing through the sensor alone, Largan may get no additional lens orders from a camera upgrade.",
+    "basis": "Compare autofocus resolutions above 23 megapixels in the 2027 and 2025 development lists.",
+    "date": "2026-08-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3017.TW": {
+    "angle": "AVC could earn more per rack if builders ask it to test cold plates and coolant distribution together before installation. But taking responsibility for leaks across the entire circuit could absorb the extra profit in warranty work.",
+    "basis": "Compare a named production rack containing both AVC components with separate product offerings.",
+    "date": "2026-08-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3037.TW": {
+    "angle": "AMD can keep Unimicron on today’s packages and give the next processor to Nan Ya PCB. Reusing Unimicron’s thermal qualification could save development time, but only repeat selection would spread new tooling costs over another generation of orders.",
+    "basis": "AMD named both partners in May, leaving the successor platform allocation open.",
+    "date": "2026-05-21",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3045.TW": {
+    "angle": "Taiwan Mobile risks losing the second trip. Travelers who used roaming once may keep their usual number for calls but buy a separate data plan abroad, taking the next trip’s data fees elsewhere despite keeping their domestic subscription.",
+    "basis": "The November application increase leaves repeat travelers to be counted separately in 2027 and 2026.",
+    "date": "2025-12-30",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3081.TWO": {
+    "angle": "I expect a few US customers to carry most of the optical recovery. Another cloud buyer qualifying the same component would spread engineering costs. Without that second buyer, a single delayed order could erase the operating leverage.",
+    "basis": "US orders vs the decline in domestic sales.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "3231.TW": {
+    "angle": "Wistron has a chance to sell BlueField storage alongside servers if cloud operators want to reuse cached data instead of repeating calculations. Buyers who add that capability through their existing storage vendor could leave Wistron paying for integration work without the additional hardware profit.",
+    "basis": "Compare a commercial system attributed to Wistron with the joint Wiwynn display.",
+    "date": "2026-10-13",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3443.TW": {
+    "angle": "Global Unichip’s risk is a second trip through fabrication. If its HBM4E interface misses timing targets on real chips, customers could defer follow-on designs while engineers redo work, delaying cash from projects that appeared secured at selection.",
+    "basis": "The measured results cover HBM4, while HBM4E requires a separate hardware demonstration on the announced process.",
+    "date": "2026-09-22",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3653.TW": {
+    "angle": "Jentech could earn more per accelerator by putting cooling channels inside the lid it supplies. If chip designers instead route coolant through silicon, Jentech could spend money validating seals without gaining the additional cooling sale.",
+    "basis": "Compare customer-approved commercial shipments of integrated lids with existing production of separate heat spreaders and cooling products.",
+    "date": "2026-08-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3665.TW": {
+    "angle": "BizLink risks losing the next cable order before its current designs wear out. If server engineers qualify a rival’s faster assembly first, keeping familiar connectors may save too little redesign work to protect BizLink’s repeat sales.",
+    "basis": "Compare an orderable successor with the Gen6 assemblies BizLink showcased, excluding demonstrations.",
+    "date": "2026-10-07",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "3778.T": {
+    "angle": "Government buyers may accept a local hosting premium for sensitive workloads. I expect backup, storage and repeat application use to produce more durable cash than GPU rentals. A rental surge alone would leave replacement costs with Sakura.",
+    "basis": "Domestic cloud adoption vs separately reported GPU rentals.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "4904.TW": {
+    "angle": "Far EasTone could lower support costs per consultation if hospitals add specialties at existing clinics. Expanding to another township may do less for profit if connecting a new clinic costs more than the fees from its first appointments.",
+    "basis": "Compare townships completing consultations with the reported 64, excluding inactive agreements.",
+    "date": "2026-11-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "4958.TW": {
+    "angle": "Zhen Ding’s Thai plant gives board buyers another manufacturing location without a supplier change. If an existing customer moves orders to Thailand for the first time, Thai factory costs spread over more units while idle equipment elsewhere limits the group’s profit gain.",
+    "basis": "Compare customers taking volume deliveries from Thailand with the November 2026 group, excluding qualifications in progress.",
+    "date": "2026-11-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "5880.TW": {
+    "angle": "Taiwan Cooperative may take on more work for the same trust fee. Families can add pet care instructions to an existing elder care arrangement, leaving the bank responsible for oversight without necessarily attracting fresh assets by December 2027.",
+    "basis": "Compare funded pet care mandates with December 2026 and exclude consultations.",
+    "date": "2026-08-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "6446.TW": {
+    "angle": "Provincial drug plans hold the key to repeat Canadian BESREMi sales. Routine coverage could let clinics start eligible patients without seeking individual exceptions. If plans keep deciding case by case, PharmaEssentia may see little extra cash from national authorization.",
+    "basis": "Compare provincial listings for the authorized indication with December 2026, excluding individual exceptions.",
+    "date": "2026-07-06",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "6505.TW": {
+    "angle": "Formosa Petrochemical could earn more from its certified fuel if EVA adds another freight customer to existing airport deliveries. But allocating the same fuel across more shippers could add a corporate name without generating another barrel of refining profit.",
+    "basis": "Compare deliveries for a new named shipper with the AIT and Microsoft arrangement.",
+    "date": "2026-08-25",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "6669.TW": {
+    "angle": "Wiwynn’s optical rack could reduce cabling work for cloud operators, but a failed optical engine may be harder to replace near the processor. Operators that balk at repair costs could leave Wiwynn funding more engineering without a commercial order.",
+    "basis": "The summit demonstrated a working link, while a customer trial requires a named operator running live workloads.",
+    "date": "2026-10-20",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "688008.SH": {
+    "angle": "I expect faster memory to add parts per server before it lifts margins. A rival selling the entire interface as one validated set gives buyers leverage to demand a bundle discount. Compare product sales with profit on the added parts.",
+    "basis": "More interface chips per server vs lower supplier share.",
+    "date": "2026-07-08",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "6976.T": {
+    "angle": "My concern with the short is that higher power density could raise the capacitor count even if customers build fewer devices. I would look for more units per design at constant exchange rates before treating yen sales growth as pricing power.",
+    "basis": "Component content per device vs yen translation.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "7769.TW": {
+    "angle": "Hon Precision’s ATC5.5 temperature controls could save chipmakers the cost of repeat tests. But test houses that choose liquid cooling inside a rival rack may have little reason to pay for separate controls, limiting Hon’s profit per installation.",
+    "basis": "Compare system test models expressly supporting active temperature control with the December 2026 catalogue.",
+    "date": "2026-07-14",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "8046.TW": {
+    "angle": "Nan Ya PCB may tie up more cash in samples if server chip designers qualify their larger packages elsewhere. Reusing reliability data could shorten approval, but every design stuck in trials leaves less paid production to cover tooling costs.",
+    "basis": "Compare distinct server substrate designs in production in 2027 and 2026, excluding customer samples.",
+    "date": "2026-11-27",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "8299.TWO": {
+    "angle": "I expect the cost of older memory to fall more slowly than selling prices. Enterprise drives can keep factories busy while gross profit falls. Faster inventory turnover alongside higher gross profit would make the short argument much less convincing.",
+    "basis": "A memory price decline vs the cost already carried in inventory.",
+    "date": "2026-11-06",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "9432.T": {
+    "angle": "I expect heavier users to trade up, but cheaper plans could pull down the bill for households with several lines. The gain to NTT depends on service revenue after discounts across the whole household, even when every line renews.",
+    "basis": "Plan upgrades vs the recent decline in Docomo service revenue.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "AAOI": {
+    "angle": "A buyer can reserve scarce optical equipment and still delay acceptance until power is available. I expect the factory to consume cash first. If deposits and deliveries cover the ramp sooner, the economics could be better than the Skip suggests.",
+    "basis": "A customer reservation vs a powered rack ready for installation.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AAPL": {
+    "angle": "I expect more merchants to accept payments on iPhone in 2027 because staff can leave card readers behind. That could protect future handset sales when businesses replace devices, but Android acceptance gives merchants little reason to switch platforms.",
+    "basis": "Compare active merchants with Apple’s previously reported acceptance count, excluding phones merely enabled for checkout.",
+    "date": "2026-01-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ABNB": {
+    "angle": "Travelers who entered stay dates and a destination have little work left to book a rental car. That should lift Airbnb car reservations next September and earn extra fees per stay unless travelers prefer Uber’s car delivery enough to book separately.",
+    "basis": "Compare car reservations with the September 2026 quarter, when the service was newly available.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ADBE": {
+    "angle": "Adobe’s strongest sales pitch is avoiding another round of rejected creative work. If brand managers reuse approval feedback on live campaigns by September 2028, they may renew paid production tools even when Canva handles cheaper first drafts.",
+    "basis": "Compare published campaigns using past approvals with pilots limited to generating drafts.",
+    "date": "2026-04-20",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ADI": {
+    "angle": "I favor ADI in vehicle refreshes where engineers can add microphones without replacing the wiring harness. A production launch by late 2028 would generate chip sales on each car, while a clean-sheet Ethernet design could displace ADI’s dedicated audio bus.",
+    "basis": "ADI ships compatible A2B parts, but parts availability alone earns no credit for a vehicle launch.",
+    "date": "2026-04-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ADP": {
+    "angle": "ADP could add covered workers without winning many new employers if existing professional employer clients hire again. Those workers should generate extra service fees at little acquisition cost, but heavier benefits claims could absorb the profit by September 2027.",
+    "basis": "Compare average worksite employees with September 2026 under a flat client count.",
+    "date": "2026-10-30",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ADSK": {
+    "angle": "The person estimating the next bid can steer software spending even when architects already use Autodesk. If estimators keep revising quantities in Forma through mid-2028, contractors have a reason to renew estimating seats that could otherwise go to Procore.",
+    "basis": "Compare recurring shared estimates across bids with exporting Autodesk models to a rival.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AEP": {
+    "angle": "The customer’s own connection could delay cash from Lyka even if AEP Ohio finishes the substation on time. If the customer postpones its link beyond late 2028, AEP may be funding new capacity before it can bill for electricity delivery.",
+    "basis": "AEP Ohio says the customer will fund the separate connection between Lyka and its facility.",
+    "date": "2026-04-21",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "ALAB": {
+    "angle": "Server builders can connect Leo memory controllers directly to processors, leaving Astera with just one chip sale. If a production customer needs to share memory across processors by September 2028, adding Scorpio switches could raise Astera’s gross profit per server.",
+    "basis": "Compare a system using both chips with a direct connection that needs no switch.",
+    "date": "2026-11-03",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AMAT": {
+    "angle": "Micron’s factory engineers could hand Applied Materials an advantage by testing a jointly developed memory process on a production line by late 2028. Reusing that work across factories could lower selling costs per tool, though qualification still leaves purchase orders uncertain.",
+    "basis": "Compare factory trials with research confined to the EPIC center and Boise laboratories.",
+    "date": "2026-03-10",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AMD": {
+    "angle": "Oracle already supports successive Instinct chips. I expect its engineers can reuse enough deployment work to offer another generation by September 2028, giving AMD repeat hardware orders. Customers consolidating graphics and AI on Blackwell could leave those orders with NVIDIA.",
+    "basis": "Compare a new commercial launch with Oracle stopping at MI355X.",
+    "date": "2025-10-14",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AMGN": {
+    "angle": "European clinics familiar with Repatha could start more newly eligible patients by mid-2028. Those prescriptions may lead to recurring sales, but a cumulative headcount can keep rising even when patients switch to a pill and refill revenue disappears.",
+    "basis": "Compare cumulative worldwide use with Amgen’s roughly nine million patients, separately from current prescriptions.",
+    "date": "2026-11-09",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AMZN": {
+    "angle": "Amazon can afford to bring fresh delivery to more towns in 2027 if families add household goods to grocery orders. Sharing a stop cuts cost per item. The economics look worse if Walmart keeps the weekly shop and Amazon gets only occasional top-ups.",
+    "basis": "Amazon disclosed more than 3,000 communities in December, so a later count of 3,500 alone may not establish expansion.",
+    "date": "2026-12-08",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ANT": {
+    "angle": "I expect engineering managers to reuse Claude Code instructions across software upgrades by mid-2028. Each repeat job requires less setup and could earn Anthropic another round of usage fees, unless teams already have equivalent rules working in Amazon Q.",
+    "basis": "Compare repeat production migrations at additional teams with Salesforce’s reported project.",
+    "date": "2026-11-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "APP": {
+    "angle": "Game ads can reach shoppers before they search, giving retailers a reason to renew AppLovin campaigns through mid-2028. I’d look for first-time buyers to drive most extra purchases and for the profit on those orders to cover retailers’ advertising costs.",
+    "basis": "Haus found a new-buyer majority in incremental impact, but the follow-up must measure purchases separately from revenue.",
+    "date": "2026-06-18",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ARM": {
+    "angle": "AWS customers already running Graviton face less work upgrading than teams switching from AMD. That installed base makes a successor in multiple regions plausible by late 2028, with extra royalties for Arm only if AWS deploys additional processors.",
+    "basis": "Compare a new Graviton generation with expanding the existing Graviton5 lineup.",
+    "date": "2026-06-30",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ASML": {
+    "angle": "The strongest reason for a second foundry to adopt High NA lithography by late 2028 is the cost of repeatedly exposing the same layer. If existing scanners remain cheaper per usable chip, ASML could wait longer to recover development spending through new tool sales.",
+    "basis": "Compare volume production outside Intel with continued use of multiple exposures on existing equipment.",
+    "date": "2026-09-08",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ASX": {
+    "angle": "ASE could start its panel line and still lose money on early orders. Accelerator designers may keep repeat batches on wafers if warped panels spoil too many packages, leaving fewer good units to cover equipment costs.",
+    "basis": "Compare the automated panel demonstration with commercial production in consecutive quarters.",
+    "date": "2026-05-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AUTO.L": {
+    "angle": "I expect a recovery in used-car inventory to restore paid slots faster than a simple price increase would. Small dealers have more reason to pay for visibility on slow-moving cars. If cheaper franchise accounts take those slots instead, revenue per dealer could disappoint again.",
+    "basis": "The September half saw monthly revenue per retailer rise only 1%.",
+    "date": "2026-11-05",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "AVGO": {
+    "angle": "Switch makers can pitch Tomahawk 6 to buyers who want to keep familiar Ethernet management tools. That should win Broadcom more switch customers in 2027 and chip orders with each production run, though NVIDIA Spectrum offers similar convenience.",
+    "basis": "Compare purchasable systems beyond Edgecore with Broadcom’s existing production shipments.",
+    "date": "2026-03-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "AXON": {
+    "angle": "Fort Collins officers may already use Draft One on the easiest calls. If noisy patrol recordings keep its share of 2027 reports near a quarter, supervisors will have little reason to buy more licenses and Axon could face extra support costs.",
+    "basis": "Fort Collins used Draft One on roughly a quarter of reports through October 15, 2026.",
+    "date": "2026-10-15",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "BKNG": {
+    "angle": "Travelers managing reservations in Booking’s app may return there for their next trip, saving search advertising costs by next September. Direct share could also rise for a worse reason if Marriott wins guests who previously found Booking through ads.",
+    "basis": "Compare the direct share of consumer room nights over four quarters with the previous mid-60% range.",
+    "date": "2026-11-03",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "BKR": {
+    "angle": "I expect another LNG operator to favor Baker Hughes for expansion by mid-2028 because crews can reuse spares and maintenance routines. Repeat equipment orders could bring years of service work unless the engineering contractor selects a competing compressor.",
+    "basis": "Compare a second operator’s repeat award with LNG Canada remaining the only example here.",
+    "date": "2026-11-30",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CARG": {
+    "angle": "I expect dealers to pay more for shoppers who have already compared financing. A smaller audience can still generate better sales leads. If dealers cannot trace more completed sales to CarGurus, they will cut package sizes before cancelling outright.",
+    "basis": "Lead quality vs the Q3 decline in monthly US visitors.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "CCEP": {
+    "angle": "Grigny’s glass line could cut French freight bills even if restaurants order the same number of bottles. I’d look for hospitality groups clustering regular returns by September 2028, since sparse pickups and lost bottles could erase the savings from local filling.",
+    "basis": "Compare denser return routes with shifting existing deposit volumes between bottling plants.",
+    "date": "2025-05-22",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CDNS": {
+    "angle": "Software teams could become a second source of demand for Cadence emulators. If more edge chip designers follow Skymizer by September 2028, developers testing drivers before fabrication could compete with hardware teams for machine time and prompt extra purchases.",
+    "basis": "Compare wider developer adoption with existing hardware teams simply sharing spare Palladium capacity.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CECO": {
+    "angle": "I expect industrial customers to order adjacent equipment during a planned shutdown because another shutdown is expensive. That could keep bookings ahead of shipments. If the backlog runs off faster than customers add work, apparent demand will leave little repeat cash.",
+    "basis": "New orders vs revenue recognized from the existing backlog.",
+    "date": "2026-11-09",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "CEG": {
+    "angle": "Microsoft has committed to buy Crane’s output, but nuclear regulators still control when sales can start. If approvals slip past late 2028, Constellation could carry restart costs for longer without power receipts despite securing the grid connection rights.",
+    "basis": "Constellation reported transferring Eddystone’s grid rights while listing regulatory approvals as a condition for power delivery.",
+    "date": "2026-11-09",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "CMCSA": {
+    "angle": "The free year makes it cheap to try Xfinity Mobile as a spare line. Broadband households may keep it for simpler billing in 2027, but a cancellation when charges begin leaves Comcast with acquisition costs and little recurring revenue.",
+    "basis": "Compare paid conversions with the nearly 18% broadband penetration figure. A higher line count alone cannot establish paid retention.",
+    "date": "2026-10-22",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "COST": {
+    "angle": "I expect frequent Costco shoppers to keep upgrading as rewards accumulate. Executive fees bring in cash upfront, but the next fiscal first quarter could disappoint if earlier shopping hours already persuaded most interested households and the remaining members rarely visit.",
+    "basis": "Compare Executive members as a share of paid memberships with the latest quarter’s roughly 51.4%.",
+    "date": "2026-12-16",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CPRT": {
+    "angle": "Specialist bids could persuade insurers to send Copart more unusual wrecks next October. Higher international volume would spread yard costs over more auctions, though an insurer choosing IAA, as in British Columbia, puts those cars beyond Copart’s reach.",
+    "basis": "Compare international service units with October 2026, when volume helped lift service revenue.",
+    "date": "2026-12-09",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CRWD": {
+    "angle": "Security chiefs can now choose Falcon monitoring at renewal without replacing Defender across every laptop. I expect some to switch by September 2028, adding subscription revenue for CrowdStrike even if Microsoft keeps the endpoint contract. Sentinel remains the easiest way to stay with one supplier.",
+    "basis": "Compare named deployments retaining Defender with technical support alone.",
+    "date": "2026-03-23",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CRWV": {
+    "angle": "I would still pass. Buyers may reserve scarce computing time today, then press for lower rates as new chips arrive in 2027. CoreWeave owes the financing payments even if older equipment becomes harder to rent.",
+    "basis": "CoreWeave expected more than $10.5 billion in customer prepayments and deposits over the three months following the Q3 earnings call. That was an expectation for receipts.",
+    "date": "2026-12-07",
+    "kind": "Reported",
+    "source": "https://investors.coreweave.com/news/news-details/2026/CoreWeave-Advances-Financing-Strategy-to-Fund-Existing-Backlog-Through-2027/"
+  },
+  "CSCO": {
+    "angle": "Cisco’s best opening is with cloud operators mixing hardware suppliers who want to replace optics independently. I expect some to put G300 switches into service by mid-2028, but bundling network purchases with NVIDIA accelerators could deny Cisco repeat orders.",
+    "basis": "Compare live G300 networks with initial shipments, keeping older P200 deployments separate.",
+    "date": "2026-10-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "CSX": {
+    "angle": "I’d discount CSX’s intermodal lead until trucking capacity eases. If shippers stay with rail through September 2027, fuller trains could spread crew costs across more containers. A return to trucking would leave that saving short-lived.",
+    "basis": "CSX reported faster intermodal than total volume growth during a period of tight trucking capacity.",
+    "date": "2026-10-21",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "CTAS": {
+    "angle": "Cintas has a cheap route to repeat safety sales if plant managers add protective equipment dispensers along an existing first-aid route. A second customer expanding by mid-2028 would make it easier to see refill profit covering machine and delivery costs.",
+    "basis": "Test whether Modula’s second machine reflects repeatable demand or a one-off factory expansion.",
+    "date": "2026-12-21",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "DASH": {
+    "angle": "I expect longtime DoorDash shoppers to order groceries more often next September as more stores can fill a complete list. Repeat baskets spread acquisition costs over more orders. Instacart could capture the weekly shop by rebuilding familiar carts automatically.",
+    "basis": "Compare orders per established customer with the same groups a year earlier, excluding gains from new signups.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "DDOG": {
+    "angle": "A dashboard showing idle chips may be the limit of Datadog’s role. Unless cloud operators use its data to reassign work by September 2028, they could leave that job to NVIDIA and trim paid monitoring to save money.",
+    "basis": "Compare Hyperbolic’s documented monitoring with customers actually moving workloads based on those readings.",
+    "date": "2026-04-22",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "DTM": {
+    "angle": "I expect producers to reserve routes before new wells start flowing. That can raise fees even with flat throughput, but added compressor and maintenance costs will absorb some of the benefit. I would pay for contracted capacity only after those costs.",
+    "basis": "Contracted transport fees vs higher operating and maintenance costs.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "EXC": {
+    "angle": "Solar developers accepting limits on grid exports could help ComEd connect more capacity by late 2028 without costly upgrades. That could conserve cash upfront while leaving Exelon with fewer new assets on which regulators might allow a return.",
+    "basis": "Compare faster connections under output limits with projects waiting for network upgrades.",
+    "date": "2025-04-22",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "FANG": {
+    "angle": "Diamondback’s drilling teams can spread surface costs over more rock by extending horizontal wells. I’d expect modest savings through September 2027 only if crews drill longer wells in comparable fields. A shift toward easier acreage could flatter the average.",
+    "basis": "Compare nine-month completed lengths with the prior nine-month average, below the unusually long September quarter.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "FAST": {
+    "angle": "Fastenal can install more machines and still earn less per stop if factories simply divide the same supplies among more dispensers. I’d favor sites where purchasing managers transfer replenishment from competing vendors, adding orders to existing routes through September 2027.",
+    "basis": "Compare the next installations with a scenario where total purchases per facility stay flat.",
+    "date": "2026-10-14",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "FER": {
+    "angle": "Drivers choosing free lanes could force Ferrovial to spend cash sooner at Golden Triangle. Sustained congestion by late 2028 could trigger construction well ahead of the deadline, while extra toll income still depends on drivers choosing the paid alternative.",
+    "basis": "The concession must complete the ramps by January 2035 even if the speed trigger never fires. Construction alone cannot establish why work began.",
+    "date": "2026-05-08",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "FRMI": {
+    "angle": "A buyer short of power may sign early to reserve the site. I still expect the tenant to push delay costs back onto Fermi. A binding commitment with deposits at risk would be worth far more than another increase in proposed megawatts.",
+    "basis": "A prospective tenant vs the earlier TensorWave termination.",
+    "date": "2026-11-12",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "FRVO": {
+    "angle": "I think the first wells will prove technically useful before shareholders earn an adequate return. Missing approvals can keep an otherwise viable plant from billing customers while drilling costs continue. Earlier permission to operate would change that timing.",
+    "basis": "Generating capacity installed vs capacity cleared for commercial use.",
+    "date": "2026-11-10",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "FTNT": {
+    "angle": "Branch operators already using Fortinet switches have a reason to try its centrally managed security by September 2028. Avoiding technician visits helps customers, but Fortinet needs recurring service profit to offset any hardware profit lost where Fortinet would have supplied the firewall.",
+    "basis": "Compare a working network of firewall-free branches with the FortiLink SASE launch announcement.",
+    "date": "2026-10-27",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "G24.DE": {
+    "angle": "I expect agents with hard-to-sell listings to keep paying for promotion. But a shift toward larger developers can raise average spend even if the same agency downgrades. Repeat package upgrades at smaller agencies would justify paying a premium.",
+    "basis": "German professional revenue per customer vs a changing developer mix.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "GEHC": {
+    "angle": "Hospital buyers can study Essen’s staffing and scheduling before committing to StarGuide GX by mid-2028. Evidence that the scanner fits an existing shift could help GE win equipment sales and later service contracts before rivals secure replacement budgets.",
+    "basis": "Compare completed installations at additional hospitals with Essen as the first reference site.",
+    "date": "2026-07-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "GILD": {
+    "angle": "Clinicians moving patients from Genvoya to Biktarvy in 2027 could protect Gilead’s prescription base. The profit gain is limited to the difference between the two treatments unless the alternative was losing the patient to a competitor.",
+    "basis": "Compare subsequent reports of internal switches with the September filing, distinguishing transfers from new patients.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "GM": {
+    "angle": "Commuting routes should decide whether Super Cruise retains weekly users in 2027. Drivers who can use it most mornings have a reason to pay for renewal, while occasional highway use could sustain monthly figures without much subscription income.",
+    "basis": "Compare weekly use with the prior majority of drivers, keeping the driver population consistent.",
+    "date": "2026-04-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "GOOGL": {
+    "angle": "I expect planning to gain share within AI Mode in 2027 because travelers can refine an itinerary without reentering dates. Google benefits if hotels pay for those visits. Extra follow-up questions alone could raise computing costs without selling another click.",
+    "basis": "Google previously reported that planning searches outpaced all AI Mode searches over six months.",
+    "date": "2026-05-19",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "GTN": {
+    "angle": "I expect close local races to matter more than national campaign budgets. When two campaigns need the same time slot, Gray can charge more with little extra cost. If spending moves to streaming, lenders may absorb most of the remaining gain.",
+    "basis": "The 2024 presidential cycle earned less political revenue than the 2022 midterms.",
+    "date": "2026-11-06",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "HEM.ST": {
+    "angle": "I expect delayed fees to bring some revenue back when homes sell. But sellers with the least chance of closing may be the ones choosing deferred payment. That selection effect could leave cash below what the headline price per listing suggests.",
+    "basis": "November revenue per paid listing rose 11% as net sales fell 26%.",
+    "date": "2026-12-14",
+    "kind": "Reported",
+    "source": "https://www.hemnetgroup.se/en/media/press-releases/2026/net-sales-and-listing-volumes-for-november-2026/"
+  },
+  "HLT": {
+    "angle": "I expect more Spark hotels to open in 2027 because owners can reach Hilton loyalty members without staffing a full-service property. Each conversion starts generating franchise fees, though owners choosing IHG’s Garner deny Hilton that revenue.",
+    "basis": "Measure open hotels against 300 operating locations, excluding projects under development.",
+    "date": "2026-12-08",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "HON": {
+    "angle": "Honeywell could earn more per synthetic fuel plant if developers buy modular engineering alongside carbon capture equipment. A second selection by mid-2028 would matter most if the developer funds design work early, bringing cash in before full construction begins.",
+    "basis": "Compare a funded engineering package with a technology selection that never progresses beyond a study.",
+    "date": "2026-11-18",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "HONA": {
+    "angle": "An airline replacing a whole fleet can simplify maintenance by choosing Honeywell for both cockpit systems and auxiliary power. A repeat of IndiGo’s joint selection by mid-2028 could give Honeywell two streams of spare parts sales on each aircraft.",
+    "basis": "Compare joint awards with airlines buying avionics and power units separately.",
+    "date": "2026-08-05",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "HPQ": {
+    "angle": "My best case is a brief margin recovery while retailers sell through old stock. Once competitors reset prices, buyers should capture most of the saving. Printing supplies would have to stabilize for HP to retain a lasting gain.",
+    "basis": "Lower memory cost vs rival PC makers passing savings to buyers.",
+    "date": "2026-11-24",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "IDXX": {
+    "angle": "A second inVue in a busy practice could split the same sample volume across two machines. I’d give more weight to vets bringing smear tests in-house for the first time by late 2027, since fresh consumable orders can repay installation and training costs.",
+    "basis": "Compare placements at new practices with extra instruments serving existing patients.",
+    "date": "2026-11-02",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "INTC": {
+    "angle": "Dell could keep Intel in premium XPS laptops yet steer graphics buyers to NVIDIA. I’d look for a large successor using integrated Arc alone by mid-2028, where avoiding a separate graphics chip could let Intel defend processor pricing.",
+    "basis": "Compare a large integrated-only XPS configuration with Dell moving high-end graphics workloads to a rival platform.",
+    "date": "2026-01-06",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "INTU": {
+    "angle": "I expect accountants to steer more clients with several entities toward Enterprise Suite through mid-2028. The upside depends on those firms also moving payments. A discounted upgrade that leaves processing elsewhere protects retention but earns few extra fees.",
+    "basis": "Q1 segment revenue rose from $2,674 million to $3,083 million. Payments revenue increased $62 million. Management cited higher volume per customer as one contributor. That increase is already in Q1.",
+    "date": "2026-11-19",
+    "kind": "Reported",
+    "source": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm"
+  },
+  "ISRG": {
+    "angle": "Pulmonologists can fill unused Ion procedure slots by routing more lung biopsies to existing machines. If procedures outpace fleet additions through September 2027, Intuitive could sell more disposable supplies per robot without paying to install another system.",
+    "basis": "Compare increasing cases per Ion with hospitals adding robots while splitting referrals with Monarch.",
+    "date": "2026-10-21",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "KDP": {
+    "angle": "Alta owners can finish their K-Cups before trying pressed coffee rounds. That flexibility should attract more roasters in 2027, but it also lets households postpone switching, delaying the recurring sales Keurig needs to recover launch costs.",
+    "basis": "Compare brands actually shipping rounds with the launch catalog, leaving existing K-Cup choices out.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "KLAC": {
+    "angle": "Package makers have a reason to pay KLA for an extra inspection before stacking expensive chips. Catching defects earlier could justify another tool and years of service fees by September 2028, unless Onto wins that specific production step.",
+    "basis": "Compare an additional paid factory checkpoint with customers simply running more packages through existing tools.",
+    "date": "2026-08-06",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "KMB": {
+    "angle": "Kimberly-Clark’s best chance to gain professional share by next September comes when facilities managers replace dispensers across buildings. Winning the installation can secure years of refill orders, while existing Tork systems make individual accounts expensive to dislodge.",
+    "basis": "Compare North American professional share with the previous September quarter, when Kimberly-Clark reported gains.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "LFTO": {
+    "angle": "I expect game publishers to move budgets toward placements that attract players who pay again. A reporting change could make this harder to verify. Rising sales without returning publisher budgets would be weak evidence of a lasting gain.",
+    "basis": "Reported advertising growth vs repeat budgets from existing publishers.",
+    "date": "2026-11-12",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "LIN": {
+    "angle": "Linde can keep selling gas in Phoenix while earning little on its expansion. If the chipmaker postpones opening new fabrication lines, Linde may still be funding equipment by late 2028 without the additional gas deliveries needed to repay that investment.",
+    "basis": "Compare one newly operating air separation unit with continued supply from the original three.",
+    "date": "2026-07-31",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "LITE": {
+    "angle": "Once cloud engineers validate control software for Lumentum’s R300, they can reuse it across clusters. Power savings could justify repeat switch purchases by September 2028, but operators upgrading individual links may leave existing switches in place.",
+    "basis": "Compare repeat production deployments at one operator with samples distributed across several operators.",
+    "date": "2025-03-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "LRCX": {
+    "angle": "A memory producer adding Akara on a familiar production line could be more profitable for Lam than a first installation elsewhere. By mid-2028, repeat installations could spread existing qualification work across more tools and add service revenue at the same site.",
+    "basis": "Compare installed memory tools with repeat orders still awaiting delivery or acceptance.",
+    "date": "2026-10-21",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MANU": {
+    "angle": "I expect sponsors to value year-round access to fans even if match results fluctuate. A larger contract may still leave little for owners if wages and financing costs rise at renewal. The club needs repeat deals without a matching increase in payroll.",
+    "basis": "Sponsor renewals vs the latest quarterly sponsorship decline.",
+    "date": "2026-11-19",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "MAR": {
+    "angle": "Owners renovating existing hotels can reach Marriott loyalty members sooner by switching brands than by building another property. That should keep conversions prominent through next September and bring forward fee income for Marriott unless Hilton wins the owner.",
+    "basis": "Conversions supplied over two fifths of recent openings, and a weaker construction pipeline alone could raise that share.",
+    "date": "2026-11-02",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MDLN": {
+    "angle": "Hospital purchasing teams can put lab supplies on trucks Medline already sends to their wards. Repeating the CoxHealth expansion by September 2028 could raise profit per delivery, unless outside laboratory managers take control of ordering and keep specialist distributors.",
+    "basis": "Compare adding laboratory orders at existing hospitals with retaining only general supply contracts.",
+    "date": "2026-07-31",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MDLZ": {
+    "angle": "Oreo offers studios a way to reach fans in familiar grocery aisles, making another international promotion plausible in 2027. Mondelez can spread design costs across markets, but replacing ordinary packs with licensed ones could leave less profit after royalties.",
+    "basis": "Compare a new release across several markets with the BTS campaign remaining a one-off.",
+    "date": "2026-09-15",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MELI": {
+    "angle": "Brazilian sellers choosing to stock nearby Metro warehouses could put more parcels within two days of buyers in early 2028 and cut delivery cost per stop. I’d watch for shoppers choosing slower free shipping, which can fill routes without improving speed.",
+    "basis": "MercadoLibre reported record shipments per route alongside improving economics for slower free deliveries in Brazil.",
+    "date": "2026-11-04",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "META": {
+    "angle": "I expect small merchants to choose Meta’s Business Agent in 2027 when overnight replies turn inquiries into orders. Better conversion could justify spending more on ads that start chats. Merchants using Intercom on WhatsApp could achieve the same result without adopting Meta’s agent.",
+    "basis": "Compare businesses using Meta’s own agent on WhatsApp and Messenger with the million-plus reported in June.",
+    "date": "2026-06-03",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MITK": {
+    "angle": "I expect banks to add fraud checks as losses become more concentrated in the remaining checks. That can raise revenue per bank even as transaction counts shrink. I would discount the earlier pace if banks instead bundle controls with existing software.",
+    "basis": "Fraud and Identity subscription revenue rose 18% in the September quarter versus 24% for the full year.",
+    "date": "2026-12-10",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "MNST": {
+    "angle": "I expect unit shipments across Monster’s energy drinks segment to rise by September 2027 if repeat orders keep coolers stocked. An extra shelf position could prevent lost sales without adding delivery stops, unless buyers reserve it for Alani Nu launches.",
+    "basis": "Compare segment case volume with the prior September quarter, holding price changes out of the test.",
+    "date": "2026-11-06",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MPWR": {
+    "angle": "Crowded accelerator boards favor power modules beneath the processor. I’m less convinced that Monolithic captures the orders by late 2028. A designer choosing Infineon before freezing the board layout could lock Monolithic out of every production unit.",
+    "basis": "Management described broader module adoption, which need not produce another named Monolithic board win.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MRNA": {
+    "angle": "Pharmacy buyers could list mFLUSIVA nationally yet keep it on special order locally. Unless chains routinely stock it for walk-ins next flu season, Moderna may sell too few doses to cover launch discounts and the cost of unused inventory.",
+    "basis": "Compare routine availability at two national chains with appointment listings that still require special orders.",
+    "date": "2026-11-06",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MRVL": {
+    "angle": "Cable makers can keep copper economical on short rack connections by using Marvell chips to preserve signal quality. I expect a commercial cable by mid-2028, unless cloud buyers specify Credo directly and shut Marvell out of repeat orders on those designs.",
+    "basis": "Compare a shipping cable containing the newer Alaska A chip with today’s engineering samples.",
+    "date": "2026-10-13",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MSFT": {
+    "angle": "Recurring tasks moving beyond trials should lead more employers to spend Copilot credits over the next two reported quarters. The catch is billing. Teams can automate eligible work under existing licenses, adding computing costs without paying Microsoft another dollar.",
+    "basis": "Compare customers consuming credits each quarter with the preceding quarter, without extrapolating September’s sharp increase.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "MSTR": {
+    "angle": "Corporate data teams could pay for Mosaic while keeping their existing dashboards, giving Strategy subscription income beyond its own reporting software. Even several deployments by late 2028 would tell me little about group earnings while changes in bitcoin value dominate the accounts.",
+    "basis": "Strategy’s reported third-quarter digital asset gain roughly equaled its entire operating income.",
+    "date": "2026-10-29",
+    "kind": "Reported",
+    "source": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000047/mstr-20261029x8kxex9912.htm"
+  },
+  "MTZ": {
+    "angle": "I expect utilities to bring forward work on shared lines even if an individual data center slips. MasTec can keep crews busy across customers. A rising backlog would mean less if the new awards let customers defer work without paying.",
+    "basis": "Firm construction orders vs service agreements without minimum purchases.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "MU": {
+    "angle": "Accelerator designers could favor faster memory at today’s capacity if denser stacks run too hot. Even if Micron ships higher capacity stacks by mid-2028, the price premium must cover the cost of discarding more chips when an assembled stack fails.",
+    "basis": "Micron identified 36GB HBM4 as its volume production baseline for Vera Rubin.",
+    "date": "2026-03-16",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "NBIS": {
+    "angle": "Microsoft has already chosen Nebius, but the shift to fuel cells in New Jersey still threatens rental income. If the site operator misses its revised schedule, a further delay beyond Q2 could push billing into the second half of 2027.",
+    "basis": "Nebius scheduled the remaining Microsoft capacity in New Jersey for the second quarter of 2027.",
+    "date": "2026-11-12",
+    "kind": "Guidance",
+    "page": 10,
+    "ref": "case"
+  },
+  "NFLX": {
+    "angle": "Returning series should keep most ad-plan members watching weekly through 2027. Advertisers can reach the same viewers between premieres, giving Netflix more chances to sell ads against shows it has already paid to produce.",
+    "basis": "Compare weekly participation with the prior 80% threshold, since estimated monthly reach can rise on occasional viewing.",
+    "date": "2026-05-13",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "NVDA": {
+    "angle": "Cloud providers risk losing customers who want to run existing software on Rubin without changing vendors. That pressure should draw more providers into selling Rubin access in 2027, creating hardware orders for NVIDIA unless providers steer customers toward their own chips.",
+    "basis": "AWS and Oracle already offer Rubin, so the test requires two other providers to open orders after December 24.",
+    "date": "2026-12-01",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "NXPI": {
+    "angle": "Volkswagen’s choice of controller for each vehicle zone matters more to NXP than the first design win. Reusing one chip family across several zones by late 2028 could lift revenue per car while spreading engineering costs over more units.",
+    "basis": "Compare production use in two distinct zones with a single placement in the same car.",
+    "date": "2026-10-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "NXST": {
+    "angle": "I expect Nexstar to protect distribution fees by negotiating several local markets together. Acquired stations can make that leverage look stronger than it is. Subscriber losses or higher programming fees could still consume the gain on the original stations.",
+    "basis": "Distribution growth from acquired stations vs the same stations a year earlier.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "ORA": {
+    "angle": "I expect batteries to earn from short price spikes that a steady-output plant cannot fully capture. The recovery of generation at Puna raises the comparison. If competing storage reduces peak spreads, the extra battery investment may earn little.",
+    "basis": "Battery storage growth vs generation recovering after the Puna outage.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "ORCL": {
+    "angle": "The Watch reflects how much of the build Oracle must fund itself. Advance payments can close a financing gap in FY2027 while leaving less cash to collect during service. I would want receipts from live capacity to cover more of the next installation.",
+    "basis": "Oracle reported a $24.4 billion Q2 cash deficit after capital expenditure. Its approximately $40 billion of contracted customer advances extends through the second half of FY2028.",
+    "date": "2026-12-14",
+    "kind": "Reported",
+    "source": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/"
+  },
+  "ORLY": {
+    "angle": "Repair shops lose money when a car occupies a bay waiting for parts. That favors more O’Reilly locations through September 2027, though a nearby AutoZone can erase the delivery advantage and leave O’Reilly with cash tied up in duplicate inventories.",
+    "basis": "Compare net openings through September 2027 with the previous nine months through September 2026.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "OSPN": {
+    "angle": "I think banks will keep older authentication systems for regulated transactions while routing new logins to passkeys. The installed base can renew even as expansion slows. Broader paid fraud tools on the same accounts would weaken my reason to pass.",
+    "basis": "September net retention of 105% vs the cost of replacing customers who leave.",
+    "date": "2026-10-29",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "OVH.PA": {
+    "angle": "I expect European buyers to put regulated records with a local provider before moving everyday workloads. Attaching backups and recovery services could produce more recurring cash than the initial server rental. A second provider kept for compliance alone may stay small.",
+    "basis": "Locally hosted production workloads vs low-cost trial accounts.",
+    "date": "2026-10-20",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "PANW": {
+    "angle": "Government buyers may move response rules into Cortex XSIAM yet leave old monitoring contracts running. I’d look for agencies to cancel those contracts by late 2028 before assuming Palo Alto can capture the freed budget at renewal.",
+    "basis": "Compare documented retirements with authorization or migration alone, since neither establishes displacement.",
+    "date": "2024-12-19",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "PAYX": {
+    "angle": "Higher insurance premiums could help Paychex meet its sales forecast with little change in covered workers. I’d look for payroll clients adding HR administration by May 2027, since those customers could bring recurring fees with less exposure to insurance claims.",
+    "basis": "Paychex raised fiscal 2027 PEO and Insurance Solutions revenue guidance while keeping adjusted operating margin guidance unchanged.",
+    "date": "2026-12-22",
+    "kind": "Guidance",
+    "source": "https://www.sec.gov/Archives/edgar/data/723531/000072353126000011/payx-ex99_1.htm"
+  },
+  "PCAR": {
+    "angle": "Another TRP outlet could drain a nearby dealer’s parts counter while tying up cash in duplicate inventory. PACCAR stands to gain more by mid-2028 where independent repair shops switch their routine orders to TRP and existing distribution centers can supply them.",
+    "basis": "Compare new customers with existing dealer sales moving to another storefront.",
+    "date": "2026-10-27",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "PDD": {
+    "angle": "European makers can list existing stock on Temu without producing another unit. I’d give more weight to sellers adding shifts for repeat orders by late 2028, since reliable local supply could bring shoppers back and reduce promotional spending per purchase.",
+    "basis": "Compare factories expanding output for Temu with merchants redirecting sales from other channels.",
+    "date": "2026-10-14",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "PEP": {
+    "angle": "I’m skeptical that sugar-free drinks alone can restore North American beverage volume by September 2027. Shoppers trading one PepsiCo bottle for another leave delivery routes no fuller. Winning extra hydration purchases would spread truck costs across more cases.",
+    "basis": "The recent trend improved, but volume still fell in both carbonated and noncarbonated drinks.",
+    "date": "2026-10-08",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "PLTR": {
+    "angle": "Hospital managers can coordinate beds and nurses by putting schedulers in one room. Palantir earns a stronger renewal case if other hospitals use its software to reassign staff as beds open by late 2028, saving enough overtime to fund recurring fees.",
+    "basis": "Compare Cleveland Clinic’s combined view with coordination through the hospital’s existing capacity system.",
+    "date": "2024-02-14",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "PROX.BR": {
+    "angle": "I expect migration from copper to do more for cash than new household wins, but only once old equipment can be retired. If competition keeps plans cheap and Proximus runs both networks for longer, even rapid fiber adoption will disappoint owners.",
+    "basis": "In Q3 fiber lines rose by 38,000 while total domestic internet lines rose by 5,000.",
+    "date": "2026-10-30",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "PYPL": {
+    "angle": "Returning diners can skip card entry, giving restaurant chains a reason to add Venmo checkout in 2027. PayPal earns incremental fees if those orders move from outside processors, but shifting customers from its own checkout adds little.",
+    "basis": "Compare newly verified wallet integrations with existing restaurant partners, excluding ordinary card acceptance.",
+    "date": "2026-04-15",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "QCOM": {
+    "angle": "BMW can reuse validated driving software to shorten testing on another model by September 2028. I’d expect that to help Qualcomm sell both hardware and software on the next model, but a local choice like Momenta could leave Qualcomm selling only the processor.",
+    "basis": "Compare full Ride Pilot adoption beyond the 2026 range with another hardware-only selection.",
+    "date": "2026-07-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "RBLX": {
+    "angle": "I expect a smaller group of older players to spend more on persistent games. That could lift bookings per user while the cost of serving free players keeps rising. More repeat payers would be much stronger evidence than a few larger purchases.",
+    "basis": "Bookings per user vs the year-over-year decline in daily paying accounts.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "REA.AX": {
+    "angle": "I expect sellers to pay for prominence where competing homes take longer to sell. But fewer listings in higher-priced cities can erase that gain in the national average. Compare the same upgrade in the same city before paying for pricing power.",
+    "basis": "Revenue per listing vs the change in listings across Australian cities.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "REGN": {
+    "angle": "Dermatologists switching patients off Dupixent could erase much of the benefit of new eczema prescriptions. I’d focus on whether repeat treatment across other diseases expands the active patient base by late 2027 and adds refill profit for Regeneron.",
+    "basis": "Regeneron reported over 1.5 million people on treatment across nine diseases in the third quarter.",
+    "date": "2026-10-30",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "RKLB": {
+    "angle": "Synspective may pay Rocket Lab for precise orbital placement when a shared launch would leave a gap in radar coverage. Repeated Electron deliveries through September 2028 could spread launch crew costs over more flights, even if SpaceX carries less urgent satellites.",
+    "basis": "Compare dedicated Electron deliveries with constellation expansion using shared flights.",
+    "date": "2026-11-27",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "RMBS": {
+    "angle": "I expect memory makers to buy more interface components per server as speeds rise. A delayed customer qualification would leave more cash in unfinished inventory. Reorders after acceptance would make this worth more than the initial inventory build.",
+    "basis": "Growth in work in progress vs accepted chips shipped to memory customers.",
+    "date": "2026-10-26",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "ROP": {
+    "angle": "Acquisitions can cost Roper a Costpoint customer when the buyer chooses one ledger for the combined business. By September 2028 I’d look for contractors moving acquired teams onto Costpoint, adding paid users without the cost of landing a new customer.",
+    "basis": "Compare Peraton’s decision to keep Costpoint with a buyer standardizing on Unanet.",
+    "date": "2022-10-17",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "ROST": {
+    "angle": "I expect management to favor Ross over dd’s for new leases through the next fiscal third quarter. A wider apparel range could attract enough households to cover rent sooner, but expansion into new regions could explain the choice by itself.",
+    "basis": "Compare gross openings by banner, since Ross’s prior lead establishes deployment preferences without establishing superior store profits.",
+    "date": "2026-12-07",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "SBGI": {
+    "angle": "I expect sports to protect carriage fees while households keep cancelling bundles. If leagues capture higher rates at renewal, the stations could retain revenue without gaining the cash needed to reduce debt. I would pass until that split improves.",
+    "basis": "Higher rates per subscriber vs fewer households paying for local stations.",
+    "date": "2026-11-04",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "SBUX": {
+    "angle": "I expect shorter, predictable waits to bring commuters back to Starbucks in most of the next four quarters. Extra orders during a staffed shift can lift profit, but customers displaced by nearby closures could make surviving stores look busier without increasing total sales.",
+    "basis": "Compare US transaction gains with last quarter’s improvement, allowing for transfers between stores.",
+    "date": "2026-10-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "SHOP": {
+    "angle": "Shopify earns more from a physical expansion when online merchants replace their registers and route card payments through Shopify. By mid-2028, retailers keeping Square and syncing inventory separately could leave Shopify with little extra profit from in-store sales.",
+    "basis": "Compare paid Shopify checkout across stores with inventory synchronization alone.",
+    "date": "2026-11-30",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "SIVE.ST": {
+    "angle": "I expect some customers to reach production, but the supplier has to fund engineering work before those customers place repeat orders. The longer qualification takes, the more of the eventual upside could go to whoever finances the gap.",
+    "basis": "Volume production vs the recent decline in photonics sales.",
+    "date": "2026-11-30",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "SMID": {
+    "angle": "I expect the best returns when barriers move directly from one nearby highway job to another. A contract win far away can lift revenue while transport and idle time reduce profit. Repeat rentals from the same yard would change my confidence.",
+    "basis": "Rental days per barrier vs one strong quarter of project deliveries.",
+    "date": "2026-11-16",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "SMWB": {
+    "angle": "I expect customers to keep historical web data while testing cheaper tools for AI searches. That can preserve renewals yet reduce what teams spend on new seats. A paid AI product expanding existing contracts without more selling expense would challenge my Skip.",
+    "basis": "Overall net retention reached 104% in Q3. Expansion alone is already in the base.",
+    "date": "2026-11-17",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "SNDK": {
+    "angle": "Server makers may stick with proven drives if checking endurance on Sandisk’s denser UltraQLC models delays a product launch. Winning production approval by mid-2028 could open recurring flash orders, but price cuts per terabyte could consume the profit from greater density.",
+    "basis": "Compare server approval of denser UltraQLC drives with a demonstration that brings no orders.",
+    "date": "2025-08-05",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "SNPS": {
+    "angle": "Intel’s certification cuts redesign risk, but outside chip teams may stick with Cadence. I’d want a designer to finish a 14A design using Synopsys by late 2028 before counting on repeat verification licenses for follow-on chips.",
+    "basis": "The starting point is a certified workflow without evidence here of an external customer completing a design.",
+    "date": "2026-07-27",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "SONO": {
+    "angle": "I expect some owners to add another room because their existing speakers work together. But that is a slower replacement cycle than a launch quarter suggests. More units per week without discounts would make repeat demand look more profitable.",
+    "basis": "Fiscal 2026 included an extra week. Compare speakers sold per week.",
+    "date": "2026-11-17",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "SPCX": {
+    "angle": "United could equip most of its fleet while leaving Starlink off long-haul aircraft. If maintenance planners prioritize smaller planes through mid-2028, SpaceX could collect fewer widebody service fees and take longer to recover the cost of adapting equipment for those aircraft.",
+    "basis": "Compare widebody installations separately from the regional and narrowbody aircraft which make up most of United’s equipped fleet. The tracker updates over time.",
+    "date": "2026-12-24",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "SPXC": {
+    "angle": "I expect urgent cooling replacements to earn more per job than new installations because downtime is expensive. A shift toward lower-margin projects can still overwhelm that gain. Check how much equipment growth turns into service and replacement orders.",
+    "basis": "HVAC margin fell from 24.4% to 23% despite strong sales growth in Q3.",
+    "date": "2026-10-29",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "SSP": {
+    "angle": "I expect better audience measurement to soften the decline in local advertising. Advertisers may pay for reach only if it brings incremental customers. If new viewing figures simply relabel existing audiences, sports rights and debt service will consume the benefit.",
+    "basis": "More measured viewers vs higher ad rates paid by advertisers.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "STX": {
+    "angle": "Server vendors can give Seagate a cheaper route beyond custom cloud installations by approving shingled Mozaic drives in standard systems. If each buyer still needs custom software work by September 2028, support costs could swallow the profit on smaller deployments.",
+    "basis": "Compare complete server approvals with the existing Broadcom adapter listing.",
+    "date": "2026-10-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "TER": {
+    "angle": "Memory producers could avoid duplicating engineering work by carrying Magnum E2 test programs from engineering into factory production. Teradyne could earn repeat equipment sales by September 2028 if those savings outweigh any advantage Advantest offers on cost per chip tested.",
+    "basis": "Compare factory orders for new memory interfaces with sales of engineering units alone.",
+    "date": "2026-09-29",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "TMUS": {
+    "angle": "I favor further broadband additions over the next four quarters because movers can install T-Mobile without waiting for cable appointments. An extra subscriber can generate cash from spare tower capacity, but congested neighborhoods may be closed to orders altogether.",
+    "basis": "Compare cumulative net additions with zero, following a positive third quarter.",
+    "date": "2026-10-28",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "TRI": {
+    "angle": "A firmwide CoCounsel license could be vulnerable at renewal if partners send drafting work to Harvey. I’d look for lawyers carrying research directly into client documents by mid-2028, making it harder for procurement teams to cut Thomson Reuters seats.",
+    "basis": "Compare routine use on active matters with a firmwide announcement of access.",
+    "date": "2026-08-26",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "TSLA": {
+    "angle": "Tesla’s active FSD count could rise through September 2027 even if drivers seldom renew monthly plans. Upfront buyers count too, so I’d put more weight on drivers paying again after the first month when judging recurring software cash flow.",
+    "basis": "Tesla’s reported 1.74 million active subscriptions included upfront purchases and excluded trials.",
+    "date": "2026-10-21",
+    "kind": "Reported",
+    "ref": "case"
+  },
+  "TSM": {
+    "angle": "TSMC’s N2 rollout already weighed on gross margin. Chip designers can avoid launch delays by reusing validated designs, but adding processor families in 2027 may do little to offset factory depreciation if each new design ships in small volumes.",
+    "basis": "Compare N2 families actually shipping at year-end 2027 with year-end 2026, holding existing family volumes flat.",
+    "date": "2026-10-15",
+    "kind": "Scenario",
+    "page": 3,
+    "ref": "case"
+  },
+  "TTWO": {
+    "angle": "Friends organizing games could draw late buyers into Grand Theft Auto VI between March and September 2027. Those copies should earn attractive profit against development costs already incurred, though launch bundles may have exhausted much of the console audience.",
+    "basis": "Compare September cumulative sales with March sales of the same title, excluding the initial launch surge from the difference.",
+    "date": "2026-11-20",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "TXN": {
+    "angle": "Flex can pitch automakers a charger with fewer conversion components. If that saving wins a vehicle program by late 2028, changing TI controllers would mean revalidating the software, helping TI retain chip sales through the production run.",
+    "basis": "Compare a production award with the existing Flex demonstration remaining a prototype.",
+    "date": "2026-12-15",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "U": {
+    "angle": "I expect studios to shift more money to Unity if its placement tools find players who make repeat purchases. Early growth could simply move old spending between products. Retaining larger budgets after the migration would be more valuable than the initial jump.",
+    "basis": "Genuinely new ad budgets vs spending transferred from the discontinued network.",
+    "date": "2026-11-05",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "VRTX": {
+    "angle": "The bottleneck for Casgevy could move from collecting cells to booking infusions. If treatment centers schedule patients already waiting, Vertex could collect cash on more completed treatments in April through September 2027 even with flat new referrals.",
+    "basis": "Compare completed infusions in those six months with October 2026 through March 2027, allowing for the delay after collection.",
+    "date": "2026-11-02",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "WAY": {
+    "angle": "I expect hospitals to buy another denial-management tool before replacing a billing system. Shared claim histories reduce setup work and make an add-on attractive. If hospitals automate the same task internally, retention can stay high while expansion disappoints.",
+    "basis": "Trailing net retention fell from 113.1% to 107.6% through September.",
+    "date": "2026-11-02",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "WDAY": {
+    "angle": "Workday’s recruiting add-on looks vulnerable where hiring managers take days to define a job. If HiredScore users can show faster hiring through September 2028 under the same intake process, HR directors have a stronger reason to renew paid automation.",
+    "basis": "Compare Capita’s faster hiring with employers removing delays through separate intake tools.",
+    "date": "2026-02-12",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "WDC": {
+    "angle": "A cloud operator could buy fewer drives for the same storage once WD’s 40TB UltraSMR clears testing. Multiple customers ordering by mid-2028 would help spread launch costs, but WD needs higher profit per drive to offset the lost units.",
+    "basis": "Compare replacing 32TB drives at fixed storage demand with customers adding fresh capacity.",
+    "date": "2026-06-15",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "WMT": {
+    "angle": "Walmart’s best prospects for expanding half-hour delivery in 2027 are households near stores that can handle urgent purchases. A short drive can preserve profit on small baskets. Three-hour coverage alone says little about what a faster delivery would cost.",
+    "basis": "Compare US household coverage with the roughly 60% already eligible for half-hour delivery.",
+    "date": "2026-12-01",
+    "kind": "Scenario",
+    "ref": "case"
+  },
+  "XEL": {
+    "angle": "Elbert County’s challenge to the Colorado Power Pathway route could delay service on the final sections beyond September 2028. If local approvals stall, Xcel could keep financing construction while it waits for regulators to allow recovery of that spending through rates.",
+    "basis": "Compare both segments entering service with work proceeding only where permits are in place.",
+    "date": "2026-06-10",
+    "kind": "Scenario",
+    "ref": "counter"
+  },
+  "YEXT": {
+    "angle": "I expect chains to keep basic listing management while questioning how many locations need paid extras. Signing a few large customers can hide contraction in existing accounts. Renewals that expand across more locations would make me reconsider.",
+    "basis": "Revenue retention was 98% in October for customers spending at least $50,000 a year.",
+    "date": "2026-12-08",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "YOU": {
+    "angle": "I expect a long airport line to convert travelers more easily than it persuades them to renew. Faster government lanes could reduce repeat payments while enrollment costs persist. I would look at renewals after the first busy travel season.",
+    "basis": "Net additions slowed from 551,000 in March to 145,000 in September quarters.",
+    "date": "2026-11-04",
+    "kind": "Reported",
+    "ref": "counter"
+  },
+  "ZETA": {
+    "angle": "I expect marketers to consolidate data and campaign tools when they can cut duplicate spending. That helps Zeta only if the combined bill grows. Customers acquired with another company can raise the count of large accounts without any genuine expansion.",
+    "basis": "Purchased customer accounts vs expansion among existing marketing clients.",
+    "date": "2026-11-09",
+    "kind": "Scenario",
+    "ref": "counter"
+  }
+};
+  const guidanceCases={
+  "2301.TW": {
+    "benchmark": "LiteOn expects more than 40% in 2027. This is a threshold with no published midpoint.",
+    "bridge": "Illustrative sensitivity. For every NT$100 of other revenue, LiteOn needs about NT$66.67 of AI sales to clear 40%. NT$70 gives a 41.2% share, while NT$60 gives 37.5%.",
+    "date": "2026-10-30",
+    "fail": "An FY2027 AI share at or below 40% would invalidate the view. Separate sourcing of backup batteries or faster sales outside AI could keep the share below the threshold.",
+    "metric": "FY2027 AI-related revenue as a percentage of consolidated revenue",
+    "source": "https://www.liteon.com/en/download/investor-conference/index/2026",
+    "view": "I lean above 40%, in line with management. Cloud buyers adding battery backup alongside 110 kW power shelves could raise LiteOn’s sales per rack even if new power converters contribute only late in 2027."
+  },
+  "2454.TW": {
+    "benchmark": "MediaTek guided to 45% plus or minus 1.5 percentage points, down from 46.3% in Q3.",
+    "bridge": "Illustrative sensitivity. At NT$31.7 per US dollar, the US$2.5 billion accelerator forecast represents 36.7% of the NT$215.95 billion sales midpoint. Each extra percentage point of accelerator margin lost cuts group margin by 0.37 points, holding sales fixed.",
+    "date": "2026-10-30",
+    "fail": "A Q4 gross margin of 45% or higher would disprove this view. Prompt recovery of supplier costs through customer pricing could protect the midpoint.",
+    "metric": "Q4 2026 consolidated gross margin (%)",
+    "source": "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf#page=4",
+    "view": "I lean below 45%. MediaTek secured several substrate suppliers, but data center chips earn a lower gross margin than the group. If customers take extra shipments before price increases cover component costs, a successful launch could dilute margin more than planned."
+  },
+  "ADBE": {
+    "benchmark": "Adobe guides to $7.30 billion–$7.35 billion, centered on $7.325 billion.",
+    "bridge": "Adobe estimates the extra week adds $520 million. Subtract it once from the midpoint to get $6.805 billion against $6.87 billion in Q4. Illustratively, even a $40 million underlying drop gives $7.35 billion.",
+    "date": "2026-12-09",
+    "fail": "At Adobe’s estimated calendar benefit, a $65 million or larger underlying decline puts revenue at or below the midpoint.",
+    "metric": "Fiscal Q1 2027 total revenue in US dollars",
+    "source": "https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/adbe-q4fy26-transcript.pdf#page=8",
+    "view": "I lean above $7.325 billion. Adobe reported weaker conversion among individuals, but recurring Acrobat and creative subscriptions could keep sales close to Q4’s pace. The midpoint already allows a sequential decline once the extra week is stripped out."
+  },
+  "AMZN": {
+    "benchmark": "Management guided to $28.5–$33.5 billion, a $31.0 billion midpoint, on net sales of $240–$247 billion.",
+    "bridge": "Illustrative downside only. On last holiday quarter’s $31.492 billion shipping bill, one extra percentage point of shipping cost growth beyond plan costs about $315 million, taking operating income to roughly $30.69 billion if all else holds.",
+    "date": "2026-10-29",
+    "fail": "Q4 operating income at or above $31.0 billion rules out a net miss, even if shipping costs rise.",
+    "metric": "Q4 2026 operating income (US$ billions)",
+    "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm",
+    "view": "I lean slightly below $31 billion. Faster delivery makes it easier for households to split baskets. Amazon Now item volume rose, but if delivery stops grow faster than paid items, the extra handling erodes holiday profit. Combining nearby orders could offset that cost."
+  },
+  "ASX": {
+    "benchmark": "ASE guided to a 100–200 basis point increase. The midpoint adds 150 basis points to the reported 30.6% Q3 margin, implying about 32.1%.",
+    "bridge": "Illustrative sensitivity at the guided 12% ATM sales growth midpoint. Repeating the Q2 to Q3 gain of NT$0.47 in gross profit per additional NT$1 of sales gives a 32.4% margin. NT$0.40 gives 31.6%.",
+    "date": "2026-10-29",
+    "fail": "A Q4 ATM gross margin increase of 150 basis points or less would disprove the call. New machines sitting idle would erode the gain.",
+    "metric": "Q4 2026 assembly, testing and materials (ATM) gross margin change from Q3, in basis points",
+    "source": "https://mopsov.twse.com.tw/nas/STR/371120261029E001.pdf#page=13",
+    "view": "I lean above a 150 basis point gain. Computing rose from 30% to 34% of ATM sales in Q3. More orders on equipment already in use could keep gross profit on each additional sales dollar close to Q3 levels."
+  },
+  "AVGO": {
+    "benchmark": "Management expects about $38.7 billion of total revenue, including $26.0 billion of AI semiconductor sales.",
+    "bridge": "Illustrative flat-sales case outside AI chips. Q4’s $35.4 billion less $22.3 billion leaves about $13.1 billion, versus $12.7 billion implied for Q1. Add $26 billion of AI chips to $13.1 billion and total sales reach $39.1 billion.",
+    "date": "2026-12-09",
+    "fail": "Q1 revenue at or below $38.7 billion rejects the upside case. Sales outside AI chips at or below $12.7 billion would rule out that source of upside.",
+    "metric": "Q1 FY2027 consolidated revenue (US$ billions)",
+    "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+    "view": "I lean above $38.7 billion if enterprise customers renew infrastructure software sooner to avoid a costly migration. The potential surprise is a smaller decline outside AI chips. A seasonal drop in conventional chips could still erase the gain."
+  },
+  "CRWV": {
+    "benchmark": "CoreWeave guides to $37–39 billion of investment and $13.0–13.3 billion of revenue. At the midpoints it spends $2.89 per dollar of sales.",
+    "bridge": "At $38 billion of investment, moving $150 million of sales from the $13.15 billion midpoint into next year raises the ratio to 2.92 times. Investment serves several years of demand, so the ratio alone cannot establish a loss.",
+    "date": "2026-12-07",
+    "fail": "FY2026 revenue above $13.3 billion accompanied by better interest coverage would challenge the delay case. In 2027 compare cash from operations excluding new advances with equipment purchases.",
+    "metric": "FY2026 capital expenditure versus revenue (US dollars)",
+    "source": "https://investors.coreweave.com/news/news-details/2026/CoreWeave-Advances-Financing-Strategy-to-Fund-Existing-Backlog-Through-2027/",
+    "view": "I see no basis for a sales beat from customer deposits. I expect them to ease financing pressure before they improve operating returns. A delayed connection can postpone billable hours while interest accrues."
+  },
+  "DDOG": {
+    "benchmark": "Datadog guides to $1.19 billion–$1.20 billion, centered on $1.195 billion.",
+    "bridge": "Illustration only. Each $1 million of extra recognized usage adds $1 million to revenue, all else equal. An extra $5 million would take the midpoint to the top of the range.",
+    "date": "2026-11-04",
+    "fail": "A return to minimum spending removes the main upside driver. Revenue of $1.195 billion or less defeats the call.",
+    "metric": "Q4 2026 revenue in US dollars",
+    "source": "https://investors.datadoghq.com/static-files/5a9f8cad-20c9-4b7c-9758-8f243e417d61#page=8",
+    "view": "I lean above $1.195 billion. Datadog assumes its largest customer spends only the contract minimum. That customer cut usage in Q3 and still spent well above the minimum. Continued excess usage could outweigh lower prices granted on early renewals elsewhere."
+  },
+  "INTU": {
+    "benchmark": "Intuit guides to 13%–14% growth versus the recast FY2026 segment, excluding Mailchimp. The midpoint is 13.5%.",
+    "bridge": "At 13.5% growth, last year’s $2,674 million first quarter would become $3,035 million. Actual sales of $3,083 million put the segment $48 million ahead. Even if the next nine months fall $30 million short of growing 13.5%, the annual result still clears the midpoint by $18 million.",
+    "date": "2026-11-19",
+    "fail": "A stall in payments per customer would weaken the case. Actual full-year growth at or below 13.5% defeats it.",
+    "metric": "FY2027 Global Business Solutions revenue growth versus FY2026",
+    "source": "https://investors.intuit.com/_assets/_0f7bb91008d58372a404e91e1efb6871/intuit/db/946/10425/webcast_transcript/Q1_FY27_Earnings_Script.pdf#page=26",
+    "view": "I lean above the 13.5% midpoint for Global Business Solutions. When a business routes more invoices through QuickBooks, Intuit collects transaction fees without selling another subscription. The risk is that promotions attract customers who leave their payments with another provider."
+  },
+  "META": {
+    "benchmark": "Management guided to $73–$76 billion, a $74.5 billion midpoint, assuming currency reduces year-over-year growth by about one percentage point.",
+    "bridge": "Illustration only. Hold non-ad revenue at Q3’s $1.54 billion. The midpoint then requires $72.96 billion of ads. A 1% higher price at unchanged volume adds about $730 million, taking total revenue to $75.23 billion.",
+    "date": "2026-10-21",
+    "fail": "Q4 revenue at or below $74.5 billion rejects the upside case. A beat from non-ad sales alone would leave the pricing thesis unproven.",
+    "metric": "Q4 2026 total revenue (US$ billions)",
+    "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm",
+    "view": "I lean above $74.5 billion on stronger ad pricing. In Q3, average price rose faster than impressions. If better targeting earns retailers more sales per ad, they can bid more without Meta showing users extra ads."
+  },
+  "MSFT": {
+    "benchmark": "Management guided to $96.0–$97.1 billion, a $96.55 billion midpoint, including $80.1–$80.7 billion from Agents and Infra.",
+    "bridge": "Illustrative segment mix. Agents and Infra at $80.70 billion, the top of its range, plus Devices and Consumer at its $16.15 billion midpoint yields $96.85 billion, $300 million above the company midpoint.",
+    "date": "2026-10-28",
+    "fail": "Total revenue at or below $96.55 billion rejects the upside case. Agents and Infra at or below $80.4 billion would also undercut the explanation.",
+    "metric": "Q2 FY2027 total revenue (US$ billions)",
+    "ref": "case",
+    "view": "I’d lean above $96.55 billion if engineers again find spare server capacity to sell to Azure customers. Management already allows for efficiency gains, so the upside requires more usable computing time than planned while leased GPUs are delayed."
+  },
+  "MU": {
+    "benchmark": "Micron guides to $66.5 billion–$69.5 billion, centered on $68 billion.",
+    "bridge": "Illustration using Q1 sales of $63.61 billion. Add 10% to $46.5 billion of DRAM sales and hold other sales flat for $68.26 billion. A 2% drop in $16.6 billion of NAND sales then cuts that to about $67.93 billion.",
+    "date": "2026-12-17",
+    "fail": "Flat NAND sales with 10% DRAM growth would overturn this miss. Revenue at or above $68 billion falsifies the call.",
+    "metric": "Fiscal Q2 2027 revenue in US dollars",
+    "source": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf#page=29",
+    "view": "I lean just below $68 billion. Micron has already fixed 2027 high-bandwidth memory prices and volumes. Storage buyers could delay orders after last quarter’s sharp price increases, when NAND bit shipments fell. Micron sees near-term demand risks concentrated in NAND."
+  },
+  "NVDA": {
+    "benchmark": "Management guided to 71.0%–72.0%, a 71.5% midpoint, on revenue of $130.0 billion plus or minus 3% in a quarter with an extra week.",
+    "bridge": "At management’s $130 billion revenue midpoint, an illustrative 71.25% margin earns $325 million less gross profit than 71.5%. The midpoint already allows for a drop from Q3’s 74.8%.",
+    "date": "2026-11-17",
+    "fail": "A reported Q4 GAAP gross margin of 71.5% or higher rejects the downside case.",
+    "metric": "Q4 FY2027 GAAP gross margin (%)",
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+    "view": "I expect margin below the 71.5% midpoint. The first Rubin shipments already trimmed margin. If cloud buyers switch from Blackwell Ultra faster than unit production costs fall, higher unit sales could leave less gross profit per dollar."
+  },
+  "ORCL": {
+    "benchmark": "Oracle expects roughly $5 billion of cash outflow in the second half, helped by customer advances.",
+    "bridge": "If $1 billion of receipts assumed in the outlook arrives after year-end while cash spending stays on schedule, the outflow rises to $6 billion.",
+    "date": "2026-12-14",
+    "fail": "An outflow of $5 billion or less would disprove the miss. Compare the result before advances as well, to separate customer financing from recurring cash.",
+    "metric": "Second half FY2027 free cash flow (US dollars)",
+    "source": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/",
+    "view": "I lean toward a larger outflow than $5 billion. A customer can want the computing capacity and still negotiate to pay on delivery. A late handover can defer the receipt even when Oracle has paid for the equipment."
+  },
+  "PAYX": {
+    "benchmark": "Paychex guides to 8.5%–9.5% growth for the year ending May 2027, centered on 9%.",
+    "bridge": "First-half revenue was $742.1 million versus $666 million. That is $16.16 million ahead of a 9% increase. Illustratively, a $10 million second-half shortfall against 9% growth would leave $6.16 million above the annual midpoint.",
+    "date": "2026-12-22",
+    "fail": "The call fails if second-half revenue falls at least $16.16 million short of 109% of the prior-year second half.",
+    "metric": "FY2027 PEO and Insurance Solutions revenue growth versus FY2026",
+    "source": "https://www.sec.gov/Archives/edgar/data/723531/000072353126000011/payx-ex99_1.htm",
+    "view": "I lean above 9%. Employers renewing outsourced HR and insurance contracts need only sustain part of the first-half momentum. Segment sales grew at double-digit rates in both quarters, giving Paychex room for slower renewals. Higher insurance sales alone would say little about profit."
+  },
+  "TSM": {
+    "benchmark": "TSMC guided to 65%–67%, a 66% midpoint at NT$31.8 per US dollar. Q3 was 66.4%.",
+    "bridge": "Illustrative sensitivity at the US$53.3 billion revenue midpoint. If half the Q3 margin decline recurs, gross margin lands at 65.75%, reducing gross profit by about US$133 million versus 66%.",
+    "date": "2026-10-15",
+    "fail": "A Q4 gross margin of 66% or higher would overturn this view. Faster conversion of 5 nm tools to 3 nm production could offset N2 costs.",
+    "metric": "Q4 2026 consolidated gross margin (%)",
+    "page": 3,
+    "ref": "case",
+    "view": "I lean just below 66%. The midpoint allows only a 40 basis point decline after a 130 basis point drop in Q3. Converting older tools at Tainan may take longer to deliver savings than the new N2 lines take to add costs."
+  }
+};
+  const reportKeys=t=>Object.keys(reportsByKey).filter(k=>reportsByKey[k].groups.some(x=>x[2].includes(t)));
+  const articleSource=(t,x)=>{
+    const r=data.fund.cases[t]||recommendations()[t]||data.outlooks.names[t]||{};
+    if(x.ref==='case'){const url=r.url||r.source;return x.page&&url?url.split('#')[0]+'#page='+x.page:url;}
+    if(x.ref==='counter')return r.counterUrl;
+    if(x.ref==='filing')return r.financials?.source;
+    return x.source;
+  };
+  function viewHeadline(t,other){
+    const g=guidanceCases[t],m=commentary[t];
+    return (g?g.view:m?.angle)||other;
+  }
+  function variantPanel(t,prior){
+    const m=commentary[t],g=guidanceCases[t],box=make('section','f-box scout-view');
+    if(!m)return box;
+    const addSource=(node,r,label)=>{
+      const url=articleSource(t,r);
+      if(url)node.append(external(label+' · '+(r.date?stamp(r.date):'Undated')+' ↗',url));
+    };
+    box.append(make('p','eyebrow','Scout view · '+stamp(commentaryDate)));
+    if(g){
+      const b=note(g.metric,g.benchmark);
+      addSource(b,g,'Management guidance');
+      box.append(b,note('Where the result could differ',g.view),note('Sensitivity · illustrative',g.bridge),
+        note('What would change my mind',g.fail),make('p','meta','Management’s outlook is the comparison. A difference from guidance does not establish what investors expect or what the shares imply.'));
+    }
+    if(decisionContext[t])box.append(note('Why '+prior.decision+' · Call dated '+stamp(prior.asOf),decisionContext[t]));
+    const driver=note(g?'Customer behavior to watch':'What could be overlooked',m.angle);
+    const b=note(({Scenario:'Alternative case',Reported:'Reported comparison',Guidance:'Management outlook'})[m.kind]||'Starting point',m.basis);
+    addSource(b,m,['AXON','SPCX'].includes(t)?'Observation cutoff':'Supporting evidence');
+    box.append(driver,b);
+    if(!g)box.append(make('p','meta','Operating hypothesis · No matching consensus verified.'));
+    if(Date.parse(commentaryDate)-Date.parse(m.date)>365*86400000)
+      box.append(make('p','f-limit','Older source · Illustrates how the product works. Current adoption remains unverified.'));
+    const links=make('div','links');
+    for(const k of reportKeys(t))links.append(anchor(reportsByKey[k].label+' →','#'+k));
+    if(pickFor(t))links.append(anchor('Citrini →','#research'));
+    if(links.children.length)box.append(links);
+    return box;
+  }
+  function researchMenu(host,key){
+    const menu=make('nav','f-row f-tabs outlook-menu');
+    menu.setAttribute('aria-label','Choose an outlook');
+    for(const [route,label] of [['research','Citrini'],...Object.entries(reportsByKey).map(([k,r])=>[k,r.label])]){
+      const link=anchor(label,'#'+route);
+      if(key===route)link.setAttribute('aria-current','page');
+      menu.append(link);
+    }
+    host.append(menu);
+  }
+  function outsideCard(t){
+    const d=data.decisions[t],f=data.forecasts[t],oracle=t==='ORCL',name=oracle?'Oracle':'CoreWeave';
+    const card=make('details','f-card coverage-card'),head=make('summary','f-head'),identity=make('div','f-name');
+    const line=make('div','f-identity');line.append(badge(d.decision),make('strong','',t));
+    identity.append(line,make('span','f-company',name),make('span','f-concern',oracle?'Price + business · Customer advances':'Equipment financing'));
+    const story=make('div','f-story');
+    story.append(make('strong','',viewHeadline(t,'')),make('span','meta',guidanceCases[t].metric+' · Outside the daily universe'));
+    head.append(identity,story,make('span','meta','Prior call · '+stamp(d.asOf)),make('span','f-chevron','+'));
+    const body=make('div','f-body dossier');
+    body.append(variantPanel(t,d),note('Original prediction · '+stamp(f.asOf)+' · '+f.months+' months',f.prediction),
+      note('Contrary case',f.challenge),note('Reconsider if the economics change',d.next),listLinks(f.sources));
+    card.append(head,body);return card;
+  }
+  function reportLibrary(host,key,all){
+    const info=reportsByKey[key],original=data.outlooks.readings[info.i],lookup=new Map(all.map(x=>[x.t,x]));
+    const intro=make('div','idea-intro'),source=make('div','f-row idea-menu');
+    intro.append(make('p','eyebrow',original.author+' · '+stamp(original.date)),make('h2','',info.title),
+      make('p','',info.thesis),make('p','',info.check),make('p','meta',info.attribution));
+    source.append(external('Original post',original.url));
+    if(info.extra)source.append(external(...info.extra));
+    for(const j of info.links){const l=original.sources[j];source.append(external(l.label,l.url));}
+    const context=panel('Report scope and earlier Scout notes',make('p','meta',original.verified));
+    for(const group of original.groups)context.append(note(group.topic,group.view));
+    intro.append(source,context);host.append(intro);
+    const controls=make('div','f-controls'),term=make('input'),rating=make('select'),group=make('select'),risk=concernSelect(),clear=make('button','','Reset');
+    term.placeholder='Company or ticker';term.type='search';term.setAttribute('aria-label','Find a company');
+    rating.setAttribute('aria-label','Scout decision');group.setAttribute('aria-label','Outlook theme');
+    rating.append(new Option('All decisions',''));group.append(new Option('All themes',''));
+    for(const call of callOrder)rating.append(new Option(call,call));
+    for(const [title] of info.groups)group.append(new Option(title,title));
+    const counts=make('p','meta'),rows=make('div','f-cards');
+    counts.setAttribute('aria-live','polite');
+    function draw(){
+      const tally=[],seen=new Set();rows.replaceChildren();
+      for(const [topic,origin,ts] of info.groups){
+        if(group.value&&group.value!==topic)continue;
+        const items=[];
+        for(const t of ts){
+          if(seen.has(t))continue;
+          const x=lookup.get(t),d=x?.prior||data.decisions[t],call=d.decision;
+          const item=x||{call,prior:d,t,updates:[]};
+          if((rating.value&&call!==rating.value)||!matchesConcern(item,risk.value))continue;
+          const name=x?.r.name||(t==='ORCL'?'Oracle':'CoreWeave');
+          if(![name,t,x?.symbol,commentary[t]?.angle,guidanceCases[t]?.view,decisionContext[t],concernLabels[t]].join(' ').toLowerCase().includes(term.value.trim().toLowerCase()))continue;
+          seen.add(t);tally.push(call);items.push(x?caseCard(x):outsideCard(t));
+        }
+        if(items.length)rows.append(make('h3','outlook-heading',topic+' · '+origin),...items);
+      }
+      counts.textContent=tally.length+' companies · '+callOrder.map(k=>tally.filter(c=>c===k).length+' '+k).join(' · ');
+      if(!tally.length)rows.append(make('p','meta','No matching cases. Try another filter.'));
+    }
+    term.oninput=group.onchange=rating.onchange=risk.onchange=draw;
+    clear.onclick=()=>{term.value=group.value=rating.value=risk.value='';draw();};
+    controls.append(term,rating,group,risk,clear);
+    host.append(controls,counts,rows);draw();
+  }
+
   function pickLibrary(host){
     const origin=data.outlooks.readings[0],reading=data.fund.coverage;
     const intro=make('div','idea-intro'),links=make('div','f-row idea-menu');
@@ -3891,7 +5589,7 @@
     function draw(){
       const found=origin.groups.flatMap(g=>g.tickers).map(coverageCase).filter(x=>
         matchesConcern(x,concern.value)&&(!side.value||reading.picks[x.t].side===side.value)&&(!call.value||x.call===call.value)&&
-        (x.text+' '+(concernLabels[x.t]||'').toLowerCase()).includes((input.value||'').trim().toLowerCase()));
+        (x.text+' '+[viewHeadline(x.t,''),decisionContext[x.t],concernLabels[x.t]].join(' ').toLowerCase()).includes((input.value||'').trim().toLowerCase()));
       count.textContent=found.length+' of 46 · '+callOrder.map(k=>found.filter(x=>x.call===k).length+' '+k).join(' · ');
       list.replaceChildren(...found.map(x=>coverageCard(x)));
     }
@@ -3938,7 +5636,7 @@
       for(const t of arr){
         if(!inBook(t))continue;
         const line=make('div','study-company');
-        line.append(anchor(t,'#review-'+t),badge(decisionAt(t).decision),make('span','',opinionAt(t)));
+        line.append(anchor(t,'#review-'+t),badge(decisionAt(t).decision),make('span','',viewHeadline(t,opinionAt(t))));
         tickers.append(line);
       }
       inner.append(tickers);
@@ -4004,7 +5702,8 @@
     const h=location.hash||'#brief',direct=h.startsWith('#review-')?h.slice(8).toUpperCase():'';
     const ratingRoute=/^#(?:(0050|nasdaq100)-)?(buy|watch|skip)$/.exec(h);
     const selectedIdea=/^#citrini-([1-9]|1[0-9]|2[0-7])$/.exec(h);
-    const industry=data.fund.ideas&&(h==='#research'||h==='#citrini'||!!selectedIdea);
+    const reportKey=h.slice(1),isReport=Object.hasOwn(reportsByKey,reportKey);
+    const industry=data.fund.ideas&&(isReport||h==='#research'||h==='#citrini'||!!selectedIdea);
     const known=industry||!!ratingRoute||/^#(brief|nasdaq100|0050|signals|checks|scorecard)$/.test(h);
     if(!known&&!direct)return false;
     const extra=new Set(Object.keys(data.fund.coverage?.picks||{}));
@@ -4025,7 +5724,7 @@
     }
     document.title=(single?single.symbol:signal?'Verified changes':score?'Predictions':'Investment cases')+' · Thesis Scout';
     const head=make('div','f-top');
-    head.append(make('p','eyebrow','Index baseline · '+stamp(data.fund.date)+'  /  Feed · '+stamp(data.asOf)+' Toronto'));
+    head.append(make('p','eyebrow','Index baseline · '+stamp(data.fund.date)+'  /  Feed · '+stamp(data.asOf)+' Toronto  /  Commentary · '+stamp(commentaryDate)));
     if(single){
       host.append(head,anchor('← All cases',bookState.page),caseCard(single,true));
       window.scrollTo(0,0);return true;
@@ -4041,13 +5740,15 @@
     const title=industry?'Industry research':signal?'What changed?':score?'Prediction record':scope||'Investment cases';
     head.append(make('h1','',title));
     const links=make('div','f-row f-tabs');
-    for(const [label,key] of [['All 195','brief'],['Nasdaq 100','nasdaq100'],['Taiwan 0050','0050'],...(data.fund.ideas?[['Citrini','research']]:[]),['Scorecard','scorecard'],['Sources','sources']]){
+    for(const [label,key] of [['All 195','brief'],['Nasdaq 100','nasdaq100'],['Taiwan 0050','0050'],...(data.fund.ideas?[['Research','research']]:[]),['Scorecard','scorecard'],['Sources','sources']]){
       const a=anchor(label,'#'+key);if(h==='#'+key||key==='research'&&industry||key==='0050'&&scope==='0050'||key==='nasdaq100'&&scope==='Nasdaq 100'||key==='brief'&&ratingRoute&&!scope)a.setAttribute('aria-current','page');links.append(a);
     }
     head.append(links);host.append(head);
     if(industry){
       document.title='Industry research · Thesis Scout';
-      if(h==='#research'&&data.fund.coverage)pickLibrary(host);
+      researchMenu(host,isReport?reportKey:'research');
+      if(isReport)reportLibrary(host,reportKey,all);
+      else if(h==='#research'&&data.fund.coverage)pickLibrary(host);
       else industryLibrary(host,Number(selectedIdea?.[1]));
       window.scrollTo(0,0);return true;
     }
@@ -4081,7 +5782,7 @@
     result.setAttribute('aria-live','polite');
     function refresh(){
       const s=bookState;
-      const eligible=rows.filter(x=>matchesConcern(x,s.concern)&&(!s.term||(x.text+' '+(concernLabels[x.t]||'').toLowerCase()).includes(s.term.toLowerCase().trim()))&&(!s.group||x.r.exposure===s.group));
+      const eligible=rows.filter(x=>matchesConcern(x,s.concern)&&(!s.term||(x.text+' '+[viewHeadline(x.t,''),decisionContext[x.t],concernLabels[x.t]].join(' ').toLowerCase()).includes(s.term.toLowerCase().trim()))&&(!s.group||x.r.exposure===s.group));
       for(const [call,pill] of pills){
         const n=call==='All'?eligible.length:eligible.filter(x=>x.call===call).length;
         pill.lastElementChild.textContent=String(n);

@@ -28,6 +28,59 @@ class ResearchBook(unittest.TestCase):
         self.assertIn('id="belief-updates"',(ev.ROOT/"web/index.html").read_text())
         self.assertIn("r.event>r.original.date",script)
 
+    def test_research_comparisons(self):
+        import json
+        script=(ev.ROOT/"web/app.js").read_text()
+        def section(name):
+            return json.JSONDecoder().raw_decode(script.split("const "+name+"=",1)[1])[0]
+        views, forecasts, reasons=map(section,("commentary","guidanceCases","decisionContext"))
+        coverage=self.doc["fund"]["coverage"]
+        self.assertEqual(set(views),set(self.cases)|set(coverage["picks"])|{"CRWV","ORCL"})
+        self.assertTrue(set(forecasts)<=set(views))
+        self.assertTrue(set(reasons)<=set(views))
+        for t,r in views.items():
+            self.assertTrue(r["basis"] and len(r["angle"])>90,t)
+            self.assertIn(r["kind"],("Guidance","Reported","Scenario"))
+            self.assertTrue(r["date"]<="2026-12-25",t)
+            self.assertTrue(r.get("source") or r.get("ref"),t)
+        for t,r in forecasts.items():
+            self.assertTrue(all(r[k] for k in ("metric","benchmark","view","bridge","fail","date")),t)
+            self.assertTrue(r.get("source") or r.get("ref"),t)
+        self.assertIn("13.5%",forecasts["INTU"]["benchmark"])
+        self.assertIn("$48 million",forecasts["INTU"]["bridge"])
+        self.assertIn("$39.1 billion",forecasts["AVGO"]["bridge"])
+        self.assertIn("Never label a guidance difference",scout.prompt("reconcile",{},self.doc["asOf"]))
+
+    def test_published_views_in_reconciliation_only(self):
+        import json
+        early=dict(self.doc,asOf="2026-12-26T03:30:00Z")
+        self.assertEqual(scout.published_views(early),{})
+        later=dict(self.doc,asOf="2026-12-26T06:00:00Z")
+        views=scout.published_views(later)
+        self.assertEqual(len(views),195)
+        self.assertNotIn("ORCL",views)
+        self.assertNotIn("CRWV",views)
+        plan={"candidates":{"INTU":{"reports":[]}}}
+        dummy={"INTU":{}}
+        packets=scout.packets(later,self.doc,plan,dummy,dummy)
+        self.assertIn("13.5%",packets["INTU"]["publishedView"]["comparison"]["benchmark"])
+        for role in ("analyst","challenger"):
+            sample=dict(name="Intuit",claim="Customers keep processing invoices",publishedView=views["INTU"])
+            prompt=scout.prompt(role,{"INTU":sample},later["asOf"])
+            self.assertNotIn("publishedView",json.loads(prompt.splitlines()[-1])["cases"]["INTU"])
+
+    def test_transcript_links_are_exact_and_static_only(self):
+        import json
+        script=(ev.ROOT/"web/app.js").read_text()
+        forecasts=json.JSONDecoder().raw_decode(script.split("const guidanceCases=",1)[1])[0]
+        for ticker in ("ADBE","DDOG"):
+            link=forecasts[ticker]["source"]
+            guard.inspect("web/app.js",link.encode())
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("web/app.js",(link+"1").encode())
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("data.json",json.dumps({"url":link}).encode())
+
     def test_research_walkthrough(self):
         from html.parser import HTMLParser
         ids=[]

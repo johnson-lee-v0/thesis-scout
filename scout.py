@@ -138,14 +138,14 @@ In each of filing, presentation and earnings_call write YYYY-MM-DD | public HTTP
             instruction.append("Write claim as a single directional operating sentence in words only. No numbers, rating, confidence, guidance, financial terms or links in claim. Put rationale, competing explanation, timeframe, confidence and dated falsifier in finding.")
         instruction.append("Set investigate true only for a specific dated development that could change the operating case. State the date, primary source and its significance in the finding.")
     if role=="reconcile":
-        instruction.append("""Now read the financial sections. Separate the dated guidance baseline and actual result from the incremental operating driver investors might overlook. Compare price-implied assumptions only where supportable. Never invent consensus or count guidance as a new prediction. Quantify retained units after substitution, unit contribution and cash after reinvestment, or give a sourced break-even hurdle. Give the strongest competing explanation and dated disproof.
+        instruction.append("""Now read the financial sections. Separate the dated guidance baseline and actual result from the incremental operating driver investors might overlook. Compare price-implied assumptions only where supportable. Never invent consensus or count guidance as a new prediction. For each forecast compare a dated, matched period, scope and unit with the latest verified expectation. Distinguish consensus, management guidance, a price-implied hurdle and a prior result. Name the customer choice that could produce a beat or miss, why it might be missing from the baseline, and the evidence against that inference. Quantify the difference with a reproducible sensitivity when possible. Never label a guidance difference as market mispricing. With no comparable expectation, test a rival operating explanation and disclose the gap. A growth percentage alone cannot support a proposal. Quantify retained units after substitution, unit contribution and cash after reinvestment, or give a sourced break-even hurdle. Give the strongest competing explanation and dated disproof.
 Preserve the original dated rationale. Identify each still-valid driver and what the latest evidence adds, weakens or overturns. Compare incremental gross contribution with the prior matched period on the same units and basis. If costs are undisclosed, label the gap and separate revenue from profit. Distinguish a measurable market-implied assumption from speculation about what investors may be missing.
 Use disposition proposal for a supported change. For an open review, address the original issue, what changed, its cash consequence, what remains uncertain and the next test. Keep the review open unless matched evidence resolves it. Never recycle old commentary as fresh. With no material change use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
 For proposals provide 16 to 700 characters each for finding, effect, counter, prediction and next. Dates use YYYY-MM-DD. Due must be after review, no later than five years. Include exact matched report IDs only, 1–5 approved public source URLs without fragments or queries except exact Taiwan MOPS issuer notice links. Leave original tests intact. No price as evidence of operating success.""")
     if role=="verify":
-        instruction.append("Check the dated filing, presentation or call section behind the relevant claim. Distinguish reported performance, guidance and the inferred incremental driver. Test the unit bridge, rival explanation and falsifier. Reject unsupported consensus gaps and repetition on a reopened case.")
+        instruction.append("Check the dated filing, presentation or call section behind the relevant claim. Distinguish reported performance, guidance and the inferred incremental driver. Test the unit bridge, rival explanation and falsifier. Reject unsupported consensus gaps and repetition on a reopened case. Verify the forecast period, units and arithmetic. Reject a bare growth rate, a stale expectation or a guidance change presented as evidence about the share price.")
     if role=="reconcile":
-        instruction.append("""If current.activeCase exists, start reconciliation from its exact operating claim, rival explanation, dated test and cash consequences. Older studies and models are dated context only. Reopened cases need a new, specific observation. A price move never scores the business. Only use Resolves for that original operating test with verified later events and publications, matching period and units. Begin its effect with Confirmed. or Disproved. or Inconclusive. Once resolved, do not score the same test again. A price-only clear does not certify an operating development.""")
+        instruction.append("""If current.activeCase exists, start reconciliation from its exact operating claim, rival explanation, dated test and cash consequences. Older studies and models are dated context only. Treat publishedView as an earlier opinion. Recheck its source, period, assumptions, strongest alternative and disproof against new evidence. It is never an actual result or a substitute for the original operating test. Reopened cases need a new, specific observation. A price move never scores the business. Only use Resolves for that original operating test with verified later events and publications, matching period and units. Begin its effect with Confirmed. or Disproved. or Inconclusive. Once resolved, do not score the same test again. A price-only clear does not certify an operating development.""")
         instruction.append("""Only if quoteRequest is present, check the exact listing, date, share basis, corporate actions, suspension, successor and regular close. For a public exchange close permitted for display, return close_evidence as YYYY-MM-DD | currency | symbol | price | exact exchange history URL from the packet | public listing URL | public action-check URL. Use a plain decimal in the specified currency. No after-hours price, fund mark, search excerpt, delayed last trade or restricted data. Otherwise leave close_evidence empty. Never alter the original target or its range on a price update.""")
     if role=="verify":
         instruction.append("""For exchangeClose packets independently check the exchange's exact regular-session closing row, the active listing, currency and unchanged share basis since decisionBasis, actions, halts and rights to display. Reject a mismatch, unsupported redistribution, absent row, listing change or unverified date. This is separate from a business assessment.""")
@@ -215,11 +215,33 @@ def prepare(work, d, prior):
     print("Coverage",len(cases),"issuers | flagged",len(read(work/"plan.json")["candidates"]))
 
 
+def published_views(d):
+    """Read only the public, dated opinions after both isolated business passes."""
+    day = ev.when(d["asOf"]).astimezone(ev.TZ).date().isoformat()
+    script = (ROOT / "web/app.js").read_text(encoding="utf-8")
+    def section(name):
+        marker = "const " + name + "="
+        require(script.count(marker) == 1)
+        return json.JSONDecoder(object_pairs_hook=guard._pairs).raw_decode(script.split(marker, 1)[1])[0]
+    reviewed = section("commentaryDate")
+    # A same-day edition could have preceded this note. Never give it prediction credit.
+    if day <= reviewed:
+        return {}
+    opinions = section("commentary")
+    guidance = section("guidanceCases")
+    reasons = section("decisionContext")
+    active = set(d["fund"]["cases"]) | set(d["fund"]["coverage"]["picks"])
+    return {t:dict(asOf=reviewed, operating=v, comparison=guidance.get(t),
+                   decisionContext=reasons.get(t))
+            for t,v in opinions.items() if t in active}
+
+
 def packets(d, prior, plan, analyst, challenger):
+    views = published_views(d)
     events = {e["id"]:e for e in d["events"]}
     log=prior.get("reviewLoop",{})
     opened={row["ticker"]:row for row in log.get("records",[]) if log.get("open",{}).get(row["ticker"])==row["key"]}
-    return {t:dict(signal=item,openReview=opened.get(t),quoteRequest=ev.quote_request(d,t),priorSignal=prior.get("reviewLoop",{}).get("candidates",{}).get(t),
+    return {t:dict(signal=item,publishedView=views.get(t),openReview=opened.get(t),quoteRequest=ev.quote_request(d,t),priorSignal=prior.get("reviewLoop",{}).get("candidates",{}).get(t),
                    articles=[events[i] for i in item["reports"]],
                    current=ev.history(d,t), previous=ev.history(prior,t) if t in prior.get("reviewLoop",{}).get("versions",{}) else None,
                    analyst=analyst[t], challenger=challenger[t])

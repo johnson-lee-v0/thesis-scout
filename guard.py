@@ -608,7 +608,14 @@ _CITATIONS = frozenset({
 def research_link(raw):
     return int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _CITATIONS
 
-# The public client may use only the widget endpoint and symbol link.
+# The only extra document links in the client are the two reviewed call transcripts.
+# Match the full address including the page. No host or data permissions are added.
+_TRANSCRIPTS = frozenset({
+    14326545112467254491208922947177893314741359220619779428287280479460937679295,  # Adobe Q&A
+    115228313202903909143912405898474729084595643047464801871486903544273500198940,  # Datadog Q&A
+})
+
+# Market widgets are limited to the endpoint and symbol link.
 # No extra domains are permitted in data, filings or agent citations.
 _DISPLAY = frozenset(("https:"+"//www.tradingview-widget.com/embed-widget/single-quote/",
                       "https:"+"//www.tradingview.com/symbols/"))
@@ -641,7 +648,9 @@ def _urls(text, data, test=False, static=False):
         else:
             raise Blocked("numeric address")
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
-        require(host in HOSTS or fixture or (static and raw in _DISPLAY), "unapproved source")
+        display = static and (raw in _DISPLAY or
+                              int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _TRANSCRIPTS)
+        require(host in HOSTS or fixture or display, "unapproved source")
         if data:
             require(not url.query or issuer_notice(raw), "unapproved source")
             require(url.netloc == host and not url.path.startswith("//"), "ambiguous URL")

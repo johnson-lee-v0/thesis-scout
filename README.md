@@ -16,6 +16,14 @@ The percentage range compares both original 12-month targets with the latest ver
 
 Opening a supported US case on the public site loads the TradingView Single Ticker in a separate frame. Only the public symbol and visual settings configure it. TradingView supplies its own delayed quote and session change. No quote is read from that frame. TWSE cases use the local symbol and link directly to TradingView. The offline Mac view never requests the external frame. An optional entry price stays in the browser and only recalculates the two target returns for that case.
 
+## How to read a forecast
+
+[Industry research](https://johnson-lee-v0.github.io/thesis-scout/#research) separates the names a source highlights from the companies Scout selected to test the argument. The Goldman Sachs, UBS, Jefferies and macro pages share the same company reviews. Oracle and CoreWeave have earlier decisions outside the daily list. The macro page covers the five highlighted publications in the directory.
+
+The December 25 commentary starts with what a customer might do differently and what that would mean for cash. When a comparable company forecast is available, the card shows the period, source, direction, an illustrative calculation and the result that would overturn the view. Management guidance, investor consensus and a forecast implied by a share price answer different questions. Without a verified market comparison, the card makes no claim of mispricing.
+
+Original operating tests and signed ratings keep their own dates. The dated commentary is editorial context. It cannot close a test, reset its history or change a valuation. From the next Toronto day, reconciliation receives the same dated commentary for active candidates in publishedView. It reads only the public JSON fields in the client. The analyst and challenger cannot see that history. Later verified changes and the original evidence appear separately.
+
 ## How Scout assigns research
 
 [Follow the interactive workflow](https://johnson-lee-v0.github.io/thesis-scout/#how). Select an issuer, inspect the public fields at each handoff and compare the paths for a verified change, missing source, rejected claim, price check or separate valuation decision. The walkthrough reconstructs examples from public fields. It never displays a worker transcript.

@@ -4555,6 +4555,10 @@
           [
             "Dec 16 · transaction filing",
             "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000286/zscrwdcustomerwebinar121626.htm"
+          ],
+          [
+            "Nov 23 · merger terms and issuance cap",
+            "https://www.sec.gov/Archives/edgar/data/1713683/000119312526471217/d115803d425.htm"
           ]
         ]
       },
@@ -4768,7 +4772,179 @@
         "iShares · fund details",
         "https://www.ishares.com/us/products/307352/ishares-cybersecurity-and-tech-etf"
       ]
-    ]
+    ],
+    "sailReview": {
+      "reviewed": "2026-12-26",
+      "cutoff": "2026-12-25",
+      "original": "2026-12-25",
+      "company": "SAIL",
+      "brief": "The first check is who owns an account that can still run payroll after its creator leaves. Once a bank has mapped the account to an approver across several systems, changing vendors means rebuilding those controls and proving they still work. A Microsoft-only employer has less reason to pay a second provider.",
+      "lead": "I expect upgrades to existing contracts to generate more new spending than extra machine-identity packs through January 2028. A shrinking workforce could trigger extra capacity purchases while the customer’s total bill falls.",
+      "score": "By Oct 31, 2027 I expect at least 300 customers above $1m of annual recurring revenue, consistent with the Dec 22 test. That would establish larger accounts. To justify paying more I also want repeat spending after a customer has cleaned up its accounts and cash generation that improves after commissions.",
+      "confidence": "Medium on the order of purchases, low on the size of the benefit",
+      "sources": {
+        "investor": [
+          "Jun 16 · Investor Day pp. 79–85",
+          "https://investor.sailpoint.com/static-files/22fa8251-6915-4925-b439-4ed4a32b1e46"
+        ],
+        "investorQA": [
+          "Jun 16 · CFO on the full contract",
+          "https://stockanalysis.com/stocks/sail/transcripts/669261-investor-day-2026/"
+        ],
+        "second": [
+          "Sep 9 · Q2 slides pp. 5, 13–14",
+          "https://investor.sailpoint.com/static-files/f59937f5-30d4-45d1-b216-f9c7b4a5ca38"
+        ],
+        "barclays": [
+          "Dec 9 · Barclays Q&A on pricing",
+          "https://stockanalysis.com/stocks/sail/transcripts/827170-barclays-24th-annual-global-technology-conference/"
+        ],
+        "government": [
+          "US Treasury · FY27 plan pp. 17–19",
+          "https://m.treasury.gov/system/files/266/FY-2027-Departmental-Offices-Salaries-and-Expenses-Capital-Investment-Plan.pdf"
+        ],
+        "college": [
+          "UT Austin · October 2026 CIO update",
+          "https://tech.utexas.edu/news/october-2026-cio-updates/"
+        ],
+        "reviews": [
+          "SailPoint · evidence reports",
+          "https://documentation.sailpoint.com/saas/help/agentic_fabric/audit_compliance.html"
+        ],
+        "agent": [
+          "Microsoft · sponsorship and expiry",
+          "https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview"
+        ],
+        "qiddiya": [
+          "Qiddiya · SailPoint case study",
+          "https://www.sailpoint.com/customers/qiddiya"
+        ],
+        "sponsor": [
+          "Dec 8 · sponsor sale, Form 4",
+          "https://www.sec.gov/Archives/edgar/data/2030781/000119312526493681/xslF345X03/ownership.xml"
+        ],
+        "register": [
+          "SailPoint · agent registry",
+          "https://documentation.sailpoint.com/saas/help/agentic_fabric/nhi/agent_registry.html"
+        ],
+        "rival": [
+          "Saviynt · Zuma governance",
+          "https://saviynt.com/blog/introducing-zuma-the-enterprise-ai-identity-security-platform"
+        ],
+        "ratio": [
+          "Original historical comparison",
+          "https://stockanalysis.com/stocks/sail/financials/ratios/"
+        ],
+        "nsw": [
+          "NSW · 2026 award CAN-123720",
+          "https://buy.nsw.gov.au/notices/64A7E804-A395-4D5C-BE5990D1E170AA6B"
+        ],
+        "nswOld": [
+          "NSW · 2023 award CSD/20871",
+          "https://buy.nsw.gov.au/notices/4551ADC5-FD42-2976-6C1E7540064D15BA"
+        ]
+      },
+      "contract": {
+        "baseSeats": 10000,
+        "newSeats": 9000,
+        "peak": 58000,
+        "ratio": 5
+      },
+      "outlook": {
+        "base": 1299.2,
+        "cloud": 915.4,
+        "quarter": 73.5,
+        "pairs": [
+          [
+            49.7,
+            52.6
+          ],
+          [
+            45.9,
+            68.8
+          ],
+          [
+            58,
+            80.1
+          ]
+        ],
+        "guide": [
+          1385,
+          1395
+        ],
+        "mix": [
+          0.9,
+          0.95
+        ]
+      },
+      "cash": {
+        "reported": 116.731,
+        "prior": -5.7,
+        "items": [
+          78.5,
+          36.7,
+          9.3
+        ],
+        "guide": 200,
+        "tax": 25
+      },
+      "sections": [
+        {
+          "title": "One rollout can involve three separate purchases",
+          "text": "An employer may upgrade its access software, buy Agentic Fabric on its own, or buy more capacity after that. The security director can fund the first two from a modernization budget. The third requires proving that disabling or deleting accounts would disrupt real work. The buyer can approve the rollout and decline that last order.",
+          "refs": [
+            "terms",
+            "suites",
+            "register"
+          ]
+        },
+        {
+          "title": "The best evidence for faster adoption",
+          "text": "Management described a pharmaceutical buyer purchasing Fabric without its governance software and a hotel group buying before a cloud move. These examples weaken the idea that all spending depends on migrations. The insurer in the slides planned coverage of up to 200,000 non-human identities. Neither a planned limit nor these two unnamed deals establish a paid capacity renewal.",
+          "refs": [
+            "quarterQA",
+            "deck",
+            "barclays"
+          ]
+        },
+        {
+          "title": "What customers corroborate",
+          "text": "Treasury reports a completed integration with the IRS. It separately plans to consolidate four installations and bring more service accounts under management. UCSF lists service-account governance in a later phase. Qiddiya describes a deployment across 20 entities in a vendor case study. None reports a paid pack after a usage review.",
+          "refs": [
+            "government",
+            "ucsf",
+            "qiddiya"
+          ]
+        },
+        {
+          "title": "When switching costs work against SailPoint",
+          "text": "UT Austin moved identity processing to midPoint in June 2026 and retired IdentityIQ. It cited the complexity of customizations. This was the older product. Microsoft also supports expiring access and sponsor transfers for agents under eligible licenses. Saviynt competes for governance work. I expect SailPoint’s advantage to be largest when several systems need the same audit trail.",
+          "refs": [
+            "college",
+            "agent",
+            "rival",
+            "microsoft"
+          ]
+        },
+        {
+          "title": "What would falsify this view",
+          "text": "By Jun 30, 2027 look for a paid pack after the first discovery cycle, reporting both total contract value and coverage retained. By Jan 31, 2028 I would reverse the ordering if comparable customers add more annual spending from packs than upgrades. If customers remove records or consolidate onto existing tools, the expansion case weakens. Missing disclosure leaves the test open.",
+          "refs": [
+            "reviews",
+            "terms",
+            "barclays"
+          ]
+        },
+        {
+          "title": "One customer returned with a larger budget",
+          "text": "New South Wales’ Department of Customer Service selected Baidam for successive three-year SailPoint contracts. The public estimates including tax rose from A$5.78m in 2023 to A$8.86m after a November 2026 variation, up 53%. The earlier notice describes access reviews and a planned migration. The later award includes support. The indexed notices show repeat procurement. They cannot tell us how much came from price, added seats, service work or machine identities. Baidam receives the contract payments. SailPoint’s share is undisclosed.",
+          "refs": [
+            "nswOld",
+            "nsw"
+          ]
+        }
+      ]
+    }
   };
   const commentaryDate="2026-12-25";
   const decisionContext={
@@ -6403,6 +6579,129 @@
     for(const [label,url] of rows)links.append(external(label,url));
     return links;
   }
+  function cyberQuote(t,c,decisions,study){
+    const call=c.initial||decisions[t];
+    let range=call.band,kind=range?'12-month PT':'PT withheld';
+    if(t==='RBRK'&&c.initial){
+      const [named,,,anonymous]=recoveryValues(study.model,c.flow[0]);
+      range=[anonymous.perShare,named.perShare].sort((a,b)=>a-b);
+      kind='12-month model range';
+    }
+    return {call,kind,amount:range?range.map(v=>money(v,'USD')).join(' – '):
+      t==='ZS'?'Pending acquisition':'See the original test'};
+  }
+  function sailForecast(inputs){
+    const {base,cloud,quarter,pairs,guide,mix}=inputs;
+    const lifts=pairs.map(([before,after])=>after-before).sort((a,b)=>a-b);
+    const share=(mix[0]+mix[1])/2,mid=(guide[0]+guide[1])/2;
+    const net=quarter+lifts[1],average=quarter+lifts.reduce((a,b)=>a+b,0)/lifts.length;
+    return {mid,net,total:base+net,software:cloud+net*share,shareNeeded:(1000-cloud)/(mid-base),
+      meanCase:cloud+average*share};
+  }
+  function sailRenewal(x){
+    const before=cyberCapacity(x.baseSeats,x.peak,x.ratio),after=cyberCapacity(x.newSeats,x.peak,x.ratio);
+    return {before,after,breakEven:after.pack>before.pack?(x.baseSeats-x.newSeats)/(after.pack-before.pack):null};
+  }
+  function cyberListRow(t,c){
+    const {call,kind,amount}=cyberQuote(t,c,data.decisions,cyberStudy);
+    const row=anchor('','#cyber-'+t);
+    row.className='cyber-row';
+    const who=make('span','f-name'),price=make('span','cyber-price'),rating=make('span','cyber-rating');
+    who.append(make('strong','',t),make('span','meta',c.name));
+    rating.append(badge(call.decision),make('span','meta',stamp(call.asOf)));
+    price.append(make('span','meta',kind),make('strong','',amount));
+    row.append(who,rating,price,make('span','cyber-risk',c.risk+' →'));
+    return row;
+  }
+  function cyberDirectory(all){
+    const box=make('section','cyber-directory'),controls=make('div','f-row'),list=make('div','cyber-list');
+    box.append(make('h3','','Ratings and 12-month price targets'),
+      make('p','meta','USD per share · Dates belong to the original stock calls. The Rubrik range compares two models. Zscaler has a pending transaction. Funds are compared separately.'));
+    const buttons=[];
+    function select(value){
+      for(const [call,button] of buttons)button.setAttribute('aria-pressed',String(value===call));
+      const rows=Object.entries(all).filter(([t,c])=>value==='All'||cyberQuote(t,c,data.decisions,cyberStudy).call.decision===value);
+      list.replaceChildren();
+      for(const [label,group] of [['Core businesses',cyberStudy.cases],['Related exposures',cyberStudy.related]]){
+        const visible=rows.filter(([t])=>Object.hasOwn(group,t));
+        if(visible.length)list.append(make('p','eyebrow',label),...visible.map(([t,c])=>cyberCard(t,c,false)));
+      }
+      if(!rows.length)list.append(make('p','meta','No '+value+' ratings in this study.'));
+    }
+    for(const call of ['All',...callOrder]){
+      const n=Object.entries(all).filter(([t,c])=>call==='All'||cyberQuote(t,c,data.decisions,cyberStudy).call.decision===call).length;
+      const btn=make('button','',call+' · '+n);btn.type='button';btn.onclick=()=>select(call);
+      buttons.push([call,btn]);controls.append(btn);
+    }
+    list.setAttribute('aria-live','polite');
+    select('All');box.append(controls,list);
+    return box;
+  }
+  function sailDossier(c,d){
+    const r=cyberStudy.sailReview,area=make('section','sail-review');
+    const [terms,suites,secondQA,quarterQA,deck,ucsf,microsoft,mirror]=c.links;
+    const [annual,july,oct,release,comparison]=c.filings;
+    const refs={terms,suites,secondQA,quarterQA,deck,ucsf,microsoft,mirror,annual,july,oct,release,comparison,...r.sources};
+    const cite=(...keys)=>cyberLinks(keys.map(key=>refs[key]));
+    const blocks=r.sections.map(x=>[note(x.title,x.text),cite(...x.refs)]);
+    const {before,after,breakEven}=sailRenewal(r.contract);
+    const qty=n=>n.toLocaleString('en-US');
+    const forecast=sailForecast(r.outlook);
+    const cash=r.cash,normalized=cash.prior+cash.items.reduce((a,b)=>a+b,0);
+    const f=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+    area.append(make('p','eyebrow','SailPoint · Evidence through '+stamp(r.cutoff)+' · Follow-up '+stamp(r.reviewed)+' Toronto'),
+      note('What could surprise investors',r.brief),
+      note('My operating call · '+r.confidence,r.lead),
+      note('Why the stock remains a Skip','The buyer can spend more on controls and less on seats at the same renewal. Even a good quarter for cloud contracts would leave the central question open. How much cash survives the cost of winning and servicing those contracts?'),
+      panel('Which sources supported the original call?',
+        note('Dec 22 · stock decision','The annual filing supported the audit and switching thesis. The October 10-Q and Dec 8 results supplied the cash and contract figures. The original comparison used a historical ratios page and iShares ITOT and IWV holdings as context. Those marks cannot establish a current close.'),
+        cite('annual','oct','release','ratio'),
+        note('Dec 25 · first security study','The study cited five filing or results documents, the current contract rules, the suite comparison, two earnings calls, slides, a buyer program and a competing product. Both December transcripts describe one call. The operating study was separate from the scheduled daily evidence record.'),
+        cyberLinks([...c.filings,...c.links]),
+        note('What the follow-up adds','The June Investor Day, the Dec 9 pricing explanation, public customer documents and alternatives appear next to the claims they inform. The stock decision predates this follow-up. No older result is scored as a prediction.')),
+      ...blocks[0],...blocks[5],...blocks[1],
+      panel('Buyer records and the strongest counterexample',...blocks[2],...blocks[3]),
+      make('h3','','Can fewer employees trigger a larger order?'),
+      make('p','','Imagine a Business customer renewing with 9,000 licensed people instead of 10,000. Assume the order resets its allowance to five identities per person. A staff reduction alone does not reset an existing contract. Hold the 90-day average of daily peaks at 58,000 recorded non-human identities.'),
+      note('Before renewal',qty(before.included)+' included. The notice threshold is above '+qty(before.limit)+'. The customer exceeds the nominal allowance but is below that threshold.'),
+      note('If the order resets',qty(after.included)+' included. A review could trigger notice above '+qty(after.limit)+'. Within 30 days the buyer can reduce its daily peak to that level or add '+qty(after.pack)+' identities using 10,000 and 5,000 packs. The additional capacity is priced prospectively for the remaining term.'),
+      note('The break-even price','Assume unchanged seat rates, no add-ons and a full year. The extra packs have to earn '+(breakEven*100).toFixed(2)+'% of one human seat’s annual price per identity just to replace the lost 1,000 seats. No verified price per pack was available. No pack revenue is assumed.'),
+      cite('terms','suites'),capacityDemo(),
+      panel('Which identities count and when?',
+        note('Inventory drives the test','A recorded agent, machine account, app identity, credential and eligible browser profile can each count. A rotated credential continues to count until its old record is deleted. A short job can leave a long-lived record. Short-lived session tokens are excluded. Invocation volume cannot substitute for the average of concurrent daily peaks.'),
+        note('Which customers qualify','Check the actual order. Earlier contracts keep prior terms through renewal. The rules cover qualifying starts from Nov 11, 2026. The initial 90 days of discovery do not restart at renewal. The earliest new subscriptions enter the review window in February 2027, after fiscal Q4. Upfront purchases can happen sooner.'),
+        cite('terms','register')),
+      make('h3','','How much growth is actually new?'),
+      note('A $130 contract can add only $30','The CFO described about 30% higher pricing for a comparable upgrade. If a $100 annual contract becomes a qualifying $130 suite, AI-classified recurring revenue rises $130 and total recurring revenue rises $30. The rest moved categories. A separate add-on would have different economics.'),
+      note('The strongest evidence in favor','Management reported over 30% cloud recurring growth even after excluding transferred contracts. Spending among AI adopters rose over 50%, including quantity and product changes. In contrast, company-wide net retention fell from 114% to 113% year over year. That measure averages four quarters. It includes contractions and cannot isolate the new product.'),
+      cite('investor','investorQA','quarterQA','barclays','oct'),
+      note('Forecast · Jan 31, 2027 · Low confidence','I expect $'+f(forecast.total)+'m of annual recurring revenue (ARR), $'+f(forecast.total-forecast.mid)+'m over the $'+f(forecast.mid)+'m guidance midpoint and inside the company range. I expect $'+f(forecast.software)+'m from cloud subscriptions. A renewal-heavy quarter and expanded enterprise contracts can get there before the first new accounts face mandatory capacity purchases.'),
+      panel('Rebuild the $1 billion cloud test',
+        note('Keep exchange rates comparable','The December deck restates the Oct 31 starting point at transaction-date exchange rates. That gives $1,299.2m total ARR and $915.4m cloud ARR. The old period-end basis gave $1,299.5m and $916.3m. The guidance range uses the new method.'),
+        note('Small sample · three fiscal year ends','Q4 net additions exceeded Q3 by $2.9m, $22.9m and $22.1m in FY24–26. Add the median to $73.5m in Q3 FY27 and the result is $'+f(forecast.net)+'m. Use the midpoint of management’s 90–95% cloud share of net additions. Using the mean seasonal increase instead yields $'+f(forecast.meanCase)+'m in cloud ARR.'),
+        note('A close call','At the total ARR guidance midpoint, cloud subscriptions need '+(forecast.shareNeeded*100).toFixed(1)+'% of additions to reach $1bn. A small mix change can flip the headline. The midpoint moved up $10m after Q3 beat the prior midpoint by about $9.5m on the old basis. The change in the currency method also matters.'),
+        cite('second','deck','release')),
+      note('Existing October 2027 test',r.score+' The latest dated deck reported about 255 such accounts, versus 195 a year earlier. Reaching 300 needs 45 net additions, compared with 60 in the previous year.'),
+      cite('deck','second','annual'),
+      make('h3','','Cash and the share price'),
+      note('Nine months through October','Free cash flow rose from −$5.7m to $116.7m. The earlier period included $78.5m in IPO-related settlements and taxes, $36.7m of interest on former debt and $9.3m in sponsor fees. Excluding all three gives $'+f(normalized)+'m in the prior period. Current cash is '+(100*(1-cash.reported/normalized)).toFixed(1)+'% lower on that comparison.'),
+      note('Why the adjustment matters','This is a sensitivity. Those payments were real, particularly compensation. The cash outflow for acquiring contracts rose from $45.7m to $121.0m. Those commissions can support future renewals but consume cash today. Cash spent on acquisitions is separate from free cash flow.'),
+      cite('oct','comparison'),
+      note('The next cash test','Management’s $200m FY27 forecast before an IP-transfer tax of up to $25m becomes about $175m reported. That requires roughly $'+f(cash.guide-cash.tax-cash.reported)+'m in Q4. Check the actual payment before attributing any shortfall to customer demand. The $400m FY29 goal would require roughly 51% annual growth from $175m.'),
+      cite('deck','mirror','release'),
+      note('What the longer-term cash goal would buy','At exactly $400m of FY29 free cash flow and a fixed 590m shares, annual cash would be about $0.68 per share. A 40× multiple implies $27.12 and a 30× multiple $20.34 at that later date, before discounting. These are sensitivities to the price investors pay for the same business outcome. They do not change the 12-month PT. Further dilution would reduce both.'),
+      cite('release','investor'));
+    if(d.asOf==='2026-12-22'&&d.named&&d.blind){
+      area.append(note('Two routes to the original 12-month PT','The named forecast uses $1,212.156m in trailing sales × 1.18 growth factor × 15% cash margin ÷ 590m shares. That gives $0.36365 per share × 45 = $16.36. The anonymous estimate assumes 14% growth per share. $0.302754 × 1.14 × 17.5 gives $6.04. The difference mainly comes from the multiple each model permits.'),
+        panel('What justifies a premium?',
+          note('Why the estimates diverge','The named case pays a premium for continued audits and cross-selling. The anonymous model discounts five years of cash distributions at 14%, with 12% annual growth and a 15× terminal multiple. This produces an effective 17.5× next-year multiple. A large shift toward recurring cash would favor the higher case. Heavy ongoing commissions favor the lower one.'),
+          note('Relative value · Dec 22 comparison','The original sample recorded 39.77× cash for Okta and 54.24× for Zscaler. Cash definitions can differ across these dated ratios. Zscaler also has deal risk. SailPoint returned to the market in February 2025. One comparable January observation cannot support a five-year average or standard deviation.'),
+          note('Stress and dilution','At 10% sales growth, 9% cash margin, 590m shares and 29× cash, the old stress case gives $5.90. A Dec 8 sale of about 26m shares by existing holders changed ownership. It did not issue shares or fund operations. The forecast already allows for share dilution.'),
+          cite('sponsor','annual','oct','ratio')),
+        note('Reconsideration · US$14.55','This is a review level at 40× forecast cash. For a Buy I would also want a credible return after dilution, expansion outside migrations and two quarters of better cash conversion. Reopen sooner if verified renewals change cash per share. A lower price alone leaves the operating test open.'));
+    }
+    area.append(...blocks[4]);return area;
+  }
   function capacityDemo(){
     const box=make('section','cyber-demo');
     box.append(make('h3','','Would the customer have to buy more?'),
@@ -6443,7 +6742,7 @@
       note('Independent estimates · 12 months',
       'The named case gives '+usd(base)+' per share. An analyst given only normalized financial ratios reported no recognition and reached '+usd(blind)+'. These are valuation scenarios. No target has been entered in the daily book. Both are well below the Dec 24 comparison and a 3.75% one-year USD cash alternative.'),
       note('Why the estimates differ',
-      'I give Rubrik more credit for selling to existing recovery customers. Both start at 28% growth, below 32% subscription growth. In my case, renewal and distribution savings eventually leave 24 cents of every dollar after investment and replacement pay. The anonymous case keeps 20 cents. Even Okta, the stronger cash generator here, currently retains about 16 cents after stock compensation. Both paths assume substantial improvement.'),
+      'I give Rubrik more credit for selling to existing recovery customers. Both start at 28% growth, below 32% subscription growth. In my case, renewal and distribution savings eventually leave 24 cents of every dollar after investment and replacement pay. The anonymous case keeps 20 cents and discounts at 11% versus 10.5%. These differences more than offset slower cumulative sales growth in the named case. Even Okta, the stronger cash generator here, currently retains about 16 cents after stock compensation. Both paths assume substantial improvement.'),
       note('How I could be wrong',
       'Slower renewals give '+usd(low)+'. Broad adoption and a 30% mature margin give '+usd(high)+'. Lowering that scenario’s discount rate from 9.5% to 9% raises it to about US$147. Waiting could miss a rapid repricing. About 68% of the named value comes after year ten, which makes small changes consequential.'),
       panel('Reproduce the cash flows and capital structure',...m.paths.map(([growth,margin,r,g],i)=>
@@ -6455,26 +6754,31 @@
     return box;
   }
   function cyberCard(t,c,expanded){
-    const d=c.initial||data.decisions[t],prior=data.forecasts[t];
-    const card=make('details','f-card coverage-card'),head=make('summary','f-head');
+    const {call:d,kind,amount}=cyberQuote(t,c,data.decisions,cyberStudy),prior=data.forecasts[t];
+    const card=make('details','f-card coverage-card cyber-card'),head=make('summary','f-head');
     const identity=make('div','f-name'),line=make('div','f-identity'),story=make('div','f-story');
     const body=make('div','f-body dossier'),meta=make('div','f-val');
     card.id='cyber-'+t;card.open=expanded;
     line.append(badge(d.decision),make('strong','',t));
     identity.append(line,make('span','f-company',c.name),make('span','f-concern',c.risk));
-    story.append(make('strong','',c.claim),make('span','meta',c.topic?c.topic+' · '+c.confidence+' confidence':'Related exposure · Low confidence'));
-    meta.append(make('span','meta',(c.initial?'First research call':'Prior call')+' · '+stamp(d.asOf)),
-      make('span','f-band',d.band?'Prior 12 mo · '+d.band.map(v=>money(v,d.currency)).join(' – '):'Target range withheld'));
+    const storyView=t==='SAIL'?cyberStudy.sailReview:null;
+    story.append(make('strong','',storyView?.lead||c.claim),make('span','meta',c.topic?c.topic+' · '+(storyView?.confidence||c.confidence)+' confidence':'Related exposure · Low confidence'));
+    identity.append(make('span','meta','Rated '+stamp(d.asOf)));
+    meta.append(make('span','meta',kind),make('strong','f-band',amount));
+    if(d.alert)meta.append(make('span','meta','Review near '+money(d.alert,'USD')));
+    if(c.initial)meta.append(make('span','meta','Two estimates · No signed PT'));
     head.append(identity,story,meta,make('span','f-chevron','+'));
-    if(c.flow){
+    if(t==='SAIL')body.append(sailDossier(c,d));
+    else if(c.flow){
       const pair=make('div','f-pair');
       pair.append(note('What the buyer needs',c.why),note('What the evidence shows',c.clue));
       body.append(pair,note('Strongest challenge',c.challenge));
-      if(t==='SAIL')body.append(capacityDemo());
       body.append(note('What reaches the business',c.economics));
       if(t==='RBRK')body.append(recoveryModel());
     }
-    body.append(note('What would change my view',c.test));
+    if(t==='ZS'&&!d.band)body.append(note('Why there is no standalone price target',
+      'The pending offer is 1.135 CrowdStrike shares per Zscaler share. An issuance limit can replace part of the consideration with cash. Shareholder approval and clearance still matter. The agreement provides a conditional exchange value. Applying the ratio to a pre-deal CrowdStrike estimate would ignore the new shares and the combined business.'));
+    if(t!=='SAIL'&&c.test)body.append(note('What would change my view',c.test));
     if(d.next)body.append(note(c.initial?'When to reconsider':'Original test · '+stamp(d.asOf),d.next));
     if(!c.initial&&(prior?.prediction||d.why))body.append(panel('Earlier reasoning',
       ...[prior?.prediction,d.why].filter(Boolean).map(v=>make('p','',v))));
@@ -6486,7 +6790,7 @@
         make('p','meta','Fiscal year plus current year to date less the prior comparable period. Palo Alto includes other asset purchases in capital spending. Stock compensation uses the cash-flow statement add-back as a proxy for the cost of retaining staff. Acquisitions are outside this measure.'),
         cyberLinks(c.filings)));
     }
-    body.append(cyberLinks(c.links));
+    if(t!=='SAIL')body.append(cyberLinks(c.links));
     const nav=make('div','links');nav.append(anchor('Link to this research','#cyber-'+t));
     if(data.fund.cases[t])nav.append(anchor('Daily case →','#review-'+t));
     body.append(nav);card.append(head,body);return card;
@@ -6498,15 +6802,13 @@
       panel('The original argument and what would disprove it',
         note(d.author+' · '+stamp(d.articleDate),d.premise),cyberLinks([['Original post',d.article],['Readable copy',d.read]]),
         note('Scout’s prediction',d.falsifier)),
-      make('p','meta','A focused study outside the daily count. Earlier decisions retain their own dates. Evidence already available when a call was made earns no prediction credit. Management examples may be selective. Transcript mirrors describe the same calls.'));
-    host.append(intro);
+      make('p','meta','SailPoint follow-up · '+stamp(d.sailReview.reviewed)+' · A focused study outside the daily count. Earlier decisions retain their own dates. Evidence already available when a call was made earns no prediction credit. Management examples may be selective. Transcript mirrors describe the same calls.'));
     const all={...d.cases,...d.related};
     if(selected){
       host.append(anchor('← Compare all ten companies','#cyber'),cyberCard(selected,all[selected],true));
       return;
     }
-    host.append(make('h3','','Five ways to get paid'));
-    for(const [t,c] of Object.entries(d.cases))host.append(cyberCard(t,c,false));
+    host.append(intro,cyberDirectory(all));
     const funds=make('section','f-box');
     funds.append(make('h3','','Which fund owns more of these businesses?'),
       make('p','','Among the three US funds, BUG held the most across Palo Alto, Okta and SailPoint on Dec 24. These weights measure exposure to three companies. Only a fraction of their revenue comes from AI agents.'));
@@ -6521,8 +6823,7 @@
     table.append(thead,body);
     const scroll=make('div','cyber-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Fund holdings in 2026');scroll.append(table);
     funds.append(scroll,make('p','meta','All dates in 2026. The Canadian fund has an earlier holdings date. CYBR is CAD hedged and CYBR.B is unhedged. Their management expense ratios follow that order. US funds show expense ratios. IHAK links to a holdings download. Holdings change. No fund rating.'),cyberLinks(d.fundLinks));
-    host.append(funds,make('h3','','Related exposures'));
-    for(const [t,c] of Object.entries(d.related))host.append(cyberCard(t,c,false));
+    host.append(funds);
   }
   function researchMenu(host,key){
     const menu=make('nav','f-row f-tabs outlook-menu');
@@ -6737,7 +7038,10 @@
     });
     for(const t of extra)if(!data.fund.cases[t]&&(h!=='#scorecard'||recommendations()[t]))all.push(coverageCase(t));
     const single=direct&&all.find(x=>x.t===direct||x.symbol===direct||x.symbol===direct+'.TW'||(direct==='GOOG'&&x.t==='GOOGL'));
-    if(!known&&!single){window.history.replaceState(null,'','#brief');return drawFund();}
+    if(!known&&!single){
+      const inStudy=Object.hasOwn(cyberStudy.cases,direct)||Object.hasOwn(cyberStudy.related,direct);
+      window.history.replaceState(null,'',inStudy?'#cyber-'+direct:'#brief');return drawFund();
+    }
     for(const id of ['philosophy','how','brief','signals'])el(id).hidden=true;
     host.hidden=false;host.replaceChildren();
     const signal=h==='#signals'||h==='#checks',score=h==='#scorecard';
@@ -6841,8 +7145,9 @@
           (t.toLowerCase()===query||query.length>=3&&(c.name+' '+(c.topic||'')+' agent security cybersecurity').toLowerCase().includes(query)));
         if(matches.length){
           if(!found.length)result.textContent='Matches in industry research outside the filtered daily list';
-          const related=make('div','links cyber-found');
-          for(const [t,c] of matches)related.append(anchor(t+' · '+c.name+' research →','#cyber-'+t));
+          const related=make('div','cyber-found');
+          related.append(make('p','eyebrow','Agent security · Industry research'));
+          for(const [t,c] of matches)related.append(cyberListRow(t,c));
           list.prepend(related);
         }
       }

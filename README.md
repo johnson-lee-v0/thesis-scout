@@ -18,7 +18,11 @@ Opening a supported US case on the public site loads the TradingView Single Tick
 
 ## Agent security
 
-[Who gets paid when an AI agent acts?](https://johnson-lee-v0.github.io/thesis-scout/#cyber) follows five customer buying decisions, five related exposures and four fund portfolios. Search by name or ticker from the main page. The December 25 study preserves earlier decisions and keeps Rubrik’s first research call outside the 195 daily names. The two Canadian tickers represent different currency exposures to the same fund.
+[Who gets paid when an AI agent acts?](https://johnson-lee-v0.github.io/thesis-scout/#cyber) follows five customer buying decisions, five related exposures and four fund portfolios. Search by name or ticker from the main page. Both results and company cards show the original call, its date and a 12-month target or an explanation. Rubrik shows the span of two existing estimates. The pending Zscaler transaction has a conditional exchange ratio.
+
+[The SailPoint follow-up](https://johnson-lee-v0.github.io/thesis-scout/#cyber-SAIL) separates the Dec 22 decision, Dec 25 source set and subsequent buyer evidence. Its seasonal comparison uses the transaction-date currency series on page 17 of the Q3 deck. Its cash comparison presents both the reported numbers and a sensitivity to prior payments. Its renewal example requires a new contracted allowance and does not assume any pack sales.
+
+The December 25 study preserves earlier decisions and keeps Rubrik’s first research call outside the 195 daily names. The two Canadian tickers represent different currency exposures to the same fund.
 
 The published study in `web/app.js` includes dated evidence links, cash bridges, the SailPoint capacity example and the inputs for Rubrik’s valuation. Later Toronto dates can use the operating prediction and test in reconciliation for active names only. Neither isolated business pass sees the study. Research additions leave the daily feed date, issuer count, ratings ledger and original targets intact.
 

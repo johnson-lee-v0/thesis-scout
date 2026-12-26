@@ -106,6 +106,11 @@ class ResearchBook(unittest.TestCase):
         script=(ev.ROOT/"web/app.js").read_text()
         data=script[script.index("  const cyberStudy="):script.index("  const commentaryDate=")]
         helpers=script[script.index("  function cyberCapacity("):script.index("  function cyberLinks(")]
+        helpers+=script[script.index("  function cyberQuote("):script.index("  function cyberListRow(")]
+        helpers+=script[script.index("  function money(value,"):script.index("  function note(heading,")]
+        import json
+        decisions={t:self.doc["decisions"][t] for t in ["SAIL","OKTA","ZS","NTSK","PANW","CRWD","V","MA","NET"]}
+        helpers+='const decisions='+json.dumps(decisions)+';'
         checks="""
 const assert=require('node:assert/strict');
 assert.equal(cyberCapacity(10000,60000,5).pack,0);
@@ -116,6 +121,31 @@ assert.equal(cyberCapacity(10000,24000,2).pack,0);
 const vals=recoveryValues(cyberStudy.model,cyberStudy.cases.RBRK.flow[0]);
 assert.deepEqual(vals.map(x=>x.perShare.toFixed(2)),['59.12','21.05','132.50','48.91']);
 assert.equal(vals[0].exit.toFixed(1),'24.9');
+const all={...cyberStudy.cases,...cyberStudy.related};
+const quotes=Object.fromEntries(Object.entries(all).map(([t,c])=>[t,cyberQuote(t,c,decisions,cyberStudy)]));
+assert.equal(Object.keys(quotes).length,10);
+for(const [ticker,q] of Object.entries(quotes)){
+  assert.ok(['Buy','Watch','Skip'].includes(q.call.decision));
+  assert.ok(q.call.asOf);
+  if(ticker!=='ZS')assert.match(q.amount,/US[$].* – US[$]/);
+}
+assert.equal(quotes.SAIL.amount,'US$6.04 – US$16.36');
+assert.equal(quotes.RBRK.amount,'US$48.91 – US$59.12');
+assert.equal(quotes.ZS.kind,'PT withheld');
+assert.equal(quotes.ZS.amount,'Pending acquisition');
+const r=cyberStudy.sailReview;
+const renewal=sailRenewal(r.contract);
+assert.equal(renewal.before.pack,0);
+assert.equal(renewal.after.pack,15000);
+assert.equal(renewal.after.limit,54000);
+assert.equal((100*renewal.breakEven).toFixed(2),'6.67');
+const view=sailForecast(r.outlook);
+assert.equal(view.total.toFixed(1),'1394.8');
+assert.equal(view.software.toFixed(2),'1003.83');
+assert.equal(view.meanCase.toFixed(2),'998.16');
+assert.equal((view.shareNeeded*100).toFixed(1),'93.2');
+assert.equal((r.cash.prior+r.cash.items.reduce((a,b)=>a+b)).toFixed(1),'118.8');
+for(const {refs} of r.sections)for(const key of refs)assert.ok(r.sources[key]||['terms','suites','register','quarterQA','deck','ucsf','microsoft'].includes(key));
 """
         subprocess.run(["node","-"],input=data+helpers+checks,check=True,text=True)
 

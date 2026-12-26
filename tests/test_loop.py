@@ -127,13 +127,19 @@ class IssuerMaterialTests(unittest.TestCase):
         r=self.comparison()
         plan=dict(versions={"TEST":"v"},candidates={"TEST":{}})
         result=dict(screened=["TEST"],unchanged=["TEST"],gaps=[],assessments=[],
-                    receipt=dict(analyst=1,challenger=1,reconcile=1,verify=0))
+                    receipt=dict(analyst=1,challenger=1,reconcile=1,verify=1))
         with tempfile.TemporaryDirectory() as scratch:
             folder=Path(scratch)
             d=dict(asOf=self.cutoff)
+            a["receipt"]=c["receipt"]="test"
+            scout.write(folder/"reading-packets.json",dict(cutoff=self.cutoff))
+            scout.write(folder/"reading-verdicts.json",dict(rows=[{"ticker":"TEST","accepted":True,"reason":"Fixture check"}]))
+            sealed={"TEST":dict(reading=dict(ready=True,receipt="test",missing=[],index={},stored={}))}
+            def material_result(value):
+                return scout.review_materials(folder,d,plan,value,inputs=sealed,prior={})
             scout.save_business_passes(folder,{"TEST":a},{"TEST":c})
             scout.save_comparisons(folder,{"TEST":r})
-            materials=scout.review_materials(folder,d,plan,result)
+            materials=material_result(result)
             cited=materials["rows"]["TEST"]["analyst"]["annual"]
             self.assertEqual(cited["status"],"cited")
             self.assertEqual(cited["period"],"2026-07-31")
@@ -147,13 +153,13 @@ class IssuerMaterialTests(unittest.TestCase):
             with self.assertRaises(ValueError):ev.validate_materials(log,{"TEST"},self.day)
             c["annual"]=""
             scout.save_business_passes(folder,{"TEST":a},{"TEST":c})
-            with self.assertRaises(ValueError):scout.review_materials(folder,d,plan,result)
+            with self.assertRaises(ValueError):material_result(result)
             result["unchanged"]=[]
-            materials=scout.review_materials(folder,d,plan,result)
+            materials=material_result(result)
             self.assertEqual(result["gaps"],["TEST"])
             self.assertEqual(materials["rows"]["TEST"]["challenger"]["annual"],{"status":"invalid"})
             with self.assertRaises(ValueError):
-                scout.review_materials(folder,d,plan,dict(result,assessments=[dict(ticker="TEST")]))
+                material_result(dict(result,assessments=[dict(ticker="TEST")]))
 
     def test_unapproved_reference_is_withheld(self):
         src={"date":"2026-10-01","period":"2026-09-30","status":"cited",
@@ -263,7 +269,7 @@ class EvidenceTests(unittest.TestCase):
         dummy = {k:None for k in plan["candidates"]}
         packets=scout.packets(self.doc,self.doc,plan,dummy,dummy)
         for t in self.log["pending"]:
-            self.assertEqual(packets[t]["priorSignal"],self.log["candidates"][t])
+            self.assertEqual(packets[t]["priorSignal"],ev.prior_signal(self.doc,t))
 
     def test_recent_monitor_keeps_priority_over_older_open_record(self):
         rows = [{"key":str(k),"reviewed":k} for k in range(402,0,-1)]

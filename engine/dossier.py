@@ -1,0 +1,120 @@
+"""Private, pre-forecast document checks. No worker output is publishable here."""
+import re
+
+from engine import documents
+from engine import evidence as ev
+
+FILINGS = ("annual", "quarter_latest", "quarter_previous")
+SLOTS = ev.BUSINESS_DOCS
+
+
+def inputs(cases, archive):
+    ev.require(set(archive) == set(cases))
+    return {t: dict(case, dossier=archive[t]) for t, case in cases.items()}
+
+
+def operating_input(role, case):
+    """Never pass worker opinions, private paths, quotes or history across roles."""
+    identity = {k: case[k] for k in ("name", "theme", "aliases") if k in case}
+    if "dossier" not in case:
+        return identity
+    refs = case["dossier"]["documents"]
+    if role != "challenger":
+        identity["filings"] = {
+            k: {field: ref[field] for field in ("url", "date", "period", "form") if field in ref}
+            for k, ref in refs.items() if k in FILINGS
+        }
+    if role == "reader":
+        for k, item in identity["filings"].items():
+            if refs[k].get("text"):
+                item.update(locator=refs[k]["locator"], text=refs[k]["text"])
+    if role != "reader":
+        record = case.get("reading", {})
+        identity["ready"] = record.get("ready") is True
+        if "receipt" in record:
+            identity["receipt"] = record["receipt"]
+        if role == "analyst":
+            identity["document_index"] = record.get("index", {})
+            identity["gaps"] = record.get("missing", list(SLOTS))
+    return identity
+
+
+def check_reader(work, case, row, entries):
+    """Bind each dated citation to a short passage. No opinion enters the index."""
+    valid, missing, stored = {}, [], {}
+    for k in SLOTS:
+        entry = entries[k]
+        passage = row.get(k + "_passage", "")
+        if (entry["status"] != "cited" or not isinstance(passage, str) or
+                not 16 <= len(passage.strip()) <= 240 or not re.search(r"[^\W\d_]", passage) or
+                re.search(r"https?://|\b(?:consensus|earnings per share|price target|guidance)\b|[%$€£]", passage, re.I)):
+            missing.append(k)
+            continue
+        ref = case["dossier"]["documents"].get(k)
+        if k in FILINGS and entry["url"].startswith(documents.ARCHIVE) and not documents.FILING.fullmatch(entry["url"]):
+            missing.append(k)
+            continue
+        if k in FILINGS and ref:
+            label = row[k].split("|")[3]
+            kind = "Q4 results" if k != "annual" and ref["form"] in documents.ANNUAL else ref["form"]
+            if (kind.casefold() not in label.casefold() or
+                    any(entry[f] != ref[f] for f in ("url", "period", "date")) or
+                    not documents.matches(work, ref, passage)):
+                missing.append(k)
+                continue
+            stored[k] = ref["sha256"][:24]
+        valid[k] = {f: entry[f] for f in ("date", "period", "locator", "url")}
+    return dict(index=valid, missing=missing, stored=stored)
+
+
+def batch(cutoff, cases):
+    payload = dict(cutoff=cutoff, cases=cases)
+    return dict(payload, batch=ev.digest(payload))
+
+
+def decisions(packet, answers):
+    ev.require(set(answers) == {"batch", "rows"} and answers["batch"] == packet["batch"]
+               and isinstance(answers["rows"], list))
+    out = {}
+    for row in answers["rows"]:
+        ev.require(set(row) == {"ticker", "accepted", "reason"} and type(row["accepted"]) is bool
+                   and isinstance(row["reason"], str) and row["reason"].strip())
+        t = row["ticker"]
+        ev.require(t in packet["cases"] and t not in out)
+        out[t] = row
+    ev.require(set(out) == set(packet["cases"]))
+    return out
+
+
+def seal(cutoff, cases, raw, checks, verdicts):
+    sealed = {}
+    for t, case in cases.items():
+        check = checks[t]
+        verified = verdicts.get(t, {}).get("accepted") is True
+        receipt = ev.digest([cutoff, t, case, raw[t], check, verdicts.get(t)])
+        sealed[t] = dict(case, reading=dict(check, ready=verified and not check["missing"], receipt=receipt))
+    return sealed
+
+
+def bind(role, inputs, rows, parsed):
+    """A gap-only response can surface a lead but cannot originate a thesis."""
+    ev.require(set(rows) == set(inputs))
+    gaps = set()
+    for t, row in rows.items():
+        record = inputs[t]["reading"]
+        blocked = set(record["missing"])
+        if row.get("receipt") != record["receipt"]:
+            blocked.update(SLOTS)
+        for key, ref in record["index"].items():
+            # The analyst must use the documents read before forming the claim.
+            # The independent challenger can use different primary sources.
+            if role == "analyst":
+                if any(parsed[t][key].get(k) != ref[k] for k in ("url", "date", "period")):
+                    blocked.add(key)
+        if blocked or not record["ready"]:
+            gaps.add(t)
+            row["gap"] = True
+            if role == "analyst":
+                row["claim"] = ""
+        row["unsubstantiated"] = sorted(blocked)
+    return gaps

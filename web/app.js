@@ -502,7 +502,7 @@
       if(!rows.length&&!insight)return;
       area.append(make('h3','','Evidence review · '+t));
       if(mark&&!rows.length)area.append(mark);
-      if(queued)area.append(reviewQueue([[t,log.candidates[t]]]));
+      if(queued)area.append(reviewQueue());
       if(rows.length&&!rows.some(r=>r.reviewed===log.reviewed)&&rows.some(reviewActive))
         area.append(make('p','meta','Carried forward from '+stamp(rows[0].reviewed)+'. The original test remains open.'));
       if(log.gaps?.includes(t)||log.missing?.includes(t))area.append(make('p','loop-warning','Source coverage is incomplete for this issuer.'));
@@ -3572,7 +3572,7 @@
     const rows=[...reports.values()].sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))||
       Number(fresh.has(b.id))-Number(fresh.has(a.id))||b.firstSeen.localeCompare(a.firstSeen));
     const counts={retained:rows.length,new:rows.filter(e=>fresh.has(e.id)).length};
-    if(key)counts.selected=selected.size;
+    if(key&&log.candidates)counts.selected=selected.size;
     const empty=check==='Missed'?'News search missed. No retained feed matches.':
       check==='Checked'?'Search completed. No retained feed matches.':'No search recorded and no retained feed matches.';
     const fields={news_search:check,report_counts:counts};
@@ -3581,7 +3581,7 @@
     if(!key)fields.screen_status='Issuer absent from the published screen';
     if(selected.size)fields.selected_report_ids=[...selected];
     if(lead?.reasons?.length)fields.review_reasons=lead.reasons;
-    if(key)fields.filing_lead_count=filings.length;
+    if(key&&log.candidates)fields.filing_lead_count=filings.length;
     if(filings.length)fields.filings=filings;
     return {key,lead,rows,selected,fresh,filings,fields};
   }
@@ -3619,7 +3619,7 @@
   ];
   // Project only the public fields. An earlier edition without receipts cannot establish what anyone read.
   function documentReview(materials,t){
-    const record=materials?.version===2?materials.rows?.[t]:undefined;
+    const record=[2,3].includes(materials?.version)?materials.rows?.[t]:undefined;
     const review={};
     for(const [role,,slots] of documentRoles){
       review[role]={};
@@ -3631,6 +3631,7 @@
            typeof item.locator==='string'&&item.locator.trim()&&item.locator.length<=80&&
            !/https?:|[<>\r\n]/i.test(item.locator)){
           review[role][key]={status:'cited',date:item.date,period:item.period,url:url.href,locator:item.locator};
+          if(materials.version===3&&/^[0-9a-f]{24}$/.test(item.fingerprint||''))review[role][key].fingerprint=item.fingerprint;
         }else review[role][key]={status};
       }
     }
@@ -3699,10 +3700,15 @@
       li.append(external(link.hostname.replace(/^www\./,'')+' ↗',link.href));
       if(dates.length)li.append(make('span','meta',dates.join(' · ')));
       if(item.locator)li.append(make('span','tour-locator',item.locator));
+      if(item.fingerprint)li.append(make('code','',item.fingerprint));
     }
     const missing={unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
     const logged=Object.values(review).some(role=>Object.values(role).some(v=>v.status!=='unrecorded'));
     section.append(make('strong','','Document review · This run'));
+    const outcome={checked:'Independent source check passed before analysis. The business conclusion needs a separate review.',
+      missing:'A required source was missing after a second search. No new thesis was eligible.',
+      rejected:'The independent reviewer could not confirm the source set. No new thesis was eligible.'};
+    if(outcome[fields.source_check])section.append(make('p','meta',outcome[fields.source_check]));
     if(!logged){
       section.append(make('p','meta','No review receipts for this company. What the analyst, challenger and reconciler read is unknown.'));
       const box=disclosure('scope','Which documents are unconfirmed?');
@@ -3710,7 +3716,7 @@
         make('p','meta',Object.values(operatingDocuments).join(' · ')),
         make('strong','','Reconciliation'),make('p','meta','Prior management promise and reported result for the same period.'));
     }else{
-      section.append(make('p','meta','A citation shows which source the reviewer identified. It does not establish a full reading or independent verification.'));
+      section.append(make('p','meta','A citation identifies a source. A matched passage also has a fingerprint of the filing text stored locally. Neither proves a full reading.'));
       for(const [role,label,slots] of documentRoles){
         const rows=Object.entries(slots),cited=rows.filter(([k])=>review[role][k].status==='cited').length;
         if(role==='reconcile'&&!lead&&rows.every(([k])=>review[role][k].status==='unrecorded')){
@@ -3723,7 +3729,7 @@
           const li=make('li'),item=review[role][key];
           li.append(make('strong','',title));
           if(item.status==='cited'){
-            li.append(make('span','tour-feed-state','Source cited'));
+            li.append(make('span','tour-feed-state',item.fingerprint?'Filing passage matched locally':role==='analyst'&&fields.source_check==='checked'?'Checked against public source':'Source cited'));
             sourceLine(li,item);
           }else li.append(make('span','tour-doc-gap',missing[item.status]));
           list.append(li);
@@ -3761,7 +3767,7 @@
     rail.setAttribute('role','group');rail.setAttribute('aria-label','Select a research step');
     body.setAttribute('aria-live','polite');
     const stages=[
-      ['Collect','Public sources',(log.new||[]).length+' new links'],
+      ['Collect','Document review',(log.new||[]).length+' new links'],
       ['Analyst','Operating view',counts.analyst+' responses'],
       ['Challenger','Opposing case',counts.challenger+' challenges'],
       ['Reconcile','Compare evidence',counts.reconcile+' cases'],
@@ -3785,22 +3791,23 @@
       const inputs=collectionInputs(data,t,symbol),{key,lead,fields:collection}=inputs;
       const counts=collection.report_counts;
       const status=key?[log.open?.[key]?'Open review':'',log.pending?.includes(key)?'Pending check':'',log.gaps?.includes(key)?'Evidence gap':''].filter(Boolean):[];
-      const why=lead?lead.reasons.join(' · '):key?'No reconciliation requested':'Issuer absent from the published screen';
+      const reviewed=!!log.materials?.rows?.[key]?.reconcile;
+      const why=lead?lead.reasons.join(' · '):reviewed?'Reconciliation recorded':key?'No reconciliation requested':'Issuer absent from the published screen';
       const summary=counts.retained?counts.retained+' feed '+(counts.retained===1?'match':'matches')+' · '+counts.new+' new to this run':collection.report_status;
-      const selected=key?counts.selected+' selected for review · '+inputs.filings.length+' filing '+(inputs.filings.length===1?'lead':'leads'):collection.screen_status;
+      const selected=key&&counts.selected===undefined?why:key?counts.selected+' selected for review · '+inputs.filings.length+' filing '+(inputs.filings.length===1?'lead':'leads'):collection.screen_status;
       const disputed=r.challenge||(typeof r.counterGap==='string'?r.counterGap:'')||'No independent counterexample is attached to this public case.';
       const sourceTitle=r.date?'Starting evidence · '+stamp(r.date):'Original research';
       const pub=n?.sources?.[0];
       const steps=[
-        ['Which reports belong together?',
-          'Collector · Python','Company news, regulatory filings, exchange notices, research feeds and central bank releases.',
-          'Match tickers and share classes, remove repeat stories and keep event, publication and first-seen dates separate.',
-          'One identity per issuer. The collector also sets aside news, filing, price and open-review leads for later comparison.',
-          'A headline can trigger research. It cannot change a decision.',
+        ['What evidence is ready for review?',
+          'Collector and document reader','Company filings, earnings calls, investor materials, rival and customer sources. News feeds help locate changes.',
+          'Group share classes and duplicate stories. Save dated passages and source locations. Compare the annual report with two quarters and both Q&A sessions.',
+          'A separate reviewer checks complete source sets. Missing documents get a second search and remain visible below.',
+          'A missing source blocks a new thesis. The last signed decision keeps its date.',
           'Issuer match',name+' · '+groups.join(' + '),summary+' · '+selected,
           {symbol,issuer:t,universe:groups,feed_as_of:data.asOf,...collection},'Source log','#sources'],
         ['What will the customer do next?',
-          'Analyst · High','Company identity, theme and aliases. The analyst looks up product descriptions, risks, demos, contracts and operating sections of filings, presentations and calls.',
+          'Analyst · High','Issuer identity and a checked document index. The analyst reads product descriptions, risks, contracts and evidence of customer use.',
           'Identify the buyer, budget, alternatives and recurring need. Predict one observable choice and name an early warning.',
           'A directional claim, evidence locators, confidence, time horizon and a dated test. Gaps get a second search.',
           'No prior ratings, models, prices, financial results or earlier conclusions.',
@@ -3824,7 +3831,7 @@
           'Verifier · Persistent','Each proposed note comes with its original test, open issue and issuer evidence. A separate check handles any proposed exchange close.',
           'Reopen primary documents, verify dates and arithmetic, and reject a mismatch. A disputed note gets one repair attempt and a fresh check.',
           'A supported note may enter the log. An unresolved claim stays out. A failed model or release check stops publication.',
-          'Only proposals reach verification. A screen count cannot tell you how many claims passed.',
+          'Document checks, note reviews and price checks have separate purposes. The total is a count of checks, not approved claims.',
           n?'Last published assessment · '+stamp(n.reviewed):'Verification status',n?.finding||'No verified business note since the reset for this issuer.',
           n?n.judgment+' · '+n.effect:'The public record does not identify a private rejection or its reason.',
           {case:symbol,latest_public_note:n?.judgment||null,event:n?.event,publication:n?.publication,first_seen:n?.firstSeen,reviewed:n?.reviewed,sources:n?.sources},pub?'Check primary evidence':'See coverage',pub||'#sources'],
@@ -3852,6 +3859,7 @@
       more.append(make('summary','','Inspect public fields'));
       if(i===0){
         fields.document_review=documentReview(log.materials,t);
+        if(log.materials?.version===3)fields.source_check=log.materials.checks?.[t];
         const archive=archivedMaterials(t,symbol,r,n);
         if(archive.length)fields.archived_materials=archive;
         inspectDocuments(more,fields,body,lead);

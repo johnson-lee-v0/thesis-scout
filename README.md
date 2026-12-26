@@ -30,24 +30,26 @@ Original operating tests and signed ratings keep their own dates. The dated comm
 
 [Role prompts](research/prompts.json) and [the runner](scout.py) specify the work. The runner builds each prompt and validates its response schema. The scheduled job supplies isolated workers. A repository instruction file is optional and cannot start a run. GitHub Pages checks and displays the accepted edition.
 
-1. One collection produces dated public identity packets. Analysts start with business sections of issuer filings, presentations and calls. A different worker sees the issuer and operating claim and tests it against public evidence.
+1. One collection builds a private document archive. A reader locates operating passages. A separate worker verifies the complete set before forecasting. The analyst then reads the sources and another worker tests the operating claim independently.
 2. Reconciliation adds the original review, conflicting observations, financial data, price checks and open tests. A separate verifier examines each proposed change against its primary source. A rejected item gets one repair attempt. Missing evidence stays visible.
 3. Scout requests GPT-6.3-Astra with high reasoning effort for analysis, challenge and reconciliation. Independent verification requests persistent reasoning effort. This setting applies to one invocation. The scheduler controls when work starts. Worker counts on [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) track coverage. They do not certify that every source was accessible.
 4. Commit only the verified public snapshot, reports and review log for an edition. Keep drafts and worker transcripts outside the repository. Existing decisions and signed targets need their own valuation review.
 
-## Business review standard · December 25, 2026
+## What must be on file before a new thesis
 
-The first edition under version 2 schedules all 195 active issuers for business review, including unchanged companies and Skips. Previously signed ratings, targets, valuation dates and operating tests carry forward. A new dossier or a new quote alone cannot change a call.
+A feed match starts a search. A completed search can still leave a gap. Version 3 separates the checks below so that an unchanged rating or a count of worker replies cannot be mistaken for a completed business review.
 
-The analyst and challenger independently identify the latest annual report, the latest two consecutive quarterly reports and the matching two earnings calls including questions, the investor presentation, capital allocation decisions, a rival source and independent customer evidence. Use local-language filings and local equivalents. If a company does not publish an equivalent or the original cannot be verified, record the gap. An exchange notice, a press summary or prepared remarks cannot substitute for a missing document.
+| Check | Required evidence | If it fails |
+| --- | --- | --- |
+| Identify the issuer | Match listing, issuer, filing period and publication time to the review cutoff. | Keep the affected period open. A newer missing quarter cannot be replaced by an older one. |
+| Read the documents | Record the annual filing, two consecutive quarterly reports, both matching calls with Q&A, investor presentation, capital allocation, a rival and independent customer evidence. | Search another primary or local-language source once. Keep the precise gap. |
+| Check the evidence | Match dated passages to stored filings when available. A fresh reviewer independently reopens all nine sources, including any official equivalents. | Withhold the operating claim. Continue coverage and independent quote checks. |
+| Form and challenge the view | The analyst receives the approved source index. The challenger gets the issuer and directional claim, without the analyst’s rationale. | Retain the signed case, document the concern and revisit it with new evidence. |
+| Test a change | Match management’s earlier promise to the reported result on the same date, scope, metric and unit. Verify the final proposal against its original test. | Reject a changed or unsupported note. A correction needs a fresh verdict. |
 
-Identify the product, user, budget holder, repeated need, bargaining power, actual usage and a credible reason to switch. Explain the advantage, who keeps the incremental revenue and what could disprove the prediction within five years. Financial results and the signed investment history enter only after the two isolated business passes.
+[Inspect the workflow](https://johnson-lee-v0.github.io/thesis-scout/#how) for a company. The document check and the business conclusion are separate. A filing fingerprint is a shortened digest of locally stored normalized text. It indicates a matching passage. It cannot certify a complete reading. An external source checked online can have a citation without a local full-text copy. A withheld citation fails the public URL rules. A missing or rejected check leaves the case pending. Earlier editions retain their original evidence labels.
 
-Reconciliation compares an earlier management promise with a later reported result on the same scope, unit and fiscal period. The verifier independently checks each proposed change. Unresolved evidence leaves the business review pending. Quotes have an independent verification path.
-
-[Step 1](https://johnson-lee-v0.github.io/thesis-scout/#how) separates feed matches, prior case references and source records for each role. A citation records what a worker identified, without certifying a complete reading. Older editions lack these records. Missing, invalid and withheld references have distinct labels. Only allowlisted URLs, dates and document coordinates may accompany the status. Case drafts and the private observations stay local.
-
-For an external run, use the current role prompts and schemas. Keep analyst.json and challenger.json keyed by ticker in the external work directory, then save reconcile.json with one complete row per candidate. Recheck missing documents once. Preserve the prepared candidate list, add dated leads and unresolved gaps, and keep the source files outside the public folder. The finish step checks completeness before writing the usual three public files. Historical prompt receipts remain readable.
+The private work folder holds normalized text from supported SEC filings, retrieval times, full digests, the document manifest, source passages, individual verdicts and correction files. The Mac can reuse a checked SEC accession after checking current reporting periods. An exchange notice is supplemental. If an archive refuses access, use an independently checked public primary original or record the gap. The public edition contains approved links and coordinates, check outcomes, signed records and unresolved status. It excludes source text, worker drafts and the internal review queue.
 
 ## What gets priority
 
@@ -326,7 +328,15 @@ For a new run from a dedicated local clone on main, the full command below requi
 python3 -B scout.py run "$(mktemp -d)/edition" --due --push
 ~~~
 
-A worker with native isolated agents can use the same pipeline. Run the prepare subcommand with a new external folder and the due flag. Read the identity packets first, then use the prompt and schema functions for each role. After independent analysis, build the comparison packets and send proposed changes for verification. Save result.json outside the checkout with assessments, screened symbols, unresolved gaps, unchanged symbols and role counts. Run the finish subcommand with that folder. Compare the staged edition before submitting only its three public files against the unchanged main revision. The local runner and native worker share the same inputs, checks and output. Never schedule both.
+### External workers and recovery
+
+Use Python 3.11 or newer for reproducible statistics. Use a fresh private work directory outside the repository. Choose either the built-in runner or isolated external workers for the same edition. Keep the directory until the live hash matches. Reuse the frozen collection on retries.
+
+1. Run `python3 -B scout.py prepare WORK --due`. If current, verify the live edition and stop. If the live digest conflicts with the checked snapshot, inspect the deployment and wait for agreement.
+2. For each worker use `prompt(role, cases, cutoff)` and `schema(role)`. Start with `reader` on all identities. Save `reader.json`. Run `python3 -B scout.py read-packets WORK` after each handoff. If it writes `reading-retry.json`, run a fresh reader on those cases and save `reader-retry.json`. Give only the cases and cutoff from `reading-packets.json` to fresh verification workers. Combine their decisions in `reading-verdicts.json` with the original batch and rows. Run read-packets again. Only proceed with the resulting `business-inputs.json`.
+3. Run isolated analyst and challenger passes for every issuer. Use the sealed inputs and pass only the cleaned directional claim to the challenger via the prompt builder. Return the assigned receipt. An incomplete reading allows a coverage report only. Save `analyst.json` and `challenger.json`. Run `validate_pass`, `check_reporting_periods` and `add_review_candidates` as in `research` before building `packets`. Keep all pending work in the local plan.
+4. Save the complete final rows in `reconcile.json`. Run `python3 -B scout.py verify-packets WORK`. Check each proposal independently. Store `verify-verdicts.json` with the original batch and rows. For a correction regenerate the packet and independently recheck the changed case. Only accepted final notes may enter assessments. Complete exchange checks below.
+5. Save `result.json` with assessments, screened, gaps, unchanged and receipt. Count all actual document, proposal and price verification attempts. Finish and run `python3 -B scout.py check-release WORK` before submission. This offline command checks the parent evidence digest, exact three files, hashes and reproducibility. If delivery fails, retain the checked folder and repeat that check against unchanged public main before any authorized retry. Never submit a failed or superseded release. A blocked publication does not authorize a fresh collection.
 
 ### Exchange checks for the external workflow
 

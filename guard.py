@@ -29,6 +29,8 @@ engine/alpaca_feed.py
 engine/closing.py
 engine/desk.py
 engine/dispersion.py
+engine/documents.py
+engine/dossier.py
 engine/evidence.py
 engine/independent.py
 engine/indexscan.py
@@ -88,6 +90,8 @@ tests/test_alpaca_feed.py
 tests/test_decisions.py
 tests/test_desk.py
 tests/test_dispersion.py
+tests/test_documents.py
+tests/test_dossier.py
 tests/test_guard.py
 tests/test_indexscan.py
 tests/test_loop.py
@@ -95,6 +99,7 @@ tests/test_market.py
 tests/test_monitor.py
 tests/test_outlook.py
 tests/test_publish.py
+tests/test_release_boundary.py
 tests/test_taiwan.py
 tests/test_valuation.py
 web/app.js
@@ -774,6 +779,39 @@ def _pairs(items):
     return result
 
 
+# Only the already published edition can replay its legacy planning fields.
+# Pin the complete objects, so neither a copied date nor a version rollback
+# can authorize a new plan. All other content checks still apply.
+_LEGACY_HASHES = {
+    "review_log.json": 69292226942947213831540440573657360195778319111930120197220543608578190989404,
+    "data.json": 101008754765747730593973030492204323484580343227471861577767686977215806330224,
+}
+_WORK_FIELDS = frozenset(("plan", "plans", "candidates", "draft", "drafts", "transcript",
+                          "transcripts", "workers", "close_evidence", "filing_mismatch",
+                          "retry_materials", "identities", "priorsignal", "localquote",
+                          "reader", "dossier", "documentreview", "document_index",
+                          "unsubstantiated", "passage", "sha256"))
+
+
+def review_boundary(name, obj):
+    log = obj.get("reviewLoop") if name == "data.json" and isinstance(obj, dict) else obj
+    if name in _LEGACY_HASHES and isinstance(log, dict) and "candidates" in log:
+        body = json.dumps(obj, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
+        require(int.from_bytes(hashlib.sha256(body).digest(), "big") == _LEGACY_HASHES[name], "private review data")
+        return
+
+    def check(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                field = key.casefold()
+                require(field not in _WORK_FIELDS and not field.endswith("_passage"), "private review data")
+                check(item)
+        elif isinstance(value, list):
+            for item in value:
+                check(item)
+    check(obj)
+
+
 def inspect(name, body):
     """Scan a public payload. Do not report raw exceptions from parsers."""
     name = _PATHS.get(name,name)
@@ -793,6 +831,8 @@ def inspect(name, body):
         if data:
             obj = json.loads(text, object_pairs_hook=_pairs)
             require(isinstance(obj, (list, dict)), "invalid document")
+            if name in ("data.json", "review_log.json", "snapshot.json", "reports.json"):
+                review_boundary(name, obj)
             # Scan canonical decoded values, even when a source used escapes.
             _content(json.dumps(obj, ensure_ascii=False, allow_nan=False), True)
     except Blocked:

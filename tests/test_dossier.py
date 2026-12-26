@@ -1,0 +1,165 @@
+"""No network or live worker calls. Demonstrate the reading barrier on fixture filings."""
+import copy
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import scout
+from engine import documents, dossier, evidence as ev
+from tests import test_documents as source
+
+
+class ReadingGate(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.d = dict(asOf="2026-08-06T18:00:00Z", notebook={"ABC": dict(cik=123)})
+        self.ids = {"ABC": dict(name="Alpha Equipment", aliases=[], theme="Tools")}
+        roster = patch.object(ev, "roster", return_value=self.ids)
+        roster.start()
+        self.addCleanup(roster.stop)
+        filings = (source.Q2, source.Q1, source.ANNUAL)
+        pages = {source.SOURCE: json.dumps(source.submission(*filings)).encode()}
+        pages.update({source.link(i): source.filing(*args) for i, args in enumerate(filings)})
+        with patch.object(documents._Reader, "get", side_effect=pages.__getitem__):
+            archive = documents.prepare(self.work, self.d, self.ids)
+        scout.write(self.work/"identities.json", dossier.inputs(self.ids, archive))
+        self.rows = {"ticker":"ABC", "sources":[]}
+        for key in ev.BUSINESS_DOCS:
+            ref = archive["ABC"]["documents"].get(key)
+            if ref:
+                day, period, link = (ref[k] for k in ("date","period","url"))
+                locator = ref["form"]+" Item 1"
+            else:
+                _, period, day = source.Q1 if key == "call_previous" else source.Q2
+                link = "https://"+key.replace("_","-")+".example/reading"
+                locator = "Q&A Lee p. 2" if key.startswith("call_") else "slide 4"
+            self.rows[key] = f"{day} | {period} | {link} | {locator} | Distributors service the installed base."
+            self.rows[key+"_passage"] = source.BUSINESS if ref else "Equipment requires regular maintenance."
+            self.rows["sources"].append(link)
+        self.calls = []
+
+    def ask(self, role, cases):
+        self.calls.append(role)
+        self.assertEqual(set(cases), {"ABC"})
+        if role == "reader":
+            return {"ABC": self.rows}
+        self.assertEqual(role, "verify")
+        self.assertNotIn("claim", cases["ABC"]["documentReview"])
+        return {"ABC":dict(ticker="ABC", accepted=True, reason="Checked all fixture passages.")}
+
+    def analyst(self, inputs):
+        raw = {k:v for k,v in self.rows.items() if not k.endswith("_passage")}
+        return dict(raw, gap=False,investigate=False,receipt=inputs["ABC"]["reading"]["receipt"],
+                    claim="Equipment owners will renew service agreements",
+                    score_by="2027-06-30",finding="Distributors have distinct repair contracts.",
+                    **{k:"Factory purchasing managers choose the service plan." for k in scout.BUSINESS_FIELDS})
+
+    def test_read_then_check_then_forecast(self):
+        sealed = scout.read_materials(self.work,self.d,self.ask)
+        self.assertEqual(self.calls, ["reader","verify"])
+        self.assertEqual(scout.read_materials(self.work,self.d,replay=True), sealed)
+        self.assertEqual(len(sealed["ABC"]["reading"]["stored"]), 3)
+        a = self.analyst(sealed)
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),set())
+        for role in ("analyst","challenger"):
+            payload = dict(sealed["ABC"],claim=a["claim"],history="Do not forward")
+            packet = json.loads(scout.prompt(role,{"ABC":payload},self.d["asOf"]).splitlines()[-1])
+            identity = packet["cases"]["ABC"]
+            self.assertNotIn("history",identity)
+            self.assertNotIn(source.FINANCE, str(packet))
+            self.assertNotIn(source.BUSINESS, str(packet))
+            self.assertTrue(identity["ready"])
+            self.assertEqual("document_index" in identity, role=="analyst")
+            self.assertEqual("claim" in identity, role=="challenger")
+        a["annual"] = a["annual"].replace(source.link(2),source.link(0))
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),{"ABC"})
+        self.assertEqual(a["claim"],"")
+
+    def test_unmatched_document_retries_then_blocks_forecast(self):
+        self.rows["annual_passage"]="A made up passage in a real filing."
+        sealed=scout.read_materials(self.work,self.d,self.ask)
+        self.assertEqual(self.calls,["reader","reader"])
+        self.assertEqual(sealed["ABC"]["reading"]["missing"],["annual"])
+        self.assertEqual(scout.reading_checks(self.work),0)
+        a=self.analyst(sealed)
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),{"ABC"})
+        self.assertTrue(a["gap"])
+        self.assertFalse(a["claim"])
+
+    def test_missing_reader_and_fabricated_receipt_fail(self):
+        with self.assertRaises(FileNotFoundError):
+            scout.read_materials(self.work,self.d,replay=True)
+        sealed=scout.read_materials(self.work,self.d,self.ask)
+        a=dict(self.analyst(sealed),receipt="wrong")
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),{"ABC"})
+        self.assertEqual(a["claim"],"")
+        self.rows["customer_passage"]="Different after the independent check."
+        scout.write(self.work/"reader.json",{"ABC":self.rows})
+        with self.assertRaises(ValueError):
+            scout.read_materials(self.work,self.d,replay=True)
+
+    def test_external_order_and_negative_verdict(self):
+        scout.write(self.work/"reader.json",{"rows":[self.rows]})
+        scout.read_materials(self.work,self.d)
+        self.assertFalse((self.work/"business-inputs.json").exists())
+        packet=scout.read(self.work/"reading-packets.json")
+        rejected=dict(ticker="ABC",accepted=False,reason="A source was not independently accessible.")
+        scout.write(self.work/"reading-verdicts.json",dict(batch=packet["batch"],rows=[rejected]))
+        sealed=scout.read_materials(self.work,self.d)
+        self.assertFalse(sealed["ABC"]["reading"]["ready"])
+        scout.write(self.work/"analyst.json",{})
+        with self.assertRaises(ValueError):
+            scout.read_materials(self.work,self.d,self.ask)
+
+    def test_note_changes_require_new_verification(self):
+        a={"ABC":dict(ticker="ABC",finding="Original business evidence.")}
+        row=dict.fromkeys(ev.FIELDS,"")
+        row.update(ticker="ABC",action="Monitor",disposition="proposal",promise="Original promise",result="Result")
+        def packet():
+            with patch.object(ev,"baseline",return_value=dict(test="Original test")):
+                return scout.verification_packet(self.d,{},a,{},{"ABC":row})
+        # A missing independent challenger cannot reach the verifier.
+        with self.assertRaises(KeyError):
+            packet()
+        c={"ABC":dict(ticker="ABC",finding="Challenging evidence.")}
+        with patch.object(ev,"baseline",return_value=dict(test="Original test")):
+            first=scout.verification_packet(self.d,{},a,c,{"ABC":row})
+            verdict=dict(ticker="ABC",accepted=True,reason="Checked primary sources.")
+            scout.save_verdicts(self.work,"verify",first,{"ABC":verdict})
+            self.assertTrue(scout.verified_rows(self.work,"verify",first)["ABC"]["accepted"])
+            for key in ("result","finding","promise"):
+                changed=scout.verification_packet(self.d,{},a,c,{"ABC":dict(row,**{key:"Changed"})})
+                with self.assertRaises(ValueError):
+                    scout.verified_rows(self.work,"verify",changed)
+            for answers in ([],[verdict,verdict],[dict(verdict,accepted=1)],[dict(verdict,reason="")]):
+                with self.assertRaises(ValueError):
+                    dossier.decisions(first,dict(batch=first["batch"],rows=answers))
+
+    def test_new_public_shape_in_collection_inspector(self):
+        node=shutil.which("node")
+        if not node:self.skipTest("Node is required for browser logic")
+        js=(ev.ROOT/"web/app.js").read_text()
+        helper=js[js.index("  function collectionInputs("):js.index("  function inspectCollection(")]
+        helper+=js[js.index("  const operatingDocuments="):js.index("  function archivedMaterials(")]
+        script="""
+const assert=require('node:assert/strict');
+const doc={sources:[],events:[],reviewLoop:{screened:['ABC'],new:[]}};
+const fields=collectionInputs(doc,'ABC','ABC').fields;
+assert.equal(fields.filing_lead_count,undefined);
+assert.equal(fields.report_counts.selected,undefined);
+const publicUrl=s=>new URL(s),isDay=s=>true;
+const ref={status:'cited',date:'2026-05-02',period:'2026-03-31',locator:'Item 1',
+  url:'https://www.sec.gov/Archives/',fingerprint:'a'.repeat(24),draft:'private'};
+const rows={ABC:{analyst:{annual:ref}}};
+const projected=documentReview({version:3,rows},'ABC');
+assert.equal(projected.analyst.annual.fingerprint,ref.fingerprint);
+assert.equal(projected.analyst.annual.draft,undefined);
+assert.equal(documentReview({version:2,rows},'ABC').analyst.annual.fingerprint,undefined);
+"""
+        subprocess.run([node,"-e",helper+script],check=True,timeout=10)

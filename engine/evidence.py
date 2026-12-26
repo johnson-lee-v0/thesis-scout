@@ -108,6 +108,25 @@ def history(d, t):
                 previous=[x for x in prior if x["ticker"] == t][:4])
 
 
+STORY = re.compile(r"\b(contract|acquir\w+|merger|guidance|recall|restat\w+|terminated|delist\w+|halt\w*|split|clear\w*|approv\w+|acquisition|launch\w*|capacity|bankrupt\w*|trial|suspend\w*|incident|orders?|shipped|shipments|customer|renew\w+|liquidat\w+|revers\w+|forecast|breach|regulator|ruling|settlement|lawsuit|debt|refinanc\w+|cash flow|earnings|outage|shortage)\b", re.I)
+
+
+def prior_signal(prior, t):
+    """Rebuild pending context from public sources without storing the work queue."""
+    log = prior.get("reviewLoop", {})
+    if "candidates" in log:
+        return log["candidates"].get(t)
+    if t not in log.get("pending", []):
+        return None
+    used = {r["id"] for impact in prior.get("impacts", []) for r in impact["reports"]}
+    used.update(k for note in log.get("records", []) for k in note["reports"])
+    reports = [e["id"] for e in prior.get("events", [])
+               if t in e["tickers"] and e["id"] not in used and STORY.search(e["title"])]
+    filings = next((row["filings"] for row in prior.get("indexScan", {}).get("rows", [])
+                    if row["tickers"][0] == t), [])
+    return dict(reasons=["Prior lead"], reports=reports, filings=filings)
+
+
 def plan(d, prior):
     updates = {}
     cutoff = when(d["asOf"])
@@ -120,7 +139,6 @@ def plan(d, prior):
     old_filings = {f["url"] for r in prior.get("indexScan", {}).get("rows", []) for f in r["filings"]} if previous else set()
     filings = {r["tickers"][0]: [f for f in r["filings"] if f["url"] not in old_filings]
                for r in d["indexScan"]["rows"]}
-    story = re.compile(r"\b(contract|acquir\w+|merger|guidance|recall|restat\w+|terminated|delist\w+|halt\w*|split|clear\w*|approv\w+|acquisition|launch\w*|capacity|bankrupt\w*|trial|suspend\w*|incident|orders?|shipped|shipments|customer|renew\w+|liquidat\w+|revers\w+|forecast|breach|regulator|ruling|settlement|lawsuit|debt|refinanc\w+|cash flow|earnings|outage|shortage)\b", re.I)
     active = [e for e in d["events"] if e["id"] not in (already|used) and (previous or when(e["firstSeen"]) >= since)]
     missing = set(next((s.get("missedTickers", []) for s in d["sources"] if s["id"] == "news"), []))
     retained = {e["id"] for e in d["events"]} - used
@@ -138,7 +156,7 @@ def plan(d, prior):
             reasons.append("Open review")
         if filings.get(t):
             reasons.append("Filing")
-        leads = [e["id"] for e in active if t in e["tickers"] and story.search(e["title"])]
+        leads = [e["id"] for e in active if t in e["tickers"] and STORY.search(e["title"])]
         if leads:
             reasons.append("News lead")
         if not resolved and re.search(r"20\d\d-\d\d-\d\d", a["test"]):
@@ -152,7 +170,7 @@ def plan(d, prior):
         if previous and previous.get("versions", {}).get(t) != digest(a) and not (covered and not fund.fresh(prior)):
             reasons.append("Revised thesis")
         if t in previous.get("pending", []):
-            last = previous["candidates"][t]
+            last = prior_signal(prior, t)
             carry = [k for k in last["reports"] if k in retained and k not in leads]
             carried_filings = [v for v in last["filings"] if v not in filings.get(t, [])]
             reasons.append("Prior lead")
@@ -264,13 +282,36 @@ def validate_close(d,t,q):
 BUSINESS_DOCS=("annual","quarter_latest","quarter_previous","call_latest","call_previous",
                "presentation","capital_allocation","competitor","customer")
 RESULT_DOCS=("promise","result")
-# The previous edition was signed before role-specific material receipts existed.
+REPORT_DOCS=("annual","quarter_latest","quarter_previous")
+# Historical prompt receipts remain tied to their original material schema.
 LEGACY_PROMPT="9fc7bad0bdc9494885ea1599"
+V2_PROMPT="f8b1e22701b81aa6af1d24a6"
+PUBLIC_REVIEW = frozenset(("model","prompt","reviewed","versions","records","open","missing",
+                           "new","screened","gaps","verified","previous","marks","receipt","pending",
+                           "materials","closes"))
+
+
+def reconciled(log):
+    """Infer the reviewed set from receipts without publishing the work queue."""
+    if "materials" not in log:
+        return set(log["candidates"])
+    return {t for t,roles in log["materials"]["rows"].items() if "reconcile" in roles}
+
+
+def public_review(log):
+    """Only explicit public fields can cross from a private plan to a new edition."""
+    require(PUBLIC_REVIEW <= log.keys() and "candidates" in log)
+    require(log["materials"]["version"] == 3 and set(log["candidates"]) == reconciled(log))
+    public = {k:log[k] for k in PUBLIC_REVIEW}
+    guard.review_boundary("review_log.json", public)
+    return public
 
 
 def disclosable(ref):
     try:
-        if set(ref)!={"status","date","period","url","locator"} or ref["status"]!="cited":
+        if set(ref)-{"fingerprint"}!={"status","date","period","url","locator"} or ref["status"]!="cited":
+            return False
+        if "fingerprint" in ref and not re.fullmatch("[0-9a-f]{24}",ref["fingerprint"]):
             return False
         locator=ref["locator"]
         place=r"(?:(?:item|p|page|slide|section|para|paragraph|part)\.?\s*\d{1,4}[a-z]?|\d{1,2}:\d{2}(?::\d{2})?)"
@@ -288,10 +329,22 @@ def disclosable(ref):
 
 def validate_materials(log,members,day):
     refs=log["materials"]
-    require(set(refs)=={"version","rows"} and refs["version"]==2 and set(refs["rows"])==members)
+    keys={"version","rows","checks"} if refs["version"]==3 else {"version","rows"}
+    require(set(refs)==keys and type(refs["version"]) is int
+            and refs["version"] in (2,3) and set(refs["rows"])==members)
+    reviewed = reconciled(log)
+    if refs["version"]==3:
+        require(set(refs["checks"])==members)
+        require(all(state in ("checked","missing","rejected") for state in refs["checks"].values()))
+        unready={t for t,state in refs["checks"].items() if state!="checked"}
+        require(unready<=set(log["gaps"]) and unready<=set(log["pending"]))
+        require(log["receipt"]["verify"]>=sum(state!="missing" for state in refs["checks"].values())
+                + log.get("verified",0) + len(log.get("closes",{}).get("rows",{})))
+    if "candidates" in log:
+        require(set(log["candidates"]) == reviewed)
     for t,roles in refs["rows"].items():
         expected={"analyst","challenger"}
-        if t in log["candidates"]:expected.add("reconcile")
+        if t in reviewed:expected.add("reconcile")
         require(set(roles)==expected)
         for role,docs in roles.items():
             require(set(docs)==set(RESULT_DOCS if role=="reconcile" else BUSINESS_DOCS))
@@ -300,37 +353,48 @@ def validate_materials(log,members,day):
                     require(set(ref)=={"status"})
                     if ref["status"]!="withheld":require(t in log["gaps"] and t in log["pending"])
                     continue
+                require("fingerprint" not in ref or (refs["version"]==3 and name in REPORT_DOCS))
                 require(disclosable(ref))
                 for field in ("date","period"):
                     require(date.fromisoformat(ref[field]).isoformat()==ref[field]<=day)
                 require(ref["date"]<=ref["period"] if name=="promise" else ref["period"]<=ref["date"])
     require(log["receipt"]["analyst"]==len(members))
-    require(log["receipt"]["reconcile"]==len(log["candidates"]))
+    require(log["receipt"]["reconcile"]==len(reviewed))
 
 
 def validate(d):
     log = d["reviewLoop"]
+    version = log.get("materials",{}).get("version",1)
+    if version == 3:
+        require(set(log)==PUBLIC_REVIEW)
+        require(PROMPTS["version"]==3 and log["prompt"]==digest(PROMPTS))
+    else:
+        require(set(log)-{"closes","materials"} == (PUBLIC_REVIEW-{"closes","materials"})|{"candidates"})
+        require(log["prompt"]==(V2_PROMPT if "materials" in log else LEGACY_PROMPT))
+        guard.review_boundary("data.json",d)
+    reviewed = reconciled(log)
     if "closes" in log:
         closes=log["closes"]
         require(set(closes)=={"requested","rows"} and type(closes["rows"]) is dict)
-        require(closes["requested"]==sorted(t for t in log["candidates"] if quote_request(d,t)))
+        require(closes["requested"]==sorted(t for t in reviewed if quote_request(d,t)))
         require(set(closes["rows"])<=set(closes["requested"]))
         for symbol,q in closes["rows"].items():
             validate_close(d,symbol,q)
-    require(set(log)-{"closes","materials"} == {"model","prompt","reviewed","versions","records","open","candidates","missing",
-                         "new","screened","gaps","verified","previous","marks","receipt","pending"})
     require(log["model"] == MODEL)
-    require(log["prompt"]==(digest(PROMPTS) if "materials" in log else LEGACY_PROMPT))
     require(when(log["reviewed"]) >= when(d["asOf"]))
     members = set(roster(d))
     require(log["versions"] == {t:digest(baseline(d,t)) for t in members})
+    require(all(isinstance(log[k],list) for k in ("screened","pending","gaps","missing","new","records")))
     require(set(log["screened"]) == members and len(log["screened"]) == len(members))
     if "materials" in log:
         validate_materials(log,members,when(d["asOf"]).astimezone(TZ).date().isoformat())
-    require(set(log["gaps"]) <= members and set(log["open"]) <= members and set(log["candidates"]) <= members)
-    require(set(log["pending"]) <= set(log["candidates"]) and len(set(log["pending"])) == len(log["pending"]))
+    require(set(log["gaps"]) <= members and set(log["open"]) <= members and reviewed <= members)
+    require(set(log["pending"]) <= reviewed and len(set(log["pending"])) == len(log["pending"]))
+    if version==3:
+        require(set(log["gaps"])<=set(log["pending"]))
     require(set(log["receipt"]) == {"analyst","challenger","reconcile","verify"})
-    require(all(isinstance(x,int) and x>=0 for x in log["receipt"].values()))
+    require(all(type(x) is int and x>=0 for x in log["receipt"].values()))
+    require(type(log["verified"]) is int and log["verified"]>=0)
     require(log["receipt"]["challenger"]==len(members))
     require(log["receipt"]["reconcile"]>=log["verified"] and log["receipt"]["verify"]>=log["verified"])
     require(when(log["previous"]) < when(d["asOf"]) and d["runs"][1]["asOf"]==log["previous"])
@@ -344,7 +408,7 @@ def validate(d):
     for t,q in marks["rows"].items():
         require(t.endswith(".TW") and t[:-3] in d["outlooks"]["taiwan50"]["decisions"])
         require(set(q)=={"close","prior"} and all(type(v) in (int,float) and 0<v<10000000 for v in q.values()))
-    for t,item in log["candidates"].items():
+    for t,item in log.get("candidates",{}).items():
         require(set(item) in ({"reasons","reports","filings"},{"reasons","reports","filings","localQuote"}))
         require(set(item["reasons"]) <= {"Open review","Filing","News lead","Dated test","Due","Revised thesis","Price check","Issuer notice","Prior lead","Research lead","Business review"})
         require(set(item["reports"])<={e["id"] for e in d["events"] if t in e["tickers"]})
@@ -369,6 +433,8 @@ def validate(d):
         require(set(a)=={"date","decision","prediction","test"})
         require(x["judgment"]=="Context" or not a["date"] or a["date"] < x["event"])
         if x["reviewed"]==log["reviewed"]:
+            if version==3:
+                require(x["ticker"] in reviewed and x["ticker"] not in log["pending"])
             require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
     require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
     if fund.fresh(d):
@@ -379,6 +445,7 @@ def validate(d):
 
 
 def freeze(d):
+    guard.review_boundary("data.json",d)
     snap = {k:d[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
     snap["history"] = {c["ticker"]:c["history"] for c in d["companies"]}
     snap["roster"] = d["outlooks"]["taiwan50"]["roster"]

@@ -108,6 +108,11 @@ def validate(document, now):
         from engine import fund
         fund.validate(document)
     rich = set(document) in (version9 | {"fund"}, version9 | {"fund","reviewLoop"}, version9 | {"reviewLoop"}, version1, version2, version2 | {"navigation", "citations"}, version3, version4, version5, version6, version7, version8, version9)
+    if "retrieval" in document:
+        from engine import documents
+        check(set(document) == version9 | {"fund","reviewLoop","retrieval"})
+        documents.validate_retrieval(document,now)
+        rich = True
     check(rich or set(document) == base)
     stamp = iso(document["asOf"])
     check(stamp <= now)

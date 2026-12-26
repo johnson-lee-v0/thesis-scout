@@ -495,6 +495,8 @@ def validate(d):
 def freeze(d):
     guard.review_boundary("data.json",d)
     snap = {k:d[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
+    if "retrieval" in d:
+        snap["retrieval"] = d["retrieval"]
     snap["history"] = {c["ticker"]:c["history"] for c in d["companies"]}
     snap["roster"] = d["outlooks"]["taiwan50"]["roster"]
     snap["result"] = digest(d)
@@ -506,6 +508,8 @@ def replay(snap, events, log):
     from engine import publish as p
     stamp = when(snap["asOf"])
     d = {k:snap[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
+    if "retrieval" in snap:
+        d["retrieval"] = snap["retrieval"]
     rows = p.load_json("reviews.json", (ROOT / "research/notebook/reviews.json").read_bytes())
     for c in rows:
         c["history"] = snap["history"][c["ticker"]]

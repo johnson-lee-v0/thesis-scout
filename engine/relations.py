@@ -156,10 +156,10 @@ def _issuer(t, name, folder, day, deadline, filings):
 def _calls(tickers, subjects, folder, day, deadline):
     reader = doc._Reader(approved=call_sources.approved, seconds=deadline-time.monotonic(),
                          requests=min(480, 3*len(tickers)+16), pace=0.5)
-    out = {}
-    for t in tickers:
-        if reader.blocked or not reader.remaining or time.monotonic() >= deadline:
-            break
+    def calls_for(t):
+        if time.monotonic() >= deadline:
+            return []
+        found = []
         def index(url):
             try:
                 return reader.get(url)
@@ -174,8 +174,12 @@ def _calls(tickers, subjects, folder, day, deadline):
                 paragraphs = call_sources.exchange(lead["url"], reader.get(lead["url"]))
             except doc.ERRORS:
                 paragraphs = []
-            out.setdefault(t, []).append(_save(t, subjects[t]["name"], folder, lead, paragraphs))
-    return out
+            found.append(_save(t, subjects[t]["name"], folder, lead, paragraphs))
+        return found
+
+    # The shared reader enforces a single host rate and deadline across workers.
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        return {t:rows for t,rows in zip(tickers, workers.map(calls_for,tickers)) if rows}
 
 
 def collect(subjects, folder, cutoff, filings=None):

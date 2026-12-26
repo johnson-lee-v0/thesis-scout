@@ -228,6 +228,46 @@ class InvestorRelationsTest(unittest.TestCase):
         self.web[listing]=self.web[listing].replace(b"000000/intu",b"000002/intu")
         self.assertIn("quarter_latest",self.prepare()["dossier"]["missing"])
 
+    def test_retrieval_is_body_only_and_never_approves_the_reader(self):
+        self.use_reports()
+        case = self.prepare()
+        archive = {"INTU":case["dossier"]}
+        receipt = documents.public_retrieval(archive,self.data["asOf"])
+        row = receipt["rows"]["INTU"]
+        self.assertEqual([r["kind"] for r in row["files"]],list(documents.SLOTS))
+        self.assertTrue(all(len(r["fingerprint"]) == 24 for r in row["files"]))
+        for private_key in ("text","sha256","source_guide","passage","reading","accepted"):
+            self.assertNotIn('"'+private_key+'"',json.dumps(receipt))
+        self.assertFalse(dossier.operating_input("analyst",case)["ready"])
+        doc = dict(self.data,retrieval=receipt,reviewLoop={"materials":{"version":3}})
+        from datetime import datetime, timezone
+        with patch.object(ev,"roster",return_value=self.cases):
+            documents.validate_retrieval(doc,datetime.now(timezone.utc))
+            first = row["files"][0]
+            for bad in ({"text":"not public"},{"kind":"call"},{"url":QUARTER},{"retrieved":"2099-01-01T00:00:00Z"},
+                        {"fingerprint":"unverified"},{"url":"https://example.org/filing"}):
+                row["files"][0] = dict(first,**bad)
+                with self.assertRaises(ValueError):
+                    documents.validate_retrieval(doc,datetime.now(timezone.utc))
+            row["files"][0] = first
+            receipt["rows"].clear()
+            with self.assertRaises(ValueError):
+                documents.validate_retrieval(doc,datetime.now(timezone.utc))
+
+    def test_retrieval_excludes_unread_leads_and_separates_scripts(self):
+        self.web[OTHER] = b"prior"
+        del self.web[DECK]
+        case = self.prepare()
+        receipt = documents.public_retrieval({"INTU":case["dossier"]},self.data["asOf"])
+        files = receipt["rows"]["INTU"]["files"]
+        self.assertEqual([r["kind"] for r in files],["script","script","call"])
+        self.assertNotIn(DECK,str(receipt))
+        self.assertNotIn(ANSWER,str(receipt))
+        self.assertEqual(files[-1]["count"],3)
+        self.assertNotIn("date",files[-1])
+        self.assertEqual(files[-1]["event"],"2024-11-19")
+        self.assertEqual(files[-1]["quarter"],"Q1 2025")
+
     def test_replay_rechecks_dates_and_q4_table(self):
         for slot, before, after in (("quarter_latest","November 20","November 21"),
                                     ("quarter_previous","Nasdaq: INTU","Nasdaq: ABC"),

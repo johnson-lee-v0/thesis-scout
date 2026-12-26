@@ -257,6 +257,80 @@ assert.deepEqual(partial.runs,[prior]);
 """
         subprocess.run([node,"-"],input=helpers+checks,check=True,text=True,timeout=15)
 
+    def test_retrieved_files_and_role_citations_stay_separate(self):
+        import json
+        import shutil
+        import subprocess
+        node=shutil.which("node")
+        if not node:
+            self.skipTest("The document inspector uses Node")
+        script=(ev.ROOT/"web/app.js").read_text()
+        helpers=script[script.index("  function publicUrl("):script.index("  function listLinks(")]
+        helpers+=script[script.index("  const operatingDocuments="):script.index("  function archivedMaterials(")]
+        helpers+=script[script.index("  const retrievalKinds="):script.index("  const issuerPortals=")]
+        checks="""
+const assert=require('node:assert/strict');
+const stamp=s=>s,isDay=s=>typeof s==='string'&&s.length===10;
+function make(tag,cls,text=''){
+  return {tag,cls,text,kids:[],append(...kids){this.kids.push(...kids)},
+    all(){return [this,...this.kids.flatMap(k=>k.all())]}};
+}
+const asOf='2026-12-26T15:30:00Z',earlier='2026-12-25T09:34:05Z';
+const files=[
+  ['annual','10-K'],['quarter_latest','10-Q'],['quarter_previous','Q4 results'],
+  ['presentation','Issuer presentation'],['script','Prepared remarks only'],
+  ['call','Third-party call transcript','Q1 2027'],['call','Third-party call transcript','Q4 2026']
+].map(([kind,form,quarter],i)=>({kind,form,quarter,count:10,retrieved:asOf,
+  fingerprint:'a'.repeat(24),url:'https://www.sec.gov/Archives/'+i,text:'unpublished'}));
+files[3].event='2026-09-17';
+files[3].retrieved='2026-12-26T12:00:00Z';
+const retrieval={version:1,rows:{INTU:{files,asOf,withheld:1},ABC:{files:[],asOf}}};
+const record=retrievalRecord(retrieval,'INTU'),review=documentReview({version:2,rows:{}},'INTU');
+assert.equal(retrievalRecord(undefined,'INTU'),undefined);
+assert.equal(retrievalRecord(retrieval,'OTHER'),undefined);
+assert.equal(retrievalRecord({...retrieval,version:2},'INTU'),undefined);
+assert.equal(record.files[0].text,undefined);
+assert.equal(record.withheld,1);
+assert.equal(retrievedDocument('ABC',record.files[3]).title,'Issuer presentation');
+assert.equal(retrievedDocument('INTU',{...record.files[4],url:'https://investors.intuit.com/Q4+FY26+Earnings+Script.pdf'}).title,'Prepared remarks · Q4 FY2026');
+assert.equal(retrievedDocument('INTU',{...record.files[4],url:'https://investors.intuit.com/Q1_FY2027.pdf'}).title,'Prepared remarks · Q1 FY2027');
+assert.equal(retrievedDocument('INTU',{...record.files[3],event:'2026-11-19'}).title,'Issuer presentation');
+assert.equal(retrievedDocument('MRVL',{...record.files[3],event:'2025-12-02'}).title,'Celestial AI acquisition presentation');
+assert.ok(retrievedDocument('INTU',record.files[3]).detail.includes('Retrieved '+files[3].retrieved));
+assert.equal(retrievedDocument('ABC',{...record.files[5],form:'Issuer transcript candidate'}).exchange,false);
+const display=(row,cutoff,check)=>{
+  const root=make('div');
+  showRetrieval(root,'INTU','Intuit',row,cutoff,check,review);
+  return {text:root.all().map(k=>k.text).join(' '),links:root.all().filter(k=>k.tag==='a')};
+};
+const panel=display(record,earlier);
+assert.equal(panel.links.length,files.length);
+assert.deepEqual(panel.links.map(k=>k.href).sort(),files.map(f=>f.url).sort());
+for(const expected of [asOf,'Annual report','Latest quarter','Previous quarter · Q4 results','Investor Day',
+  'Earnings call Q&A · Q1 FY2027','Earnings call Q&A · Q4 FY2026','excluded from Q&A',
+  'independent review','Independent customer evidence','Competitor evidence','Capital allocation','withheld']){
+  assert.ok(panel.text.includes(expected),expected);
+}
+assert.doesNotMatch(panel.text,/undefined|unpublished/);
+assert.equal(review.analyst.presentation.status,'unrecorded');
+assert.match(display(record,asOf,'checked').text,/source check passed/);
+assert.match(display(record,asOf,'rejected').text,/verification remains open/);
+assert.match(display(retrievalRecord(retrieval,'ABC'),earlier).text,/No document text was recovered/);
+assert.doesNotMatch(display({...record,files:[]},earlier).text,/No document text was recovered/);
+for(const [ticker,row] of Object.entries(published.rows)){
+  const projected=retrievalRecord(published,ticker);
+  assert.deepEqual(projected,row,ticker);
+  const root=make('div');
+  showRetrieval(root,ticker,ticker,projected,earlier,undefined,review);
+  const nodes=root.all(),links=nodes.filter(n=>n.tag==='a');
+  assert.deepEqual(links.map(k=>k.href).sort(),row.files.map(f=>new URL(f.url).href).sort(),ticker);
+  assert.doesNotMatch(nodes.map(n=>n.text).join(' '),/undefined|NaN/,ticker);
+}
+"""
+        published=self.doc.get("retrieval",{"version":1,"rows":{}})
+        subprocess.run([node,"-"],input="const published="+json.dumps(published)+";"+helpers+checks,
+                       check=True,text=True,timeout=15)
+
     def test_research_walkthrough(self):
         from html.parser import HTMLParser
         ids=[]

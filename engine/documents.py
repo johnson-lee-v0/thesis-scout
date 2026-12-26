@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import stat
 import tempfile
+from threading import Lock
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -46,7 +47,7 @@ class _StopRedirects(HTTPRedirectHandler):
 
 
 class _Reader:
-    """One serial, paced budget per run. Don't retry blocks or follow redirects."""
+    """One shared request budget. Serialise starts, never retry blocks or follow redirects."""
     def __init__(self, *, approved=_approved, seconds=600, requests=620, pace=0.25):
         self.approved = approved
         self.pace = pace
@@ -55,6 +56,24 @@ class _Reader:
         self.next = 0
         self.blocked = set()
         self.remaining = requests
+        self.lock = Lock()
+        self.start_lock = Lock()
+
+    def _reserve(self, host):
+        # Network reads can overlap. Slow responses must not stall the entire
+        # roster. One clock and counter govern all starts, including retries.
+        with self.start_lock:
+            while True:
+                with self.lock:
+                    now = time.monotonic()
+                    if self.remaining <= 0 or host in self.blocked or max(now,self.next) >= self.deadline:
+                        return False
+                    delay = self.next - now
+                    if delay <= 0:
+                        self.next = now + self.pace
+                        self.remaining -= 1
+                        return True
+                time.sleep(delay)
 
     def get(self, url):
         _check(self.approved(url))
@@ -62,11 +81,8 @@ class _Reader:
         _check(host in guard.HOSTS)
         req = Request(url, headers={"User-Agent": "ThesisScout/1.0 (+https://github.com/johnson-lee-v0)"})
         for attempt in range(2):
-            if not self.remaining or host in self.blocked or time.monotonic() >= self.deadline:
+            if not self._reserve(host):
                 break
-            time.sleep(max(0, self.next - time.monotonic()))
-            self.next = time.monotonic() + self.pace
-            self.remaining -= 1
             try:
                 with self.opener.open(req, timeout=12) as response:
                     _check(response.status == 200 and response.geturl() == url)
@@ -81,13 +97,15 @@ class _Reader:
             except HTTPError as error:
                 error.close()
                 if error.code in (403, 429):
-                    self.blocked.add(host)
+                    with self.lock:
+                        self.blocked.add(host)
                 if error.code < 500:
                     break
             except (HTTPException, OSError):
                 pass
             if not attempt:
-                self.next = time.monotonic() + 1
+                with self.lock:
+                    self.next = max(self.next, time.monotonic() + 1)
         raise OSError("Source unavailable")
 
     def json(self, url):
@@ -706,3 +724,114 @@ def matches(work, ref, excerpt):
         return bool(phrase and ref == _verified_reference(folder, ref, saved) and phrase in _compact(saved["text"]))
     except ERRORS:
         return False
+
+
+def public_retrieval(archive, as_of):
+    """Project only immutable document coordinates after loading the sealed archive."""
+    from engine import relations as ir
+    roles = {ir.EXTERNAL:"call", ir.CALL:"call", ir.SCRIPT:"script", ir.DECK:"presentation"}
+    rows = {}
+    for t, record in archive.items():
+        row = rows[t] = dict(asOf=as_of, files=[], withheld=0)
+        def expose(kind, ref, locator):
+            item = dict(kind=kind, form=ref["form"], url=ref["url"],
+                        retrieved=ref["retrieved"], fingerprint=ref["sha256"][:24])
+            for key in ("date", "period", "event", "quarter", "count"):
+                if ref.get(key):
+                    item[key] = ref[key]
+            # A coordinate is a way to find an excerpt, never the excerpt itself.
+            place = re.search(r"\b(page|paragraph) ([1-9][0-9]{0,3})$", locator)
+            if place:
+                item["locator"] = place[0]
+            try:
+                guard.inspect("snapshot.json", ev.encode(item))
+                if not ev.link_ok(item["url"]):
+                    raise guard.Blocked("Source URL withheld")
+            except guard.Blocked:
+                row["withheld"] += 1
+            else:
+                row["files"].append(item)
+        for slot in (*SLOTS, "notice"):
+            ref = record["documents"].get(slot)
+            if ref:
+                expose(slot, ref, ref["locator"] if ref.get("text") else "")
+        for lead in record.get("investor_relations", []):
+            if "sha256" not in lead:
+                continue
+            guide = record.get("source_guide", {}).get(lead["url"], {})
+            expose(roles[lead["form"]], lead, guide.get("locator",""))
+    return dict(version=1, rows=rows)
+
+
+def validate_retrieval(d, now):
+    """Reject unbound links, unsupported metadata and attempts to include text or verdicts."""
+    from engine import relations as ir, call_sources
+    receipt = d["retrieval"]
+    _check(set(receipt) == {"version","rows"} and type(receipt["version"]) is int and receipt["version"] == 1)
+    subjects = _subjects(d, ev.roster(d))
+    _check(set(receipt["rows"]) == set(subjects))
+    forms = {ir.EXTERNAL:"call", ir.CALL:"call", ir.SCRIPT:"script", ir.DECK:"presentation"}
+    for t, row in receipt["rows"].items():
+        _check(set(row) == {"asOf","files","withheld"} and type(row["files"]) is list
+               and type(row["withheld"]) is int and 0 <= row["withheld"] <= 9-len(row["files"]))
+        cutoff = ev.when(row["asOf"])
+        _check(ev.when(d["asOf"]) <= cutoff <= now)
+        if d["reviewLoop"]["materials"]["version"] == 3:
+            _check(d["asOf"] == row["asOf"])
+        day = cutoff.astimezone(ev.TZ).date()
+        seen = set()
+        for item in row["files"]:
+            keys = {"kind","form","url","retrieved","fingerprint"}
+            kind, form, url = item["kind"], item["form"], item["url"]
+            _check(ev.link_ok(url) and re.fullmatch("[0-9a-f]{24}", item["fingerprint"]))
+            retrieved = ev.when(item["retrieved"])
+            _check(retrieved <= now)
+            if "locator" in item:
+                keys.add("locator")
+                _check(re.fullmatch(r"(?:paragraph|page) [1-9][0-9]{0,3}", item["locator"]))
+            if kind in (*SLOTS,"notice"):
+                _check(kind not in seen)
+                seen.add(kind)
+                keys.update(("date","period"))
+                end = date.fromisoformat(item["period"])
+                filed = date.fromisoformat(item["date"])
+                # TWSE dates follow the exchange calendar, often one day
+                # ahead of Toronto at the evening review.
+                zone = ZoneInfo("Asia/Taipei") if kind == "notice" else ev.TZ
+                _check(end.isoformat() == item["period"] and filed.isoformat() == item["date"]
+                       and end <= filed <= cutoff.astimezone(zone).date()
+                       and filed <= retrieved.astimezone(zone).date())
+                if kind != "notice":
+                    _check((day-end).days <= {"annual":550,"quarter_latest":185,"quarter_previous":305}[kind])
+                if kind == "notice":
+                    _check(form == "TWSE notice" and url == NOTICES and subjects[t]["code"] and end == filed)
+                elif form == "Q4 results":
+                    _check(kind != "annual" and issuer_sites.results_release(t, url))
+                else:
+                    _check(form in (ANNUAL if kind == "annual" else (*ANNUAL,"10-Q")))
+                    sec = FILING.fullmatch(url) if _approved(url) else None
+                    mirror = issuer_sites.mirror(t, url)
+                    _check(sec or mirror and mirror[4] == end.strftime("%Y%m%d"))
+                    cik = subjects[t]["cik"]
+                    _check(not cik or int((sec or mirror)[1]) == cik)
+            else:
+                _check(form in forms and kind == forms[form] and url not in seen)
+                seen.add(url)
+                keys.add("count")
+                _check(type(item["count"]) is int and 1 <= item["count"] <= 10000)
+                if "event" in item:
+                    keys.add("event")
+                    _check(date.fromisoformat(item["event"]).isoformat() == item["event"] and ir._current(item,day))
+                if "locator" in item:
+                    _check(item["locator"].startswith("paragraph " if form == ir.EXTERNAL else "page "))
+                    _check(int(item["locator"].split()[1]) <= item["count"])
+                if form == ir.EXTERNAL:
+                    keys.update(("event","quarter"))
+                    _check(call_sources.approved(url) and url.startswith(
+                        call_sources.ORIGIN + "/stocks/" + t.lower() + "/transcripts/"))
+                    _check(re.fullmatch(r"Q[1-4] 20[0-9]{2}",item["quarter"])
+                           and url.endswith("-" + item["quarter"].replace(" ", "-").lower() + "/"))
+                else:
+                    _check(issuer_sites.approved(t,url))
+                    _check(form == ir.SCRIPT or not ir.script(url))
+            _check(set(item) == keys)

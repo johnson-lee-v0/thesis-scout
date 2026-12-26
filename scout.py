@@ -930,6 +930,9 @@ def finish(work, d, prior, result, *, external=False):
                            screened=result["screened"], gaps=result["gaps"], receipt=result["receipt"],
                            pending=sorted(pending),records=records,open=opened,verified=len(new),previous=prior["asOf"],marks=read(work/"marks.json")))
     d["runs"] = ev.completed_history(d, prior)
+    # The sealed reader inputs are already checked against every archived body.
+    # Retrieval is separate from the operating review and cannot authorize a note.
+    d["retrieval"] = documents.public_retrieval({t:v["dossier"] for t,v in inputs.items()},d["asOf"])
     ev.validate(d)
     require(not any((work/k).exists() for k in ("public","verified","release.json")))
     # Do not expose a partial bundle if replay or validation fails.

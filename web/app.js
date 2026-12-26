@@ -3055,7 +3055,20 @@
     el('health').classList.toggle('issue', stale || !complete);
     el('source-total').textContent = stamp(data.asOf)+' Toronto';
     const section=el('intake-summary');
+    const retrievals=Object.keys(data.retrieval?.rows||{}).map(t=>[t,retrievalRecord(data.retrieval,t)]).filter(([,r])=>r);
+    el('sources-title').textContent=retrievals.length?'Feed and review coverage':'Latest collection';
     section.replaceChildren(make('strong',complete?'health-label':'health-label issue',label),make('p','',summary));
+    const latest=retrievals.map(([,r])=>r.asOf).sort().at(-1);
+    if(latest){
+      const linked=retrievals.filter(([,r])=>r.files.length);
+      const box=make('details','f-breakdown'),links=make('div','links');
+      box.append(make('summary','','Document retrieval · '+stamp(latest)+' Toronto · '+linked.length+' of '+retrievals.length+' issuers with public links'),
+        make('p','subline','Choose an issuer to inspect the files. Collecting a document does not change the signed review or count as independent verification.'));
+      for(const [t,row] of retrievals){
+        if(inBook(t))links.append(anchor(t+' · '+row.files.length+' linked'+(row.withheld?' · '+row.withheld+' withheld':''),'#evidence-'+t));
+      }
+      box.append(links);section.append(box);
+    }
     const failed=checks.filter(s=>s.status!=='ok').map(s=>s.name+' ('+s.status+')');
     if(failed.length)section.append(make('p','tour-rule','Feeds to retry · '+failed.join(' · ')));
     if(!complete)section.append(make('p','','This collection is excluded from completed editions. Signed decisions and targets keep their original dates.'));
@@ -3067,7 +3080,7 @@
       if(log.materials){
         const stats=docs.cited+' cited · '+docs.missing+' missing · '+docs.invalid+' invalid · '+docs.withheld+' withheld'+
           (docs.unrecorded?' · '+docs.unrecorded+' unrecorded':'');
-        section.append(make('p','subline','Document references across review roles · '+stats+
+        section.append(make('p','subline','Document references across review roles'+(log.reviewed?' · '+stamp(log.reviewed)+' Toronto':'')+' · '+stats+
           '. A source can appear in more than one role. Withheld links are omitted from public view.'+
           (log.materials.version===3?'':' This collection predates independent source checks.')));
       }
@@ -3113,7 +3126,7 @@
       (complete?'Check the dates on all evidence.':summary+'. See the source log for coverage gaps.');
     el('method-stamp').replaceChildren(
       make('strong', '', 'Edition targets · By 7 AM and 8 PM Toronto time'),
-      make('span', 'meta', 'Latest collection · ' + stamp(data.asOf)));
+      make('span', 'meta', latest?'Document retrieval · '+stamp(latest)+' Toronto':'Feed snapshot · '+stamp(data.asOf)+' Toronto'));
     if (data.runUrl) el('method-stamp').append(external('View workflow run', data.runUrl));
     const filter = el('source-filter');
     const prior = filter.value;
@@ -3681,8 +3694,8 @@
     host.append(sources);
   }
   const operatingDocuments={
-    annual:'Latest annual report',quarter_latest:'Latest quarterly report',quarter_previous:'Previous quarterly report',
-    call_latest:'Latest earnings call with Q&A',call_previous:'Previous earnings call with Q&A',
+    annual:'Annual report',quarter_latest:'Quarterly report at review',quarter_previous:'Previous quarterly report',
+    call_latest:'Earnings call with Q&A at review',call_previous:'Previous earnings call with Q&A',
     presentation:'Investor presentation',capital_allocation:'Capital allocation',
     competitor:'Competitor evidence',customer:'Independent customer evidence'
   };
@@ -3742,7 +3755,7 @@
     const closing=out.closing?.reviews?.[t];
     if(f)add('Financial inputs · '+f.kind,f.source,f.filed,f.periods?.[0]);
     if(t==='INTU')add('10-Q · Prior-year comparison',priorIntuitQuarter,undefined,'2025-10-31','Item 2');
-    if(guide)add(t==='INTU'?'Q1 FY27 earnings call · Guidance':'Management guidance · '+guide.metric,articleSource(t,guide),guide.date);
+    if(guide)add(t==='INTU'?'Q1 FY2027 prepared remarks · Guidance':'Management guidance · '+guide.metric,articleSource(t,guide),guide.date);
     for(const s of (tw||closing)?.named?.sources||[]){
       add(s.title||s.label||'Valuation source',s.url,s.date,s.title==='10-Q'?closing?.named.latestPeriod:undefined);
     }
@@ -3757,6 +3770,79 @@
     }
     for(const url of note?.sources||[])add('Published assessment',url,note.publication);
     return [...seen.values()];
+  }
+  // A stored document is evidence for a reader to check. Keep this projection
+  // separate from the analyst and challenger receipts, even in the same cycle.
+  const retrievalKinds=['annual','quarter_latest','quarter_previous','presentation','call','notice','script'];
+  function retrievalRecord(retrieval,t){
+    const row=retrieval?.version===1?retrieval.rows?.[t]:null;
+    const timestamp=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s)&&Number.isFinite(Date.parse(s));
+    if(!timestamp(row?.asOf)||!Array.isArray(row.files))return;
+    const files=[];
+    for(const f of row.files){
+      if(!retrievalKinds.includes(f?.kind)||!publicUrl(f.url)||!timestamp(f.retrieved)||
+         !/^[a-f0-9]{24}$/.test(f.fingerprint)||typeof f.form!=='string'||!f.form.trim())return;
+      const item={kind:f.kind,form:f.form,url:f.url,retrieved:f.retrieved,fingerprint:f.fingerprint};
+      for(const key of ['date','period','event'])if(isDay(f[key]))item[key]=f[key];
+      if(/^Q[1-4] \d{4}$/.test(f.quarter))item.quarter=f.quarter;
+      if(Number.isInteger(f.count)&&f.count>0)item.count=f.count;
+      if(/^(page|paragraph) \d+$/i.test(f.locator))item.locator=f.locator;
+      files.push(item);
+    }
+    const withheld=Number.isInteger(row.withheld)&&row.withheld>0?row.withheld:0;
+    return {asOf:row.asOf,files,withheld};
+  }
+  function retrievedDocument(t,file){
+    const {kind,form,quarter,event,period,date,count}=file;
+    const exchange=kind==='call'&&form==='Third-party call transcript';
+    const deck=t==='INTU'&&event==='2026-09-17'?'Investor Day presentation':
+      t==='MRVL'&&event==='2025-12-02'?'Celestial AI acquisition presentation':'Issuer presentation';
+    const label={
+      annual:'Annual report · '+form,quarter_latest:'Latest quarter · '+form,quarter_previous:'Previous quarter · '+form,
+      presentation:deck,
+      call:exchange?'Earnings call Q&A':'Issuer transcript candidate',notice:'Issuer notice · '+form,script:'Prepared remarks'
+    }[kind];
+    const script=kind==='script'&&file.url.match(/(?:\/|[+_-])(Q[1-4])[+_-]FY(20)?(\d{2})(?=[+_.-])/i);
+    const fiscal=quarter?quarter.replace(' ',' FY'):script?script[1].toUpperCase()+' FY20'+script[3]:'';
+    const title=label+(fiscal?' · '+fiscal:'');
+    const details=[];
+    if(period)details.push('Period ended '+stamp(period));
+    if(date)details.push('Published '+stamp(date));
+    if(event&&event!==date)details.push('Event '+stamp(event));
+    if(count)details.push(count+(exchange?' Q&A paragraph':' page')+(count===1?'':'s'));
+    if(file.locator)details.push(file.locator);
+    const host=publicUrl(file.url).hostname.replace(/^www\./,'');
+    details.push(exchange?'Third-party transcript · '+host:host);
+    details.push('Retrieved '+stamp(file.retrieved)+' Toronto');
+    return {title,detail:details.join(' · '),exchange};
+  }
+  function showRetrieval(host,t,name,row,screenedAt,check,review){
+    host.append(make('p','eyebrow',t+' · Source retrieval · '+stamp(row.asOf)+' Toronto'),
+      make('h2','',name+' · '+row.files.length+(row.files.length===1?' linked document':' linked documents')));
+    const list=make('ul','tour-retrieved');
+    let exchanges=0,scripts=0;
+    const files=row.files.slice().sort((a,b)=>retrievalKinds.indexOf(a.kind)-retrievalKinds.indexOf(b.kind)||
+      (b.event||b.date||'').localeCompare(a.event||a.date||''));
+    for(const file of files){
+      const {title,detail,exchange}=retrievedDocument(t,file);
+      if(exchange)exchanges++;
+      if(file.kind==='script')scripts++;
+      const item=make('li',file.kind==='script'?'tour-script':'');
+      item.append(external(title+' ↗',file.url),make('span','meta',detail));
+      list.append(item);
+    }
+    if(files.length)host.append(list);
+    else if(!row.withheld)host.append(make('p','','No document text was recovered in this automated collection. Some sources may still be available directly.'));
+    if(row.withheld)host.append(make('p','meta',row.withheld+(row.withheld===1?' retrieved file has a withheld link.':' retrieved files have withheld links.')));
+    if(scripts)host.append(make('p','tour-rule','Prepared remarks are excluded from Q&A. They cover the scripted portion of a call.'));
+    const newer=row.asOf>screenedAt;
+    if(newer||check!=='checked'){
+      const gaps=['capital_allocation','competitor','customer'].filter(k=>
+        ['analyst','challenger'].some(role=>!['cited','withheld'].includes(review[role][k].status)));
+      const message=newer&&(files.length||row.withheld)?'The new files still need independent review.':'Independent source verification remains open.';
+      host.append(make('p','tour-rule',message+(exchanges?' Check the Q&A against an issuer webcast or another full transcript.':'')+
+        (gaps.length?' Still to check · '+gaps.map(k=>operatingDocuments[k]).join(' · '):'')));
+    }else host.append(make('p','meta','The independent source check passed for this review. The operating conclusion is checked separately.'));
   }
   // Public navigation only. Opening a source never changes a historical receipt.
   const issuerPortals={"01810.HK":"https://ir.mi.com/","2360.TW":"https://www.chromaate.com/en/investors/financial_reports","ADI":"https://investor.analog.com/","ALAB":"https://ir.asteralabs.com/","AMAT":"https://ir.appliedmaterials.com/","ANT":"https://investor.anthropic.com/","ARM":"https://investors.arm.com/","ASML":"https://investor.asml.com/","CARG":"https://investors.cargurus.com/","CDNS":"https://investor.cadence.com/","CECO":"https://investors.cecoenviro.com/","CEG":"https://investors.constellationenergy.com/","CMCSA":"https://www.cmcsa.com/","INTU":"https://investors.intuit.com/","ISRG":"https://isrg.intuitive.com/","KLAC":"https://ir.kla.com/","LITE":"https://investor.lumentum.com/","MANU":"https://ir.manutd.com/","MDLN":"https://ir.medline.com/","META":"https://investor.atmeta.com/","MRVL":"https://investor.marvell.com/","MU":"https://investors.micron.com/","NVDA":"https://investor.nvidia.com/","NXPI":"https://investors.nxp.com/","OSPN":"https://investors.onespan.com/","RKLB":"https://investors.rocketlabcorp.com/","RMBS":"https://investor.rambus.com/","SMWB":"https://ir.similarweb.com/","SNDK":"https://investor.sandisk.com/","SSP":"https://ir.scripps.com/","TER":"https://investors.teradyne.com/","TXN":"https://investor.ti.com/","U":"https://investors.unity.com/","YEXT":"https://investors.yext.com/","YOU":"https://ir.clearme.com/"};
@@ -3788,7 +3874,7 @@
     }
     const missing={unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
     const logged=Object.values(review).some(role=>Object.values(role).some(v=>v.status!=='unrecorded'));
-    section.append(make('strong','','Document review · Latest collection'));
+    section.append(make('strong','','Role citations'+(fields.reviewed_at?' · '+stamp(fields.reviewed_at)+' Toronto':'')));
     const outcome={checked:'Independent source check passed before analysis. The business conclusion needs a separate review.',
       missing:'A required source was missing after a second search. No new thesis was eligible.',
       rejected:'The independent reviewer could not confirm the source set. No new thesis was eligible.'};
@@ -3821,11 +3907,11 @@
         box.append(list);
       }
     }
-    const links=documentLinks(fields.issuer);
+    const links=documentLinks(fields.issuer).filter(([,url])=>!fields.source_retrieval?.files.some(f=>f.url===url));
     if(links.length){
       const box=disclosure('lookup','Find the original documents');
       const note=fields.issuer==='INTU'
-        ? 'Intuit labels these two earnings scripts “Transcript”. They end before analysts ask questions. Use the separate call records to check the exchanges.'
+        ? 'Intuit’s Q4 FY2026 and Q1 FY2027 scripts end before analysts ask questions. Check the exchanges in the separate call records.'
         : 'Look under quarterly results, events and investor presentations for the original materials.';
       box.append(make('p','meta',note+' These links are for your own checks. They do not change the review above.'));
       const list=make('ul','tour-doc-list');
@@ -3836,7 +3922,7 @@
     }
     if(archive?.length){
       const box=disclosure('archive','Archived case sources · '+archive.length);
-      box.append(make('p','meta','These links come from the published case and financial models. They do not establish which materials were reviewed in the latest collection. Dates and locations appear where recorded.'));
+      box.append(make('p','meta','These links come from the signed case and financial models. They are separate from the retrieval and review records.'));
       const list=make('ol','tour-doc-list');
       for(const item of archive){
         const li=make('li');li.append(make('strong','',item.title));sourceLine(li,item);list.append(li);
@@ -3861,9 +3947,10 @@
     }
     picker.value=tourState.ticker;
     const banner=make('div','links');
-    banner.append(make('strong',intake.complete?'health-label':'health-label issue',intake.label),
+    banner.append(make('strong',intake.complete?'health-label':'health-label issue',intake.label+' · '+stamp(data.asOf)+' Toronto'),
       make('span','',intake.summary),anchor('See source coverage →','#sources'));
-    bar.append(label,picker,make('span','meta','Collected '+stamp(data.asOf)+' Toronto'+(current?'':' · Earlier roster')));
+    bar.append(label,picker);
+    if(!current)bar.append(make('span','meta','Earlier review roster'));
     const rail=make('div','tour-rail'),body=make('section','tour-body');
     rail.setAttribute('role','group');rail.setAttribute('aria-label','Select a research step');
     body.setAttribute('aria-live','polite');
@@ -3896,6 +3983,10 @@
       const why=lead?lead.reasons.join(' · '):reviewed?'Reconciliation recorded':key?'No reconciliation requested':'Issuer absent from the published screen';
       const summary=counts.retained?counts.retained+' feed '+(counts.retained===1?'match':'matches')+' · '+counts.new+' new to this collection':collection.report_status;
       const selected=key&&counts.selected===undefined?why:key?counts.selected+' selected for review · '+inputs.filings.length+' filing '+(inputs.filings.length===1?'lead':'leads'):collection.screen_status;
+      const retrieval=i===0?retrievalRecord(data.retrieval,t):undefined;
+      const review=i===0?documentReview(log.materials,t):undefined;
+      const check=log.materials?.version===3?log.materials.checks?.[t]:undefined;
+      const reviewedAt=log.reviewed||log.asOf;
       const disputed=r.challenge||(typeof r.counterGap==='string'?r.counterGap:'')||'No independent counterexample is attached to this public case.';
       const sourceTitle=r.date?'Starting evidence · '+stamp(r.date):'Original research';
       const pub=n?.sources?.[0];
@@ -3905,7 +3996,7 @@
           'Check quarterly results and Investor Day archives for the deck and both calls. Match the annual report and two quarters to dated passages. Prepared remarks alone cannot establish what management said in Q&A.',
           'A separate reviewer checks complete source sets. The document list shows the recorded gaps for each role.',
           'A missing source blocks a new thesis. The last signed decision keeps its date.',
-          'Issuer match',name+' · '+groups.join(' + '),summary+' · '+selected,
+          reviewedAt?'Research review · '+stamp(reviewedAt)+' Toronto':'Research review',name+' · '+groups.join(' + '),summary+' · '+selected,
           {symbol,issuer:t,universe:groups,feed_as_of:data.asOf,...collection},'Source log','#sources'],
         ['What will the customer do next?',
           'Analyst · High','Issuer identity and a checked document index. The analyst reads product descriptions, risks, contracts and evidence of customer use.',
@@ -3935,7 +4026,7 @@
           'Document checks, note reviews and price checks have separate purposes. The total is a count of checks, not approved claims.',
           n?'Last published assessment · '+stamp(n.reviewed):'Verification status',n?.finding||'No verified business note since the reset for this issuer.',
           n?n.judgment+' · '+n.effect:'The public record does not identify a private rejection or its reason.',
-          {case:symbol,latest_public_note:n?.judgment||null,event:n?.event,publication:n?.publication,first_seen:n?.firstSeen,reviewed:n?.reviewed,sources:n?.sources},pub?'Check primary evidence':'See coverage',pub||'#sources'],
+          {case:symbol,latest_public_note:n?.judgment,note_status:n?undefined:'No verified business note since the reset',event:n?.event,publication:n?.publication,first_seen:n?.firstSeen,reviewed:n?.reviewed,sources:n?.sources},pub?'Check primary evidence':'See coverage',pub||'#sources'],
         ['What carries into the next edition?',
           'Local checks → GitHub Pages','The publisher checks the finished snapshot, report history and public review log. Private working files stay outside the release.',
           'Run the tests and rebuild the same data from the three files. Check the Git parent, publish together and compare the live data with the checked copy.',
@@ -3947,36 +4038,45 @@
       const [question,role,input,task,output,limit,tag,example,detail,fields,link,href]=steps[i];
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       const main=make('div','tour-main'),aside=make('aside','tour-example');
-      main.append(make('p','eyebrow',role),make('h2','',question));
-      for(const [key,value] of [['Input',input],['Work',task],['Output',output]]){
-        const row=make('div','tour-pair');row.append(make('strong','',key),make('span','',value));main.append(row);
+      if(retrieval)showRetrieval(main,t,name,retrieval,log.asOf||data.asOf,check,review);
+      const method=retrieval?make('details','tour-fields'):main;
+      if(retrieval){
+        method.append(make('summary','','How the source check works'));
+        main.append(method);
       }
-      main.append(make('p','tour-rule',limit));
-      aside.append(make('p','eyebrow',symbol+' · Public example'),make('h3','',tag),make('p','tour-sample',example),make('p','',detail));
+      method.append(make('p','eyebrow',role),make('h2','',question));
+      for(const [key,value] of [['Input',input],['Work',task],['Output',output]]){
+        const row=make('div','tour-pair');row.append(make('strong','',key),make('span','',value));method.append(row);
+      }
+      method.append(make('p','tour-rule',limit));
+      aside.append(make('p','eyebrow',symbol+(i===0?' · Recorded evidence':' · Public example')),make('h3','',tag),make('p','tour-sample',example),make('p','',detail));
       const evidence=intake.issuers.get(key);
       if(i===0&&evidence){
         aside.append(make('p','meta',evidence.cited+' of '+evidence.required+' references cited across roles · '+evidence.withheld+' withheld.'));
-        if(evidence.missing.length)aside.append(make('p','tour-rule','Missing or invalid for at least one role · '+evidence.missing.join(' · ')));
-        else if(!evidence.checked)aside.append(make('p','tour-rule','Independent source verification is outstanding.'));
+        if(evidence.missing.length)aside.append(make('p','tour-rule','Missing or invalid at this review · '+evidence.missing.join(' · ')));
+        else if(!evidence.checked&&!retrieval)aside.append(make('p','tour-rule','Independent source verification is outstanding.'));
+        if(retrieval&&retrieval.asOf>(log.asOf||data.asOf))aside.append(make('p','meta','Later retrievals leave these role citations and the signed decision unchanged.'));
       }
       if(i===0&&lead?.reasons?.length)aside.append(make('p','meta','Review reason · '+why));
       if(i===5&&status.length)aside.append(make('p','tour-rule','Issuer status · '+status.join(' · ')));
       if(href)aside.append(href.startsWith('#')?anchor(link+' →',href):external(link+' ↗',href));
-      const more=make('details','tour-fields');
+      const more=make('details','tour-fields tour-public');
       more.append(make('summary','','Inspect public fields'));
       if(i===0){
-        fields.document_review=documentReview(log.materials,t);
-        if(log.materials?.version===3)fields.source_check=log.materials.checks?.[t];
+        if(retrieval)fields.source_retrieval=retrieval;
+        if(reviewedAt)fields.reviewed_at=reviewedAt;
+        fields.document_review=review;
+        if(check)fields.source_check=check;
         const archive=archivedMaterials(t,symbol,r,n);
         if(archive.length)fields.archived_materials=archive;
-        inspectDocuments(more,fields,body,lead);
-        inspectCollection(more,inputs);
         const raw=make('details','tour-doc-json');
         raw.open=!!body.querySelector('.tour-doc-json')?.open;
         raw.append(make('summary','','Public fields as JSON'),make('pre','',JSON.stringify(fields,null,2)));
         more.append(raw);
+        inspectDocuments(more,fields,body,lead);
+        inspectCollection(more,inputs);
       }else more.append(make('pre','',JSON.stringify(fields,null,2)));
-      more.open=!!body.querySelector('.tour-fields')?.open||!!(inspect&&i===0&&t===inspect);
+      more.open=!!body.querySelector('.tour-public')?.open||!!(inspect&&i===0&&t===inspect);
       aside.append(more);
       body.replaceChildren(main,aside);
       counter.textContent='Step '+(i+1)+' of '+steps.length;
@@ -4003,7 +4103,7 @@
     });
     options.replaceChildren(make('strong','','What if the evidence changes?'),...variants);
     variants[0].onclick();
-    root.replaceChildren(banner,bar,rail,body,controls);
+    root.replaceChildren(bar,rail,body,controls,banner);
     draw();
   }
   function beliefUpdates(){

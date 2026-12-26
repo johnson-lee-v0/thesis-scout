@@ -75,6 +75,14 @@ When a regulator copy is inaccessible, Scout checks supported company archives f
 
 The reader can use one short operating excerpt per supported presentation or call to locate the original passage. The analyst and challenger never receive these excerpts. A second transcript still needs corroboration, and an issuer testimonial cannot stand in for an independent customer. Inaccessible sources, unsupported layouts and ambiguous matches stay open for manual or later review.
 
+### Checking documents for any company
+
+In [How it works](https://johnson-lee-v0.github.io/thesis-scout/#evidence-INTU), choose a company and open the first step. The latest retrieval lists the files the collector could open and archive. Follow the links to check the period, publication or event date and page or paragraph. The dated research review records what the reviewers actually cited. The [coverage page](https://johnson-lee-v0.github.io/thesis-scout/#sources) links to each company's files, including companies with a gap.
+
+The December 26 document check supplements the December 25 review. It preserves all decisions, unresolved questions and role citations. Zero files means the automated check recovered no text for that company. A source can still exist on the issuer's website. Secondary transcripts need corroboration, and prepared remarks cannot satisfy a Q&A requirement. No retrieval counts as an independently checked thesis.
+
+During a regular edition Scout builds the public file list from the same sealed archive used for the source check. Only approved document links, dates, labels, coordinates and shortened content fingerprints appear publicly. The complete text, hashes, extracts and reader decisions stay local. Transcript checks can overlap, with one shared rate limit, deadline and request budget for the host.
+
 ### Finding the deck and the live questions
 
 Start with the issuer’s quarterly results and Investor Day archives. [The registry](engine/issuer_sites.py) maps reviewed issuers to their official sites. The collector follows approved links on that host, with the strategy deck taking priority over transaction slides. A bounded reader extracts PDF pages locally when pypdf is available. A blocked host, missing parser or unsupported layout leaves a link to check or a gap. The reader searches for the original even when automatic collection fails.

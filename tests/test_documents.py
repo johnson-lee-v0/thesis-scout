@@ -236,6 +236,20 @@ class DocumentTest(unittest.TestCase):
         row = docs.prepare(self.work, self.d, self.cases)["1234.TW"]
         self.assertEqual(row["missing"], list(docs.SLOTS))
         self.assertTrue(docs.matches(self.work, row["documents"]["notice"], BUSINESS))
+        # August 6 in Taipei is still August 5 in Toronto.
+        self.d["asOf"] = "2026-08-05T23:00:00Z"
+        note["發言時間"] = "061500"
+        archive = docs.prepare(self.work, self.d, self.cases)
+        receipt = docs.public_retrieval(archive,self.d["asOf"])
+        item = receipt["rows"]["1234.TW"]["files"][0]
+        item["retrieved"] = "2026-08-05T23:01:00Z"
+        case = dict(self.d,retrieval=receipt,reviewLoop={"materials":{"version":3}})
+        with patch.object(docs.ev,"roster",return_value=self.cases):
+            now = docs.ev.when(item["retrieved"])
+            docs.validate_retrieval(case,now)
+            item.update(date="2026-08-07",period="2026-08-07")
+            with self.assertRaises(ValueError):
+                docs.validate_retrieval(case,now)
         note["發言日期"] = "1150808"
         self.assertFalse(docs.prepare(self.work, self.d, self.cases)["1234.TW"]["documents"])
 
@@ -256,7 +270,7 @@ class TransportTest(unittest.TestCase):
         response = BytesIO(b"public content")
         response.status = 200
         response.geturl = lambda: SOURCE
-        with patch.object(reader.opener, "open", side_effect=[OSError(), response]) as op, patch.object(docs.time, "sleep"):
+        with patch.object(reader.opener, "open", side_effect=[OSError(), response]) as op, patch.object(docs.time, "sleep", side_effect=lambda n:setattr(reader,"next",0)):
             self.assertEqual(reader.get(SOURCE), b"public content")
             self.assertEqual(op.call_count, 2)
         reader.deadline = 0
@@ -271,6 +285,22 @@ class TransportTest(unittest.TestCase):
         with patch.object(reader.opener, "open", return_value=response), patch.object(docs, "MAX_BYTES", 3):
             with self.assertRaises(OSError):
                 reader.get(SOURCE)
+
+    def test_overlapping_downloads_share_one_budget_and_clock(self):
+        from concurrent.futures import ThreadPoolExecutor
+        reader = docs._Reader(requests=3, pace=0.5)
+        starts = []
+        clock = [5.]
+        reader.deadline = 10
+        def wait(seconds):
+            starts.append(seconds)
+            clock[0] += seconds
+        with patch.object(docs.time, "monotonic",side_effect=lambda:clock[0]),patch.object(docs.time,"sleep",side_effect=wait):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                taken=list(pool.map(reader._reserve,["stockanalysis.com"]*10))
+            self.assertEqual(sum(taken),3)
+            self.assertEqual(starts,[0.5,0.5])
+        self.assertEqual(reader.remaining,0)
 
     def test_rate_limit_stops_more_requests_to_same_host(self):
         reader = docs._Reader()

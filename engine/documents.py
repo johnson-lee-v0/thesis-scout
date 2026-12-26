@@ -475,10 +475,18 @@ def _fourth_quarter(t, issuer, url, text, annual, latest, day):
     _check(_issuer_name(issuer)[:15] in _issuer_name(statement[:14000]))
     _check(re.search(r"\b(?:Nasdaq|NYSE)\s*:\s*" + re.escape(t) + r"\b", statement[:14000], re.I))
     _check(re.search(r"fourth quarter.{0,100}?ended " + period, statement, re.I))
-    _check(re.search(r"statements of (?:operations|income).{0,150}?three months ended "
-                     r"(?:(?:twelve months|year) ended )?" + period, statement, re.I))
+    # Some issuers split the column label into a common month/day
+    # heading and a separate row of years below the units.
+    heading = end.strftime("%B") + r" 0?" + str(end.day) + ","
+    split = heading + r" twelve months ended " + heading + r" (?:\([^)]{1,85}\) )?" + str(end.year)
+    _check(re.search(r"statements of (?:operations|income).{0,150}?three months ended (?:"
+                     r"(?:(?:twelve months|year) ended )?" + period + "|" + split + r")\b", statement, re.I))
     return dict(ticker=t, issuer=issuer, url=url, form="Q4 results",
                 date=published.isoformat(), period=annual["period"])
+
+
+def _date_index(t, form, url):
+    return dict(ticker=t, form=form, url=issuer_sites.index_url(t, form), filing=url)
 
 
 def _supplement(t, subject, row, expected, links, folder, day, deadline):
@@ -498,8 +506,10 @@ def _supplement(t, subject, row, expected, links, folder, day, deadline):
     latest = max(subject["latest"], subject["annual"])
     # With no submission file require an independent period for each most
     # recent filing. Earlier periods can only follow an actual latest quarter.
-    reader = _Reader(approved=lambda u: bool(issuer_sites.mirror(t, u) or issuer_sites.results_release(t, u)),
-                     requests=6, seconds=deadline - time.monotonic())
+    indexes = {issuer_sites.index_url(t, form) for form in ("10-K", "10-Q")}
+    reader = _Reader(approved=lambda u: bool(issuer_sites.mirror(t, u) or issuer_sites.results_release(t, u)
+                                             or u in indexes and issuer_sites.approved(t,u)),
+                     requests=8, seconds=deadline - time.monotonic())
     docs = row["documents"]
     bodies = {}
     def from_filing(slot):
@@ -529,7 +539,16 @@ def _supplement(t, subject, row, expected, links, folder, day, deadline):
             if url not in bodies:
                 bodies[url] = _FilingText().extract(reader.get(url))
             text = bodies[url]
-            filed = _publication(text, day)
+            listing = None
+            if "Published on" in text[:14000]:
+                filed = _publication(text, day)
+            else:
+                listing = _date_index(t, form, url)
+                if listing["url"] not in bodies:
+                    bodies[listing["url"]] = reader.get(listing["url"]).decode("utf-8-sig")
+                markup = bodies[listing["url"]]
+                filed = issuer_sites.index_date(t, form, url, markup)
+                _check(filed and date.fromisoformat(filed) < day)
             _check(not ref or filed == ref["date"])
             source = dict(ticker=t, issuer=subject["name"], url=url, form=form, date=filed, period=end)
             _eligible(slot, source, docs, subject, cik, day)
@@ -537,7 +556,10 @@ def _supplement(t, subject, row, expected, links, folder, day, deadline):
             if slot != "annual" and "annual" in docs and _source(docs["annual"]) == source:
                 docs[slot] = docs["annual"]
             else:
+                evidence = _store(folder, listing, markup) if listing else None
                 docs[slot] = _store(folder, source, text)
+                if evidence:
+                    docs[slot]["index_digest"] = evidence["sha256"]
             if slot == "quarter_latest":
                 row.pop("latestMetadata", None)
         except ERRORS:
@@ -611,6 +633,17 @@ def _reports(subjects, folder, cutoff, d, prior, cache, expected):
     return rows
 
 
+def _verified_reference(folder, ref, saved):
+    canonical = _reference(saved)
+    if "index_digest" in ref:
+        t, form, url = ref["ticker"], ref["form"], ref["url"]
+        _check(issuer_sites.mirror(t, url) and "Published on" not in saved["text"][:14000])
+        index = _read_body(folder, _date_index(t, form, url))
+        _check(issuer_sites.index_date(t, form, url, index["text"]) == ref["date"])
+        canonical["index_digest"] = index["sha256"]
+    return canonical
+
+
 def load(work, d, cases):
     """Recheck the exact run and every immutable source offline before use."""
     folder = Path(work) / "documents"
@@ -636,7 +669,9 @@ def load(work, d, cases):
         for slot, ref in refs.items():
             _check(ref["ticker"] == t and ref["issuer"] == subject["name"])
             saved = _read_body(folder, _source(ref))
-            _check(ref == _reference(saved))
+            _check(ref == _verified_reference(folder, ref, saved))
+            if "index_digest" in ref:
+                _check(date.fromisoformat(ref["date"]) < day)
             if slot == "notice":
                 _check(ref["url"] == NOTICES and ref["form"] == "TWSE notice"
                        and saved["text"].startswith(subject["code"] + " "))
@@ -649,7 +684,7 @@ def load(work, d, cases):
             else:
                 _eligible(slot, ref, chronology, subject, row["cik"], day)
                 _check_filing(saved["text"], ref, slot)
-                if issuer_sites.mirror(t, ref["url"]):
+                if issuer_sites.mirror(t, ref["url"]) and "index_digest" not in ref:
                     _check(_publication(saved["text"], day) == ref["date"])
         result[t] = dict(documents=refs, missing=row["missing"])
         if "investor_relations" in row:
@@ -668,6 +703,6 @@ def matches(work, ref, excerpt):
         _outside(folder)
         saved = _read_body(folder, _source(ref))
         phrase = _compact(excerpt)
-        return bool(phrase and ref == _reference(saved) and phrase in _compact(saved["text"]))
+        return bool(phrase and ref == _verified_reference(folder, ref, saved) and phrase in _compact(saved["text"]))
     except ERRORS:
         return False

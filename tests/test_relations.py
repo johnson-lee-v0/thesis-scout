@@ -206,6 +206,28 @@ class InvestorRelationsTest(unittest.TestCase):
                 self.web[page] = self.web[page].replace(before,after)
                 self.assertIn(slot,self.prepare()["dossier"]["missing"])
 
+    def test_filing_index_supplies_only_the_linked_date_and_replays(self):
+        self.use_reports()
+        self.web[QUARTER] = self.web[QUARTER].replace(b"Published on November 20, 2026",b"")
+        listing = issuer_sites.index_url("INTU","10-Q")
+        self.web[listing] = (f'<tr><td class="spr-sec-date">11/20/26</td>'
+                             f'<td class="spr-sec-form"><a href="{QUARTER}">10-Q</a></td></tr>').encode()
+        self.web[RELEASE] = self.web[RELEASE].replace(
+            b"Three months ended</p><p>Twelve months ended</p><p>July 31, 2026",
+            b"Three months ended July 31,</p><p>Twelve months ended July 31,</p><p>(unaudited) 2026")
+        row = self.prepare()["dossier"]
+        self.assertEqual(row["missing"], [])
+        ref = row["documents"]["quarter_latest"]
+        self.assertEqual(ref["date"], "2026-11-20")
+        self.assertTrue(documents.matches(self.work,ref,filings.BUSINESS))
+        source = documents._date_index("INTU","10-Q",QUARTER)
+        documents._store(self.work/"documents",source,self.web[listing].decode().replace("11/20","11/21"))
+        self.assertFalse(documents.matches(self.work,ref,filings.BUSINESS))
+        with self.assertRaises(ValueError):
+            documents.load(self.work,self.data,self.cases)
+        self.web[listing]=self.web[listing].replace(b"000000/intu",b"000002/intu")
+        self.assertIn("quarter_latest",self.prepare()["dossier"]["missing"])
+
     def test_replay_rechecks_dates_and_q4_table(self):
         for slot, before, after in (("quarter_latest","November 20","November 21"),
                                     ("quarter_previous","Nasdaq: INTU","Nasdaq: ABC"),

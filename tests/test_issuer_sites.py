@@ -11,6 +11,62 @@ RESULTS = HOME + "financial-information/financial-results"
 DAY = HOME + "news-events/investor-day"
 
 
+class FilingIndexDateTest(unittest.TestCase):
+    path = "/sec-filings/all-sec-filings/content/0000319201-26-000027/klac-20260630.htm"
+    url = ir.SITES["KLAC"].rstrip("/") + path
+
+    def row(self, day="08/06/26", form="10-K", href=None):
+        return (f'<tr><td class="spr-sec-date">{day}</td><td class="spr-sec-form">'
+                f'<a href="{href or self.path}" class="fancybox fancybox.iframe">{form}</a></td></tr>')
+
+    def lookup(self, rows, ticker="KLAC", form="10-K", url=None):
+        return ir.index_date(ticker,form,url or self.url,"<table>"+rows+"</table>")
+
+    def test_exact_filing_in_a_table_of_other_accessions(self):
+        other = self.path.replace("000027","000028")
+        quarter = self.path.replace("000027","000031").replace("20260630","20260930")
+        rows = self.row("08/07/26",href=other) + self.row() + self.row("11/04/26","10-Q",quarter)
+        self.assertEqual(self.lookup(rows), "2026-08-06")
+        self.assertEqual(self.lookup(rows,form="10-Q",url=ir.SITES["KLAC"].rstrip("/")+quarter),
+                         "2026-11-04")
+        self.assertEqual(self.lookup(self.row(href=self.url)), "2026-08-06")
+
+    def test_issuer_form_and_mirror_path_must_match(self):
+        self.assertEqual(self.lookup(self.row(),ticker="INTU"), "")
+        self.assertEqual(self.lookup(self.row(),form="10-Q"), "")
+        for form in ("10-K/A", "10-Q", "10-K and 10-Q", "8-K"):
+            with self.subTest(form=form):
+                self.assertEqual(self.lookup(self.row(form=form)), "")
+        for path in (self.path.replace("000027","000026"), self.path.replace("20260630","20260331"),
+                     self.path.replace("klac-","intu-"), self.path+"?page=1", HOME.rstrip("/")+self.path):
+            with self.subTest(path=path):
+                self.assertEqual(self.lookup(self.row(href=path)), "")
+        for url in (self.url.replace("klac-","intu-"), self.url+"?page=1", HOME.rstrip("/")+self.path):
+            with self.subTest(url=url):
+                self.assertEqual(self.lookup(self.row(href=url),url=url), "")
+
+    def test_ambiguous_dates_and_neighbouring_rows(self):
+        for bad in ("", "02/30/26", "13/06/26", "08/06/26 08/07/26"):
+            with self.subTest(day=bad):
+                self.assertEqual(self.lookup(self.row(day=bad)), "")
+        self.assertEqual(self.lookup(self.row()+self.row("08/07/26")), "")
+        extra = '<td class="spr-sec-date">08/07/26</td>'
+        self.assertEqual(self.lookup(self.row().replace("<tr>","<tr>"+extra)), "")
+        split = self.row().replace("</td><td", "</td></tr><tr><td")
+        self.assertEqual(self.lookup(split), "")
+        self.assertEqual(self.lookup(self.row().replace("spr-sec-date","period-end")), "")
+
+    def test_script_and_hidden_rows_never_supply_dates(self):
+        other = self.row("08/07/26")
+        for hidden in ("<script>"+other+"</script>", "<template>"+other+"</template>",
+                       other.replace("<tr>","<tr hidden>"),
+                       other.replace("<tr>",'<tr aria-hidden="true">'),
+                       other.replace("<tr>",'<tr style="display: none">')):
+            with self.subTest(markup=hidden):
+                self.assertEqual(self.lookup(hidden), "")
+                self.assertEqual(self.lookup(hidden+self.row()), "2026-08-06")
+
+
 class IssuerSitesTest(unittest.TestCase):
     def test_home_is_explicit_and_issuer_specific(self):
         self.assertEqual(HOME, "https://investors.intuit.com/")

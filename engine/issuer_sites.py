@@ -1,4 +1,5 @@
 """Discover candidate IR documents. A link is never proof of its contents."""
+from datetime import datetime
 from html.parser import HTMLParser
 import re
 from urllib.parse import unquote, urljoin, urlsplit
@@ -102,6 +103,88 @@ def mirror(t, url):
                         + re.escape(t.lower()) + r"-(20[0-9]{6})[.]html?", urlsplit(url).path, re.I)
 
 
+def index_url(ticker, form):
+    section = {"10-K":"annual-reports", "10-Q":"quarterly-reports"}[form]
+    return urljoin(SITES[ticker], "/sec-filings/" + section)
+
+
+class _FilingDates(HTMLParser):
+    """Accept a date and original filing anchor from the very same visible row."""
+    def __init__(self, url, form):
+        super().__init__()
+        self.url, self.form = url, form
+        self.matches = []
+        self.inside = self.invalid = False
+        self.cell = self.link = None
+        self.skip = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs_map = dict(attrs)
+        if self.skip or tag in ("script", "style", "template", "noscript") or "hidden" in attrs_map or (
+                attrs_map.get("aria-hidden") == "true" or
+                re.search(r"display\s*:\s*none|visibility\s*:\s*hidden",attrs_map.get("style") or "",re.I)):
+            if tag not in ("br","img","meta","input","link","hr","source","wbr"):
+                self.skip.append(tag)
+            return
+        if tag == "tr":
+            self.invalid = self.inside
+            self.inside = True
+            self.dates, self.anchors = [], []
+            self.cell = self.link = None
+        if not self.inside:
+            return
+        if tag == "td":
+            self.invalid |= self.cell is not None
+            self.cell = (attrs_map.get("class") or "").split()
+            self.parts = []
+        if tag == "a" and self.cell and "spr-sec-form" in self.cell:
+            href = attrs_map.get("href")
+            if len(attrs_map) != len(attrs) or href not in (self.url, urlsplit(self.url).path):
+                self.invalid = True
+            self.link = []
+
+    def handle_data(self, data):
+        if self.inside and not self.skip:
+            if self.cell and "spr-sec-date" in self.cell:
+                self.parts.append(data)
+            if self.link is not None:
+                self.link.append(data)
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if self.skip[-1] == tag:
+                self.skip.pop()
+            return
+        if not self.inside:
+            return
+        if tag == "a" and self.link is not None:
+            self.anchors.append("".join(self.link).strip())
+            self.link = None
+        elif tag == "td":
+            if self.cell and "spr-sec-date" in self.cell:
+                self.dates.append("".join(self.parts).strip())
+            self.cell = None
+        elif tag == "tr":
+            if not self.invalid and self.anchors == [self.form] and self.cell is None:
+                self.matches.append(self.dates)
+            self.inside = False
+
+
+def index_date(ticker, form, url, markup):
+    if not mirror(ticker, url) or form not in ("10-Q", "10-K") or not isinstance(markup, str):
+        return ""
+    parser = _FilingDates(url, form)
+    try:
+        parser.feed(markup)
+        parser.close()
+        ((stamp,),) = parser.matches
+        if re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{2}", stamp):
+            return datetime.strptime(stamp, "%m/%d/%y").date().isoformat()
+    except (ValueError, AssertionError):
+        pass
+    return ""
+
+
 def results_release(t, url):
     return approved(t, url) and re.fullmatch(
         r"/news-events/press-releases/detail/[0-9]{1,9}/[a-z0-9-]*(?:fourth-quarter|q4)[a-z0-9-]*",
@@ -188,7 +271,8 @@ class _Anchors(HTMLParser):
             if mirror(self.ticker, self.url):
                 forms = set(re.findall(r"\b10-[KQ](?:/A)?\b", label))
                 kind = forms.pop() if len(forms) == 1 and forms <= {"10-K", "10-Q"} else None
-            if results_release(self.ticker, self.url) and "earnings release" in _words(label):
+            if results_release(self.ticker, self.url.rstrip("/")) and "earnings release" in _words(label):
+                self.url = self.url.rstrip("/")
                 kind = "Q4 results"
             if kind:
                 self.found.setdefault(self.url, kind)

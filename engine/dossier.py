@@ -27,6 +27,8 @@ def operating_input(role, case):
     if role == "reader":
         if case["dossier"].get("investor_relations"):
             identity["investor_relations"] = relations.hints(case["dossier"]["investor_relations"])
+        if case["dossier"].get("source_guide"):
+            identity["source_guide"] = case["dossier"]["source_guide"]
         for k, item in identity["filings"].items():
             if refs[k].get("text"):
                 item.update(locator=refs[k]["locator"], text=refs[k]["text"])
@@ -103,6 +105,18 @@ def seal(cutoff, cases, raw, checks, verdicts):
         receipt = ev.digest([cutoff, t, case, raw[t], check, verdicts.get(t)])
         sealed[t] = dict(case, reading=dict(check, ready=verified and not check["missing"], receipt=receipt))
     return sealed
+
+
+def intake_audit(sealed, retry, batch_id):
+    """Reproducible, local-only counts. An independent rejection is not a missing link."""
+    gaps = {t:row["reading"]["missing"] for t,row in sealed.items() if row["reading"]["missing"]}
+    rejected = sorted(t for t,row in sealed.items() if t not in gaps and not row["reading"]["ready"])
+    before = {k:sum(k in r["retry_materials"] for r in retry.values()) for k in SLOTS}
+    after = {k:sum(k in items for items in gaps.values()) for k in SLOTS}
+    ev.require(all(before[k] >= after[k] for k in SLOTS))
+    return dict(batch=batch_id, issuers=len(sealed), retried=len(retry), before=before,
+                after=after, recovered=sum(before.values()) - sum(after.values()),
+                ready=len(sealed)-len(gaps)-len(rejected), unresolved=gaps, rejected=rejected)
 
 
 def bind(role, inputs, rows, parsed):

@@ -45,6 +45,14 @@ Original operating tests and signed ratings keep their own dates. The dated comm
 3. Scout requests GPT-6.3-Astra with high reasoning effort for analysis, challenge and reconciliation. Independent verification requests persistent reasoning effort. This setting applies to one invocation. The scheduler controls when work starts. Worker counts on [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) track coverage. They do not certify that every source was accessible.
 4. Commit only the verified public snapshot, reports and review log for an edition. Keep drafts and worker transcripts outside the repository. Existing decisions and signed targets need their own valuation review.
 
+## When a run counts
+
+One coordinator owns collection and the handoff between the reader, analyst, challenger and verifier. A change in a filing, a specific research lead or an open test can reopen an issuer. The twice-daily collection windows stay in place. Each search, correction and review uses a separate role context. The scripts handle deduplication, dates, archive checks and replay.
+
+**Sources → Completed editions** lists only reviews with all configured feeds, a complete filing index, all issuer searches, independent source checks and no pending reviews or evidence gaps. An open investment question can survive a successful review. A missing price stays unavailable. Coverage warnings refer to the latest collection attempt. The previous collection time is retained separately for continuity. The December cleanup removed 28 partial feed summaries and two older feed-only summaries without issuer proof. Original notes and unresolved cases retain their dates.
+
+The local reader saves a before-and-after count by document type in `reading-audit.json`. A missing field gets a second search. Each new citation must bring its own source and passage. The reader rechecks periods and independence across both attempts, then a fresh verifier checks the complete set. The audit distinguishes recovered documents, unresolved evidence and independent rejections. It is rebuilt and compared during replay. A repeated failure belongs in a parser or validation test using an offline example. A deployment requires passing tests and a byte-for-byte comparison with the reviewed output.
+
 ## What must be on file before a new thesis
 
 A feed match starts a search. A completed search can still leave a gap. Version 3 separates the checks below so that an unchanged rating or a count of worker replies cannot be mistaken for a completed business review.
@@ -60,6 +68,12 @@ A feed match starts a search. A completed search can still leave a gap. Version 
 [Inspect the workflow](https://johnson-lee-v0.github.io/thesis-scout/#how) for a company. The document check and the business conclusion are separate. A source fingerprint is a shortened digest of locally stored normalized text. It indicates a matching passage. It cannot certify a complete reading. An external source checked online can have a citation without a local full-text copy. A withheld citation fails the public URL rules. A missing or rejected check leaves the case pending. Earlier editions retain their original evidence labels.
 
 The private work folder holds normalized text from supported SEC filings, issuer PDFs and call exchanges, retrieval times, full digests, the document manifest, source passages, individual verdicts and correction files. The Mac can reuse a checked SEC accession after checking current reporting periods. An exchange notice is supplemental. If an archive refuses access, use an independently checked public primary original or record the gap. The public edition contains approved links and coordinates, check outcomes, signed records and unresolved status. It excludes source text, worker drafts and the internal review queue.
+
+### Recovering an issuer filing
+
+When a regulator copy is inaccessible, Scout checks supported company archives for the original filing. It verifies the approved host, issuer identifier, accession where known, publication date, form and fiscal period against the body and available filing records. A buying program or board disclosure mentioning three months cannot establish quarterly results. Where supported, the full fourth-quarter earnings release is checked against the annual period and its quarterly financial table. Same-day copies with only a calendar date stay unconfirmed.
+
+The reader can use one short operating excerpt per supported presentation or call to locate the original passage. The analyst and challenger never receive these excerpts. A second transcript still needs corroboration, and an issuer testimonial cannot stand in for an independent customer. Inaccessible sources, unsupported layouts and ambiguous matches stay open for manual or later review.
 
 ### Finding the deck and the live questions
 

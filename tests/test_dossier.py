@@ -92,6 +92,81 @@ class ReadingGate(unittest.TestCase):
         self.assertTrue(a["gap"])
         self.assertFalse(a["claim"])
 
+    def test_complementary_retry_rechecks_and_seals_exact_combination(self):
+        first=copy.deepcopy(self.rows)
+        url=first["call_previous"].split("|")[2].strip()
+        first["sources"].remove(url)
+        first["call_previous_passage"]=""
+        retry=dict(self.rows,sources=[url,url],customer_passage="")
+        def ask(role,cases):
+            if role=="reader":
+                if "retry_materials" in cases["ABC"]:
+                    self.assertEqual(cases["ABC"]["retry_materials"],["call_previous"])
+                    return {"ABC":retry}
+                return {"ABC":first}
+            self.assertEqual(cases["ABC"]["documentReview"],self.rows)
+            return self.ask(role,cases)
+        sealed=scout.read_materials(self.work,self.d,ask)
+        self.assertEqual(self.calls,["verify"])
+        audit=scout.read(self.work/"reading-audit.json")
+        self.assertEqual(audit["before"]["call_previous"],1)
+        self.assertEqual((audit["after"]["call_previous"],audit["recovered"],audit["ready"]),(0,1,1))
+        self.assertTrue(sealed["ABC"]["reading"]["ready"])
+        self.assertEqual(scout.read_materials(self.work,self.d,replay=True),sealed)
+        retry["call_previous_passage"]="Changed after independent verification."
+        scout.write(self.work/"reader-retry.json",{"ABC":retry})
+        with self.assertRaises(ValueError):
+            scout.read_materials(self.work,self.d,replay=True)
+
+    def test_retry_cannot_displace_valid_call_or_mismatch_fiscal_period(self):
+        first=dict(self.rows,call_previous_passage="")
+        scout.write(self.work/"reader.json",{"ABC":first})
+        for field in (self.rows["call_previous"].replace("call-previous","call-latest"),
+                      self.rows["call_previous"].replace("2026-03-31","2026-03-30")):
+            with self.subTest(field=field):
+                retry=dict(self.rows,call_previous=field,sources=[field.split("|")[2].strip()],
+                           call_latest="",quarter_previous="")
+                scout.write(self.work/"reader-retry.json",{"ABC":retry})
+                sealed=scout.read_materials(self.work,self.d)
+                self.assertEqual(sealed["ABC"]["reading"]["missing"],["call_previous"])
+                self.assertFalse(sealed["ABC"]["reading"]["ready"])
+                self.assertEqual(scout.reading_checks(self.work),0)
+
+    def test_retry_cannot_supply_a_missing_source_for_another_passage(self):
+        first=copy.deepcopy(self.rows)
+        url=first["presentation"].split("|")[2].strip()
+        first["sources"].remove(url)
+        first["capital_allocation"]=first["presentation"]
+        retry=dict(self.rows,sources=[url],capital_allocation_passage="")
+        scout.write(self.work/"reader.json",{"ABC":first})
+        scout.write(self.work/"reader-retry.json",{"ABC":retry})
+        sealed=scout.read_materials(self.work,self.d)
+        self.assertEqual(sealed["ABC"]["reading"]["missing"],["capital_allocation"])
+        self.assertFalse(sealed["ABC"]["reading"]["ready"])
+        self.assertEqual(scout.reading_checks(self.work),0)
+
+    def test_combined_sources_still_need_independent_acceptance(self):
+        scout.write(self.work/"reader.json",{"ABC":dict(self.rows,customer_passage="")})
+        scout.write(self.work/"reader-retry.json",{"ABC":dict(self.rows,annual_passage="")})
+        scout.read_materials(self.work,self.d)
+        self.assertFalse((self.work/"business-inputs.json").exists())
+        packet=scout.read(self.work/"reading-packets.json")
+        self.assertEqual(packet["cases"]["ABC"]["documentReview"],self.rows)
+        rejected=dict(ticker="ABC",accepted=False,reason="Customer could not be confirmed.")
+        scout.write(self.work/"reading-verdicts.json",dict(batch=packet["batch"],rows=[rejected]))
+        sealed=scout.read_materials(self.work,self.d)
+        self.assertEqual(sealed["ABC"]["reading"]["missing"],[])
+        self.assertFalse(sealed["ABC"]["reading"]["ready"])
+
+    def test_malformed_retry_never_reaches_verifier(self):
+        scout.write(self.work/"reader.json",{"ABC":dict(self.rows,annual_passage="")})
+        for bad in (dict(sources=" ".join(self.rows["sources"])),dict(sources=[{}]),dict(customer=None)):
+            with self.subTest(bad=bad):
+                scout.write(self.work/"reader-retry.json",{"ABC":dict(self.rows,**bad)})
+                with self.assertRaises(ValueError):
+                    scout.read_materials(self.work,self.d)
+                self.assertFalse((self.work/"reading-packets.json").exists())
+
     def test_missing_reader_and_fabricated_receipt_fail(self):
         with self.assertRaises(FileNotFoundError):
             scout.read_materials(self.work,self.d,replay=True)

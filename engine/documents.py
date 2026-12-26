@@ -17,7 +17,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 import guard
-from engine import evidence as ev
+from engine import evidence as ev, issuer_sites
 
 SLOTS = ("annual", "quarter_latest", "quarter_previous")
 ANNUAL = ("10-K", "20-F", "40-F")
@@ -185,8 +185,9 @@ def _check_filing(text, source, slot):
     _check(name and name[:15] in _issuer_name(cover))
     # Annual totals alone cannot stand in for a fourth-quarter report.
     if slot != "annual" and form in ANNUAL:
-        _check(re.search(r"(?:fourth quarter|three months|quarter)\s+ended\s+" + period,
-                         _compact(text), re.I))
+        # Stock repurchases, tax footnotes and insider trades routinely repeat
+        # the quarter-end date. Only an explicit quarter disclosure qualifies.
+        _check(re.search(r"\bfourth quarter\s+ended\s+" + period, _compact(text), re.I))
 
 
 _BUSINESS = re.compile(r"\b(?:customers?|users?|clients?|suppliers?|manufactur\w+|distributors?|buyers?|retailers?)\b", re.I)
@@ -356,7 +357,9 @@ def _recover(d, prior, t, subject):
 
 def _eligible(slot, row, choices, subject, cik, day):
     match = FILING.fullmatch(row["url"])
-    _check(_approved(row["url"]) and match and int(match[1]) == cik)
+    mirror = issuer_sites.mirror(row["ticker"], row["url"])
+    _check((_approved(row["url"]) and match and int(match[1]) == cik) or
+           (mirror and int(mirror[1]) == cik and mirror[4] == row["period"].replace("-", "")))
     end, filed, form = row["period"], row["date"], row["form"]
     _check(form in (ANNUAL if slot == "annual" else (*ANNUAL, "10-Q")))
     _check(date.fromisoformat(end).isoformat() == end and date.fromisoformat(filed).isoformat() == filed)
@@ -373,7 +376,10 @@ def _eligible(slot, row, choices, subject, cik, day):
             if item["form"].removesuffix("/A") in (ANNUAL if slot == "annual" else (*ANNUAL, "10-Q")):
                 _check(item["date"] <= filed)
                 if item["date"] == filed and item.get("url"):
-                    _check(item["url"].rsplit("/", 1)[0] == row["url"].rsplit("/", 1)[0])
+                    directory = row["url"].rsplit("/", 1)[0]
+                    if mirror:
+                        directory = ARCHIVE + str(cik) + "/" + "".join(mirror.groups()[:3])
+                    _check(item["url"].rsplit("/", 1)[0] == directory)
 
 
 def _notices(reader, subjects, cutoff, folder):
@@ -425,17 +431,143 @@ def prepare(work, d, cases, *, prior=None, cache=None):
     subjects = _subjects(d, cases)
     cutoff = ev.when(d["asOf"])
     # Independent host budgets share one edition cutoff and one sealed folder.
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        supplemental = pool.submit(relations.collect, subjects, folder, cutoff)
-        rows = _reports(subjects, folder, cutoff, d, prior, cache)
+    filings, expected = {}, {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        supplemental = pool.submit(relations.collect, subjects, folder, cutoff, filings)
+        rows = _reports(subjects, folder, cutoff, d, prior, cache, expected)
         for t, evidence in supplemental.result().items():
             rows[t]["investor_relations"] = evidence
+        deadline = time.monotonic() + 65
+        jobs = [pool.submit(_supplement, t, subjects[t], rows[t], expected[t], links,
+                            folder, cutoff.astimezone(ev.TZ).date(), deadline)
+                for t, links in filings.items() if links and t in expected and rows[t]["missing"]]
+        for job in jobs:
+            job.result()
     manifest = dict(version=1, asOf=d["asOf"], subjects=_sha(ev.encode(subjects)), rows=rows)
     _write(folder / "manifest.json", dict(manifest, digest=_sha(ev.encode(manifest))))
     return load(work, d, cases)
 
 
-def _reports(subjects, folder, cutoff, d, prior, cache):
+def _publication(text, day):
+    dates = re.findall(r"^Published on ([A-Za-z]+ [0-9]{1,2}, 20[0-9]{2})$", text[:14000], re.M)
+    _check(len(dates) == 1)
+    published = datetime.strptime(dates[0], "%B %d, %Y").date()
+    # A calendar date alone cannot resolve availability within a day.
+    _check(published < day)
+    return published.isoformat()
+
+
+def _fourth_quarter(t, issuer, url, text, annual, latest, day):
+    """An issuer Q4 release must tie to the same annual filing and financial table."""
+    _check(issuer_sites.results_release(t, url))
+    dates = re.findall(r"^Released ([A-Za-z]+ [0-9]{1,2}, 20[0-9]{2})$", text, re.M)
+    _check(len(dates) == 1)
+    published = datetime.strptime(dates[0], "%B %d, %Y").date()
+    end = date.fromisoformat(annual["period"])
+    _check(end <= published < day and (published - end).days <= 120 and published.isoformat() <= annual["date"])
+    if latest:
+        gap = (date.fromisoformat(latest["period"]) - end).days
+        _check(60 <= gap <= 120 and latest["date"] > published.isoformat())
+    else:
+        _check((day - end).days <= 185)
+    statement = _compact(text)
+    period = _period_pattern(annual["period"])
+    _check(_issuer_name(issuer)[:15] in _issuer_name(statement[:14000]))
+    _check(re.search(r"\b(?:Nasdaq|NYSE)\s*:\s*" + re.escape(t) + r"\b", statement[:14000], re.I))
+    _check(re.search(r"fourth quarter.{0,100}?ended " + period, statement, re.I))
+    _check(re.search(r"statements of (?:operations|income).{0,150}?three months ended "
+                     r"(?:(?:twelve months|year) ended )?" + period, statement, re.I))
+    return dict(ticker=t, issuer=issuer, url=url, form="Q4 results",
+                date=published.isoformat(), period=annual["period"])
+
+
+def _supplement(t, subject, row, expected, links, folder, day, deadline):
+    """Fill exact missing slots only. Never replace an SEC filing with a different accession."""
+    cik = row["cik"]
+    by_end = {}
+    for item in links:
+        match = issuer_sites.mirror(t, item["url"])
+        if not match or int(match[1]) != cik:
+            continue
+        try:
+            end = datetime.strptime(match[4], "%Y%m%d").date().isoformat()
+        except ValueError:
+            continue
+        by_end.setdefault(end, set()).add((item["url"], item["kind"], "".join(match.groups()[:3])))
+    periods = sorted(by_end, reverse=True)
+    latest = max(subject["latest"], subject["annual"])
+    # With no submission file require an independent period for each most
+    # recent filing. Earlier periods can only follow an actual latest quarter.
+    reader = _Reader(approved=lambda u: bool(issuer_sites.mirror(t, u) or issuer_sites.results_release(t, u)),
+                     requests=6, seconds=deadline - time.monotonic())
+    docs = row["documents"]
+    bodies = {}
+    def from_filing(slot):
+        ref = expected.get(slot)
+        if slot == "quarter_previous" and "quarter_latest" not in docs:
+            return
+        if ref:
+            end = ref["period"]
+        elif slot == "annual":
+            end = subject["annual"]
+        elif not periods or periods[0] != latest:
+            return
+        elif slot == "quarter_latest":
+            end = latest
+        else:
+            if len(periods) < 2 or docs["quarter_latest"]["period"] != latest:
+                return
+            end = periods[1]
+        options = by_end.get(end, set())
+        if len(options) != 1:
+            return
+        url, form, accession = next(iter(options))
+        if ref and (ref["form"] != form or ref["url"] != ARCHIVE + str(cik) + "/" + accession
+                    + "/" + url.rsplit("/", 1)[1]):
+            return
+        try:
+            if url not in bodies:
+                bodies[url] = _FilingText().extract(reader.get(url))
+            text = bodies[url]
+            filed = _publication(text, day)
+            _check(not ref or filed == ref["date"])
+            source = dict(ticker=t, issuer=subject["name"], url=url, form=form, date=filed, period=end)
+            _eligible(slot, source, docs, subject, cik, day)
+            _check_filing(text, source, slot)
+            if slot != "annual" and "annual" in docs and _source(docs["annual"]) == source:
+                docs[slot] = docs["annual"]
+            else:
+                docs[slot] = _store(folder, source, text)
+            if slot == "quarter_latest":
+                row.pop("latestMetadata", None)
+        except ERRORS:
+            return
+
+    for slot in row["missing"]:
+        from_filing(slot)
+    annual = docs.get("annual")
+    if annual:
+        slot = ("quarter_latest" if annual["period"] == latest else "quarter_previous")
+        newer = docs.get("quarter_latest") if slot == "quarter_previous" else None
+        urls = [v["url"] for v in links if v["kind"] == "Q4 results"]
+        if (slot not in docs and (newer or slot == "quarter_latest") and
+                expected.get(slot, annual)["period"] == annual["period"] and
+                not (slot == "quarter_latest" and periods and periods[0] > annual["period"])):
+            for url in urls[:1]:
+                try:
+                    text = _FilingText().extract(reader.get(url))
+                    source = _fourth_quarter(t, subject["name"], url, text, annual, newer, day)
+                    docs[slot] = _store(folder, source, text)
+                    if slot == "quarter_latest":
+                        row.pop("latestMetadata", None)
+                        if "quarter_previous" not in docs:
+                            from_filing("quarter_previous")
+                except ERRORS:
+                    continue
+    row["missing"] = [k for k in SLOTS if k not in docs]
+
+
+def _reports(subjects, folder, cutoff, d, prior, cache, expected):
     reader = _Reader()
     day = cutoff.astimezone(ev.TZ).date()
     notices = _notices(reader, subjects, cutoff, folder)
@@ -451,7 +583,9 @@ def _reports(subjects, folder, cutoff, d, prior, cache):
                     choices = _submissions(reader, t, cik, cutoff)
                 except OSError:
                     choices = _recover(d, prior, t, subject)
+                expected[t] = choices
             except ERRORS:
+                # Conflicting identity or bad submissions are not a network gap.
                 choices = {}
             for slot in SLOTS:
                 if slot not in choices or slot == "quarter_previous" and latest is None:
@@ -506,13 +640,23 @@ def load(work, d, cases):
             if slot == "notice":
                 _check(ref["url"] == NOTICES and ref["form"] == "TWSE notice"
                        and saved["text"].startswith(subject["code"] + " "))
+            elif ref["form"] == "Q4 results":
+                _check(slot in SLOTS[1:] and "annual" in refs)
+                latest = refs["quarter_latest"] if slot == "quarter_previous" else None
+                _check(latest or refs["annual"]["period"] >= subject["latest"])
+                _check(_source(ref) == _fourth_quarter(t, subject["name"], ref["url"],
+                                                       saved["text"], refs["annual"], latest, day))
             else:
                 _eligible(slot, ref, chronology, subject, row["cik"], day)
                 _check_filing(saved["text"], ref, slot)
+                if issuer_sites.mirror(t, ref["url"]):
+                    _check(_publication(saved["text"], day) == ref["date"])
         result[t] = dict(documents=refs, missing=row["missing"])
         if "investor_relations" in row:
             from engine import relations
-            relations.validate(t, subject["name"], folder, row["investor_relations"], day)
+            guides = relations.validate(t, subject["name"], folder, row["investor_relations"], day)
+            if guides:
+                result[t]["source_guide"] = guides
             result[t]["investor_relations"] = row["investor_relations"]
     return result
 

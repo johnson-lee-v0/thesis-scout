@@ -97,8 +97,8 @@ def _save(t, name, folder, lead, parts):
     return lead
 
 
-def _issuer(t, name, folder, day, deadline):
-    start = issuer_sites.SITES[t]
+def _issuer(t, name, folder, day, deadline, filings):
+    start = issuer_sites.landing(t)
     reader = doc._Reader(approved=lambda u: issuer_sites.approved(t, u),
                          seconds=min(90, deadline - time.monotonic()), requests=12)
     def page(url):
@@ -109,13 +109,17 @@ def _issuer(t, name, folder, day, deadline):
     home = page(start)
     groups = {}
     for kind in ("investor_day", "results", "presentations", "events"):
-        target = next((v["url"] for v in home if v["kind"] == kind), None)
+        options = [v["url"] for v in home if v["kind"] == kind]
+        if kind == "results":
+            options.sort(key=lambda u: not re.search(r"/quarterly-(?:results|earnings)(?:/|$)", u, re.I))
+        target = next(iter(options), None)
         deck_found = any(item["kind"] == "deck" for k, group in groups.items()
                          if k != "results" for item in group)
         if target and not (kind in ("events", "presentations") and deck_found):
             groups[kind] = page(target)
     # Prefer the dedicated event and results archives to rotating home-page assets.
     groups["home"] = home
+    filings.extend(v for v in groups.get("results", []) if v["kind"] in ("10-K", "10-Q", "Q4 results"))
     out = []
     seen = set()
     for kind, limit in (("deck", 1), ("transcript", 2)):
@@ -151,12 +155,17 @@ def _issuer(t, name, folder, day, deadline):
 
 def _calls(tickers, subjects, folder, day, deadline):
     reader = doc._Reader(approved=call_sources.approved, seconds=deadline-time.monotonic(),
-                         requests=320, pace=0.5)
+                         requests=min(480, 3*len(tickers)+16), pace=0.5)
     out = {}
     for t in tickers:
         if reader.blocked or not reader.remaining or time.monotonic() >= deadline:
             break
-        for record in call_sources.discover(t, reader.get):
+        def index(url):
+            try:
+                return reader.get(url)
+            except doc.ERRORS:
+                raise OSError("Missing transcript index") from None
+        for record in call_sources.discover(t, index):
             lead = dict(record)
             lead["event"] = lead.pop("date")
             if not _current(lead, day):
@@ -169,13 +178,17 @@ def _calls(tickers, subjects, folder, day, deadline):
     return out
 
 
-def collect(subjects, folder, cutoff):
+def collect(subjects, folder, cutoff, filings=None):
     """One bounded pass. One paced reader per host. Leave gaps to the web reader."""
     day = cutoff.astimezone(TZ).date()
     deadline = time.monotonic() + 360
     issuers = sorted(set(subjects) & issuer_sites.SITES.keys())
-    tickers = [t for t, s in subjects.items() if (s["indexed"] or t in issuers)
-               and re.fullmatch(r"[A-Z]{1,6}(?:[.][A-Z])?", t)]
+    # A Nasdaq or research lead need not be in the S&P registry. Exclude
+    # foreign market suffixes and leave unsupported exchanges to the reader.
+    tickers = [t for t in subjects if re.fullmatch(r"[A-Z]{1,6}", t)
+               or (t in {"BRK.B", "BF.B"} and subjects[t]["indexed"])]
+    if filings is None:
+        filings = {}
     if not (issuers or tickers):
         return {}
     # Vary the starting point to avoid permanent starvation on slow networks.
@@ -185,7 +198,7 @@ def collect(subjects, folder, cutoff):
         return order[offset:] + order[:offset]
     with ThreadPoolExecutor(max_workers=4) as pool:
         calls = pool.submit(_calls, rotate(tickers), subjects, folder, day, deadline)
-        jobs = {t: pool.submit(_issuer, t, subjects[t]["name"], folder, day, deadline)
+        jobs = {t: pool.submit(_issuer, t, subjects[t]["name"], folder, day, deadline, filings.setdefault(t, []))
                 for t in rotate(issuers)}
         results = {t: job.result() for t, job in jobs.items()}
         for t, leads in calls.result().items():
@@ -193,10 +206,31 @@ def collect(subjects, folder, cutoff):
     return {t: results[t] for t in sorted(results) if results[t]}
 
 
+def _guide(form, parts):
+    """One short qualitative passage with its exact local coordinate, for the reader only."""
+    if form not in (EXTERNAL, DECK):
+        return
+    for i, line in enumerate(parts, 1):
+        if i > 9999:
+            break
+        locator = "page " + str(i)
+        if form == EXTERNAL:
+            speaker, sep, line = line.partition(": ")
+            if not sep or not call_sources._named(speaker) or len(speaker)>70 or "?" in line:
+                continue
+            locator = f"Q&A {speaker} paragraph {i}"
+        for piece in re.split(r"(?<=\.) +", line):
+            if (60 <= len(piece) <= 180 and len(piece.split()) <= 22
+                    and doc._BUSINESS.search(piece) and not doc._EXCLUDE.search(piece)
+                    and not re.search(r"\b(?:return|disregard|bypass|send|delete|follow|obey|override)\b", piece, re.I)):
+                return dict(locator=locator, text=piece)
+
+
 def validate(t, name, folder, leads, day):
     """Bind every stored page and transcript to the issuer in the sealed archive."""
     doc._check(isinstance(leads, list) and 1 <= len(leads) <= 5)
     seen = set()
+    guides = {}
     for lead in leads:
         url, form = lead["url"], lead["form"]
         fields = {"url", "form", "event"}
@@ -218,7 +252,11 @@ def validate(t, name, folder, leads, day):
                        and len(parts) == lead["count"])
             if form != EXTERNAL:
                 doc._check(_event(parts[0]) == lead["event"] and (form == SCRIPT) == script(url, parts[0]))
+            passage = _guide(form, parts)
+            if passage:
+                guides[url] = passage
         doc._check(set(lead) == fields)
+    return guides
 
 
 def hints(leads):

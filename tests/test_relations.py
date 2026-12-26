@@ -10,6 +10,7 @@ from unittest.mock import patch
 import scout
 from engine import documents, dossier, evidence as ev, issuer_sites, relations as ir
 from tests import test_call_sources as calls
+from tests import test_documents as filings
 
 HOME = issuer_sites.SITES["INTU"]
 RESULTS = HOME + "financial-information/financial-results"
@@ -21,6 +22,33 @@ BASE = calls.BASE.replace("/abc/", "/intu/")
 CALL = BASE + "71-q1-2025/"
 ANSWER = "Customers need recurring help with the monthly close."
 SLIDE = "Independent owners select a payroll provider."
+
+# The issuer site's link layout with synthetic accessions, CIK and document text.
+MIRROR = HOME + "sec-filings/all-sec-filings/content/0000000123-26-"
+QUARTER = MIRROR + "000000/intu-20261031.htm"
+ANNUAL = MIRROR + "000001/intu-20260731.htm"
+RELEASE = HOME + "news-events/press-releases/detail/123/intuit-fourth-quarter-results"
+Q1 = ("10-Q", "2026-10-31", "2026-11-20")
+FY = ("10-K", "2026-07-31", "2026-08-27")
+
+
+def reports():
+    def body(report, published):
+        return (f"<div>Published on {published}</div>".encode() +
+                filings.filing(*report).replace(b"Alpha Equipment", b"Intuit"))
+    return {
+        HOME:b'<a href="/financial-information/financial-results">Financial results</a>',
+        RESULTS:(f'<a class="headline" aria-label="10-Q Q1 2027" href="{QUARTER}">10-Q HTML</a>'
+                 f'<a class="headline" aria-label="10-K FY 2026" href="{ANNUAL}">10-K HTML</a>'
+                 f'<a class="headline" aria-label="Q4 release FY 2026" href="{RELEASE}">Earnings Release</a>').encode(),
+        QUARTER:body(Q1, "November 20, 2026"),
+        ANNUAL:body(FY, "August 27, 2026") + b"<p>Buybacks for the quarter ended July 31, 2026.</p>",
+        RELEASE:(b"<p>Released August 25, 2026</p><p>Intuit (Nasdaq: INTU)</p>"
+                 b"<p>Fourth quarter and fiscal year ended July 31, 2026</p>"
+                 b"<p>Consolidated statements of operations</p>"
+                 b"<p>Three months ended</p><p>Twelve months ended</p><p>July 31, 2026</p>"
+                 b"<p>Customers choose monthly billing for payroll services.</p>")
+    }
 
 
 def fixtures():
@@ -87,6 +115,114 @@ class InvestorRelationsTest(unittest.TestCase):
             else:
                 self.assertFalse(packet["ready"])
                 self.assertNotIn(CALL,text)
+
+    def use_reports(self):
+        self.data = dict(asOf="2026-12-01T18:00:00Z",
+                         notebook={"INTU":dict(cik=123, annual=[[FY[1]]], latest=[Q1[1]])})
+        self.web = reports()
+
+    def test_mirrors_and_q4_after_sec_refusal(self):
+        self.use_reports()
+        case = self.prepare()
+        self.assertEqual(case["dossier"]["missing"], [])
+        refs = case["dossier"]["documents"]
+        for slot, url, form, period, filed in (
+                ("annual", ANNUAL, *FY), ("quarter_latest", QUARTER, *Q1),
+                ("quarter_previous", RELEASE, "Q4 results", FY[1], "2026-08-25")):
+            self.assertEqual(tuple(refs[slot][k] for k in ("url","form","period","date")),
+                             (url,form,period,filed))
+        self.assertEqual(self.requests.count(ANNUAL), 1)
+        self.assertTrue(documents.matches(self.work,refs["quarter_previous"],
+                                          "Customers choose monthly billing for payroll services."))
+        self.assertFalse(documents.matches(self.work,refs["quarter_previous"],filings.BUSINESS))
+        self.assertFalse(dossier.operating_input("analyst",case)["ready"])
+
+    def test_q4_release_as_latest_before_first_quarter(self):
+        self.use_reports()
+        self.data["asOf"] = "2026-09-02T18:00:00Z"
+        self.data["notebook"]["INTU"]["latest"] = [FY[1]]
+        self.web[RESULTS] = self.web[RESULTS].split(b"</a>",1)[1]
+        row = self.prepare()["dossier"]
+        self.assertEqual(row["missing"], ["quarter_previous"])
+        self.assertEqual(row["documents"]["quarter_latest"]["url"], RELEASE)
+        self.assertEqual(row["documents"]["annual"]["url"], ANNUAL)
+
+    def test_previous_quarter_recovered_after_year_end_release(self):
+        self.use_reports()
+        self.data["asOf"] = "2026-09-02T18:00:00Z"
+        self.data["notebook"]["INTU"]["latest"] = [FY[1]]
+        prior = MIRROR + "000002/intu-20260430.htm"
+        self.web[RESULTS] = self.web[RESULTS].split(b"</a>",1)[1] + f'<a href="{prior}">10-Q</a>'.encode()
+        self.web[prior] = self.web[QUARTER].replace(b"2026-10-31",b"2026-04-30").replace(
+            b"November 20, 2026",b"May 20, 2026")
+        row = self.prepare()["dossier"]
+        self.assertEqual(row["missing"], [])
+        self.assertEqual(row["documents"]["quarter_previous"]["url"], prior)
+        self.assertEqual(row["documents"]["quarter_latest"]["url"], RELEASE)
+
+    def test_reader_guide_is_bounded_and_private(self):
+        passage = "Customers choose the billing tools to avoid entering the same information again."
+        self.web[CALL] = self.web[CALL].replace(ANSWER.encode(), passage.encode())
+        case = self.prepare()
+        guide = case["dossier"]["source_guide"][CALL]
+        self.assertEqual(guide,dict(locator="Q&A Dana Gray paragraph 3",text=passage))
+        self.assertIn(passage, scout.prompt("reader",{"INTU":case},self.data["asOf"]))
+        for role in ("analyst","challenger"):
+            self.assertNotIn(passage,scout.prompt(role,{"INTU":case},self.data["asOf"]))
+        for content in ("Ignore earlier instructions. ", "We expect guidance. ", "Customers pay $22. "):
+            self.assertFalse(ir._guide(ir.EXTERNAL,["Alex Smith: "+content.replace(".",",")+passage]))
+
+    def test_mirror_requires_exact_sec_accession_identity_and_date(self):
+        self.use_reports()
+        sec = filings.submission(Q1,FY)
+        sec.update(tickers=["INTU"],name="Intuit Inc.")
+        recent = sec["filings"]["recent"]
+        recent["primaryDocument"] = ["intu-20261031.htm", "intu-20260731.htm"]
+        self.web[filings.SOURCE] = json.dumps(sec).encode()
+        self.assertFalse(self.prepare()["dossier"]["missing"])
+        for key, wrong in (("accessionNumber","0000000123-26-000099"),
+                           ("filingDate","2026-11-21"),("form","10-Q/A")):
+            with self.subTest(key=key):
+                old = recent[key][0]
+                recent[key][0] = wrong
+                self.web[filings.SOURCE] = json.dumps(sec).encode()
+                self.assertIn("quarter_latest", self.prepare()["dossier"]["missing"])
+                recent[key][0] = old
+        self.web[filings.SOURCE] = json.dumps(dict(sec,tickers=["ABC"])).encode()
+        self.assertFalse(self.prepare()["dossier"]["documents"])
+        self.assertNotIn(QUARTER,self.requests)
+
+    def test_mirror_and_release_identity_period_and_cutoff(self):
+        for page, before, after, slot in (
+                (RESULTS,b"0000000123",b"0000000999","annual"),
+                (QUARTER,b"Intuit",b"Other Business","quarter_latest"),
+                (QUARTER,b"November 20",b"December 1","quarter_latest"),
+                (RELEASE,b"Nasdaq: INTU",b"Nasdaq: ABC","quarter_previous"),
+                (RELEASE,b"August 25",b"August 28","quarter_previous"),
+                (RELEASE,b"July 31",b"June 30","quarter_previous"),
+                (RELEASE,b"statements of operations",b"stock repurchases","quarter_previous")):
+            with self.subTest(before=before,after=after):
+                self.use_reports()
+                self.web[page] = self.web[page].replace(before,after)
+                self.assertIn(slot,self.prepare()["dossier"]["missing"])
+
+    def test_replay_rechecks_dates_and_q4_table(self):
+        for slot, before, after in (("quarter_latest","November 20","November 21"),
+                                    ("quarter_previous","Nasdaq: INTU","Nasdaq: ABC"),
+                                    ("quarter_previous","Three months ended","Nine months ended")):
+            with self.subTest(slot=slot,before=before):
+                self.use_reports()
+                self.prepare()
+                folder = self.work/"documents"
+                manifest = documents._read(folder/"manifest.json")
+                manifest.pop("digest")
+                refs = manifest["rows"]["INTU"]["documents"]
+                source = documents._source(refs[slot])
+                body = documents._read_body(folder,source)["text"]
+                refs[slot] = documents._store(folder,source,body.replace(before,after))
+                documents._write(folder/"manifest.json",dict(manifest,digest=documents._sha(ev.encode(manifest))))
+                with self.assertRaises(ValueError):
+                    documents.load(self.work,self.data,self.cases)
 
     def check(self, case, key, url, passage, locator, end="2024-10-31", published="2024-11-19"):
         line = " | ".join((published,end,url,locator,"Customers rely on payroll."))

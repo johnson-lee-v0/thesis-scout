@@ -362,6 +362,53 @@ def validate_materials(log,members,day):
     require(log["receipt"]["reconcile"]==len(reviewed))
 
 
+def completed_run(d):
+    """Only a complete, independently checked intake earns a history row."""
+    log = d["reviewLoop"]
+    refs = log.get("materials", {})
+    checks = refs.get("checks", {})
+    members = set(log["screened"])
+    sources = d["sources"]
+    if (refs.get("version") != 3 or not members or set(checks) != members
+            or set(checks.values()) != {"checked"} or log["gaps"] or log["pending"]
+            or log["missing"] or not sources or any(s["status"] != "ok" for s in sources)
+            or d.get("indexScan", {}).get("filingStatus") != "ok"):
+        return None
+    # Verified withheld links still count. Price requests and open hypotheses
+    # have their own tests and are never cleared by document completion.
+    row = dict(asOf=d["asOf"], runUrl=d["runUrl"], newCount=len(log["new"]),
+               total=len(sources), ok=len(sources), checked=len(checks), issuers=len(members),
+               evidence=digest([d["asOf"], sources, d["indexScan"]["filingDates"], log["receipt"], refs]))
+    return dict(row, proof=digest(row))
+
+
+def completed_history(d, prior):
+    """Rebuild from the checked parent. Never copy transient collector rows."""
+    row = completed_run(d)
+    previous = prior.get("runs", []) if prior.get("reviewLoop") else []
+    return (([row] if row else []) + previous)[:30]
+
+
+def validate_history(d):
+    rows = d["runs"]
+    require(type(rows) is list and len(rows) <= 30)
+    expected = completed_run(d)
+    limit = d["reviewLoop"]["previous"]
+    if expected:
+        require(rows and rows[0] == expected)
+    for i, row in enumerate(rows):
+        require(set(row) == {"asOf", "runUrl", "newCount", "ok", "total", "checked", "issuers", "evidence", "proof"})
+        require(all(type(row[k]) is int for k in ("ok","total","checked","issuers","newCount")))
+        require(row["newCount"] >= 0 and row["total"] == row["ok"] > 0
+                and row["checked"] == row["issuers"] > 0
+                and isinstance(row["evidence"], str) and re.fullmatch("[0-9a-f]{24}", row["evidence"])
+                and row["proof"] == digest({k:v for k,v in row.items() if k != "proof"}))
+        if i or not expected:
+            require(when(row["asOf"]) <= when(limit))
+        if i:
+            require(when(row["asOf"]) < when(rows[i-1]["asOf"]))
+
+
 def validate(d):
     log = d["reviewLoop"]
     version = log.get("materials",{}).get("version",1)
@@ -397,7 +444,8 @@ def validate(d):
     require(type(log["verified"]) is int and log["verified"]>=0)
     require(log["receipt"]["challenger"]==len(members))
     require(log["receipt"]["reconcile"]>=log["verified"] and log["receipt"]["verify"]>=log["verified"])
-    require(when(log["previous"]) < when(d["asOf"]) and d["runs"][1]["asOf"]==log["previous"])
+    require(when(log["previous"]) < when(d["asOf"]))
+    validate_history(d)
     require(set(log["missing"]) == set(next(x for x in d["sources"] if x["id"]=="news")["missedTickers"]))
     marks=log["marks"]
     require(set(marks)=={"date","previous","rows","status"} and marks["status"] in ("ok","partial","unavailable"))

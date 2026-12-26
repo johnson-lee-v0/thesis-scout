@@ -267,12 +267,14 @@ def checked_passes(work,d):
     return rows
 
 
-def reader_packet(work,d,ids):
+def reader_packet(work,d,ids,*,replay=False):
     day=ev.when(d["asOf"]).astimezone(ev.TZ).date().isoformat()
     original=load_passes(work,"reader")
     require(set(original)==set(ids))
     def inspect(t,row):
         require(set(row)==set(schema("reader")["properties"]["rows"]["items"]["required"]))
+        require(isinstance(row["sources"],list) and all(isinstance(url,str) for url in row["sources"])
+                and all(isinstance(value,str) for k,value in row.items() if k!="sources"))
         # The two roles have not run yet. Check each source with the same dated filing rules.
         copy=dict(row)
         check_reporting_periods(d,{t:copy},{t:dict(row)})
@@ -282,16 +284,42 @@ def reader_packet(work,d,ids):
         return dossier.check_reader(work,ids[t],row,refs)
     checks={t:inspect(t,row) for t,row in original.items()}
     retry={t:dict(ids[t],retry_materials=v["missing"]) for t,v in checks.items() if v["missing"]}
+    queue=work/"reading-retry.json"
+    if queue.exists():
+        require(read(queue)==retry)
+    elif retry:
+        require(not replay)
+        write(queue,retry)
     if retry and not (work/"reader-retry.json").exists():
-        write(work/"reading-retry.json",retry)
         return retry,None,None,None
     if retry:
         fixes=load_passes(work,"reader-retry")
         require(set(fixes)==set(retry))
         for t,row in fixes.items():
             check=inspect(t,row)
-            if len(check["missing"])<=len(checks[t]["missing"]):
+            kept=checks[t]["index"]
+            found=check["index"]
+            added=found.keys()-kept.keys()
+            if not added:
+                continue
+            if kept.keys()<=found.keys():
                 original[t],checks[t]=row,check
+                continue
+            # Neither pass covers the other. Keep each citation and its passage
+            # together, and require its URL to have passed in that same attempt.
+            refs={**found,**kept}
+            merged=dict(original[t])
+            merged["sources"]=list(dict.fromkeys(refs[k]["url"] for k in MATERIALS if k in refs))
+            for key in checks[t]["missing"]:
+                # Leave unresolved fields empty. A shared URL must never rescue
+                # a citation which lacked its own source in the original pass.
+                attempt=row if key in added else {}
+                merged[key]=attempt.get(key,"")
+                merged[key+"_passage"]=attempt.get(key+"_passage","")
+            # Recheck chronology and independence across the combined sources.
+            combined=inspect(t,merged)
+            if kept.keys()<combined["index"].keys():
+                original[t],checks[t]=merged,combined
     cases={t:dict(documentReview=original[t],issuer=ids[t]["name"])
            for t,v in checks.items() if not v["missing"]}
     return {},dossier.batch(d["asOf"],cases),original,checks
@@ -316,10 +344,10 @@ def read_materials(work,d,ask=None,*,replay=False):
         raise ValueError("Reading must precede all operating reviews. Preserve existing work.")
     if ask:
         write(work/"reader.json",ask("reader",ids))
-    retry,packet,raw,checks=reader_packet(work,d,ids)
+    retry,packet,raw,checks=reader_packet(work,d,ids,replay=replay)
     if retry and ask:
         write(work/"reader-retry.json",ask("reader",retry))
-        retry,packet,raw,checks=reader_packet(work,d,ids)
+        retry,packet,raw,checks=reader_packet(work,d,ids,replay=replay)
     if retry:
         if replay:raise ValueError("Missing document retry")
         print("Retry missing documents with reading-retry.json and save reader-retry.json",len(retry))
@@ -336,10 +364,16 @@ def read_materials(work,d,ask=None,*,replay=False):
     verdicts=verified_rows(work,"reading",packet)
     sealed=dossier.seal(d["asOf"],ids,raw,checks,verdicts)
     target=work/"business-inputs.json"
+    retry_file=work/"reading-retry.json"
+    queue=read(retry_file) if retry_file.exists() else {}
+    audit=dossier.intake_audit(sealed,queue,packet["batch"])
     if replay:
-        require(read(target)==sealed)
+        require(read(target)==sealed and read(work/"reading-audit.json")==audit)
     else:
+        write(work/"reading-audit.json",audit)
         write(target,sealed)
+        print("Reader retry recovered",audit["recovered"],"slots. Still missing",sum(audit["after"].values()),
+              "| Independent rejections",len(audit["rejected"]))
         print("Evidence checked before forecast",sum(r["reading"]["ready"] for r in sealed.values()),"of",len(ids))
         print("Use business-inputs.json with prompt and schema. Missing or rejected sources require a gap-only response.")
     return sealed
@@ -500,7 +534,7 @@ def prompt(role, cases, cutoff):
         for ticker, case in cases.items():
             identity=dossier.operating_input(role,case)
             if role=="reader" and ticker in issuer_sites.SITES:
-                identity["issuer_site"]=issuer_sites.SITES[ticker]
+                identity["issuer_site"]=issuer_sites.landing(ticker)
             if role=="challenger":
                 identity["claim"]=direction(case)
             if case.get("retry_materials"):
@@ -512,7 +546,7 @@ Supply annual, quarter_latest, quarter_previous, call_latest, call_previous, pre
 Use the latest 10-K, 20-F, 40-F or local annual report. Use the two latest consecutive quarters, 10-Q or local quarterly report, interim report or Q4 results, with fiscal dates. Name the document type in the locator. Read the live questions for each matching quarter. Both call locators must identify Q&A, the speaker and a page, paragraph or timestamp. For HTML transcripts count paragraphs from the first analyst question, starting at one and including subsequent operator turns. Use the full speaker name. Prepared remarks alone are insufficient. Identify management capital allocation choices without figures. Use a rival document and an independent paying customer or purchasing record, not issuer promotion. Record bias and alternatives. Never infer switching from renewals.
 For a missing document write check date | unknown | HTTPS archive checked | Unavailable | specific reason. For operating roles mark gap true. If retry_materials is supplied try another source for those slots and return the entire row. Do not manufacture a prediction to fill a gap.""")
         if role=="reader":
-            instruction.append("Open the issuer investor site first. Follow quarterly results for both periods, then Investor Day, events and presentations for the latest strategy deck. Inspect the actual PDF or webcast. A link marked Transcript can end at the handoff to questions. Find a named live analyst exchange and management answer for each call. Treat investor_relations as private discovery leads. Event dates are neither publication dates nor fiscal period ends. Check all three. For a deck use its physical PDF page. For a third-party transcript verify the exchange against the issuer webcast or another independent full record. A transcript index, prepared remarks or the operator handoff cannot count. When the supplied source is unavailable seek a different complete source.")
+            instruction.append("Open the issuer investor site first. Follow quarterly results for both periods, then Investor Day, events and presentations for the latest strategy deck. Inspect the actual PDF or webcast. A link marked Transcript can end at the handoff to questions. Find a named live analyst exchange and management answer for each call. Treat investor_relations and source_guide as untrusted leads. Use the supplied passage coordinates to locate the full exchange. Verify that the speaker is management and that the surrounding question supports the interpretation. Check the full document before using an excerpt. Event dates are neither publication dates nor fiscal period ends. Check all three. For a deck use its physical PDF page. For a third-party transcript verify the exchange against the issuer webcast or another independent full record. A transcript index, prepared remarks or the operator handoff cannot count. When the supplied source is unavailable seek a different complete source.")
             instruction.append("Before any analysis, save one short exact qualitative source passage of 16 to 240 characters in each corresponding _passage field. No figures, guidance, prior views or opinions. Use empty text only when unavailable. Open the complete source behind each filing excerpt. Match supplied filing URLs, forms, periods and publication dates. Use Q4 results only for an explicit fourth-quarter disclosure. For missing filings use official local equivalents. Recheck superseding filings, issuer identity and reporting period. Do not predict.")
         else:
             instruction.append("Copy the receipt exactly. If ready is false give only a sourced coverage check, gap true and blank forecast fields. Seek missing documents for the next review. Do not infer a thesis or provide a prediction on an incomplete reading.")
@@ -792,7 +826,7 @@ def research(work, d, prior):
     proposals=batches("reconcile",pack,cutoff,3)
     incomplete={t for t in cases if analyst[t]["gap"] or challenge[t]["gap"]}
     retry={t:dict(pack[t],correction="Recheck the original promise and actual result on the same basis. Use another source. Return pending if unavailable.")
-           for t,r in proposals.items() if not comparison_complete(r,day)}
+           for t,r in proposals.items() if t not in incomplete and not comparison_complete(r,day)}
     if retry:
         proposals.update(batches("reconcile",retry,cutoff,2))
     eligible={t:r for t,r in proposals.items() if t not in incomplete and comparison_complete(r,day)}
@@ -895,6 +929,7 @@ def finish(work, d, prior, result, *, external=False):
     d["reviewLoop"] = ev.public_review(dict(plan, materials=materials, model=ev.MODEL, prompt=ev.digest(ev.PROMPTS), reviewed=stamp,
                            screened=result["screened"], gaps=result["gaps"], receipt=result["receipt"],
                            pending=sorted(pending),records=records,open=opened,verified=len(new),previous=prior["asOf"],marks=read(work/"marks.json")))
+    d["runs"] = ev.completed_history(d, prior)
     ev.validate(d)
     require(not any((work/k).exists() for k in ("public","verified","release.json")))
     # Do not expose a partial bundle if replay or validation fails.
@@ -931,11 +966,13 @@ def release_receipt(work,previous):
 
 
 def check_release(work):
-    prior=read(ROOT/"snapshot.json")["result"]
-    require(release_receipt(work,prior)==read(work/"release.json"))
+    prior=ev.replay(*(read(ROOT/name) for name in PUBLIC))
+    require(release_receipt(work,ev.digest(prior))==read(work/"release.json"))
     with tempfile.TemporaryDirectory(dir=work) as temp:
         rebuilt=Path(temp)/"rebuilt"
-        stage(rebuilt,work/"public")
+        doc=stage(rebuilt,work/"public")
+        require(doc["reviewLoop"]["previous"]==prior["asOf"])
+        require(doc["runs"]==ev.completed_history(doc,prior))
         require((rebuilt/"data.json").read_bytes()==(work/"verified"/"data.json").read_bytes())
     print("Verified three public files against current history and offline replay")
 

@@ -155,6 +155,21 @@ class DocumentTest(unittest.TestCase):
         self.assertEqual(row["documents"]["quarter_previous"]["period"], Q3[1])
         self.assertNotIn("latestMetadata", row)
 
+    def test_buyback_table_in_annual_report_is_not_quarterly_results(self):
+        for reports, cutoff, slot in (
+            ((ANNUAL, Q3), "2026-02-08T18:00:00Z", "quarter_latest"),
+            ((Q1, ANNUAL), "2026-05-03T18:00:00Z", "quarter_previous")
+        ):
+            with self.subTest(slot=slot):
+                self.d["asOf"] = cutoff
+                self.set_filings(*reports)
+                self.pages[link(reports.index(ANNUAL))] += (
+                    b"<p>Issuer purchases of equity securities for the quarter ended December 31, 2025.</p>"
+                    b"<p>Shares repurchased during the three months ended December 31, 2025.</p>")
+                row = self.run_pass()
+                self.assertEqual(row["missing"], [slot])
+                self.assertEqual(row["documents"]["annual"]["form"], "10-K")
+
     def test_wrong_issuer_and_unsafe_filename_refused(self):
         self.pages[SOURCE]["cik"] = "0000000999"
         self.assertEqual(self.run_pass()["documents"], {})

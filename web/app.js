@@ -12,7 +12,7 @@
   const states = ['All', 'Buy', 'Watch', 'Skip'];
   const size = 8;
   let updatesOnly = false, focusFilter = '';
-  let data, publishers, selected = 'All', visible = size;
+  let data, intake, publishers, selected = 'All', visible = size;
   const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value);
   function stamp(value) {
     if (!value) return 'Date unavailable';
@@ -323,9 +323,9 @@
     const rows=reviewRows().filter(r=>included(r.ticker)&&selectedReports(r)).sort(reviewOrder);
     const receipt=log.receipt||{},gaps=log.gaps||[],missing=log.missing||[];
     const top=make('div','loop-top');
-    top.append(make('h3','','Evidence review'),make('span','meta','Reviewed '+stamp(log.reviewed)+' · Toronto'));
+    top.append(make('h3','','Evidence review'),make('span','meta',intake.label+' · '+stamp(data.asOf)+' · Toronto'));
     root.append(top,make('p','loop-counts',(log.screened?.length||0)+' issuers screened · '+(log.verified??0)+
-      ' notes verified this run · '+Object.keys(log.open||{}).length+' cases to reopen'),
+      ' new verified notes · '+Object.keys(log.open||{}).length+' cases to reopen'),
       make('p','meta','Feed snapshot '+stamp(data.asOf)+' · Toronto. These research checks leave published ratings unchanged.'));
     const audit=panel('Coverage and sources · '+gaps.length+' evidence gaps · '+missing.length+' missed searches',
       make('p','meta','Research task model · '+(log.model||'Unavailable')),
@@ -1622,7 +1622,7 @@
   function coverage(){
     const news=publishers.get('news');
     const checked=news?.checkedTickers?.length||0, total=companies.filter(c=>!c.leadOnly).length;
-    el('edition-date').textContent='Research edition  /  '+stamp(isoDay.format(new Date(data.asOf)));
+    el('edition-date').textContent=intake.label+'  /  '+stamp(isoDay.format(new Date(data.asOf)));
     el('overview').dataset.general='Which customer decision could change profit more than expected? Start with a case below or search all '+companies.length+' companies.';
     el('quote-mode').textContent=data.personalAsOf?'Private view · Alpaca SIP check '+stamp(data.personalAsOf):'Dated closes and historical prices · Price sources →';
     el('buy-explainer').textContent='Scout weighs business quality, price, downside and prospective returns. USD cash at 3.75% is one comparison.';
@@ -2982,66 +2982,138 @@
     const instant = Date.parse(when);
     return !Number.isFinite(instant) || Date.now() - instant > 36 * 3600000;
   }
+  // Historical receipts carry the publisher's evidence digest. For the latest
+  // collection we can also compare the receipt with the actual public records.
+  function intakeStatus(doc){
+    const log=doc.reviewLoop||{},materials=log.materials;
+    const members=log.screened||[],total=members.length,feeds=doc.sources.length;
+    const good=doc.sources.filter(s=>s.status==='ok').length;
+    const news=doc.sources.find(s=>s.id==='news'),searched=new Set(news?.checkedTickers);
+    const counts={cited:0,missing:0,invalid:0,withheld:0,unrecorded:0};
+    const issuers=new Map();
+    let ready=0,compared=0;
+    for(const ticker of members){
+      const roles=materials?.rows?.[ticker],review=documentReview(materials,ticker);
+      const missing=new Set();
+      let cited=0,withheld=0,required=0;
+      if(roles?.reconcile)compared++;
+      for(const [role,,slots] of documentRoles){
+        if(role==='reconcile'&&!roles?.reconcile)continue;
+        for(const [key,title] of Object.entries(slots)){
+          const status=review[role][key].status;
+          required++;
+          counts[status]++;
+          if(status==='cited')cited++;
+          else if(status==='withheld')withheld++;
+          else missing.add(title);
+        }
+      }
+      const checked=materials?.version===3&&materials.checks?.[ticker]==='checked'&&!missing.size;
+      if(checked)ready++;
+      issuers.set(ticker,{checked,missing:[...missing],cited,withheld,required});
+    }
+    const receipt=log.receipt;
+    const active=new Set([...Object.keys(doc.fund?.cases||{}),...Object.keys(doc.fund?.coverage?.picks||{})]);
+    const current=total>0&&issuers.size===total&&ready===total&&
+      (!doc.fund||(active.size===total&&members.every(t=>active.has(t))))&&
+      Object.keys(materials.rows).length===total&&Object.keys(materials.checks).length===total&&
+      receipt?.analyst===total&&receipt.challenger===total&&receipt.reconcile===compared&&receipt.verify>=total&&
+      log.gaps?.length===0&&log.pending?.length===0&&log.missing?.length===0&&
+      doc.indexScan?.filingStatus==='ok'&&good===feeds&&news?.missedTickers?.length===0&&
+      news.checkedTickers?.length===total&&searched.size===total&&
+      members.every(t=>searched.has(t));
+    const seen=new Set(),runs=[];
+    for(const r of doc.runs){
+      if(!r||!Number.isInteger(r.total)||r.total<=0||r.ok!==r.total||
+         !Number.isInteger(r.issuers)||r.issuers<=0||r.checked!==r.issuers||
+         !Number.isInteger(r.newCount)||r.newCount<0||typeof r.proof!=='string'||!/^[a-f0-9]{24}$/.test(r.proof)||
+         !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(r.asOf)||!Number.isFinite(Date.parse(r.asOf))||
+         new Date(r.asOf).toISOString().replace('.000Z','Z')!==r.asOf||
+         r.asOf>doc.asOf||seen.has(r.asOf))continue;
+      if(r.asOf===doc.asOf&&(!current||r.issuers!==total||r.total!==feeds||r.newCount!==log.new?.length))continue;
+      seen.add(r.asOf);
+      runs.push(r);
+    }
+    runs.sort((a,b)=>b.asOf.localeCompare(a.asOf));
+    const complete=seen.has(doc.asOf);
+    const label=complete?'Completed edition':'Incomplete intake';
+    const partial=doc.sources.filter(s=>s.status==='partial').length;
+    const summary=good+' of '+feeds+' feeds complete'+(good<feeds?' · '+partial+' partial · '+(feeds-good-partial)+' failed':'')+
+      ' · SEC index '+(doc.indexScan?.filingStatus||'unavailable')+' · '+ready+' of '+total+' issuers with verified source sets';
+    return {runs,complete,label,summary,counts,issuers};
+  }
   function renderSources() {
     const checks = data.sources;
     const audit=data.indexScan;
-    el('index-check').replaceChildren(anchor('Browse current cases →','#brief'),make('span','meta','SEC index through '+audit.filingDates[0]+' · '+audit.filingStatus+' · Filing matches cover only issuers with mapped identifiers.'));
-    const good = checks.filter(s => s.status === 'ok').length;
+    el('index-check').replaceChildren(anchor('Browse current cases →','#brief'),make('span','meta',
+      (audit.filingDates[0]?'SEC index through '+stamp(audit.filingDates[0]):'No SEC index date verified')+' · Filing matches cover only issuers with mapped identifiers.'));
     const stale = isStale(data.asOf);
     const total = checks.length;
-    const lost=checks.find(s=>s.id==='news')?.missedTickers?.length||0;
-    const status = total ? good + ' of ' + total + ' sources complete'+(lost?' · '+lost+' ticker searches missed':'') : 'No feed checks published';
-    el('health').textContent = status;
-    el('health').classList.toggle('issue', stale || good !== total || !total);
-    el('source-total').textContent = status;
+    const log=data.reviewLoop;
+    const {complete,label,summary,counts:docs}=intake;
+    el('health').textContent = label;
+    el('health').classList.toggle('issue', stale || !complete);
+    el('source-total').textContent = stamp(data.asOf)+' Toronto';
+    const section=el('intake-summary');
+    section.replaceChildren(make('strong',complete?'health-label':'health-label issue',label),make('p','',summary));
+    const failed=checks.filter(s=>s.status!=='ok').map(s=>s.name+' ('+s.status+')');
+    if(failed.length)section.append(make('p','tour-rule','Feeds to retry · '+failed.join(' · ')));
+    if(!complete)section.append(make('p','','This collection is excluded from completed editions. Signed decisions and targets keep their original dates.'));
+    if(stale)section.append(make('p','tour-rule','The latest collection is overdue. Check observation dates before using these records.'));
+    if(log){
+      const news=checks.find(s=>s.id==='news'),searched=news?.checkedTickers?.length||0;
+      section.append(make('p','subline',searched+' of '+(searched+log.missing.length)+' ticker searches returned · '+
+        log.missing.length+' missed · '+log.gaps.length+' issuers with evidence gaps · '+log.pending.length+' pending reviews.'));
+      if(log.materials){
+        const stats=docs.cited+' cited · '+docs.missing+' missing · '+docs.invalid+' invalid · '+docs.withheld+' withheld'+
+          (docs.unrecorded?' · '+docs.unrecorded+' unrecorded':'');
+        section.append(make('p','subline','Document references across review roles · '+stats+
+          '. A source can appear in more than one role. Withheld links are omitted from public view.'+
+          (log.materials.version===3?'':' This collection predates independent source checks.')));
+      }
+      section.append(anchor('Inspect a company’s documents and gaps →','#how'));
+    }
     const fresh=new Set(data.reviewLoop?.new||[]);
     const linked=assessedReports.filter(e=>fresh.has(e.id)).length;
     el('assessment-coverage').textContent=data.events.length+' reports retained · '+assessedReports.length+
       ' linked to an issuer assessment. Of '+fresh.size+' new reports, '+linked+' have a linked assessment. '+
-      (data.reviewLoop?.pending?.length||0)+' issuer reviews are pending. A single assessment can cover several reports or cite a primary source directly.';
-    const log=data.reviewLoop;
+      'A single assessment can cover several reports or cite a primary source directly.';
     const counts=log?.receipt;
     const details=el('agent-coverage');
     details.replaceChildren();
-    if(log?.screened?.length===195){
+    if(log?.screened?.length){
       if(log.closes)details.append(make('p','meta','North American closes verified · '+Object.keys(log.closes.rows).length+' of '+log.closes.requested.length+' requested. A historical comparison retains its original date.'));
       if(log.marks?.date)details.append(make('p','meta','Taiwan · '+Object.keys(log.marks.rows||{}).length+' listing checks · '+stamp(log.marks.date)));
       const gaps=log.gaps||[], pending=log.pending||[];
-      for(const [label,tickers] of [['Evidence gaps',gaps],['Pending checks',pending],['Open reviews',Object.keys(log.open||{})]]){
+      for(const [label,tickers,inspect] of [['Inspect evidence gaps',gaps,true],['Pending checks',pending],['Open reviews',Object.keys(log.open||{})]]){
         if(!tickers.length)continue;
         const group=make('details','f-breakdown'),links=make('div','links');
         group.append(make('summary','',label+' · '+tickers.length));
-        for(const t of [...tickers].sort())if(inBook(t))links.append(anchor(t,'#review-'+t));
+        for(const t of [...tickers].sort())links.append(inBook(t)?anchor(t,(inspect?'#evidence-':'#review-')+t):make('span','meta',t));
         group.append(links);details.append(group);
       }
     }
     el('agent-counts').textContent=counts?
       log.model+' · '+counts.analyst+' analyst responses · '+counts.challenger+' challenges · '+
-      counts.reconcile+' cases compared with prior research · '+counts.verify+' proposed changes or quotes independently checked. '+
-      'These are work counts. A checked item can be rejected and a screened company can have an evidence gap.':'No research receipt in this edition.';
+      counts.reconcile+' comparisons · '+counts.verify+' verification checks. Checks include rejected items.':'No research activity recorded.';
     const verified=(log?.records||[]).filter(r=>r.reviewed===log.reviewed);
     const context=verified.filter(r=>r.judgment==='Context').length;
     const delta=verified.length-context;
-    el('updated').textContent = 'Collected '+stamp(data.asOf)+(log?.reviewed?' · Reviewed '+stamp(log.reviewed):'');
-    if(log)el('assessment-coverage').textContent+=' This review added '+context+' context notes and '+delta+' other assessments. A context note does not resolve a business test.';
+    el('updated').textContent = 'Collected '+stamp(data.asOf)+(log?.reviewed?' · Activity logged '+stamp(log.reviewed):'');
+    if(log)el('assessment-coverage').textContent+=' '+context+' new context notes and '+delta+' other new assessments. A context note does not resolve a business test.';
     if(log){
       if(log.screened.length!==195)el('assessment-coverage').textContent+=' This receipt predates the change to 195 issuers.';
-      const news=data.sources.find(x=>x.id==='news');
-      const completed=news?.checkedTickers?.length||0;
       const cases=Object.values(data.fund?.cases||{});
       const old=cases.filter(r=>!r.date||Date.parse(data.asOf.slice(0,10))-Date.parse(r.date)>90*86400000).length;
-      el('assessment-coverage').textContent+=' '+log.screened.length+' issuers screened. '+log.gaps.length+
-        ' had at least one research gap. The company news feed completed '+completed+' of '+(completed+log.missing.length)+
-        ' planned searches by ticker, missing '+log.missing.length+'. These groups can overlap. Of the '+cases.length+' index cases, '+old+
-        ' have a starting source older than 90 days or no date. This measures the original source, not the last check.';
+      el('assessment-coverage').textContent+=' Of the '+cases.length+' index cases, '+old+
+        ' have a starting source older than 90 days or no date.';
     }
-    el('warning').hidden = !stale && total > 0 && !checks.some(s=>['failed','partial'].includes(s.status));
-    el('warning').textContent = stale ? 'The source check is overdue. Treat this as an older edition.' :
-      total === 0 ? 'Daily checks have yet to report. Showing the latest published reviews.' :
-        'Some feeds returned incomplete results. Check the source log for coverage gaps.';
+    el('warning').hidden = !stale && complete;
+    el('warning').textContent = (stale?'The source check is overdue. ':'')+
+      (complete?'Check the dates on all evidence.':summary+'. See the source log for coverage gaps.');
     el('method-stamp').replaceChildren(
       make('strong', '', 'Edition targets · By 7 AM and 8 PM Toronto time'),
-      make('span', 'meta', 'Latest check · ' + stamp(data.asOf)));
+      make('span', 'meta', 'Latest collection · ' + stamp(data.asOf)));
     if (data.runUrl) el('method-stamp').append(external('View workflow run', data.runUrl));
     const filter = el('source-filter');
     const prior = filter.value;
@@ -3066,15 +3138,16 @@
     if (!total) list.append(empty('The first source report is pending.'));
     const runs = el('runs');
     runs.replaceChildren();
-    for (const run of data.runs.slice().sort((a, b) => Date.parse(b.asOf) - Date.parse(a.asOf)).slice(0, 14)) {
+    for (const run of intake.runs) {
       const row = make('div', 'run');
       row.append(external(stamp(run.asOf), run.runUrl),
-        make('span', 'meta', run.ok + '/' + run.total + ' sources · ' + run.newCount + ' new'));
+        make('span', 'meta', run.ok + '/' + run.total + ' feeds · '+run.checked+' issuers verified · ' + run.newCount + ' new reports'));
       runs.append(row);
     }
-    if (!data.runs.length) runs.append(empty('No earlier runs recorded.'));
+    if (!intake.runs.length) runs.append(make('p','meta','No completed editions on record yet.'));
   }
   function render() {
+    intake=intakeStatus(data);
     indexAssessedReports();
     directory();
     digest();
@@ -3596,7 +3669,7 @@
         const item=make('li'),source=publishers.get(e.source)?.name||e.source;
         const outlet=e.source==='news'&&e.title.includes(' - ')?e.title.split(' - ').at(-1):'';
         const label=outlet?outlet+' via Google News':source;
-        const state=[fresh.has(e.id)?'New to run':'Retained',selected.has(e.id)?'Selected for review':''].filter(Boolean);
+        const state=[fresh.has(e.id)?'New to collection':'Retained',selected.has(e.id)?'Selected for review':''].filter(Boolean);
         item.append(external(label+' ↗',e.url),make('span','tour-feed-state',state.join(' · ')),
           make('span','meta',e.published?'Published '+stamp(e.published):'Publication time unknown'),
           make('span','meta','First seen '+stamp(e.firstSeen)),make('code','',e.id));
@@ -3715,7 +3788,7 @@
     }
     const missing={unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
     const logged=Object.values(review).some(role=>Object.values(role).some(v=>v.status!=='unrecorded'));
-    section.append(make('strong','','Document review · This run'));
+    section.append(make('strong','','Document review · Latest collection'));
     const outcome={checked:'Independent source check passed before analysis. The business conclusion needs a separate review.',
       missing:'A required source was missing after a second search. No new thesis was eligible.',
       rejected:'The independent reviewer could not confirm the source set. No new thesis was eligible.'};
@@ -3763,7 +3836,7 @@
     }
     if(archive?.length){
       const box=disclosure('archive','Archived case sources · '+archive.length);
-      box.append(make('p','meta','These links come from the published case and financial models. They do not establish which materials were reviewed this run. Dates and locations appear where recorded.'));
+      box.append(make('p','meta','These links come from the published case and financial models. They do not establish which materials were reviewed in the latest collection. Dates and locations appear where recorded.'));
       const list=make('ol','tour-doc-list');
       for(const item of archive){
         const li=make('li');li.append(make('strong','',item.title));sourceLine(li,item);list.append(li);
@@ -3772,12 +3845,13 @@
     }
     host.append(section);
   }
-  function researchTour(){
+  function researchTour(inspect){
     const root=el('agent-tour');
     if(!root||!data.fund)return;
     const pool=[...new Set([...Object.keys(data.fund.cases),...Object.keys(data.fund.coverage?.picks||{})])].sort();
     const log=data.reviewLoop||{},counts=log.receipt||{};
     const current=pool.length===log.screened?.length&&pool.every(t=>log.screened.includes(t));
+    if(inspect)Object.assign(tourState,{ticker:inspect,stage:0});
     const picker=make('select'),bar=make('div','tour-bar'),label=make('label','','Follow a company');
     picker.id='tour-company';label.setAttribute('for',picker.id);
     if(!pool.includes(tourState.ticker))tourState.ticker=pool[0];
@@ -3786,7 +3860,10 @@
       picker.append(new Option((base?.symbol||t)+' · '+name,t));
     }
     picker.value=tourState.ticker;
-    bar.append(label,picker,make('span','meta',log.reviewed?'Published run · '+stamp(log.reviewed)+' Toronto'+(current?'':' · Earlier roster'):'No published run'));
+    const banner=make('div','links');
+    banner.append(make('strong',intake.complete?'health-label':'health-label issue',intake.label),
+      make('span','',intake.summary),anchor('See source coverage →','#sources'));
+    bar.append(label,picker,make('span','meta','Collected '+stamp(data.asOf)+' Toronto'+(current?'':' · Earlier roster')));
     const rail=make('div','tour-rail'),body=make('section','tour-body');
     rail.setAttribute('role','group');rail.setAttribute('aria-label','Select a research step');
     body.setAttribute('aria-live','polite');
@@ -3801,7 +3878,7 @@
     const buttons=stages.map(([title,caption,total],i)=>{
       const b=make('button','tour-step');b.type='button';
       b.setAttribute('aria-controls','tour-inspector');
-      b.append(make('span','tour-number','0'+(i+1)),make('strong','',title),make('span','',current?total:caption));
+      b.append(make('span','tour-number','0'+(i+1)),make('strong','',title),make('span','',intake.complete?total:caption));
       b.onclick=()=>{tourState.stage=i;draw();};rail.append(b);return b;
     });
     body.id='tour-inspector';
@@ -3817,7 +3894,7 @@
       const status=key?[log.open?.[key]?'Open review':'',log.pending?.includes(key)?'Pending check':'',log.gaps?.includes(key)?'Evidence gap':''].filter(Boolean):[];
       const reviewed=!!log.materials?.rows?.[key]?.reconcile;
       const why=lead?lead.reasons.join(' · '):reviewed?'Reconciliation recorded':key?'No reconciliation requested':'Issuer absent from the published screen';
-      const summary=counts.retained?counts.retained+' feed '+(counts.retained===1?'match':'matches')+' · '+counts.new+' new to this run':collection.report_status;
+      const summary=counts.retained?counts.retained+' feed '+(counts.retained===1?'match':'matches')+' · '+counts.new+' new to this collection':collection.report_status;
       const selected=key&&counts.selected===undefined?why:key?counts.selected+' selected for review · '+inputs.filings.length+' filing '+(inputs.filings.length===1?'lead':'leads'):collection.screen_status;
       const disputed=r.challenge||(typeof r.counterGap==='string'?r.counterGap:'')||'No independent counterexample is attached to this public case.';
       const sourceTitle=r.date?'Starting evidence · '+stamp(r.date):'Original research';
@@ -3826,7 +3903,7 @@
         ['What evidence is ready for review?',
           'Collector and document reader','Company filings, earnings calls, investor materials, rival and customer sources. News feeds help locate changes.',
           'Check quarterly results and Investor Day archives for the deck and both calls. Match the annual report and two quarters to dated passages. Prepared remarks alone cannot establish what management said in Q&A.',
-          'A separate reviewer checks complete source sets. Missing documents get a second search and remain visible below.',
+          'A separate reviewer checks complete source sets. The document list shows the recorded gaps for each role.',
           'A missing source blocks a new thesis. The last signed decision keeps its date.',
           'Issuer match',name+' · '+groups.join(' + '),summary+' · '+selected,
           {symbol,issuer:t,universe:groups,feed_as_of:data.asOf,...collection},'Source log','#sources'],
@@ -3862,7 +3939,7 @@
         ['What carries into the next edition?',
           'Local checks → GitHub Pages','The publisher checks the finished snapshot, report history and public review log. Private working files stay outside the release.',
           'Run the tests and rebuild the same data from the three files. Check the Git parent, publish together and compare the live data with the checked copy.',
-          'The next run reads the published record and reopens unresolved tests. A new rating or target requires a separate named and blind valuation review.',
+          'Only collections with complete feeds, filing coverage and verified issuer evidence enter completed history. Outstanding reviews carry forward.',
           'The website deploys a checked result. It does not launch another collection.',
           'Retained decision',prior.decision+' · '+stamp(prior.asOf),n?.next||test||'No additional dated business test is published.',
           {case:symbol,decision:prior.decision,decision_date:prior.asOf,check_by:n?.due||r.due,coverage:key?(status.length?status:['Screened with no open flags']):[collection.screen_status],documents:['snapshot.json','reports.json','review_log.json']},'See the published case','#review-'+t]
@@ -3876,8 +3953,14 @@
       }
       main.append(make('p','tour-rule',limit));
       aside.append(make('p','eyebrow',symbol+' · Public example'),make('h3','',tag),make('p','tour-sample',example),make('p','',detail));
+      const evidence=intake.issuers.get(key);
+      if(i===0&&evidence){
+        aside.append(make('p','meta',evidence.cited+' of '+evidence.required+' references cited across roles · '+evidence.withheld+' withheld.'));
+        if(evidence.missing.length)aside.append(make('p','tour-rule','Missing or invalid for at least one role · '+evidence.missing.join(' · ')));
+        else if(!evidence.checked)aside.append(make('p','tour-rule','Independent source verification is outstanding.'));
+      }
       if(i===0&&lead?.reasons?.length)aside.append(make('p','meta','Review reason · '+why));
-      if(i===5&&status.length)aside.append(make('p','tour-rule','Published run · '+status.join(' · ')));
+      if(i===5&&status.length)aside.append(make('p','tour-rule','Issuer status · '+status.join(' · ')));
       if(href)aside.append(href.startsWith('#')?anchor(link+' →',href):external(link+' ↗',href));
       const more=make('details','tour-fields');
       more.append(make('summary','','Inspect public fields'));
@@ -3893,13 +3976,17 @@
         raw.append(make('summary','','Public fields as JSON'),make('pre','',JSON.stringify(fields,null,2)));
         more.append(raw);
       }else more.append(make('pre','',JSON.stringify(fields,null,2)));
-      more.open=!!body.querySelector('.tour-fields')?.open;
+      more.open=!!body.querySelector('.tour-fields')?.open||!!(inspect&&i===0&&t===inspect);
       aside.append(more);
       body.replaceChildren(main,aside);
       counter.textContent='Step '+(i+1)+' of '+steps.length;
       back.disabled=i===0;forward.textContent=i===5?'Start again ↺':'Next · '+stages[i+1][0]+' →';
     }
-    picker.onchange=()=>{tourState.ticker=picker.value;draw();};
+    picker.onchange=()=>{
+      tourState.ticker=picker.value;
+      if(inspect)window.history.replaceState(null,'','#evidence-'+tourState.ticker);
+      draw();
+    };
     const outcomes=[
       ['Verified change','Verify → Record → Revisit','A supported change gets a dated note and next test. Only a later result matching the original condition can settle it. The next collection compares against this record.'],
       ['Missing evidence','Search again → Keep pending','The worker tries another issuer or regulator archive. If critical evidence is still missing, the gap remains visible. No new business result is inferred.'],
@@ -3916,7 +4003,7 @@
     });
     options.replaceChildren(make('strong','','What if the evidence changes?'),...variants);
     variants[0].onclick();
-    root.replaceChildren(bar,rail,body,controls);
+    root.replaceChildren(banner,bar,rail,body,controls);
     draw();
   }
   function beliefUpdates(){
@@ -7052,7 +7139,7 @@
     }
     document.title=(single?single.symbol:signal?'Verified changes':score?'Predictions':'Investment cases')+' · Thesis Scout';
     const head=make('div','f-top');
-    head.append(make('p','eyebrow','Index baseline · '+stamp(data.fund.date)+'  /  Feed · '+stamp(data.asOf)+' Toronto  /  Commentary · '+stamp(commentaryDate)));
+    head.append(make('p','eyebrow','Index baseline · '+stamp(data.fund.date)+'  /  '+intake.label+' · '+stamp(data.asOf)+' Toronto  /  Commentary · '+stamp(commentaryDate)));
     if(single){
       host.append(head,anchor('← All cases',bookState.page),caseCard(single,true));
       window.scrollTo(0,0);return true;
@@ -7207,7 +7294,8 @@
     const rating=/^#0050-(buy|watch|skip)$/.exec(location.hash)?.[1];
     const hash=rating?'#0050':location.hash==='#industry-companies'?'#research':location.hash;
     const example=data.cases.find(c=>hash===caseHash(c)||hash==='#case-'+c.ticker||(c.decision==='Retired'&&hash==='#review-'+c.ticker));
-    const how = !!example || hash === '#how' || hash === '#pricing' || hash === '#how-it-works' || hash === '#sources';
+    const inspect=hash.startsWith('#evidence-')&&inBook(hash.slice(10))?hash.slice(10):null;
+    const how = !!inspect || !!example || hash === '#how' || hash === '#pricing' || hash === '#how-it-works' || hash === '#sources';
     const philosophy=hash==='#philosophy';
     el('philosophy').hidden=!philosophy;
     el('how').hidden = !how;
@@ -7215,7 +7303,7 @@
     el('tour-home').hidden=!!example||logView;
     el('tour-sources').hidden=!logView;
     el('lab').hidden=!example;
-    if(how&&!logView&&!example)researchTour();
+    if(how&&!logView&&!example)researchTour(inspect);
     el('brief').hidden = how||philosophy;
     const signals=hash==='#signals'||hash==='#checks';
     const switched=el('signals').hidden===signals;

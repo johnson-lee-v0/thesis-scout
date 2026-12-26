@@ -839,17 +839,18 @@ def _pairs(items):
     return result
 
 
-# Only the already published edition can replay its legacy planning fields.
+# Exact legacy edition after removing unverified run summaries. The untouched
+# review log has its own original pin. No other legacy payload may replay.
 # Pin the complete objects, so neither a copied date nor a version rollback
 # can authorize a new plan. All other content checks still apply.
 _LEGACY_HASHES = {
     "review_log.json": 69292226942947213831540440573657360195778319111930120197220543608578190989404,
-    "data.json": 101008754765747730593973030492204323484580343227471861577767686977215806330224,
+    "data.json": 93193739332664009173705820019226357073298501812086386782162805371501534069541,
 }
 _WORK_FIELDS = frozenset(("plan", "plans", "candidates", "draft", "drafts", "transcript",
                           "transcripts", "workers", "close_evidence", "filing_mismatch",
                           "retry_materials", "identities", "priorsignal", "localquote",
-                          "reader", "dossier", "investor_relations", "documentreview", "document_index",
+                          "reader", "dossier", "investor_relations", "source_guide", "documentreview", "document_index",
                           "unsubstantiated", "passage", "sha256"))
 
 

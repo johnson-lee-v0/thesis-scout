@@ -201,6 +201,62 @@ assert.equal(absent.report_counts.selected,undefined);
 """
         subprocess.run([node,"-e",helper+checks],check=True,timeout=15)
 
+    def test_completed_history_requires_verified_intake(self):
+        import shutil
+        import subprocess
+        node=shutil.which("node")
+        if not node:
+            self.skipTest("The history view test uses Node")
+        script=(ev.ROOT/"web/app.js").read_text()
+        helpers=script[script.index("  const operatingDocuments="):script.index("  function archivedMaterials(")]
+        helpers+=script[script.index("  function intakeStatus("):script.index("  function renderSources(")]
+        checks="""
+const assert=require('node:assert/strict');
+const publicUrl=s=>new URL(s),isDay=s=>true;
+const ref={status:'cited',date:'2026-05-02',period:'2026-03-31',locator:'Item 1',
+  url:'https://www.sec.gov/Archives/'};
+const docs=()=>Object.fromEntries(Object.keys(operatingDocuments).map(k=>[k,ref]));
+const roles={analyst:docs(),challenger:docs(),reconcile:{promise:ref,result:ref}};
+roles.challenger.competitor={status:'withheld'};
+const log={screened:['A'],new:[],gaps:[],pending:[],missing:[],open:{A:'earlier'},
+  materials:{version:3,checks:{A:'checked'},rows:{A:roles}},
+  receipt:{analyst:1,challenger:1,reconcile:1,verify:1}};
+const asOf='2026-12-25T10:00:00Z';
+const row={asOf,runUrl:null,newCount:0,total:1,ok:1,checked:1,issuers:1,proof:'a'.repeat(24)};
+const prior={...row,asOf:'2026-12-24T10:00:00Z'};
+const doc={asOf,sources:[{id:'news',status:'ok',checkedTickers:['A'],missedTickers:[]}],
+  indexScan:{filingStatus:'ok'},reviewLoop:log,runs:[prior,row]};
+const state=intakeStatus(doc);
+assert.equal(state.complete,true);
+assert.deepEqual(state.runs,[row,prior]);
+assert.deepEqual(doc.runs,[prior,row]);
+assert.equal(state.counts.withheld,1);
+assert.equal(state.issuers.get('A').cited,19);
+for(const edit of [
+  d=>d.reviewLoop.materials.version=2,d=>d.reviewLoop.materials.checks.A='rejected',
+  d=>d.reviewLoop.materials.checks.A='missing',d=>d.reviewLoop.gaps.push('A'),
+  d=>d.reviewLoop.pending.push('A'),d=>d.reviewLoop.missing.push('A'),
+  d=>d.sources[0].status='partial',d=>d.sources[0].missedTickers.push('A'),
+  d=>d.indexScan.filingStatus='partial',d=>d.reviewLoop.receipt.verify=0,
+  d=>delete d.reviewLoop.materials.rows.A.challenger.customer,
+  d=>d.reviewLoop.materials.rows.A.analyst.call_latest={status:'invalid'},
+  d=>d.reviewLoop.materials.rows.A.reconcile.promise={status:'missing'}
+]){
+  const copy=JSON.parse(JSON.stringify(doc));edit(copy);
+  assert.deepEqual(intakeStatus(copy).runs,[prior]);
+}
+const legacy={asOf:prior.asOf,ok:15,total:15,newCount:0,runUrl:null};
+const bad=[legacy,{...prior,checked:0},{...prior,total:0,ok:0},{...prior,proof:'bad'},
+  {...prior,ok:0},{...prior,asOf:'2026-12-26T10:00:00Z'}];
+assert.deepEqual(intakeStatus({...doc,runs:bad}).runs,[]);
+assert.equal(intakeStatus({...doc,runs:[]}).complete,false);
+const partial=intakeStatus({...doc,sources:[{id:'news',status:'partial'},{id:'pulse',status:'failed'}],
+  indexScan:{filingStatus:'partial'}});
+assert.match(partial.summary,/0 of 2 feeds complete · 1 partial · 1 failed · SEC index partial/);
+assert.deepEqual(partial.runs,[prior]);
+"""
+        subprocess.run([node,"-"],input=helpers+checks,check=True,text=True,timeout=15)
+
     def test_research_walkthrough(self):
         from html.parser import HTMLParser
         ids=[]

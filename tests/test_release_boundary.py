@@ -36,7 +36,7 @@ class ReleaseBoundary(unittest.TestCase):
 
     def test_private_fields_and_schema_rollback_fail_closed(self):
         for name in ("review_log.json","snapshot.json","reports.json","data.json"):
-            for key in ("plan","candidates","draft","close_evidence","annual_passage","dossier","investor_relations"):
+            for key in ("plan","candidates","draft","close_evidence","annual_passage","dossier","investor_relations","source_guide"):
                 with self.subTest(name=name,key=key),self.assertRaises(guard.Blocked):
                     guard.inspect(name,ev.encode({"reviewLoop":{"rows":[{key:"Unreleased analysis"}]}}))
         changed = dict(self.work,prompt=ev.V2_PROMPT,materials=dict(self.log["materials"],version=2))
@@ -91,3 +91,39 @@ class ReleaseBoundary(unittest.TestCase):
                      ("annual",dict(status="withheld",fingerprint="a"*24))):
             with self.assertRaises(ValueError):
                 check(*args)
+
+class CheckedHistory(unittest.TestCase):
+    def setUp(self):
+        self.log = dict(screened=["A"], pending=[], missing=[], gaps=[], receipt={"verify":1}, new=["e"],
+                        previous="2026-12-25T12:00:00Z", materials=dict(version=3, checks={"A":"checked"}))
+        self.doc = dict(asOf="2026-12-26T12:00:00Z", runUrl=None, sources=[{"status":"ok"}],
+                        indexScan=dict(filingStatus="ok",filingDates=["2026-12-24"]),reviewLoop=self.log)
+
+    def test_partial_collection_is_an_anchor_only(self):
+        doc=self.doc
+        clean=ev.completed_history(doc,{})
+        self.assertEqual(len(clean),1)
+        ev.validate_history(dict(doc,runs=clean))
+        for patch in (dict(gaps=["A"]), dict(pending=["A"]), dict(missing=["A"]),
+                      dict(materials=dict(version=3,checks={"A":"rejected"})),
+                      dict(materials=dict(version=2)),dict(screened=[])):
+            sample=dict(doc,reviewLoop=dict(self.log,**patch))
+            self.assertEqual(ev.completed_history(sample,{}),[])
+            with self.assertRaises(ValueError):
+                ev.validate_history(dict(sample,runs=clean))
+        for patch in (dict(sources=[]),dict(sources=[dict(status="partial")]),
+                      dict(indexScan=dict(filingStatus="stale"))):
+            self.assertEqual(ev.completed_history(dict(doc,**patch),{}),[])
+        prior = dict(doc, runs=clean)
+        missed = dict(doc, asOf="2026-12-27T12:00:00Z", sources=[dict(status="failed")],
+                      reviewLoop=dict(self.log,previous=doc["asOf"]))
+        missed["runs"]=ev.completed_history(missed,prior)
+        ev.validate_history(missed)
+        self.assertEqual(missed["runs"],clean)
+        for bad in ([dict(clean[0],checked=2,issuers=2)],clean*2,[dict(clean[0],proof="0"*24)]):
+            with self.assertRaises(ValueError):
+                ev.validate_history(dict(missed,runs=bad))
+        anchors=scout.p.collection_chain({"asOf":"2026-12-28T12:00:00Z"},missed)
+        self.assertEqual(anchors[1]["asOf"],missed["asOf"])
+        self.assertEqual(anchors[1]["ok"],0)
+        self.assertNotIn("proof",anchors[1])

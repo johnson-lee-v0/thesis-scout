@@ -167,6 +167,12 @@ def validate(document, now):
     sources = document["sources"]
     known = {s["id"] for s in sources}
     check(known and len(known) == len(sources))
+    if document.get("reviewLoop", {}).get("materials", {}).get("version") == 3:
+        excluded = {k for k,t in monitor.ISSUERS.items() if t not in symbols}
+        check(known == set(monitor.SOURCES) - excluded)
+        for s in sources:
+            check(all(s[k] == v for k,v in monitor.SOURCES[s["id"]].items()))
+            check(s["status"] != "ok" or s["lastSuccess"] == document["asOf"])
     for s in sources:
         fields = set("id name kind url status count lastSuccess".split())
         if "checkedTickers" in s:
@@ -193,6 +199,12 @@ def validate(document, now):
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
         check(isinstance(e["tickers"], list) and set(e["tickers"]) <= symbols)
         check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
+    if "reviewLoop" in document:
+        # Reviewed editions carry the proof-checked ledger validated above.
+        for run in document["runs"]:
+            check_run(run["runUrl"])
+            check(iso(run["asOf"]) <= stamp)
+        return
     check(1 <= len(document["runs"]) <= 30)
     for run in document["runs"]:
         check(set(run) == set("asOf runUrl newCount ok total".split()))
@@ -318,6 +330,17 @@ def enrich(doc, prior, now, online=False):
         doc["fund"]=fund.build(doc)
 
 
+def collection_chain(run, prior):
+    """Working data only. Preserve continuity even after an incomplete attempt."""
+    if "reviewLoop" in prior:
+        sources = prior["sources"]
+        anchor = dict(asOf=prior["asOf"], runUrl=prior["runUrl"],
+                      newCount=len(prior["reviewLoop"]["new"]), total=len(sources),
+                      ok=sum(s["status"] == "ok" for s in sources))
+        return [run, anchor]
+    return [run] + [r for r in prior.get("runs", []) if r["asOf"] != run["asOf"]][:29]
+
+
 def edition(companies, prior, now, run_url=None, *, research=False, online=False):
     validate_companies(companies, now)
     check_run(run_url)
@@ -346,7 +369,7 @@ def edition(companies, prior, now, run_url=None, *, research=False, online=False
     old_ids = {e["id"] for e in prior.get("events", [])}
     run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old_ids for e in events),
                ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
-    runs = [run] + [r for r in prior.get("runs", []) if r["asOf"] != stamp][:29]
+    runs = collection_chain(run, prior)
     doc = dict(asOf=stamp, runUrl=run_url, companies=companies, events=events, sources=sources, runs=runs, **extra)
     if research:
         enrich(doc, prior, now, online)

@@ -202,11 +202,11 @@
           <div class="stamp" id="method-stamp"></div>
         </div>
         <div id="agent-tour"></div>
-        <p class="meta">In Step 1, open “Inspect public fields” to see review citations and gaps, archived case sources and news matches for the selected company. Step totals cover the edition. A research or filing lead can open a review without a news report. Worker drafts stay private.</p>
+        <p class="meta">In Step 1, open “Inspect public fields” to see citations, missing documents, archived case sources and news matches. The six steps describe the review process. A company’s signed decision keeps its original date until a separate valuation review changes it.</p>
         <div class="tour-paths" role="group" aria-label="Explore possible outcomes" id="outcome-choices"></div>
         <p id="tour-route" class="tour-route" aria-live="polite"></p>
         <div class="tour-foot">
-          <a href="#sources">Run history and source coverage →</a>
+          <a href="#sources">Source coverage and completed editions →</a>
           <a href="https://github.com/johnson-lee-v0/thesis-scout/blob/main/research/prompts.json" target="_blank" rel="noopener noreferrer">Read the role prompts ↗</a>
           <a href="https://github.com/johnson-lee-v0/thesis-scout/blob/main/scout.py" target="_blank" rel="noopener noreferrer">Inspect the Python workflow ↗</a>
           <a href="#philosophy">Investment philosophy →</a>
@@ -236,11 +236,12 @@
         </section>
       <section id="sources" aria-labelledby="sources-title">
         <div class="section-top">
-          <h2 id="sources-title">Monitored sources</h2>
+          <h2 id="sources-title">Latest collection</h2>
           <span id="source-total" class="meta"></span>
         </div>
+        <div id="intake-summary"></div>
         <div class="links" id="index-check"></div>
-        <h3>How this edition was checked</h3>
+        <h3>Review activity</h3>
         <p id="agent-counts" class="subline"></p>
         <p id="assessment-coverage" class="subline"></p>
         <div id="agent-coverage"></div>
@@ -261,7 +262,8 @@
           <p class="subline">Prices are dated snapshots and include fund marks. Target returns exclude dividends, taxes, trading costs and currency movements. A dash marks unavailable or inapplicable data. A recent headline may invalidate an earlier opinion.</p>
         </section>
         <section aria-labelledby="run-title">
-          <h2 id="run-title">Check history</h2>
+          <h2 id="run-title">Completed editions</h2>
+          <p class="subline">Each edition needs complete feeds, ticker searches and SEC filing coverage. Every issuer must pass the independent source check with no evidence gaps or pending reviews. Earlier feed counts alone cannot establish this.</p>
           <div id="runs"></div>
           <p class="subline audit-links"><a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/research/notebook/reviews.json" target="_blank" rel="noopener noreferrer">Review revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/research/notebook/briefs.json" target="_blank" rel="noopener noreferrer">Case revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/commits/main/research/notebook/forecasts.json" target="_blank" rel="noopener noreferrer">Forecast revisions ↗</a> · <a href="https://github.com/johnson-lee-v0/thesis-scout/actions/workflows/daily.yml" target="_blank" rel="noopener noreferrer">All runs and failures ↗</a></p>
         </section>

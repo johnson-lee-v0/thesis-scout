@@ -47,6 +47,19 @@ SITES = {
 }
 
 
+# Reviewed same-host landing pages. Do not enable automatic redirects.
+_LANDINGS = {
+    "ANT": "overview/default.aspx", "CDNS": "overview/default.aspx",
+    "LITE": "overview/default.aspx", "MU": "overview/default.aspx",
+    "U": "overview/default.aspx", "META": "home/default.aspx",
+    "NVDA": "home/default.aspx", "RMBS": "investor-home/default.aspx",
+}
+
+
+def landing(ticker):
+    return SITES[ticker] + _LANDINGS.get(ticker, "")
+
+
 def approved(ticker, url):
     """Accept only canonical HTTPS URLs on this issuer's exact, reviewed host."""
     if not isinstance(ticker, str) or ticker not in SITES or not isinstance(url, str):
@@ -79,6 +92,20 @@ def _resolve(ticker, parent, href):
 
 def _words(text):
     return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
+def mirror(t, url):
+    """Issuer-hosted EDGAR HTML, identified by issuer, accession and period."""
+    if not approved(t, url):
+        return None
+    return re.fullmatch(r"/sec-filings/all-sec-filings/content/([0-9]{10})-([0-9]{2})-([0-9]{6})/"
+                        + re.escape(t.lower()) + r"-(20[0-9]{6})[.]html?", urlsplit(url).path, re.I)
+
+
+def results_release(t, url):
+    return approved(t, url) and re.fullmatch(
+        r"/news-events/press-releases/detail/[0-9]{1,9}/[a-z0-9-]*(?:fourth-quarter|q4)[a-z0-9-]*",
+        urlsplit(url).path, re.I)
 
 
 def _kind(url, label, home):
@@ -156,7 +183,13 @@ class _Anchors(HTMLParser):
                 self.skip.pop()
             return
         if tag == "a" and self.url:
-            kind = _kind(self.url, " ".join(self.label), self.parent == SITES[self.ticker])
+            label = " ".join(self.label).strip()
+            kind = _kind(self.url, label, self.parent in (SITES[self.ticker], landing(self.ticker)))
+            if mirror(self.ticker, self.url):
+                forms = set(re.findall(r"\b10-[KQ](?:/A)?\b", label))
+                kind = forms.pop() if len(forms) == 1 and forms <= {"10-K", "10-Q"} else None
+            if results_release(self.ticker, self.url) and "earnings release" in _words(label):
+                kind = "Q4 results"
             if kind:
                 self.found.setdefault(self.url, kind)
             self.url = None

@@ -36,7 +36,7 @@ class ReleaseBoundary(unittest.TestCase):
 
     def test_private_fields_and_schema_rollback_fail_closed(self):
         for name in ("review_log.json","snapshot.json","reports.json","data.json"):
-            for key in ("plan","candidates","draft","close_evidence","annual_passage","dossier"):
+            for key in ("plan","candidates","draft","close_evidence","annual_passage","dossier","investor_relations"):
                 with self.subTest(name=name,key=key),self.assertRaises(guard.Blocked):
                     guard.inspect(name,ev.encode({"reviewLoop":{"rows":[{key:"Unreleased analysis"}]}}))
         changed = dict(self.work,prompt=ev.V2_PROMPT,materials=dict(self.log["materials"],version=2))

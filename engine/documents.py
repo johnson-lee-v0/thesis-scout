@@ -1,4 +1,5 @@
 """Private, run-bound source files. No source text is part of the public edition."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 from html.parser import HTMLParser
@@ -46,15 +47,17 @@ class _StopRedirects(HTTPRedirectHandler):
 
 class _Reader:
     """One serial, paced budget per run. Don't retry blocks or follow redirects."""
-    def __init__(self):
+    def __init__(self, *, approved=_approved, seconds=600, requests=620, pace=0.25):
+        self.approved = approved
+        self.pace = pace
         self.opener = build_opener(_StopRedirects())
-        self.deadline = time.monotonic() + 600
+        self.deadline = time.monotonic() + seconds
         self.next = 0
         self.blocked = set()
-        self.remaining = 620
+        self.remaining = requests
 
     def get(self, url):
-        _check(_approved(url))
+        _check(self.approved(url))
         host = urlsplit(url).hostname
         _check(host in guard.HOSTS)
         req = Request(url, headers={"User-Agent": "ThesisScout/1.0 (+https://github.com/johnson-lee-v0)"})
@@ -62,7 +65,7 @@ class _Reader:
             if not self.remaining or host in self.blocked or time.monotonic() >= self.deadline:
                 break
             time.sleep(max(0, self.next - time.monotonic()))
-            self.next = time.monotonic() + 0.25
+            self.next = time.monotonic() + self.pace
             self.remaining -= 1
             try:
                 with self.opener.open(req, timeout=12) as response:
@@ -418,9 +421,22 @@ def prepare(work, d, cases, *, prior=None, cache=None):
             cache.mkdir(mode=0o700, parents=True, exist_ok=True)
         except OSError:
             cache = None
-    reader = _Reader()
+    from engine import relations
     subjects = _subjects(d, cases)
     cutoff = ev.when(d["asOf"])
+    # Independent host budgets share one edition cutoff and one sealed folder.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        supplemental = pool.submit(relations.collect, subjects, folder, cutoff)
+        rows = _reports(subjects, folder, cutoff, d, prior, cache)
+        for t, evidence in supplemental.result().items():
+            rows[t]["investor_relations"] = evidence
+    manifest = dict(version=1, asOf=d["asOf"], subjects=_sha(ev.encode(subjects)), rows=rows)
+    _write(folder / "manifest.json", dict(manifest, digest=_sha(ev.encode(manifest))))
+    return load(work, d, cases)
+
+
+def _reports(subjects, folder, cutoff, d, prior, cache):
+    reader = _Reader()
     day = cutoff.astimezone(ev.TZ).date()
     notices = _notices(reader, subjects, cutoff, folder)
     known = _unmapped(reader, subjects)
@@ -458,9 +474,7 @@ def prepare(work, d, cases, *, prior=None, cache=None):
         if "quarter_previous" in docs and "quarter_latest" not in docs:
             # Keep the chronology for replay, never expose metadata as a body.
             rows[t]["latestMetadata"] = latest
-    manifest = dict(version=1, asOf=d["asOf"], subjects=_sha(ev.encode(subjects)), rows=rows)
-    _write(folder / "manifest.json", dict(manifest, digest=_sha(ev.encode(manifest))))
-    return load(work, d, cases)
+    return rows
 
 
 def load(work, d, cases):
@@ -496,6 +510,10 @@ def load(work, d, cases):
                 _eligible(slot, ref, chronology, subject, row["cik"], day)
                 _check_filing(saved["text"], ref, slot)
         result[t] = dict(documents=refs, missing=row["missing"])
+        if "investor_relations" in row:
+            from engine import relations
+            relations.validate(t, subject["name"], folder, row["investor_relations"], day)
+            result[t]["investor_relations"] = row["investor_relations"]
     return result
 
 

@@ -46,6 +46,10 @@ class DocumentTest(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)
+        # Measure only filing and notice traffic here. IR uses its own fixtures.
+        supplemental = patch("engine.relations.collect", return_value={})
+        supplemental.start()
+        self.addCleanup(supplemental.stop)
         self.cases = {"ABC": dict(name="Alpha Equipment")}
         self.d = dict(asOf="2026-08-06T18:00:00Z", notebook={"ABC": dict(cik=123)})
         self.set_filings(Q2, Q1, ANNUAL)

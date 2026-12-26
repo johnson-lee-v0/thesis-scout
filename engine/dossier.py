@@ -1,7 +1,7 @@
 """Private, pre-forecast document checks. No worker output is publishable here."""
 import re
 
-from engine import documents
+from engine import documents, relations
 from engine import evidence as ev
 
 FILINGS = ("annual", "quarter_latest", "quarter_previous")
@@ -25,6 +25,8 @@ def operating_input(role, case):
             for k, ref in refs.items() if k in FILINGS
         }
     if role == "reader":
+        if case["dossier"].get("investor_relations"):
+            identity["investor_relations"] = relations.hints(case["dossier"]["investor_relations"])
         for k, item in identity["filings"].items():
             if refs[k].get("text"):
                 item.update(locator=refs[k]["locator"], text=refs[k]["text"])
@@ -63,6 +65,13 @@ def check_reader(work, case, row, entries):
                 missing.append(k)
                 continue
             stored[k] = ref["sha256"][:24]
+        if k == "presentation" or k.startswith("call_"):
+            match = relations.proof(work, dict(case, ticker=row["ticker"]), k, entry, passage, row[k].split("|")[3])
+            if match is False:
+                missing.append(k)
+                continue
+            if match:
+                stored[k] = match
         valid[k] = {f: entry[f] for f in ("date", "period", "locator", "url")}
     return dict(index=valid, missing=missing, stored=stored)
 
@@ -109,7 +118,7 @@ def bind(role, inputs, rows, parsed):
             # The analyst must use the documents read before forming the claim.
             # The independent challenger can use different primary sources.
             if role == "analyst":
-                if any(parsed[t][key].get(k) != ref[k] for k in ("url", "date", "period")):
+                if any(parsed[t][key].get(k) != ref[k] for k in ("url", "date", "period", "locator")):
                     blocked.add(key)
         if blocked or not record["ready"]:
             gaps.add(t)

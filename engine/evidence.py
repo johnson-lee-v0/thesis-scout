@@ -282,7 +282,7 @@ def validate_close(d,t,q):
 BUSINESS_DOCS=("annual","quarter_latest","quarter_previous","call_latest","call_previous",
                "presentation","capital_allocation","competitor","customer")
 RESULT_DOCS=("promise","result")
-REPORT_DOCS=("annual","quarter_latest","quarter_previous")
+REPORT_DOCS=("annual","quarter_latest","quarter_previous","presentation","call_latest","call_previous")
 # Historical prompt receipts remain tied to their original material schema.
 LEGACY_PROMPT="9fc7bad0bdc9494885ea1599"
 V2_PROMPT="f8b1e22701b81aa6af1d24a6"

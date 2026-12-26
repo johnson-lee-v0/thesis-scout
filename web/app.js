@@ -3685,6 +3685,17 @@
     for(const url of note?.sources||[])add('Published assessment',url,note.publication);
     return [...seen.values()];
   }
+  // Public navigation only. Opening a source never changes a historical receipt.
+  const issuerPortals={"01810.HK":"https://ir.mi.com/","2360.TW":"https://www.chromaate.com/en/investors/financial_reports","ADI":"https://investor.analog.com/","ALAB":"https://ir.asteralabs.com/","AMAT":"https://ir.appliedmaterials.com/","ANT":"https://investor.anthropic.com/","ARM":"https://investors.arm.com/","ASML":"https://investor.asml.com/","CARG":"https://investors.cargurus.com/","CDNS":"https://investor.cadence.com/","CECO":"https://investors.cecoenviro.com/","CEG":"https://investors.constellationenergy.com/","CMCSA":"https://www.cmcsa.com/","INTU":"https://investors.intuit.com/","ISRG":"https://isrg.intuitive.com/","KLAC":"https://ir.kla.com/","LITE":"https://investor.lumentum.com/","MANU":"https://ir.manutd.com/","MDLN":"https://ir.medline.com/","META":"https://investor.atmeta.com/","MRVL":"https://investor.marvell.com/","MU":"https://investors.micron.com/","NVDA":"https://investor.nvidia.com/","NXPI":"https://investors.nxp.com/","OSPN":"https://investors.onespan.com/","RKLB":"https://investors.rocketlabcorp.com/","RMBS":"https://investor.rambus.com/","SMWB":"https://ir.similarweb.com/","SNDK":"https://investor.sandisk.com/","SSP":"https://ir.scripps.com/","TER":"https://investors.teradyne.com/","TXN":"https://investor.ti.com/","U":"https://investors.unity.com/","YEXT":"https://investors.yext.com/","YOU":"https://ir.clearme.com/"};
+  function documentLinks(t){
+    if(t==='INTU')return [
+      ['Quarterly results and prepared remarks','https://investors.intuit.com/financial-information/financial-results'],
+      ['Investor Day presentations','https://investors.intuit.com/news-events/investor-day'],
+      ['Q1 FY2027 questions and answers · Quartr via Stock Analysis','https://stockanalysis.com/stocks/intu/transcripts/738751-q1-2027/'],
+      ['Q4 FY2026 questions and answers · Quartr via Stock Analysis','https://stockanalysis.com/stocks/intu/transcripts/676137-q4-2026/']
+    ];
+    return Object.hasOwn(issuerPortals,t)?[['Investor relations',issuerPortals[t]]]:[];
+  }
   function inspectDocuments(host,fields,previous,lead){
     const review=fields.document_review,archive=fields.archived_materials;
     const section=make('section','tour-documents');
@@ -3716,7 +3727,7 @@
         make('p','meta',Object.values(operatingDocuments).join(' · ')),
         make('strong','','Reconciliation'),make('p','meta','Prior management promise and reported result for the same period.'));
     }else{
-      section.append(make('p','meta','A citation identifies a source. A matched passage also has a fingerprint of the filing text stored locally. Neither proves a full reading.'));
+      section.append(make('p','meta','A citation identifies a source. A matched passage also has a fingerprint of the source text stored locally. Neither proves a full reading.'));
       for(const [role,label,slots] of documentRoles){
         const rows=Object.entries(slots),cited=rows.filter(([k])=>review[role][k].status==='cited').length;
         if(role==='reconcile'&&!lead&&rows.every(([k])=>review[role][k].status==='unrecorded')){
@@ -3729,13 +3740,26 @@
           const li=make('li'),item=review[role][key];
           li.append(make('strong','',title));
           if(item.status==='cited'){
-            li.append(make('span','tour-feed-state',item.fingerprint?'Filing passage matched locally':role==='analyst'&&fields.source_check==='checked'?'Checked against public source':'Source cited'));
+            li.append(make('span','tour-feed-state',item.fingerprint?'Passage matched locally':role==='analyst'&&fields.source_check==='checked'?'Checked against public source':'Source cited'));
             sourceLine(li,item);
           }else li.append(make('span','tour-doc-gap',missing[item.status]));
           list.append(li);
         }
         box.append(list);
       }
+    }
+    const links=documentLinks(fields.issuer);
+    if(links.length){
+      const box=disclosure('lookup','Find the original documents');
+      const note=fields.issuer==='INTU'
+        ? 'Intuit labels these two earnings scripts “Transcript”. They end before analysts ask questions. Use the separate call records to check the exchanges.'
+        : 'Look under quarterly results, events and investor presentations for the original materials.';
+      box.append(make('p','meta',note+' These links are for your own checks. They do not change the review above.'));
+      const list=make('ul','tour-doc-list');
+      for(const [title,url] of links){
+        const li=make('li');li.append(external(title+' ↗',url));list.append(li);
+      }
+      box.append(list);
     }
     if(archive?.length){
       const box=disclosure('archive','Archived case sources · '+archive.length);
@@ -3801,7 +3825,7 @@
       const steps=[
         ['What evidence is ready for review?',
           'Collector and document reader','Company filings, earnings calls, investor materials, rival and customer sources. News feeds help locate changes.',
-          'Group share classes and duplicate stories. Save dated passages and source locations. Compare the annual report with two quarters and both Q&A sessions.',
+          'Check quarterly results and Investor Day archives for the deck and both calls. Match the annual report and two quarters to dated passages. Prepared remarks alone cannot establish what management said in Q&A.',
           'A separate reviewer checks complete source sets. Missing documents get a second search and remain visible below.',
           'A missing source blocks a new thesis. The last signed decision keeps its date.',
           'Issuer match',name+' · '+groups.join(' + '),summary+' · '+selected,

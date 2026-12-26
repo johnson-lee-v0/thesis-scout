@@ -13,7 +13,7 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
-from engine import documents, dossier
+from engine import call_sources, documents, dossier, issuer_sites, relations
 from engine import evidence as ev
 import guard
 from engine import publish as p
@@ -89,6 +89,10 @@ def source_entry(row, key, day):
         if source.hostname in ("www.sec.gov","sec.gov"):
             require(source.path.startswith("/Archives/edgar/data/") and not re.search(r"-index[.]html?$",source.path,re.I))
     if key.startswith("call_"):
+        require(not relations.script(url))
+        if host=="stockanalysis.com":
+            require(call_sources.approved(url) and not url.endswith("/transcripts/")
+                    and url.startswith(call_sources.ORIGIN+"/stocks/"+row["ticker"].lower()+"/transcripts/"))
         require(not re.search(r"prepared (?:remarks|script)|slides only",locator,re.I))
         require(re.search(r"\bQ\s*(?:&|and)\s*A\b",locator,re.I))
         label="Q&A · "+label
@@ -411,7 +415,7 @@ def review_materials(work,d,plan,result,*,inputs,prior):
             reading=inputs[t]["reading"]
             for k,value in reading["stored"].items():
                 if (docs[k]["status"]=="cited" and role=="analyst" and
-                    all(docs[k][f]==reading["index"][k][f] for f in ("url","period","date"))):
+                    all(docs[k][f]==reading["index"][k][f] for f in ("url","period","date","locator"))):
                     docs[k]["fingerprint"]=value
             doc[role]=public_docs(docs)
             if not business_complete(row,day):missing.add(t)
@@ -495,6 +499,8 @@ def prompt(role, cases, cutoff):
         clean={}
         for ticker, case in cases.items():
             identity=dossier.operating_input(role,case)
+            if role=="reader" and ticker in issuer_sites.SITES:
+                identity["issuer_site"]=issuer_sites.SITES[ticker]
             if role=="challenger":
                 identity["claim"]=direction(case)
             if case.get("retry_materials"):
@@ -503,14 +509,15 @@ def prompt(role, cases, cutoff):
         cases=clean
         instruction.append("""Begin independently. Read business descriptions, product risks, customer examples and Q&A only. Avoid prices, financial results and guidance until reconciliation. Look for a change across periods. Check issuer and exchange archives, including local-language materials. Separate actual paid usage from pilots and marketing. Quote no unpublished data.
 Supply annual, quarter_latest, quarter_previous, call_latest, call_previous, presentation, capital_allocation, competitor and customer. Each must be YYYY-MM-DD | YYYY-MM-DD | public HTTPS URL | document type and locator | specific qualitative clue of at least twelve characters. First date is publication, second is fiscal period end (for a standalone observation use its observation date). Include each cited URL in sources. Give exact coordinates such as Item 1, p. 24, slide 7, paragraph 6 or a timestamp. No general archive link or news aggregator as a substantive citation. Open the actual underlying document.
-Use the latest 10-K, 20-F, 40-F or local annual report. Use the two latest consecutive quarters, 10-Q or local quarterly report, interim report or Q4 results, with fiscal dates. Name the document type in the locator. Read the live questions for each matching quarter. Both call locators must identify Q&A, the speaker and a page or timestamp. Prepared remarks alone are insufficient. Identify management capital allocation choices without figures. Use a rival document and an independent paying customer or purchasing record, not issuer promotion. Record bias and alternatives. Never infer switching from renewals.
+Use the latest 10-K, 20-F, 40-F or local annual report. Use the two latest consecutive quarters, 10-Q or local quarterly report, interim report or Q4 results, with fiscal dates. Name the document type in the locator. Read the live questions for each matching quarter. Both call locators must identify Q&A, the speaker and a page, paragraph or timestamp. For HTML transcripts count paragraphs from the first analyst question, starting at one and including subsequent operator turns. Use the full speaker name. Prepared remarks alone are insufficient. Identify management capital allocation choices without figures. Use a rival document and an independent paying customer or purchasing record, not issuer promotion. Record bias and alternatives. Never infer switching from renewals.
 For a missing document write check date | unknown | HTTPS archive checked | Unavailable | specific reason. For operating roles mark gap true. If retry_materials is supplied try another source for those slots and return the entire row. Do not manufacture a prediction to fill a gap.""")
         if role=="reader":
+            instruction.append("Open the issuer investor site first. Follow quarterly results for both periods, then Investor Day, events and presentations for the latest strategy deck. Inspect the actual PDF or webcast. A link marked Transcript can end at the handoff to questions. Find a named live analyst exchange and management answer for each call. Treat investor_relations as private discovery leads. Event dates are neither publication dates nor fiscal period ends. Check all three. For a deck use its physical PDF page. For a third-party transcript verify the exchange against the issuer webcast or another independent full record. A transcript index, prepared remarks or the operator handoff cannot count. When the supplied source is unavailable seek a different complete source.")
             instruction.append("Before any analysis, save one short exact qualitative source passage of 16 to 240 characters in each corresponding _passage field. No figures, guidance, prior views or opinions. Use empty text only when unavailable. Open the complete source behind each filing excerpt. Match supplied filing URLs, forms, periods and publication dates. Use Q4 results only for an explicit fourth-quarter disclosure. For missing filings use official local equivalents. Recheck superseding filings, issuer identity and reporting period. Do not predict.")
         else:
             instruction.append("Copy the receipt exactly. If ready is false give only a sourced coverage check, gap true and blank forecast fields. Seek missing documents for the next review. Do not infer a thesis or provide a prediction on an incomplete reading.")
         if role=="analyst":
-            instruction.append("Only for ready issuers write claim as one directional operating sentence with no numbers, financial terms, links or ratings. Write buyer (user and budget holder), usage (reason for actual repeat spend), edge (specific competitive mechanism) and downside (strongest alternative) separately, at least twelve characters each. Give score_by as YYYY-MM-DD within five years. Include confidence with reasons, a leading clue and the dated falsifier in finding.")
+            instruction.append("Use the exact document_index URLs, publication dates, period ends and locators, adding the document type and speaker where required. Only for ready issuers write claim as one directional operating sentence with no numbers, financial terms, links or ratings. Write buyer (user and budget holder), usage (reason for actual repeat spend), edge (specific competitive mechanism) and downside (strongest alternative) separately, at least twelve characters each. Give score_by as YYYY-MM-DD within five years. Include confidence with reasons, a leading clue and the dated falsifier in finding.")
         elif role=="challenger":
             instruction.append("In countertest name the buyer action that would overturn the claim and the concrete evidence to check. Distinguish indirect comparisons. Return an explicit gap for missing contrary evidence.")
         if role!="reader":instruction.append("Set investigate true only for a specific dated development that could change the operating case. State the date, primary source and its significance in the finding.")
@@ -521,7 +528,7 @@ Preserve the original dated rationale. Identify each still-valid driver and what
 Use disposition proposal for a supported change. For an open review, address the original issue, what changed, its cash consequence, what remains uncertain and the next test. Keep the review open unless matched evidence resolves it. Never recycle old commentary as fresh. With no material change use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
 For proposals provide 16 to 700 characters each for finding, effect, counter, prediction and next. Dates use YYYY-MM-DD. Due must be after review, no later than five years. Include exact matched report IDs only, 1–5 approved public source URLs without fragments or queries except exact Taiwan MOPS issuer notice links. Leave original tests intact. No price as evidence of operating success.""")
     if role=="verify" and cases and all("documentReview" in c for c in cases.values()):
-        instruction.append("Pre-forecast source check only. Match exact passages to the primary documents, issuer, fiscal periods, dates, locators and document type. Confirm latest annual, two consecutive quarters, both live Q&A sessions, investor presentation, capital allocation, distinct competitor and independent customer evidence. Verify official local equivalents and superseding filings. A notice, snippet, paid promotion or uncorroborated passage fails. Reject any gap. Do not write an operating view.")
+        instruction.append("Pre-forecast source check only. Match exact passages to the primary documents, issuer, fiscal periods, dates, locators and document type. Confirm the latest annual, two consecutive quarters, both live Q&A sessions with named questions and management answers (corroborate any secondary transcript against audio or an independent full record), investor presentation, capital allocation, distinct competitor and independent customer evidence. Verify official local equivalents and superseding filings. A notice, snippet, paid promotion or uncorroborated passage fails. Reject any gap. Do not write an operating view.")
         return "\n".join(instruction)+"\n"+ev.encode(dict(cutoff=cutoff,cases=cases)).decode()
     if role=="verify":
         instruction.append("Check the dated filing, presentation or call section behind the relevant claim. Distinguish reported performance, guidance and the inferred incremental driver. Test the unit bridge, rival explanation and falsifier. Reject unsupported consensus gaps and repetition on a reopened case. Verify the forecast period, units and arithmetic. Reject a bare growth rate, a stale expectation or a guidance change presented as evidence about the share price.")

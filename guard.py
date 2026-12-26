@@ -26,6 +26,7 @@ SOURCE = frozenset("""
 README.md
 engine/__init__.py
 engine/alpaca_feed.py
+engine/call_sources.py
 engine/closing.py
 engine/desk.py
 engine/dispersion.py
@@ -34,10 +35,12 @@ engine/dossier.py
 engine/evidence.py
 engine/independent.py
 engine/indexscan.py
+engine/issuer_sites.py
 engine/market.py
 engine/monitor.py
 engine/outlook.py
 engine/publish.py
+engine/relations.py
 engine/recheck.py
 engine/taiwan.py
 engine/twrating.py
@@ -87,6 +90,7 @@ scout.py
 snapshot.json
 tests/__init__.py
 tests/test_alpaca_feed.py
+tests/test_call_sources.py
 tests/test_decisions.py
 tests/test_desk.py
 tests/test_dispersion.py
@@ -94,11 +98,13 @@ tests/test_documents.py
 tests/test_dossier.py
 tests/test_guard.py
 tests/test_indexscan.py
+tests/test_issuer_sites.py
 tests/test_loop.py
 tests/test_market.py
 tests/test_monitor.py
 tests/test_outlook.py
 tests/test_publish.py
+tests/test_relations.py
 tests/test_release_boundary.py
 tests/test_taiwan.py
 tests/test_valuation.py
@@ -789,7 +795,7 @@ _LEGACY_HASHES = {
 _WORK_FIELDS = frozenset(("plan", "plans", "candidates", "draft", "drafts", "transcript",
                           "transcripts", "workers", "close_evidence", "filing_mismatch",
                           "retry_materials", "identities", "priorsignal", "localquote",
-                          "reader", "dossier", "documentreview", "document_index",
+                          "reader", "dossier", "investor_relations", "documentreview", "document_index",
                           "unsubstantiated", "passage", "sha256"))
 
 

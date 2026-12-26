@@ -1,0 +1,175 @@
+"""Discover candidate IR documents. A link is never proof of its contents."""
+from html.parser import HTMLParser
+import re
+from urllib.parse import unquote, urljoin, urlsplit
+
+import guard
+
+
+# Issuer-specific investor sites cited in the public research and review log.
+# Never build a domain from a ticker, search result or worker URL.
+SITES = {
+    "01810.HK": "https://ir.mi.com/",
+    "2360.TW": "https://www.chromaate.com/en/investors/financial_reports",
+    "ADI": "https://investor.analog.com/",
+    "ALAB": "https://ir.asteralabs.com/",
+    "AMAT": "https://ir.appliedmaterials.com/",
+    "ANT": "https://investor.anthropic.com/",
+    "ARM": "https://investors.arm.com/",
+    "ASML": "https://investor.asml.com/",
+    "CARG": "https://investors.cargurus.com/",
+    "CDNS": "https://investor.cadence.com/",
+    "CECO": "https://investors.cecoenviro.com/",
+    "CEG": "https://investors.constellationenergy.com/",
+    "CMCSA": "https://www.cmcsa.com/",
+    "INTU": "https://investors.intuit.com/",
+    "ISRG": "https://isrg.intuitive.com/",
+    "KLAC": "https://ir.kla.com/",
+    "LITE": "https://investor.lumentum.com/",
+    "MANU": "https://ir.manutd.com/",
+    "MDLN": "https://ir.medline.com/",
+    "META": "https://investor.atmeta.com/",
+    "MRVL": "https://investor.marvell.com/",
+    "MU": "https://investors.micron.com/",
+    "NVDA": "https://investor.nvidia.com/",
+    "NXPI": "https://investors.nxp.com/",
+    "OSPN": "https://investors.onespan.com/",
+    "RKLB": "https://investors.rocketlabcorp.com/",
+    "RMBS": "https://investor.rambus.com/",
+    "SMWB": "https://ir.similarweb.com/",
+    "SNDK": "https://investor.sandisk.com/",
+    "SSP": "https://ir.scripps.com/",
+    "TER": "https://investors.teradyne.com/",
+    "TXN": "https://investor.ti.com/",
+    "U": "https://investors.unity.com/",
+    "YEXT": "https://investors.yext.com/",
+    "YOU": "https://ir.clearme.com/",
+}
+
+
+def approved(ticker, url):
+    """Accept only canonical HTTPS URLs on this issuer's exact, reviewed host."""
+    if not isinstance(ticker, str) or ticker not in SITES or not isinstance(url, str):
+        return False
+    host = urlsplit(SITES[ticker]).netloc
+    origin = "https://" + host
+    if host not in guard.HOSTS or not url.startswith(origin + "/") or len(url) > 360:
+        return False
+    path = url[len(origin):]
+    # Allow literal plus and encoded spaces/parentheses in asset names. Do
+    # not permit encoded separators, double escapes, queries or credentials.
+    if not re.fullmatch(r"(?:[a-zA-Z0-9_./+()~-]|%2[089Bb])+", path):
+        return False
+    return ("//" not in path and not {".", ".."}.intersection(path.split("/"))
+            and not guard.PRIVATE.search(url) and not guard.SENSITIVE.search(url))
+
+
+def _resolve(ticker, parent, href):
+    if not href or len(href) > 370 or href.startswith("//") or re.search(r"[\s\\?\x00-\x1f\x7f]", href):
+        return None
+    # Store the document URL. Page coordinates belong in the citation locator.
+    href = re.sub(r"#page=[1-9][0-9]{0,3}$", "", href, flags=re.I)
+    if not href or "#" in href:
+        return None
+    url = href if ":" in href else urljoin(parent, href)
+    if url != parent and approved(ticker, url):
+        return url
+    return None
+
+
+def _words(text):
+    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
+def _kind(url, label, home):
+    path = unquote(urlsplit(url).path).lower().rstrip("/")
+    title = _words(label)
+    filename = _words(path.rsplit("/", 1)[-1])
+    # Investor sites also serve documents via Drupal nodes and static file IDs.
+    if path.endswith(".pdf") or re.search(r"/node/\d+/pdf$|/static-files/[0-9a-f]{8}"
+                                          r"(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", path):
+        description = title + " " + filename
+        if re.search(r"\b(?:fact ?sheets?|annual ?reports?|10 ?[kq]|20 ?f|40 ?f|proxy|"
+                     r"prepared ?(?:remarks?|comments?|scripts?)|(?:share|stock)holders? meeting)\b",
+                     description):
+            return None
+        # Intuit labels its Earnings_Script assets as Transcript. Only an
+        # explicit label qualifies a script for inspection for live Q&A.
+        if re.search(r"\btranscripts?\b", title):
+            return "transcript"
+        if re.search(r"\bscripts?\b", description):
+            return None
+        if re.search(r"\btranscripts?\b", filename):
+            return "transcript"
+        if re.search(r"\b(?:presentations?|slides?|decks?|investor ?day)\b", description):
+            return "deck"
+        return None
+    if not home or re.search(r"/(?:sec-filings|press-releases?|detail|rss)(?:/|$)", path):
+        return None
+    leaf = re.sub(r"/(?:default|index)\.(?:aspx?|html?)$", "", path).rsplit("/", 1)[-1]
+    if "." in leaf and not re.search(r"\.(?:aspx?|html?)$", leaf):
+        return None
+    for value in (title, _words(leaf.split(".")[0])):
+        if re.search(r"\b(?:investor|analyst|capital markets) days?\b", value):
+            return "investor_day"
+        if value in ("results", "earnings") or re.search(
+                r"\b(?:(?:financial|quarterly|earnings) results|quarterly earnings|"
+                r"earnings (?:calls|releases)|(?:quarterly|financial) reports)\b", value):
+            return "results"
+        if re.search(r"\bpresentations\b", value):
+            return "presentations"
+        if re.fullmatch(r"(?:view all |ir |investor |upcoming |past )?(?:events|calendar|events calendar)", value):
+            return "events"
+    return None
+
+
+class _Anchors(HTMLParser):
+    def __init__(self, ticker, parent):
+        super().__init__()
+        self.ticker = ticker
+        self.parent = parent
+        self.url = None
+        self.found = {}
+        self.skip = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "template", "noscript"):
+            self.skip.append(tag)
+        if self.skip:
+            return
+        if tag == "a":
+            fields = dict(attrs)
+            self.url = None
+            if "hidden" not in fields and sum(k == "href" for k, _ in attrs) == 1:
+                self.url = _resolve(self.ticker, self.parent, fields.get("href"))
+            self.label = [fields.get("aria-label") or "", fields.get("title") or ""]
+        elif self.url and tag == "img":
+            self.label.append(dict(attrs).get("alt") or "")
+
+    def handle_data(self, data):
+        if self.url and not self.skip:
+            self.label.append(data)
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if self.skip[-1] == tag:
+                self.skip.pop()
+            return
+        if tag == "a" and self.url:
+            kind = _kind(self.url, " ".join(self.label), self.parent == SITES[self.ticker])
+            if kind:
+                self.found.setdefault(self.url, kind)
+            self.url = None
+
+
+def links(ticker, parent_url, html_bytes):
+    """Return distinct candidates in source order. Only homes emit landing pages."""
+    if not approved(ticker, parent_url) or not isinstance(html_bytes, bytes):
+        return []
+    parser = _Anchors(ticker, parent_url)
+    try:
+        parser.feed(html_bytes.decode("utf-8-sig", errors="replace"))
+        parser.close()
+    except (AssertionError, ValueError):
+        return []
+    return [dict(url=url, kind=kind) for url, kind in parser.found.items()]

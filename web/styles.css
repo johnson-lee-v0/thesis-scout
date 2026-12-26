@@ -1459,3 +1459,13 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
 #fund .scout-view a { font-size:14px }
 #fund .scout-view .links { margin-top:10px }
 #fund .outlook-menu a:focus-visible { outline:2px solid var(--sea); outline-offset:4px }
+.cyber-demo { background:var(--light); padding:16px; border-radius:8px; margin:14px 0 22px }
+.cyber-demo h3 { margin:0 }
+.cyber-demo label { font-size:14px; display:grid; gap:6px; flex:1 1 175px; min-width:0 }
+.cyber-demo .cyber-result { font-weight:600; line-height:1.45; margin-bottom:8px }
+.cyber-found { padding:8px 0 }
+.cyber-scroll { overflow-x:auto }
+.cyber-table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; font-size:14px }
+.cyber-table :is(td,th) { padding:10px 9px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--line) }
+.cyber-table :is(td,th):first-child { text-align:left }
+.cyber-table :is(td,th):nth-child(6) { font-weight:700; color:var(--sea) }

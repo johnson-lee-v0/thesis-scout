@@ -4136,6 +4136,640 @@
       attribution:'Oktay Kavrak compiled the directory. Scout selected the companies below to test the five highlighted outlooks. They are not picks attributed to the authors.',
       groups:[['Cloud demand and adoption','Scout comparison',['MSFT','AMZN','GOOGL','ORCL','DDOG']],['Breadth of the recovery','Scout comparison',['FAST','CSX']],['Shared investment risk','Scout comparison',['CRWV','MU','TSM','NVDA']]],links:[1,2,3,4,5]}
   };
+  const cyberStudy={
+    "date": "2026-12-25",
+    "author": "Jaya Gupta",
+    "articleDate": "2026-12-23",
+    "article": "https://x.com/JayaGup10/status/2135850590294970526",
+    "read": "https://www.techtwitter.com/articles/cyber-is-the-new-compute-2135850590294970526",
+    "title": "Who gets paid when an AI agent acts?",
+    "premise": "Gupta argues that cheaper verification lets companies delegate work they would otherwise pay a human to supervise. Scout selected these companies and funds independently.",
+    "view": "I expect security budgets to follow the authority an agent gets. A bot that reads an invoice can make a mistake. A bot that pays it needs a spending limit, an owner and a way to undo errors. The second job can justify a separate purchase even if both bots cost the same to run.",
+    "edge": "My first research priority is Okta for evidence of paid adoption. SailPoint has the clearest contract mechanism for charging more. Rubrik has the most interesting recovery product and the toughest valuation hurdle. I would give little credit for agents counted, prompts scanned or credits assigned at checkout.",
+    "falsifier": "By the end of 2027 I expect mixed software environments to pay for independent access controls before most buyers pay separately for routine traffic checks. Medium confidence. I would reverse that ordering if Microsoft covers competing systems in production at no extra charge, or if gateway vendors disclose rising paid usage on renewal while identity vendors only report migrations.",
+    "cases": {
+      "OKTA": {
+        "name": "Okta",
+        "topic": "Access approvals",
+        "risk": "Price + paid adoption",
+        "claim": "By January 2028, I expect large employers to buy agent controls even when another vendor handles employee sign-in.",
+        "confidence": "Medium",
+        "why": "A bank can keep Microsoft for employee logins and still need one place to revoke a bot’s access across payroll, sales and cloud systems. The identity team can use its existing approval process. That gives Okta a way into a new account without replacing every login.",
+        "clue": "In August management counted dozens of agent deals among thousands of transactions. On Dec 1 it described an expansion with a multimillion-dollar agent component and a win outside its own sign-in base. These selected wins show willingness to pay. They do not establish a typical order size.",
+        "challenge": "Agent SSO comes with core sign-in. The paid package is licensed by user, so a hundred new agents for one person need not lift the bill. Microsoft is testing discovery across competing platforms. A single-cloud employer has little reason to buy twice.",
+        "economics": "Existing-customer retention by contract value rose from 106% a year earlier and 107% in July to 109% in October. That still falls short of the original test above 110%. On an unchanged $100 of starting contracts, the next two points require $2 of net expansion. Hiring or other products could supply it. The $137m Permiso acquisition bought cloud detection capabilities.",
+        "test": "By Jun 30, 2027 look for a second unrelated buyer paying for governance without Okta sign-in. By Jan 31, 2028 check retention above 110% without rising discounts or stock awards. If only bundled sign-in grows, withdraw the expansion case. No separate renewal rate was disclosed.",
+        "links": [
+          [
+            "Aug 24 · included sign-in",
+            "https://www.okta.com/newsroom/press-releases/okta-brings-first-class-identity-to-ai-agents-with-agent-sso/"
+          ],
+          [
+            "Service terms §4.1",
+            "https://www.okta.com/content/dam/okta---digital/en_us/legal/okta-service-specific-terms-11-05-2026.pdf"
+          ],
+          [
+            "Aug 26 · call Q&A",
+            "https://stockanalysis.com/stocks/okta/transcripts/682009-q2-2027/"
+          ],
+          [
+            "Dec 1 · issuer call",
+            "https://s205.q4cdn.com/566291348/files/content_files/Okta-Q3-FY27-Earnings-Call_Transcript.pdf"
+          ],
+          [
+            "Issuer slides · Q3 FY27",
+            "https://investor.okta.com/financials/quarterly-results/default.aspx"
+          ],
+          [
+            "Michigan · campus rollout only",
+            "https://its.umich.edu/projects/wolverine-identity-program/successes"
+          ],
+          [
+            "Microsoft · preview",
+            "https://learn.microsoft.com/en-ca/entra/agent-id/discovered-agents"
+          ]
+        ],
+        "flow": [
+          3165,
+          999,
+          24,
+          476,
+          895
+        ],
+        "filings": [
+          [
+            "FY26 annual report",
+            "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+          ],
+          [
+            "Jul 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000069/okta-20260731.htm"
+          ],
+          [
+            "Oct 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000087/okta-20261031.htm"
+          ],
+          [
+            "Dec 1 results & guidance",
+            "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000086/okta-10312026_ex991.htm"
+          ],
+          [
+            "Oct 2025 comparison",
+            "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000171/okta-20251031.htm"
+          ]
+        ]
+      },
+      "SAIL": {
+        "name": "SailPoint",
+        "topic": "Machine identities",
+        "risk": "Migrations vs new spend",
+        "claim": "I expect the first extra orders to come from permanent service accounts, while short-lived agents generate little additional spend through January 2028.",
+        "confidence": "Medium on the mechanism, low on volume",
+        "why": "An auditor needs to know who owns every credential that can move money. A bank can delete a forgotten account cheaply. It is harder to remove the accounts that keep payroll and settlement running. Once those identities exceed the suite allowance, buying more capacity can be safer than interrupting a live process.",
+        "clue": "For qualifying orders starting Nov 11, agents, machine accounts and credentials can count separately. Short-lived session tokens are excluded. An initial discovery period and a chance to reduce usage defer the purchase decision. The first new subscriptions under those terms can reach review in February 2027. Renewals do not restart the clock.",
+        "challenge": "An inventory exercise may shrink the bill. Administrators can retire unused access, move workloads to temporary tokens or resize at renewal. UCSF’s service-account work shows the operational need, without proving a separate purchase. Suite migrations can also make AI sales look larger.",
+        "economics": "Oct 31 annual recurring revenue was $1.30bn including over $120m attributed to AI. The period ended before the new terms. A $100 renewal reclassified at $130 adds only $30. Management also reported over 30% SaaS growth excluding converted recurring revenue. The missing piece is what extra machine identities contributed. Net retention slipped to 113% from 114% a year earlier. Prior cash flow included IPO costs. Neither cash improvement nor the AI label settles the migration question.",
+        "test": "By Jun 30, 2027 look for a customer choosing extra paid capacity over cleanup. By Jan 31, 2028 test for a disclosed expansion excluding migrations and currency changes. Repeated renewals inside the included allowance would weaken the case. No observed pack price or customer overage is assumed.",
+        "links": [
+          [
+            "Nov 11 · usage limits and true-up",
+            "https://documentation.sailpoint.com/main_landing_page/customer_agreements.html"
+          ],
+          [
+            "Included allowances",
+            "https://www.sailpoint.com/suites"
+          ],
+          [
+            "Sep 9 · Q&A",
+            "https://stockanalysis.com/stocks/sail/transcripts/688248-q2-2027/"
+          ],
+          [
+            "Dec 8 · Q&A",
+            "https://stockanalysis.com/stocks/sail/transcripts/748017-q3-2027/"
+          ],
+          [
+            "Dec 8 · results deck",
+            "https://investor.sailpoint.com/static-files/804c1d0a-ed36-4002-9ad0-051aac251a68"
+          ],
+          [
+            "UCSF · phased adoption",
+            "https://it.ucsf.edu/identity-and-access-management-iam-modernization/iam-frequently-asked-questions"
+          ],
+          [
+            "Microsoft · alternative",
+            "https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-faqs"
+          ],
+          [
+            "Dec 8 · CFO on conversions",
+            "https://www.fool.com/earnings/call-transcripts/2026/12/08/sailpoint-sail-q3-2027-earnings-call-transcript/"
+          ]
+        ],
+        "flow": [
+          1212.156,
+          200.87,
+          26.689,
+          259.051,
+          6.112
+        ],
+        "filings": [
+          [
+            "FY26 annual report",
+            "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000003/sail-20260131.htm"
+          ],
+          [
+            "Jul 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000021/sail-20260731.htm"
+          ],
+          [
+            "Oct 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000023/sail-20261031.htm"
+          ],
+          [
+            "Dec 8 results & guidance",
+            "https://www.sec.gov/Archives/edgar/data/2030781/000162828026077803/sailpointinc-20261031x991x.htm"
+          ],
+          [
+            "Oct 2025 comparison",
+            "https://www.sec.gov/Archives/edgar/data/2030781/000203078125000051/sail-20251031.htm"
+          ]
+        ]
+      },
+      "PANW": {
+        "name": "Palo Alto Networks",
+        "topic": "Network enforcement",
+        "risk": "Credit use + margins",
+        "claim": "Through July 2027, I expect existing customers to activate AI protection faster than they increase total security spending.",
+        "confidence": "Medium",
+        "why": "A security chief can route an agent’s actions through an existing firewall policy and connect them to privileged access controls acquired with CyberArk. That saves a procurement cycle. It also lets a buyer redirect money already committed to the vendor.",
+        "clue": "Prisma AIRS rose from about $120m of annual recurring revenue and over 800 customers in July to about $170m and over 1,100 in October. Both decks count credits assigned on booked quotes. Buyers can spend those credits on other eligible firewall services. Even repeat use could displace a different firewall product.",
+        "challenge": "A buyer that uses up credits faster may renew early at a higher total price. A common identity and network policy could displace a rival outright. Placer County’s approved Prisma Access contract shows a distribution channel only. The separate SaaS Agent Security feature is already included in some licenses.",
+        "economics": "Oct 31 Network & AI Security revenue grew 20% to $2.28bn. Subscription and support gross margin fell to 68.5% from 73.1%, partly from acquired intangible amortization and cloud costs. Growth cleared 18% in the baseline. Margin missed 70%. The $50m allocation increase is just 0.5% of $9.73bn in next-generation security recurring revenue, even before substitution.",
+        "test": "By May 31, 2027 seek actual use and bigger renewed budgets for the same customers. By Jul 31 compare segment growth and gross margin together. If both recover with higher total spend, the credit substitution concern weakens. A larger quoted allocation alone leaves it open.",
+        "links": [
+          [
+            "Sep 1 · p9 and footnotes",
+            "https://investors.paloaltonetworks.com/static-files/8864c425-7c5d-4471-85c9-cdbf9072cfe5"
+          ],
+          [
+            "Nov 18 · p12 and footnotes",
+            "https://investors.paloaltonetworks.com/static-files/633a3ac1-9b2a-4ab6-b12e-ae2ad9e74006"
+          ],
+          [
+            "Sep 1 · Q&A",
+            "https://www.fool.com/earnings/call-transcripts/2026/09/08/palo-alto-networks-panw-q4-2026-earnings-call-transcript/"
+          ],
+          [
+            "Nov 18 · Q&A",
+            "https://www.fool.com/earnings/call-transcripts/2026/11/19/palo-alto-panw-q1-2027-earnings-call-transcript/"
+          ],
+          [
+            "SaaS licenses",
+            "https://docs.paloaltonetworks.com/saas-agent-security/activation-and-onboarding/saas-agent-security-licenses"
+          ],
+          [
+            "Feb 17 · Placer County item 5A",
+            "https://www.placer.ca.gov/DocumentCenter/View/102885/2026-021726-FINAL-Summary"
+          ],
+          [
+            "CyberArk completion",
+            "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-completes-acquisition-cyberark-secure--ai-era"
+          ]
+        ],
+        "flow": [
+          12451,
+          4711,
+          443,
+          2000,
+          3690
+        ],
+        "filings": [
+          [
+            "FY26 annual report",
+            "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm"
+          ],
+          [
+            "Jul 2026 results",
+            "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000019/ex991q426earningsrelease.htm"
+          ],
+          [
+            "Oct 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/panw-20261031.htm"
+          ],
+          [
+            "Nov 18 results & guidance",
+            "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000030/ex991q127earningsrelease.htm"
+          ],
+          [
+            "Oct 2025 comparison",
+            "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000035/panw-20251031.htm"
+          ]
+        ]
+      },
+      "NTSK": {
+        "name": "Netskope",
+        "topic": "Actions and data",
+        "risk": "Trial conversion + equipment",
+        "claim": "By January 2028 I expect more trials than paid expansions as buyers confine expensive checks to sensitive workflows.",
+        "confidence": "Medium on adoption, low on conversion",
+        "why": "A legal team might let an agent summarize documents but require a check before it sends client records outside the firm. Netskope already sees web traffic, so a security team can start a trial quickly. Production use needs a second decision about how many checks to pay for.",
+        "clue": "Management said about one fifth of its top 100 deals included Skylight. One customer added five products including Agent Action Control. That supports some paid adoption, but the selected sample cannot tell us the price of that one module. Existing network controls are available, while the Dec 9 release distinguished available endpoint discovery from action controls in private preview. A local demo cannot establish renewal demand.",
+        "challenge": "Monthly packs can run out. A business that depends on uninterrupted checks may buy a larger allowance. But a buyer can limit coverage or switch to Zscaler. LACERA described moving away from Netskope in 2025, an example of switching in the broader market only.",
+        "economics": "Net retention held at 114% from July to October, down from 118% a year earlier. Nine-month free cash flow was −$61.9m despite a positive $25.1m quarter. Around 2% for the year on $900m of revenue requires roughly $80m in Q4 versus $4m a year ago. Billing timing matters. Collection alone cannot prove a new module sold.",
+        "test": "Use the Jan 31, 2027 year-end cash statement to check the $80m hurdle. By Jul 31 seek separately purchased packs and repeat usage. By Jan 31, 2028 reverse my caution if renewals expand while cash improves after equipment and software investment. No conversion denominator is public in the reviewed material.",
+        "links": [
+          [
+            "Sep 2 · Q&A",
+            "https://www.fool.com/earnings/call-transcripts/2026/09/09/netskope-ntsk-q2-2027-earnings-call-transcript/"
+          ],
+          [
+            "Dec 2 · Q&A",
+            "https://www.nasdaq.com/articles/netskope-ntsk-q3-2027-earnings-call-transcript"
+          ],
+          [
+            "Dec 2 · slides p19",
+            "https://investors.netskope.com/static-files/dd9b8985-f918-49fb-9303-549338f9dd05"
+          ],
+          [
+            "Dec 9 · endpoint availability",
+            "https://www.netskope.com/press-releases/netskope-announces-skylight-agent-action-control-for-endpoint-to-control-ai-agents-running-locally-on-devices"
+          ],
+          [
+            "Pack terms",
+            "https://docs.netskope.com/en/agent-action-control-licensing-terms"
+          ],
+          [
+            "Jun 18 · Zscaler",
+            "https://ir.zscaler.com/news-releases/news-release-details/how-zscaler-secures-agentic-ai-era-zero-trust"
+          ],
+          [
+            "Aug 2025 · LACERA p15",
+            "https://www.lacera.gov/sites/default/files/assets/documents/board/2025/BOR/OOC/2025-08-06-ooc-agenda.pdf"
+          ]
+        ],
+        "flow": [
+          851.811,
+          -17.476,
+          40.453,
+          285.847,
+          12.448
+        ],
+        "filings": [
+          [
+            "FY26 annual report",
+            "https://www.sec.gov/Archives/edgar/data/2063196/000119312526135011/ck0002063196-20260131.htm"
+          ],
+          [
+            "Jul 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/2063196/000119312526380428/ntsk-20260731.htm"
+          ],
+          [
+            "Oct 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/2063196/000119312526485434/ntsk-20261031.htm"
+          ],
+          [
+            "Dec 2 results & guidance",
+            "https://www.sec.gov/Archives/edgar/data/2063196/000119312526485197/ntsk-ex99_1.htm"
+          ],
+          [
+            "Oct 2025 comparison",
+            "https://www.sec.gov/Archives/edgar/data/2063196/000119312525315967/ck0002063196-ex99_1.htm"
+          ]
+        ]
+      },
+      "RBRK": {
+        "name": "Rubrik",
+        "topic": "Recovery",
+        "risk": "Price + unproven renewals",
+        "claim": "Through January 2028 I expect existing backup customers to buy selective recovery first. A small number of large deals will struggle to justify the stock’s premium.",
+        "confidence": "Medium on cross-selling, low on scale",
+        "why": "If an agent changes the wrong sales records overnight, restoring yesterday’s entire database can destroy legitimate edits. A backup team already entrusts Rubrik with copies of those records. The security lead and application owner can pay to undo specific changes while keeping everyone else’s work.",
+        "clue": "In August management reported more than 15 paying Agent Cloud customers. In November it described a US airline adding the product alongside GitHub protection. The CFO still described a minimal contribution to recurring revenue. Even 100 incremental contracts at a hypothetical $100,000 each would add $10m, about 0.56% of the $1.779bn subscription base.",
+        "challenge": "That scenario assumes the whole contract stays with Rubrik and replaces no existing spend. Veeam also offers recovery for Microsoft 365. Rubrik’s Agent Cloud is generally available, but updated Rewind began in early access, Salesforce still needs an approver and a municipal backup renewal proves only the original need. Product interest could outrun willingness to pay.",
+        "economics": "Customers at or above $100,000 of recurring subscription revenue rose from 3,084 to 3,206 in one quarter. Average retention was about 119%, down from over 120% a year earlier. FY27 free cash flow guidance of $332m–342m includes all products. Growing prepaid contracts can lift cash before the cost of staff awards is visible.",
+        "test": "By Jun 30, 2027 look for a new buyer paying separately for recovery, renewals, production restores and adoption beyond bundled backup. By Jan 31, 2028 test for over 1% of subscription recurring revenue from Agent Cloud and rising cash after compensation. Disclosed expansion below that level weakens the scale case. No breakdown leaves it unresolved.",
+        "links": [
+          [
+            "Aug 27 · call Q&A",
+            "https://www.fool.com/earnings/call-transcripts/2026/08/31/rubrik-rbrk-q2-2027-earnings-call-transcript/"
+          ],
+          [
+            "Nov 30 · call Q&A",
+            "https://www.fool.com/earnings/call-transcripts/2026/12/01/rubrik-rbrk-q3-2027-earnings-call-transcript/"
+          ],
+          [
+            "Nov 30 · slides p24",
+            "https://s203.q4cdn.com/667520861/files/doc_financials/2027/q3/RBRK-Q3-FY27-Investor-Presentation-FINAL.pdf"
+          ],
+          [
+            "Nov 18 · Rewind",
+            "https://www.rubrik.com/blog/company/26/11/agent-rewind-undo-agent-action-keep-everyones-work"
+          ],
+          [
+            "Dec 10 · approval process",
+            "https://www.rubrik.com/blog/technology/26/12/ai-resilience-for-salesforce-say-yes-to-ai-agents"
+          ],
+          [
+            "Oct 14 · Veeam",
+            "https://helpcenter.veeam.com/wn/veeam_iresops_ms365_1_152_whats_new.html"
+          ],
+          [
+            "Oct 20 · Webster item 15",
+            "https://webstertx.gov/AgendaCenter/ViewFile/Minutes/_10202026-618"
+          ],
+          [
+            "NYSE trading hours",
+            "https://www.nyse.com/trade/hours-calendars"
+          ],
+          [
+            "Issuer quote history",
+            "https://ir.rubrik.com/stock-info/default.aspx"
+          ],
+          [
+            "Feb 18 · product launch",
+            "https://www.rubrik.com/blog/company/26/2/introducing-rubrik-agent-cloud-control-your-agents-with-ai"
+          ]
+        ],
+        "flow": [
+          1653.526,
+          363.868,
+          58.253,
+          365.968,
+          242.968
+        ],
+        "filings": [
+          [
+            "FY26 annual report",
+            "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000013/rbrk-20260131.htm"
+          ],
+          [
+            "Jul 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000060/rbrk-20260731.htm"
+          ],
+          [
+            "Oct 2026 quarterly report",
+            "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000068/rbrk-20261031.htm"
+          ],
+          [
+            "Nov 30 results & guidance",
+            "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000063/rubrikinc-991pressrelease1.htm"
+          ],
+          [
+            "Oct 2025 comparison",
+            "https://www.sec.gov/Archives/edgar/data/1943896/000194389625000050/rubrikinc-991pressrelease1.htm"
+          ]
+        ],
+        "initial": {
+          "asOf": "2026-12-25",
+          "decision": "Skip",
+          "next": "Reopen near the central valuation range if cash after staff costs improves, or sooner if new paid recovery contracts support faster durable growth. A lower quote alone earns a review. Abandon the recovery premium if bundled alternatives cover the same applications at renewal."
+        }
+      }
+    },
+    "related": {
+      "CRWD": {
+        "name": "CrowdStrike",
+        "risk": "Organic growth + staff cost",
+        "claim": "Large customers can switch on monitoring before the Zscaler deal closes. KPMG described a rollout across more than 50,000 devices. That makes an early sale plausible but leaves incremental spending unknown.",
+        "test": "By Jul 31, 2027 seek paid renewals and stand-alone organic growth. Until then, extra monitored devices cannot clear the cash test.",
+        "links": [
+          [
+            "KPMG · vendor-hosted account",
+            "https://www.crowdstrike.com/en-us/resources/customer-stories/kpmg/"
+          ],
+          [
+            "Nov 23 · proposed combination",
+            "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-acquire-zscaler-bringing-network-security-and-zero"
+          ]
+        ]
+      },
+      "ZS": {
+        "name": "Zscaler",
+        "risk": "Price + pending transaction",
+        "claim": "PayPal describes activating AI Guard on its existing network. I expect deployment to run ahead of separate orders. Shareholder and regulatory approvals remain relevant to the proposed CrowdStrike transaction.",
+        "test": "Check the vote and clearance status by Jun 30, 2027 or at an earlier filing. Count one successor only after completion. Do not treat a standalone estimate as deal consideration.",
+        "links": [
+          [
+            "Dec 23 · PayPal account",
+            "https://www.zscaler.com/blogs/product-insights/securing-ai-scale-paypal-anthropic-zscaler"
+          ],
+          [
+            "Dec 16 · transaction filing",
+            "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000286/zscrwdcustomerwebinar121626.htm"
+          ]
+        ]
+      },
+      "NET": {
+        "name": "Cloudflare",
+        "risk": "Pricing + equipment",
+        "claim": "Free gateway analytics and rate limits make traffic growth a weak signal. I would expect buyers to pay for enforcing a policy across services before paying for every log. Portals bundle authentication, data controls and session oversight.",
+        "test": "By Jun 30, 2027 seek a paid renewal with larger contract receipts after equipment costs. Guardrails can carry charges even where basic checks are free.",
+        "links": [
+          [
+            "Gateway pricing",
+            "https://developers.cloudflare.com/ai-gateway/reference/pricing/"
+          ],
+          [
+            "Sep 24 · portals",
+            "https://developers.cloudflare.com/changelog/post/2026-09-24-mcp-portals-ga/"
+          ]
+        ]
+      },
+      "V": {
+        "name": "Visa",
+        "risk": "Price + new volume",
+        "claim": "An agent buying the same flight shifts who clicks. I expect little incremental volume from that switch. A machine paying for an individual software request could move new purchases onto cards instead of a monthly invoice.",
+        "test": "By Sep 30, 2027 look for recurring machine payments that replaced invoices, net of ordinary checkout and other networks. A technical specification cannot establish that mix.",
+        "links": [
+          [
+            "Mar 18 · machine payments",
+            "https://corporate.visa.com/en/sites/visa-perspectives/innovation/visa-card-specification-sdk-for-machine-payments-protocol.html"
+          ],
+          [
+            "FY26 shareholder letter",
+            "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000455/v015762-ars.pdf"
+          ]
+        ]
+      },
+      "MA": {
+        "name": "Mastercard",
+        "risk": "Price + retained fees",
+        "claim": "Machine purchases can route over cards, bank accounts or stablecoins. I expect Mastercard to capture less than the headline payment volume suggests unless merchants pay separately for verification. Early Cloudflare pilots are a useful counterexample to simple substitution.",
+        "test": "By Dec 31, 2027 test repeat paid usage and revenue retained after customer incentives. If fees per dollar fall, more transactions could still leave the economics unchanged.",
+        "links": [
+          [
+            "Oct 20 · early access",
+            "https://www.mastercard.com/au/en/news-and-trends/press/2026/october/Mastercard-Agent-Pay-for-Machines-in-action.html"
+          ],
+          [
+            "Settlement options",
+            "https://investor.mastercard.com/investor-news/investor-news-details/2026/Mastercard-Launches-Agent-Pay-for-Machines-to-Unlock-Super-Fast-Always-On-Payments/default.aspx"
+          ]
+        ]
+      }
+    },
+    "model": {
+      "date": "2026-12-24",
+      "name": "Rubrik",
+      "paths": [
+        [
+          [
+            28,
+            24,
+            21,
+            18,
+            15,
+            12,
+            10,
+            8,
+            6,
+            4
+          ],
+          [
+            -2,
+            3,
+            8,
+            12,
+            16,
+            19,
+            21,
+            22,
+            23,
+            24
+          ],
+          0.105,
+          0.03
+        ],
+        [
+          [
+            20,
+            17,
+            15,
+            12,
+            10,
+            8,
+            6,
+            5,
+            4,
+            3
+          ],
+          [
+            -6,
+            -2,
+            2,
+            5,
+            8,
+            11,
+            13,
+            15,
+            16,
+            17
+          ],
+          0.12,
+          0.02
+        ],
+        [
+          [
+            34,
+            32,
+            28,
+            24,
+            20,
+            17,
+            14,
+            11,
+            8,
+            5
+          ],
+          [
+            0,
+            5,
+            10,
+            15,
+            20,
+            23,
+            26,
+            28,
+            29,
+            30
+          ],
+          0.095,
+          0.035
+        ]
+      ],
+      "labels": [
+        "Named",
+        "Stress",
+        "High adoption"
+      ],
+      "liquid": 1775.839,
+      "principal": 1150,
+      "shares": 222.998,
+      "blind": [
+        28,
+        -3.6,
+        20,
+        11,
+        3
+      ],
+      "hurdle": 65.28
+    },
+    "funds": [
+      [
+        "BUG",
+        "Dec 24",
+        [
+          6.76,
+          5.73,
+          4.86
+        ],
+        "0.50%",
+        "https://www.globalxetfs.com/funds/bug"
+      ],
+      [
+        "CIBR",
+        "Dec 24",
+        [
+          8.39,
+          3.58,
+          0
+        ],
+        "0.58%",
+        "https://www.ftportfolios.com/ETF/CIBR"
+      ],
+      [
+        "IHAK",
+        "Dec 24",
+        [
+          4.05,
+          3.81,
+          2.22
+        ],
+        "0.47%",
+        "https://www.ishares.com/us/products/307352/ishares-cybersecurity-and-tech-etf/latest-holdings.csv"
+      ],
+      [
+        "CYBR / CYBR.B",
+        "Nov 30",
+        [
+          7.25,
+          7.39,
+          5.88
+        ],
+        "0.60% / 0.62% MER",
+        "https://evolve-cdn.tor1.cdn.digitaloceanspaces.com/wp-content/uploads/2026/12/CYBR_Overview_EN_2026-11.pdf"
+      ]
+    ],
+    "fundLinks": [
+      [
+        "Evolve · fee disclosure",
+        "https://evolve-cdn.tor1.cdn.digitaloceanspaces.com/wp-content/uploads/2026/08/CYBR-ETF-Facts-EN-2026-07-16.pdf"
+      ],
+      [
+        "iShares · fund details",
+        "https://www.ishares.com/us/products/307352/ishares-cybersecurity-and-tech-etf"
+      ]
+    ]
+  };
   const commentaryDate="2026-12-25";
   const decisionContext={
   "2454.TW": "An accelerator buyer can keep the architecture in-house and press MediaTek on price. The shares need enough profit per design to fund the next chip. A shipment beat with a weaker margin would leave both Watch concerns intact.",
@@ -5737,15 +6371,163 @@
     if(Date.parse(commentaryDate)-Date.parse(m.date)>365*86400000)
       box.append(make('p','f-limit','Older source · Illustrates how the product works. Current adoption remains unverified.'));
     const links=make('div','links');
+    if(cyberStudy.cases[t]||cyberStudy.related[t])links.append(anchor('Agent security →','#cyber-'+t));
     for(const k of reportKeys(t))links.append(anchor(reportsByKey[k].label+' →','#'+k));
     if(pickFor(t))links.append(anchor('Citrini →','#research'));
     if(links.children.length)box.append(links);
     return box;
   }
+  function cyberCapacity(people,peak,ratio){
+    const included=people*ratio,limit=included*1.2;
+    return {included,limit,pack:peak>limit?5000*Math.ceil((peak-included)/5000):0};
+  }
+  function recoveryValues(model,sales){
+    const [first,start,end,discount,terminal]=model.blind;
+    const linear=(from,to,n)=>Array.from({length:10},(_,i)=>from+(to-from)*Math.min(1,(i+1)/n));
+    const hidden=[Array.from({length:10},(_,i)=>first+(terminal-first)*i/9),linear(start,end,8),discount/100,terminal/100];
+    return [...model.paths,hidden].map(([growth,margins,r,g])=>{
+      let revenue=sales,cash=0,value=0,early=0,yearFive=0;
+      for(let i=0;i<10;i++){
+        revenue*=1+growth[i]/100;
+        cash=revenue*margins[i]/100;
+        value+=cash/(1+r)**i;
+        if(i===4){early=value;yearFive=cash;}
+      }
+      value+=cash*(1+g)/(r-g)/(1+r)**9;
+      return {value,perShare:(value+model.liquid-model.principal)/model.shares,
+        yearFive,exit:(value-early)*(1+r)**4/yearFive};
+    });
+  }
+  function cyberLinks(rows){
+    const links=make('div','links');
+    for(const [label,url] of rows)links.append(external(label,url));
+    return links;
+  }
+  function capacityDemo(){
+    const box=make('section','cyber-demo');
+    box.append(make('h3','','Would the customer have to buy more?'),
+      make('p','meta','Try the terms on a new suite after the initial 90 days, with no extra packs already owned. These are illustrative inputs.'));
+    const controls=make('div','f-row'),result=make('p','cyber-result');
+    result.setAttribute('aria-live','polite');
+    const field=(label,element)=>{
+      const wrap=make('label','',label);wrap.append(element);controls.append(wrap);
+      element.oninput=update;return element;
+    };
+    function number(label,value){
+      const n=make('input');n.type='number';n.min='1';n.max='100000000';n.step='1';n.value=String(value);n.required=true;
+      return field(label,n);
+    }
+    const plan=field('Suite',make('select'));
+    plan.append(new Option('Business · 5 per person','5'),new Option('Standard · 2 per person','2'));
+    const users=number('Licensed people',10000),peak=number('90-day mean of daily peaks',65000);
+    function update(){
+      if(!users.checkValidity()||!peak.checkValidity()){
+        result.textContent='Enter whole numbers from 1 to 100 million.';return;
+      }
+      const {included,limit,pack}=cyberCapacity(Number(users.value),Number(peak.value),Number(plan.value));
+      const fmt=n=>n.toLocaleString('en-US');
+      result.textContent=fmt(included)+' included. Notice applies above '+fmt(limit)+'. '+(pack?
+        'After notice, reduce the daily peak to '+fmt(limit)+' or less within 30 days or add at least '+fmt(pack)+' identities in packs. The full excess counts.':
+        'No excess-use notice at this average. Crossing the included allowance alone does not trigger one.');
+    }
+    update();
+    box.append(controls,result,make('p','meta','Reviews can occur at most quarterly. Packs can combine in 5,000-unit increments. Existing Protect subscribers must increase that add-on by the same quantity. Contract pricing applies prospectively. No back billing.'));
+    return box;
+  }
+  function recoveryModel(){
+    const m=cyberStudy.model,[base,low,high,blind]=recoveryValues(m,cyberStudy.cases.RBRK.flow[0]);
+    const usd=v=>money(v.perShare,'USD');
+    const box=make('div','cyber-model');
+    box.append(note('What the stock asks you to believe · Dec 24, 2026',
+      'At the US early close, the implied operating value was about 18.9× trailing sales on the diluted proxy. Holding my first five years of cash flows fixed, that price needs '+m.hurdle.toFixed(1)+'× year-five cash versus '+base.exit.toFixed(1)+'× in my model. I would skip the shares even though faster recovery has value.'),
+      note('Independent estimates · 12 months',
+      'The named case gives '+usd(base)+' per share. An analyst given only normalized financial ratios reported no recognition and reached '+usd(blind)+'. These are valuation scenarios. No target has been entered in the daily book. Both are well below the Dec 24 comparison and a 3.75% one-year USD cash alternative.'),
+      note('Why the estimates differ',
+      'I give Rubrik more credit for selling to existing recovery customers. Both start at 28% growth, below 32% subscription growth. In my case, renewal and distribution savings eventually leave 24 cents of every dollar after investment and replacement pay. The anonymous case keeps 20 cents. Even Okta, the stronger cash generator here, currently retains about 16 cents after stock compensation. Both paths assume substantial improvement.'),
+      note('How I could be wrong',
+      'Slower renewals give '+usd(low)+'. Broad adoption and a 30% mature margin give '+usd(high)+'. Lowering that scenario’s discount rate from 9.5% to 9% raises it to about US$147. Waiting could miss a rapid repricing. About 68% of the named value comes after year ten, which makes small changes consequential.'),
+      panel('Reproduce the cash flows and capital structure',...m.paths.map(([growth,margin,r,g],i)=>
+        note(m.labels[i]+' · years 1–10','Annual sales growth (%) '+growth.join(', ')+'. Cash margins after compensation (%) '+margin.join(', ')+'. Discount '+(100*r).toFixed(1)+'%, perpetual growth '+(100*g).toFixed(1)+'%.')),
+        note('Calculation','Start with $1,653.526m in sales. Compound growth each year and multiply sales by the cash margin. Carry year-one cash to the 12-month horizon and discount years two to ten back to that date. Capitalize year-eleven cash at the discount rate less perpetual growth and discount nine years. In the named case, year-five cash of $'+base.yearFive.toFixed(1)+'m × '+base.exit.toFixed(1)+' plus earlier cash, discounted, gives $'+(base.value/1000).toFixed(2)+'bn of operating value.'),
+        note('Anonymous cross-check','Growth fades evenly from 28% in year one to 3% in year ten. The margin moves from −3.6% in year zero to 20% in year eight. Discount at 11% with 3% perpetual growth. That gives '+(blind.value/1653.526).toFixed(2)+'× starting sales. The blind inputs include interest. This is a less conservative starting margin than a pure operating measure. Both models use discounted cash flow, so their errors can overlap.'),
+        note('Net claims','Add $1,775.839m in cash and investments less $1,150m note principal. Divide by 222.998m shares, a quarterly proxy using 232.216m adjusted diluted less 9.218m assumed conversion shares. This keeps the notes as debt. Full conversion without the capped call would give about $61.72 in the named case. The strike and cap were initially $124.76 and $175.10.'),
+        note('Limits','Deducting the $65.456m of gross interest income and expensed stock awards from trailing free cash gives about −$125.8m. Another $12.8m of software-related awards were capitalized. Future margins already include the cost of keeping employees. The model does not deduct the same grants twice. No comparable five-year public trading history or matched peer multiple series was established.')));
+    return box;
+  }
+  function cyberCard(t,c,expanded){
+    const d=c.initial||data.decisions[t],prior=data.forecasts[t];
+    const card=make('details','f-card coverage-card'),head=make('summary','f-head');
+    const identity=make('div','f-name'),line=make('div','f-identity'),story=make('div','f-story');
+    const body=make('div','f-body dossier'),meta=make('div','f-val');
+    card.id='cyber-'+t;card.open=expanded;
+    line.append(badge(d.decision),make('strong','',t));
+    identity.append(line,make('span','f-company',c.name),make('span','f-concern',c.risk));
+    story.append(make('strong','',c.claim),make('span','meta',c.topic?c.topic+' · '+c.confidence+' confidence':'Related exposure · Low confidence'));
+    meta.append(make('span','meta',(c.initial?'First research call':'Prior call')+' · '+stamp(d.asOf)),
+      make('span','f-band',d.band?'Prior 12 mo · '+d.band.map(v=>money(v,d.currency)).join(' – '):'Target range withheld'));
+    head.append(identity,story,meta,make('span','f-chevron','+'));
+    if(c.flow){
+      const pair=make('div','f-pair');
+      pair.append(note('What the buyer needs',c.why),note('What the evidence shows',c.clue));
+      body.append(pair,note('Strongest challenge',c.challenge));
+      if(t==='SAIL')body.append(capacityDemo());
+      body.append(note('What reaches the business',c.economics));
+      if(t==='RBRK')body.append(recoveryModel());
+    }
+    body.append(note('What would change my view',c.test));
+    if(d.next)body.append(note(c.initial?'When to reconsider':'Original test · '+stamp(d.asOf),d.next));
+    if(!c.initial&&(prior?.prediction||d.why))body.append(panel('Earlier reasoning',
+      ...[prior?.prediction,d.why].filter(Boolean).map(v=>make('p','',v))));
+    if(c.flow){
+      const [sales,cfo,capex,sbc,previous]=c.flow,fcf=cfo-capex;
+      const cash=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})+'m';
+      body.append(panel('Cash bridge and filings · 12 months to Oct 31, 2026',
+        note('Consolidated figures in USD','On '+cash(sales)+' of sales, '+cash(cfo)+' of operating cash less '+cash(capex)+' of equipment and software investment left '+cash(fcf)+' of free cash flow, versus '+cash(previous)+' a year earlier. Deducting '+cash(sbc)+' in expensed stock compensation leaves '+cash(fcf-sbc)+' ('+((fcf-sbc)*100/sales).toFixed(1)+'% of revenue).'),
+        make('p','meta','Fiscal year plus current year to date less the prior comparable period. Palo Alto includes other asset purchases in capital spending. Stock compensation uses the cash-flow statement add-back as a proxy for the cost of retaining staff. Acquisitions are outside this measure.'),
+        cyberLinks(c.filings)));
+    }
+    body.append(cyberLinks(c.links));
+    const nav=make('div','links');nav.append(anchor('Link to this research','#cyber-'+t));
+    if(data.fund.cases[t])nav.append(anchor('Daily case →','#review-'+t));
+    body.append(nav);card.append(head,body);return card;
+  }
+  function cyberLibrary(host,selected){
+    const d=cyberStudy,intro=make('section','idea-intro');
+    intro.append(make('p','eyebrow','Agent security · Reviewed '+stamp(d.date)+' Toronto'),
+      make('h2','',d.title),make('p','',d.view),make('p','',d.edge),
+      panel('The original argument and what would disprove it',
+        note(d.author+' · '+stamp(d.articleDate),d.premise),cyberLinks([['Original post',d.article],['Readable copy',d.read]]),
+        note('Scout’s prediction',d.falsifier)),
+      make('p','meta','A focused study outside the daily count. Earlier decisions retain their own dates. Evidence already available when a call was made earns no prediction credit. Management examples may be selective. Transcript mirrors describe the same calls.'));
+    host.append(intro);
+    const all={...d.cases,...d.related};
+    if(selected){
+      host.append(anchor('← Compare all ten companies','#cyber'),cyberCard(selected,all[selected],true));
+      return;
+    }
+    host.append(make('h3','','Five ways to get paid'));
+    for(const [t,c] of Object.entries(d.cases))host.append(cyberCard(t,c,false));
+    const funds=make('section','f-box');
+    funds.append(make('h3','','Which fund owns more of these businesses?'),
+      make('p','','Among the three US funds, BUG held the most across Palo Alto, Okta and SailPoint on Dec 24. These weights measure exposure to three companies. Only a fraction of their revenue comes from AI agents.'));
+    const table=make('table','cyber-table'),thead=make('thead'),labels=make('tr'),body=make('tbody');
+    for(const label of ['Fund','Date','PANW','OKTA','SAIL','Together','Annual cost'])labels.append(make('th','',label));
+    thead.append(labels);
+    for(const [symbol,date,weights,fee,url] of d.funds){
+      const row=make('tr'),ticker=make('th');ticker.scope='row';ticker.append(external(symbol,url));row.append(ticker);
+      for(const item of [date,...[...weights,weights.reduce((a,b)=>a+b)].map(v=>v.toFixed(2)+'%'),fee])row.append(make('td','',item));
+      body.append(row);
+    }
+    table.append(thead,body);
+    const scroll=make('div','cyber-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Fund holdings in 2026');scroll.append(table);
+    funds.append(scroll,make('p','meta','All dates in 2026. The Canadian fund has an earlier holdings date. CYBR is CAD hedged and CYBR.B is unhedged. Their management expense ratios follow that order. US funds show expense ratios. IHAK links to a holdings download. Holdings change. No fund rating.'),cyberLinks(d.fundLinks));
+    host.append(funds,make('h3','','Related exposures'));
+    for(const [t,c] of Object.entries(d.related))host.append(cyberCard(t,c,false));
+  }
   function researchMenu(host,key){
     const menu=make('nav','f-row f-tabs outlook-menu');
     menu.setAttribute('aria-label','Choose an outlook');
-    for(const [route,label] of [['research','Citrini'],...Object.entries(reportsByKey).map(([k,r])=>[k,r.label])]){
+    for(const [route,label] of [['research','Citrini'],['cyber','Agent security'],...Object.entries(reportsByKey).map(([k,r])=>[k,r.label])]){
       const link=anchor(label,'#'+route);
       if(key===route)link.setAttribute('aria-current','page');
       menu.append(link);
@@ -5942,7 +6724,9 @@
     const h=location.hash||'#brief',direct=h.startsWith('#review-')?h.slice(8).toUpperCase():'';
     const ratingRoute=/^#(?:(0050|nasdaq100)-)?(buy|watch|skip)$/.exec(h);
     const selectedIdea=/^#citrini-([1-9]|1[0-9]|2[0-7])$/.exec(h);
-    const reportKey=h.slice(1),isReport=Object.hasOwn(reportsByKey,reportKey);
+    const topic=h.startsWith('#cyber-')?h.slice(7).toUpperCase():'';
+    const cyberTicker=Object.hasOwn(cyberStudy.cases,topic)||Object.hasOwn(cyberStudy.related,topic)?topic:'';
+    const reportKey=cyberTicker?'cyber':h.slice(1),isReport=reportKey==='cyber'||Object.hasOwn(reportsByKey,reportKey);
     const industry=data.fund.ideas&&(isReport||h==='#research'||h==='#citrini'||!!selectedIdea);
     const known=industry||!!ratingRoute||/^#(brief|nasdaq100|0050|signals|checks|scorecard)$/.test(h);
     if(!known&&!direct)return false;
@@ -5984,10 +6768,14 @@
       const a=anchor(label,'#'+key);if(h==='#'+key||key==='research'&&industry||key==='0050'&&scope==='0050'||key==='nasdaq100'&&scope==='Nasdaq 100'||key==='brief'&&ratingRoute&&!scope)a.setAttribute('aria-current','page');links.append(a);
     }
     head.append(links);host.append(head);
+    if(h==='#brief'||h==='#research')host.append(anchor('Agent security · Who gets paid when an AI agent acts? →','#cyber'));
     if(industry){
       document.title='Industry research · Thesis Scout';
       researchMenu(host,isReport?reportKey:'research');
-      if(isReport)reportLibrary(host,reportKey,all);
+      if(reportKey==='cyber'){
+        document.title=(cyberTicker?cyberTicker+' · ':'')+'Agent security · Thesis Scout';
+        cyberLibrary(host,cyberTicker);
+      }else if(isReport)reportLibrary(host,reportKey,all);
       else if(h==='#research'&&data.fund.coverage)pickLibrary(host);
       else industryLibrary(host,Number(selectedIdea?.[1]));
       window.scrollTo(0,0);return true;
@@ -6046,6 +6834,18 @@
       });
       result.textContent=found.length?found.length+' of '+rows.length+' companies · Price return to the 12-month target range · '+found.filter(x=>x.fresh).length+' current closes':'No matches. Clear a filter or try another name.';
       list.replaceChildren(...found.map(x=>caseCard(x)));
+      const query=s.term.trim().toLowerCase();
+      if(!scope&&query&&!s.group&&!s.concern){
+        const matches=Object.entries({...cyberStudy.cases,...cyberStudy.related}).filter(([t,c])=>
+          (s.call==='All'||(c.initial||data.decisions[t]).decision===s.call)&&
+          (t.toLowerCase()===query||query.length>=3&&(c.name+' '+(c.topic||'')+' agent security cybersecurity').toLowerCase().includes(query)));
+        if(matches.length){
+          if(!found.length)result.textContent='Matches in industry research outside the filtered daily list';
+          const related=make('div','links cyber-found');
+          for(const [t,c] of matches)related.append(anchor(t+' · '+c.name+' research →','#cyber-'+t));
+          list.prepend(related);
+        }
+      }
     }
     input.oninput=()=>{bookState.term=input.value;refresh();};controls.append(input);
     function choices(title,key,options){

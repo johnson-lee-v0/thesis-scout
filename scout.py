@@ -621,9 +621,16 @@ def published_views(d):
     guidance = section("guidanceCases")
     reasons = section("decisionContext")
     active = set(d["fund"]["cases"]) | set(d["fund"]["coverage"]["picks"])
-    return {t:dict(asOf=reviewed, operating=v, comparison=guidance.get(t),
-                   decisionContext=reasons.get(t))
-            for t,v in opinions.items() if t in active}
+    views = {t:dict(asOf=reviewed, operating=v, comparison=guidance.get(t),
+                    decisionContext=reasons.get(t))
+             for t,v in opinions.items() if t in active}
+    study = section("cyberStudy")
+    if day > study["date"]:
+        for t,row in {**study["cases"], **study["related"]}.items():
+            if t in views:
+                views[t]["agentSecurity"] = dict(asOf=study["date"], claim=row["claim"],
+                                                  test=row["test"], sources=row["links"])
+    return views
 
 
 def packets(d, prior, plan, analyst, challenger):

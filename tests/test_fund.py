@@ -69,6 +69,57 @@ class ResearchBook(unittest.TestCase):
             prompt=scout.prompt(role,{"INTU":sample},later["asOf"])
             self.assertNotIn("publishedView",json.loads(prompt.splitlines()[-1])["cases"]["INTU"])
 
+    def test_agent_security_research_is_separate(self):
+        import json
+        script=(ev.ROOT/"web/app.js").read_text()
+        study=json.JSONDecoder().raw_decode(script.split("const cyberStudy=",1)[1])[0]
+        rows={**study["cases"],**study["related"]}
+        self.assertEqual(len(rows),10)
+        self.assertEqual(set(study["cases"]),{"RBRK","OKTA","SAIL","NTSK","PANW"})
+        for t,row in rows.items():
+            decision=row.get("initial") or self.doc["decisions"][t]
+            self.assertIn(decision["decision"],{"Buy","Watch","Skip"})
+            self.assertTrue(decision["next"] and row["risk"] and row["claim"] and row["test"] and row["links"])
+            if t in study["cases"]:
+                self.assertEqual(len(row["filings"]),5)
+                self.assertTrue(row["challenge"] and row["confidence"])
+        self.assertEqual([round(sum(x[2]),2) for x in study["funds"]],[17.35,11.97,10.08,20.52])
+        views=scout.published_views(dict(self.doc,asOf="2026-12-26T05:00:00Z"))
+        self.assertEqual({t for t,v in views.items() if 'agentSecurity' in v},{"PANW","CRWD"})
+        self.assertEqual(views["PANW"]["agentSecurity"]["test"],rows["PANW"]["test"])
+        self.assertNotIn("RBRK",views)
+        self.assertFalse(scout.published_views(dict(self.doc,asOf="2026-12-26T04:59:59Z")))
+        for role in ("analyst","challenger"):
+            sample={"name":"Palo Alto Networks","claim":"Buyers expand","publishedView":views["PANW"]}
+            self.assertNotIn(rows["PANW"]["claim"],scout.prompt(role,{"PANW":sample},self.doc["asOf"]))
+        probe=next(url for row in rows.values() for _,url in row["links"]
+                   if int.from_bytes(guard.hashlib.sha256(url.encode()).digest(),"big") in guard._STUDY_LINKS)
+        guard.inspect("web/app.js",probe.encode())
+        with self.assertRaises(guard.Blocked):
+            guard.inspect("web/app.js",(probe+"1").encode())
+
+    def test_agent_security_sensitivities(self):
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("Interactive study needs Node")
+        script=(ev.ROOT/"web/app.js").read_text()
+        data=script[script.index("  const cyberStudy="):script.index("  const commentaryDate=")]
+        helpers=script[script.index("  function cyberCapacity("):script.index("  function cyberLinks(")]
+        checks="""
+const assert=require('node:assert/strict');
+assert.equal(cyberCapacity(10000,60000,5).pack,0);
+assert.equal(cyberCapacity(10000,60001,5).pack,15000);
+assert.equal(cyberCapacity(10000,65000,5).pack,15000);
+assert.equal(cyberCapacity(10000,65001,5).pack,20000);
+assert.equal(cyberCapacity(10000,24000,2).pack,0);
+const vals=recoveryValues(cyberStudy.model,cyberStudy.cases.RBRK.flow[0]);
+assert.deepEqual(vals.map(x=>x.perShare.toFixed(2)),['59.12','21.05','132.50','48.91']);
+assert.equal(vals[0].exit.toFixed(1),'24.9');
+"""
+        subprocess.run(["node","-"],input=data+helpers+checks,check=True,text=True)
+
+
     def test_transcript_links_are_exact_and_static_only(self):
         import json
         script=(ev.ROOT/"web/app.js").read_text()

@@ -16,6 +16,12 @@ The percentage range compares both original 12-month targets with the latest ver
 
 Opening a supported US case on the public site loads the TradingView Single Ticker in a separate frame. Only the public symbol and visual settings configure it. TradingView supplies its own delayed quote and session change. No quote is read from that frame. TWSE cases use the local symbol and link directly to TradingView. The offline Mac view never requests the external frame. An optional entry price stays in the browser and only recalculates the two target returns for that case.
 
+## Agent security
+
+[Who gets paid when an AI agent acts?](https://johnson-lee-v0.github.io/thesis-scout/#cyber) follows five customer buying decisions, five related exposures and four fund portfolios. Search by name or ticker from the main page. The December 25 study preserves earlier decisions and keeps Rubrik’s first research call outside the 195 daily names. The two Canadian tickers represent different currency exposures to the same fund.
+
+The published study in `web/app.js` includes dated evidence links, cash bridges, the SailPoint capacity example and the inputs for Rubrik’s valuation. Later Toronto dates can use the operating prediction and test in reconciliation for active names only. Neither isolated business pass sees the study. Research additions leave the daily feed date, issuer count, ratings ledger and original targets intact.
+
 ## How to read a forecast
 
 [Industry research](https://johnson-lee-v0.github.io/thesis-scout/#research) separates the names a source highlights from the companies Scout selected to test the argument. The Goldman Sachs, UBS, Jefferies and macro pages share the same company reviews. Oracle and CoreWeave have earlier decisions outside the daily list. The macro page covers the five highlighted publications in the directory.

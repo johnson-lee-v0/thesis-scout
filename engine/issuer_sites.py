@@ -11,6 +11,7 @@ import guard
 # Never build a domain from a ticker, search result or worker URL.
 SITES = {
     "01810.HK": "https://ir.mi.com/",
+    "2344.TW": "https://www.winbond.com/hq/about-winbond/investor/investor-conference/",
     "2360.TW": "https://www.chromaate.com/en/investors/financial_reports",
     "ADI": "https://investor.analog.com/",
     "ALAB": "https://ir.asteralabs.com/",

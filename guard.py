@@ -626,8 +626,14 @@ _CITATIONS = frozenset({
     55461281483394191975084216890796223915165312429289963725990390476548129788685,  # www.zscaler.com
 })
 
+# The issuer publishes a stable replay redirect. Never allow its signed destination.
+WINBOND_REPLAY = "https://wms.gridow.com/ir/winbond/winbond_26Q2.html"
+
+# A publicly linked audio copy can help a reader locate the exchange. It is not a publication URL.
+WINBOND_AUDIO = "https://cdn.statementdog.com/earnings_calls/tw/2344/url-c051b1d8ebece0bc/audio.mp3"
+
 def research_link(raw):
-    return int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _CITATIONS
+    return raw == WINBOND_REPLAY or int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _CITATIONS
 
 # Match the full address including the page. No host or data permissions are added.
 # Reviewed study citations are restricted to the static display.
@@ -725,7 +731,8 @@ def _urls(text, data, test=False, static=False):
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
         display = static and (raw in _DISPLAY or
                               int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS))
-        require(host in HOSTS or fixture or display, "unapproved source")
+        require(host in HOSTS or fixture or display or raw == WINBOND_REPLAY or
+                (not data and not static and raw == WINBOND_AUDIO), "unapproved source")
         if data:
             require(not url.query or issuer_notice(raw), "unapproved source")
             require(url.netloc == host and not url.path.startswith("//"), "ambiguous URL")

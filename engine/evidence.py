@@ -297,11 +297,13 @@ def validate_close(d,t,q):
 
 BUSINESS_DOCS=("annual","quarter_latest","quarter_previous","call_latest","call_previous",
                "presentation","capital_allocation","competitor","customer")
+OPTIONAL_CALLS=frozenset(("call_latest","call_previous"))
 RESULT_DOCS=("promise","result")
 REPORT_DOCS=("annual","quarter_latest","quarter_previous","presentation","call_latest","call_previous")
 # Historical prompt receipts remain tied to their original material schema.
 LEGACY_PROMPT="9fc7bad0bdc9494885ea1599"
 V2_PROMPT="f8b1e22701b81aa6af1d24a6"
+V3_PROMPT="c649ea1f7802b62915221e6e"
 PUBLIC_REVIEW = frozenset(("model","prompt","reviewed","versions","records","open","missing",
                            "new","screened","gaps","verified","previous","marks","receipt","pending",
                            "materials","closes"))
@@ -365,6 +367,10 @@ def validate_materials(log,members,day):
         for role,docs in roles.items():
             require(set(docs)==set(RESULT_DOCS if role=="reconcile" else BUSINESS_DOCS))
             for name,ref in docs.items():
+                if ref.get("status")=="optional":
+                    require(name in OPTIONAL_CALLS and refs["version"]==3 and set(ref)=={"status"}
+                            and log.get("prompt")==digest(PROMPTS))
+                    continue
                 if ref.get("status") in ("missing","invalid","withheld"):
                     require(set(ref)=={"status"})
                     if ref["status"]!="withheld":require(t in log["gaps"] and t in log["pending"])
@@ -430,7 +436,7 @@ def validate(d):
     version = log.get("materials",{}).get("version",1)
     if version == 3:
         require(set(log)==PUBLIC_REVIEW)
-        require(PROMPTS["version"]==3 and log["prompt"]==digest(PROMPTS))
+        require(PROMPTS["version"]==4 and log["prompt"] in (V3_PROMPT,digest(PROMPTS)))
     else:
         require(set(log)-{"closes","materials"} == (PUBLIC_REVIEW-{"closes","materials"})|{"candidates"})
         require(log["prompt"]==(V2_PROMPT if "materials" in log else LEGACY_PROMPT))

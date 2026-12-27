@@ -2995,7 +2995,7 @@
     const members=log.screened||[],total=members.length,feeds=doc.sources.length;
     const good=doc.sources.filter(s=>s.status==='ok').length;
     const news=doc.sources.find(s=>s.id==='news'),searched=new Set(news?.checkedTickers);
-    const counts={cited:0,missing:0,invalid:0,withheld:0,unrecorded:0};
+    const counts={cited:0,missing:0,invalid:0,withheld:0,unrecorded:0,optional:0};
     const issuers=new Map();
     let ready=0,compared=0;
     for(const ticker of members){
@@ -3007,8 +3007,9 @@
         if(role==='reconcile'&&!roles?.reconcile)continue;
         for(const [key,title] of Object.entries(slots)){
           const status=review[role][key].status;
-          required++;
           counts[status]++;
+          if(status==='optional')continue;
+          required++;
           if(status==='cited')cited++;
           else if(status==='withheld')withheld++;
           else missing.add(title);
@@ -3752,7 +3753,8 @@
       review[role]={};
       for(const key of Object.keys(slots)){
         const item=record?.[role]?.[key];
-        const status=!item?'unrecorded':['missing','withheld'].includes(item.status)?item.status:'invalid';
+        const status=!item?'unrecorded':materials.version===3&&key.startsWith('call_')&&item.status==='optional'&&Object.keys(item).length===1
+          ?'optional':['missing','withheld'].includes(item.status)?item.status:'invalid';
         const url=item?.status==='cited'&&publicUrl(item.url);
         if(url&&typeof item.date==='string'&&isDay(item.date)&&typeof item.period==='string'&&isDay(item.period)&&
            typeof item.locator==='string'&&item.locator.trim()&&item.locator.length<=80&&
@@ -3886,8 +3888,12 @@
     }else host.append(make('p','meta','The independent source check passed for this review. The operating conclusion is checked separately.'));
   }
   // Public navigation only. Opening a source never changes a historical receipt.
-  const issuerPortals={"01810.HK":"https://ir.mi.com/","2360.TW":"https://www.chromaate.com/en/investors/financial_reports","ADI":"https://investor.analog.com/","ALAB":"https://ir.asteralabs.com/","AMAT":"https://ir.appliedmaterials.com/","ANT":"https://investor.anthropic.com/","ARM":"https://investors.arm.com/","ASML":"https://investor.asml.com/","CARG":"https://investors.cargurus.com/","CDNS":"https://investor.cadence.com/","CECO":"https://investors.cecoenviro.com/","CEG":"https://investors.constellationenergy.com/","CMCSA":"https://www.cmcsa.com/","INTU":"https://investors.intuit.com/","ISRG":"https://isrg.intuitive.com/","KLAC":"https://ir.kla.com/","LITE":"https://investor.lumentum.com/","MANU":"https://ir.manutd.com/","MDLN":"https://ir.medline.com/","META":"https://investor.atmeta.com/","MRVL":"https://investor.marvell.com/","MU":"https://investors.micron.com/","NVDA":"https://investor.nvidia.com/","NXPI":"https://investors.nxp.com/","OSPN":"https://investors.onespan.com/","RKLB":"https://investors.rocketlabcorp.com/","RMBS":"https://investor.rambus.com/","SMWB":"https://ir.similarweb.com/","SNDK":"https://investor.sandisk.com/","SSP":"https://ir.scripps.com/","TER":"https://investors.teradyne.com/","TXN":"https://investor.ti.com/","U":"https://investors.unity.com/","YEXT":"https://investors.yext.com/","YOU":"https://ir.clearme.com/"};
+  const issuerPortals={"01810.HK":"https://ir.mi.com/","2344.TW":"https://www.winbond.com/hq/about-winbond/investor/investor-conference/","2360.TW":"https://www.chromaate.com/en/investors/financial_reports","ADI":"https://investor.analog.com/","ALAB":"https://ir.asteralabs.com/","AMAT":"https://ir.appliedmaterials.com/","ANT":"https://investor.anthropic.com/","ARM":"https://investors.arm.com/","ASML":"https://investor.asml.com/","CARG":"https://investors.cargurus.com/","CDNS":"https://investor.cadence.com/","CECO":"https://investors.cecoenviro.com/","CEG":"https://investors.constellationenergy.com/","CMCSA":"https://www.cmcsa.com/","INTU":"https://investors.intuit.com/","ISRG":"https://isrg.intuitive.com/","KLAC":"https://ir.kla.com/","LITE":"https://investor.lumentum.com/","MANU":"https://ir.manutd.com/","MDLN":"https://ir.medline.com/","META":"https://investor.atmeta.com/","MRVL":"https://investor.marvell.com/","MU":"https://investors.micron.com/","NVDA":"https://investor.nvidia.com/","NXPI":"https://investors.nxp.com/","OSPN":"https://investors.onespan.com/","RKLB":"https://investors.rocketlabcorp.com/","RMBS":"https://investor.rambus.com/","SMWB":"https://ir.similarweb.com/","SNDK":"https://investor.sandisk.com/","SSP":"https://ir.scripps.com/","TER":"https://investors.teradyne.com/","TXN":"https://investor.ti.com/","U":"https://investors.unity.com/","YEXT":"https://investors.yext.com/","YOU":"https://ir.clearme.com/"};
   function documentLinks(t){
+    if(t==='2344.TW')return [
+      ['Investor conference archive',issuerPortals[t]],
+      ['Q2 2026 replay · Aug 6 · source lead','https://wms.gridow.com/ir/winbond/winbond_26Q2.html']
+    ];
     if(t==='INTU')return [
       ['Quarterly results and prepared remarks','https://investors.intuit.com/financial-information/financial-results'],
       ['Investor Day presentations','https://investors.intuit.com/news-events/investor-day'],
@@ -3913,7 +3919,7 @@
       if(item.locator)li.append(make('span','tour-locator',item.locator));
       if(item.fingerprint)li.append(make('code','',item.fingerprint));
     }
-    const missing={unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
+    const missing={optional:'Optional Q&A · unused',unrecorded:'No record',missing:'Missing',withheld:'Source withheld',invalid:'Invalid citation'};
     const logged=Object.values(review).some(role=>Object.values(role).some(v=>v.status!=='unrecorded'));
     section.append(make('strong','','Role citations'+(fields.reviewed_at?' · '+stamp(fields.reviewed_at)+' Toronto':'')));
     const outcome={checked:'Independent source check passed before analysis. The business conclusion needs a separate review.',
@@ -3934,7 +3940,8 @@
           section.append(make('p','meta','No reconciliation requested for this company.'));
           continue;
         }
-        const box=disclosure(role,label+' · '+cited+' of '+rows.length+' cited');
+        const unused=rows.filter(([k])=>review[role][k].status==='optional').length;
+        const box=disclosure(role,label+' · '+cited+' of '+(rows.length-unused)+' cited'+(unused?' · '+unused+' optional unused':''));
         const list=make('ul','tour-doc-list');
         for(const [key,title] of rows){
           const li=make('li'),item=review[role][key];
@@ -4034,9 +4041,9 @@
       const steps=[
         ['What evidence is ready for review?',
           'Collector and document reader','Company filings, earnings calls, investor materials, rival and customer sources. News feeds help locate changes.',
-          'Check quarterly results and Investor Day archives for the deck and both calls. Match the annual report and two quarters to dated passages. Prepared remarks alone cannot establish what management said in Q&A.',
-          'A separate reviewer checks complete source sets. The document list shows the recorded gaps for each role.',
-          'A missing source blocks a new thesis. The last signed decision keeps its date.',
+          'Start with the annual report, two quarterly reports, investor deck and capital allocation. Check the case against a competitor and an independent customer. Look for both calls. A reviewer can check a management answer directly in a recording using the timestamp.',
+          'A second reviewer checks all seven required categories and any cited Q&A. A transcript is optional. An unheard answer cannot support a claim.',
+          'A missing required source blocks a new thesis. Older reviews retain the checks used on their original date.',
           reviewedAt?'Research review · '+stamp(reviewedAt)+' Toronto':'Research review',name+' · '+groups.join(' + '),summary+' · '+selected,
           {symbol,issuer:t,universe:groups,feed_as_of:data.asOf,...collection},'Source log','#sources'],
         ['What will the customer do next?',

@@ -60,14 +60,22 @@ A feed match starts a search. A completed search can still leave a gap. Version 
 | Check | Required evidence | If it fails |
 | --- | --- | --- |
 | Identify the issuer | Match listing, issuer, filing period and publication time to the review cutoff. | Keep the affected period open. A newer missing quarter cannot be replaced by an older one. |
-| Read the documents | Record the annual filing, two consecutive quarterly reports, both matching calls with Q&A, investor presentation, capital allocation, a rival and independent customer evidence. | Search another primary or local-language source once. Keep the precise gap. |
-| Check the evidence | Match dated passages to stored filings when available. A fresh reviewer independently reopens all nine sources, including any official equivalents. | Withhold the operating claim. Continue coverage and independent quote checks. |
+| Read the documents | Record the annual filing, two consecutive quarterly reports, investor presentation, capital allocation, a rival and independent customer evidence. | Search another primary or local-language source once. Keep the precise gap. |
+| Check the evidence | Match dated passages to stored filings when available. A fresh reviewer independently reopens the seven required sources and every cited Q&A, including official equivalents. | Withhold the operating claim. Continue coverage and independent quote checks. |
 | Form and challenge the view | The analyst receives the approved source index. The challenger gets the issuer and directional claim, without the analyst’s rationale. | Retain the signed case, document the concern and revisit it with new evidence. |
 | Test a change | Match management’s earlier promise to the reported result on the same date, scope, metric and unit. Verify the final proposal against its original test. | Reject a changed or unsupported note. A correction needs a fresh verdict. |
 
 [Inspect the workflow](https://johnson-lee-v0.github.io/thesis-scout/#how) for a company. The document check and the business conclusion are separate. A source fingerprint is a shortened digest of locally stored normalized text. It indicates a matching passage. It cannot certify a complete reading. An external source checked online can have a citation without a local full-text copy. A withheld citation fails the public URL rules. A missing or rejected check leaves the case pending. Earlier editions retain their original evidence labels.
 
 The private work folder holds normalized text from supported SEC filings, issuer PDFs and call exchanges, retrieval times, full digests, the document manifest, source passages, individual verdicts and correction files. The Mac can reuse a checked SEC accession after checking current reporting periods. An exchange notice is supplemental. If an archive refuses access, use an independently checked public primary original or record the gap. The public edition contains approved links and coordinates, check outcomes, signed records and unresolved status. It excludes source text, worker drafts and the internal review queue.
+
+### Reviewing a call without a transcript
+
+Seek both quarterly Q&As, retry missed sources and record any omission. The reader can listen directly to an official replay. Record the original publication and fiscal dates, stable issuer link, named management speaker, timestamp and a short, nonfinancial passage in the original language. A verifier must check the exchange independently. The questioner may be anonymous. A player, a slide listing Q&A and prepared remarks prove no answer.
+
+If no answer is verifiable, mark the call unavailable, leave its passage empty and exclude it from the case. Never infer what management said. Keep a claim pending when it depends on an unverified answer. A malformed citation still fails. The seven required categories, independent challenge and comparison of management commitments with results remain mandatory. Old receipts retain the rules under which they were issued.
+
+For Winbond, follow the [issuer archive](https://www.winbond.com/hq/about-winbond/investor/investor-conference/) to the August 6, 2026 replay. Store the stable replay link only. Never copy the signed player destination.
 
 ### Recovering an issuer filing
 
@@ -89,7 +97,7 @@ Start with the issuer’s quarterly results and Investor Day archives. [The regi
 
 For example, [Intuit’s results archive](https://investors.intuit.com/financial-information/financial-results) labels its Q4 FY2026 and Q1 FY2027 prepared remarks as transcripts. Both stop before analysts ask questions. The [Investor Day archive](https://investors.intuit.com/news-events/investor-day) carries the strategy slides. For supported US equities, the collector also checks a public transcript index for named analyst and management exchanges. That secondary record needs corroboration from the issuer webcast or an independent full record.
 
-Use the physical PDF page for a deck. In a supported HTML transcript, paragraph one starts with the first analyst question. Count subsequent speaker paragraphs including operator transitions. Cite the full speaker name. Scout checks the exact passage against the locally saved page or paragraph when available. The reader verifies publication date and fiscal period separately from the event date. Only an independently checked set of nine sources permits a new thesis. Source links in the workflow are independent of historical receipts.
+Use the physical PDF page for a deck. In a supported HTML transcript, paragraph one starts with the first analyst question. Count subsequent speaker paragraphs including operator transitions. Cite the full speaker name. Scout checks the exact passage against the locally saved page or paragraph when available. The reader verifies publication date and fiscal period separately from the event date. The seven required categories apply to daily editions and new ideas. A missing call alone does not prevent a thesis. Source links in the workflow are independent of historical receipts.
 
 ## What gets priority
 

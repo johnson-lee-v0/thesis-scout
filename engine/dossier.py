@@ -40,6 +40,8 @@ def operating_input(role, case):
         if role == "analyst":
             identity["document_index"] = record.get("index", {})
             identity["gaps"] = record.get("missing", list(SLOTS))
+            if record.get("omitted_calls"):
+                identity["omitted_calls"] = record["omitted_calls"]
     return identity
 
 
@@ -78,6 +80,25 @@ def check_reader(work, case, row, entries):
     return dict(index=valid, missing=missing, stored=stored)
 
 
+def separate_calls(row, check):
+    """After retry, quarantine unusable calls before the independent reading.
+
+    Keep the raw attempts in the work directory. A failed call citation cannot
+    become a source, hide a missing core document, or be counted as recovered.
+    """
+    omitted = [k for k in check["missing"] if k in ev.OPTIONAL_CALLS]
+    if not omitted:
+        return row
+    check["omitted_calls"] = omitted
+    check["missing"] = [k for k in check["missing"] if k not in omitted]
+    clean = dict(row)
+    for key in omitted:
+        clean[key] = clean[key+"_passage"] = ""
+    retained = {v["url"] for v in check["index"].values()}
+    clean["sources"] = [url for url in row["sources"] if url in retained]
+    return clean
+
+
 def batch(cutoff, cases):
     payload = dict(cutoff=cutoff, cases=cases)
     return dict(payload, batch=ev.digest(payload))
@@ -114,8 +135,11 @@ def intake_audit(sealed, retry, batch_id):
     before = {k:sum(k in r["retry_materials"] for r in retry.values()) for k in SLOTS}
     after = {k:sum(k in items for items in gaps.values()) for k in SLOTS}
     ev.require(all(before[k] >= after[k] for k in SLOTS))
+    omitted = {t:r["reading"]["omitted_calls"] for t,r in sealed.items() if r["reading"].get("omitted_calls")}
+    recovered = sum(before.values()) - sum(after.values()) - sum(map(len, omitted.values()))
+    ev.require(recovered >= 0)
     return dict(batch=batch_id, issuers=len(sealed), retried=len(retry), before=before,
-                after=after, recovered=sum(before.values()) - sum(after.values()),
+                after=after, recovered=recovered, omitted_calls=omitted,
                 ready=len(sealed)-len(gaps)-len(rejected), unresolved=gaps, rejected=rejected)
 
 
@@ -126,6 +150,10 @@ def bind(role, inputs, rows, parsed):
     for t, row in rows.items():
         record = inputs[t]["reading"]
         blocked = set(record["missing"])
+        if role == "analyst":
+            # Never introduce a call that was absent from the pre-forecast review.
+            blocked.update(k for k in ev.OPTIONAL_CALLS if k not in record["index"]
+                           and parsed[t][k]["status"] == "cited")
         if row.get("receipt") != record["receipt"]:
             blocked.update(SLOTS)
         for key, ref in record["index"].items():

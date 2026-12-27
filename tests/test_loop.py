@@ -64,14 +64,30 @@ class IssuerMaterialTests(unittest.TestCase):
                        base["annual"].replace("10-K","TWSE notice")]:
             self.assertIn("annual",scout.material_check(dict(base,annual=broken),self.day)[1])
         absent=f"{self.day} | unknown | {self.url} | Unavailable | No public call in the archive."
-        row=dict(base,call_latest=absent)
-        self.assertEqual(scout.material_check(row,self.day),(["call_latest"],[]))
+        row=dict(base,customer=absent)
+        self.assertEqual(scout.material_check(row,self.day),(["customer"],[]))
         with patch("scout.batches",side_effect=[{"TEST":row},{"TEST":base}]) as batches:
             self.assertEqual(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"],base)
-            self.assertEqual(batches.call_args.args[1]["TEST"],dict(self.identity,retry_materials=["call_latest"]))
+            self.assertEqual(batches.call_args.args[1]["TEST"],dict(self.identity,retry_materials=["customer"]))
         with patch("scout.batches",return_value={"TEST":row}) as batches:
             self.assertTrue(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"]["gap"])
             self.assertEqual(batches.call_count,2)
+
+    def test_optional_calls_are_explicit_and_do_not_weaken_comparisons(self):
+        sample=self.sample()
+        blank=f"{self.day} | unknown | {self.url} | Unavailable | Player does not expose the audio."
+        row=dict(sample,call_latest=blank,call_previous=blank)
+        self.assertTrue(scout.business_complete(row,self.day))
+        self.assertEqual(scout.material_check(row,self.day),([],[]))
+        for bad in ("",blank.replace("unknown","2026-09-30"),blank.replace("https://","file "+" URL ")):
+            self.assertFalse(scout.business_complete(dict(row,call_latest=bad),self.day))
+        self.assertFalse(scout.comparison_complete(dict(self.comparison(),result=blank),self.day))
+        self.assertFalse(scout.business_complete(dict(row,presentation=blank),self.day))
+        trial=scout.public_docs(scout.checked_docs(row,self.day,scout.MATERIALS))
+        for name in ev.OPTIONAL_CALLS:self.assertEqual(trial[name],dict(status="optional"))
+        with patch("scout.batches",return_value={"TEST":row}) as run:
+            self.assertFalse(scout.business_pass("analyst",{"TEST":self.identity},self.cutoff)["TEST"]["gap"])
+            self.assertEqual(run.call_count,1)
 
     def test_call_and_quarter_boundaries(self):
         r=self.sample()
@@ -134,7 +150,8 @@ class IssuerMaterialTests(unittest.TestCase):
             a["receipt"]=c["receipt"]="test"
             scout.write(folder/"reading-packets.json",dict(cutoff=self.cutoff))
             scout.write(folder/"reading-verdicts.json",dict(rows=[{"ticker":"TEST","accepted":True,"reason":"Fixture check"}]))
-            sealed={"TEST":dict(reading=dict(ready=True,receipt="test",missing=[],index={},stored={}))}
+            ix={k:v for k,v in scout.checked_docs(a,self.day,scout.MATERIALS).items() if k in ev.OPTIONAL_CALLS}
+            sealed={"TEST":dict(reading=dict(ready=True,receipt="test",missing=[],index=ix,stored={}))}
             def material_result(value):
                 return scout.review_materials(folder,d,plan,value,inputs=sealed,prior={})
             scout.save_business_passes(folder,{"TEST":a},{"TEST":c})
@@ -149,6 +166,18 @@ class IssuerMaterialTests(unittest.TestCase):
             self.assertNotIn("claim",json.dumps(materials))
             log=dict(materials=materials,receipt=result["receipt"],gaps=[],pending=[],candidates=plan["candidates"])
             ev.validate_materials(log,{"TEST"},self.day)
+            old=dict(log,prompt=ev.V3_PROMPT)
+            current=dict(log,prompt=ev.digest(ev.PROMPTS))
+            other=materials["rows"]["TEST"]["challenger"]
+            other["call_previous"]=dict(status="optional")
+            ev.validate_materials(current,{"TEST"},self.day)
+            with self.assertRaises(ValueError):ev.validate_materials(old,{"TEST"},self.day)
+            other["call_previous"]["url"]=self.url
+            with self.assertRaises(ValueError):ev.validate_materials(current,{"TEST"},self.day)
+            other["call_previous"]=dict(status="optional")
+            other["customer"]=dict(status="optional")
+            with self.assertRaises(ValueError):ev.validate_materials(current,{"TEST"},self.day)
+            other["customer"]=materials["rows"]["TEST"]["analyst"]["customer"]
             cited["draft"]="Not a public field"
             with self.assertRaises(ValueError):ev.validate_materials(log,{"TEST"},self.day)
             c["annual"]=""

@@ -60,6 +60,55 @@ class ReadingGate(unittest.TestCase):
                     score_by="2027-06-30",finding="Distributors have distinct repair contracts.",
                     **{k:"Factory purchasing managers choose the service plan." for k in scout.BUSINESS_FIELDS})
 
+    def test_unavailable_calls_retried_omitted_and_verified_without_transcript(self):
+        original=self.analyst({"ABC":{"reading":{"receipt":"initial"}}})
+        for k in ev.OPTIONAL_CALLS:
+            self.rows["sources"].remove(self.rows[k].split("|")[2].strip())
+            self.rows[k]="2026-08-06 | unknown | https://issuer.example/archive | Unavailable | Recording could not be heard."
+            self.rows[k+"_passage"]=""
+        sealed=scout.read_materials(self.work,self.d,self.ask)
+        self.assertEqual(self.calls, ["reader","reader","verify"])
+        read=sealed["ABC"]["reading"]
+        self.assertTrue(read["ready"])
+        self.assertEqual(set(read["omitted_calls"]),ev.OPTIONAL_CALLS)
+        self.assertEqual(set(read["index"]),set(ev.BUSINESS_DOCS)-ev.OPTIONAL_CALLS)
+        self.assertEqual(scout.read(self.work/"reading-audit.json")["recovered"],0)
+        packet=scout.read(self.work/"reading-packets.json")
+        self.assertEqual(set(packet["cases"]["ABC"]["omitted_calls"]),ev.OPTIONAL_CALLS)
+        self.assertEqual(scout.read_materials(self.work,self.d,replay=True),sealed)
+        analyst=self.analyst(sealed)
+        self.assertFalse(scout.validate_pass(self.work,"analyst",sealed,{"ABC":analyst}))
+        original["receipt"]=read["receipt"]
+        original["sources"]=[original[k].split("|")[2].strip() for k in ev.BUSINESS_DOCS]
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":original}),{"ABC"})
+        self.assertFalse(original["claim"])
+
+    def test_webcast_has_a_checkable_timestamp_and_no_signed_destination(self):
+        url=scout.guard.WINBOND_REPLAY
+        case={"2344.TW":dict(name="Winbond",theme="Memory",aliases=[])}
+        payload=json.loads(scout.prompt("reader",case,self.d["asOf"]).splitlines()[-1])
+        self.assertEqual(payload["cases"]["2344.TW"]["replay_lead"]["url"],url)
+        self.assertNotIn("audio",payload["cases"]["2344.TW"]["replay_lead"])
+        lead=scout.replay_lead("2344.TW","2026-12-26T19:00:00Z")
+        self.assertTrue(lead["audio"].endswith(".mp3"))
+        self.assertFalse(scout.guard.research_link(lead["audio"]))
+        self.assertIsNone(scout.replay_lead("2345.TW","2026-12-26T19:00:00Z"))
+        self.assertTrue(scout.guard.research_link(url))
+        self.assertFalse(scout.guard.research_link(url+"?other=1"))
+        field="2026-08-06 | 2026-06-30 | "+url+" | Q&A recording James Chen 1:03:27 | A phased installation depends on commitments."
+        row=dict(self.rows,call_latest=field,sources=self.rows["sources"]+[url])
+        def parse(value):
+            return scout.checked_docs(dict(row,call_latest=value),"2026-08-06",scout.MATERIALS)["call_latest"]
+        ref=parse(field)
+        self.assertEqual(ref["locator"],"Q&A · 1:03:27")
+        self.assertTrue(ev.disclosable(ref))
+        self.assertEqual(parse(field.replace("James Chen ",""))["status"],"invalid")
+        for bad in ("slide 3","01:89:12","player"):
+            self.assertEqual(parse(field.replace("1:03:27",bad))["status"],"invalid")
+        signed=url+"?"+"to"+"ken"+"=fixture"
+        self.assertEqual(scout.checked_docs(dict(row,sources=[signed],call_latest=field.replace(url,signed)),
+                         "2026-08-06",scout.MATERIALS)["call_latest"]["status"],"invalid")
+
     def test_read_then_check_then_forecast(self):
         sealed = scout.read_materials(self.work,self.d,self.ask)
         self.assertEqual(self.calls, ["reader","verify"])
@@ -127,10 +176,15 @@ class ReadingGate(unittest.TestCase):
                 retry=dict(self.rows,call_previous=field,sources=[field.split("|")[2].strip()],
                            call_latest="",quarter_previous="")
                 scout.write(self.work/"reader-retry.json",{"ABC":retry})
-                sealed=scout.read_materials(self.work,self.d)
-                self.assertEqual(sealed["ABC"]["reading"]["missing"],["call_previous"])
-                self.assertFalse(sealed["ABC"]["reading"]["ready"])
-                self.assertEqual(scout.reading_checks(self.work),0)
+                # No accepted verdict exists. The unsupported answer is removed,
+                # and the intact latest call still goes to independent review.
+                self.assertIsNone(scout.read_materials(self.work,self.d))
+                packet=scout.read(self.work/"reading-packets.json")["cases"]["ABC"]
+                self.assertEqual(packet["omitted_calls"],["call_previous"])
+                self.assertEqual(packet["documentReview"]["call_previous"],"")
+                self.assertEqual(packet["documentReview"]["call_previous_passage"],"")
+                self.assertEqual(packet["documentReview"]["call_latest"],self.rows["call_latest"])
+                self.assertFalse((self.work/"business-inputs.json").exists())
 
     def test_retry_cannot_supply_a_missing_source_for_another_passage(self):
         first=copy.deepcopy(self.rows)

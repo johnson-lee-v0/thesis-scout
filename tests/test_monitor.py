@@ -38,129 +38,187 @@ def simulate(articles, previous=None, now=NOW):
     return snapshot, {s["id"]: s for s in snapshot["sources"]}
 
 
-def discover(feeds, companies=COMPANIES, previous=None, now=NOW):
-    """Inspect actual allowlisted transport URLs with the network replaced."""
+def attributed(headline, code="A", publisher="Reuters", host="www.reuters.com", *, label=None, origin=None):
+    row = item(headline + " - " + publisher, NEWS + code*18)
+    source = '<source url="' + (origin or "https://" + host) + '">' + m.html.escape(label or publisher) + "</source>"
+    return row.replace("</item>", source + "</item>")
+
+
+def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cybersecurity"):
+    """Inspect actual allowlisted requests with transport replaced."""
     def request(url):
         reply = feeds.get(url, rss())
         if isinstance(reply, Exception):
             raise reply
         return reply
+    prior = dict(reviewLoop=dict(screened=list(names)), universe={t:dict(theme=theme) for t in names})
+    prior.update(previous or {})
+    companies = [dict(ticker=t, company="untrusted words", review="caller text") for t in names]
     with patch.object(m, "_requests", side_effect=AssertionError("legacy news batches")), \
             patch.object(m, "_fetch_once", side_effect=request) as fetch, \
             patch("builtins.print"), patch.object(m.time, "sleep"):
-        snapshot = m.collect(companies, previous or {}, now, discovery=True)
+        snapshot = m.collect(companies, prior, now, discovery=True)
     return snapshot, {s["id"]:s for s in snapshot["sources"]}, [c.args[0] for c in fetch.call_args_list]
 
 
 class MonitorTests(unittest.TestCase):
-    def test_discovery_only_uses_topics_and_reviewed_issuer_requests(self):
-        previous = dict(reviewLoop=dict(screened=["IA", "CPRT"]),
-                        sources=[dict(id="news", missedTickers=["NVDA", "IA"])])
-        rows = [dict(ticker=t, company="untrusted wording", review="caller text") for t in ("IA", "CPRT")]
-        result, sources, urls = discover({}, rows, previous)
+    def test_only_reviewed_names_and_their_signed_sector_can_be_queried(self):
+        names = ["CRWD", "FTNT", "OKTA", "PANW", "RBRK", "SAIL", "ZS"]
+        previous = dict(sources=[dict(id="news", missedTickers=["NVDA", "ZS"])])
+        result, sources, urls = discover({}, names, previous)
         self.assertFalse(result["events"])
-        expected = {k for k in m.SOURCES if k not in m.ISSUERS or k == "ia"}
-        self.assertEqual(set(sources), expected)
+        self.assertEqual(set(sources), set(m.SOURCES)-m.ISSUERS.keys())
         self.assertEqual({u for u in urls if "?" not in u},
-                         {m.SOURCES[k]["url"] for k in expected if k != "news"})
+                         {m.SOURCES[k]["url"] for k in sources if k != "news"})
         requests = [u for u in urls if "?" in u]
-        self.assertEqual(requests, [*m.TOPIC_SEARCHES, m.REVIEWED_SEARCHES["IA"], m.REVIEWED_SEARCHES["CPRT"]])
-        self.assertFalse(set(requests).intersection(m.NEWS_BATCHES, m.FOCUS_BATCHES))
+        self.assertEqual(set(m.REVIEWED_SEARCHES), set(names))
+        self.assertEqual(requests, [m.REVIEWED_SEARCHES[t] for t in ["ZS", *names[:-1]]] + [m.SECTOR_SEARCH])
         self.assertFalse(set(requests) & (m.NEWS_BATCHES.keys() | m.FOCUS_BATCHES.keys()))
         self.assertTrue(set(urls) <= m._ALLOWED_REQUESTS)
-        for url in m.TOPIC_SEARCHES:
-            query = parse_qs(urlsplit(url).query)["q"][0]
-            self.assertTrue(query.endswith(" when:2d"))
-            self.assertFalse(set(re.findall(r'"([^"]+)"', query)) & set(m.NEWS_TERMS.values()))
-        self.assertEqual(sources["news"]["checkedTickers"], ["CPRT", "IA"])
+        for t in names:
+            url = m.REVIEWED_SEARCHES[t]
+            q = parse_qs(urlsplit(url).query)["q"][0]
+            self.assertTrue(q.startswith(json.dumps(m.NEWS_TERMS[t]) + " ("))
+            self.assertTrue(q.endswith(" when:7d"))
+            self.assertIn("site:reuters.com", q)
+            self.assertIn("site:businesswire.com", q)
+            self.assertIn("site:gartner.com", q)
+            self.assertIn("site:securityweek.com", q)
+            self.assertIn("site:" + m.ISSUER_SITES[t][0], q)
+        self.assertEqual(sources["news"]["checkedTickers"], names)
         self.assertEqual(sources["news"]["missedTickers"], [])
         self.assertEqual(sources["news"]["status"], "ok")
         self.assertNotIn("caller text", json.dumps(result))
+        self.assertFalse(any("untrusted" in u or "caller" in u for u in urls))
+        self.assertNotIn(m.SECTOR_SEARCH, discover({}, theme="Unapproved input")[2])
         with patch.object(m, "_fetch") as fetch:
-            for extra in ("NVDA", "BAD symbol"):
+            for extra in ("NVDA", "BAD symbol", "ZS"):
                 with self.assertRaises(ValueError):
-                    m.collect([dict(ticker=extra)], previous, NOW, discovery=True)
+                    m.collect([dict(ticker=extra)], dict(reviewLoop={"screened":["CRWD"]}), NOW, discovery=True)
             fetch.assert_not_called()
+        _, missing, requests = discover({}, ["ZZZZ.TEST"])
+        self.assertEqual(missing["news"]["missedTickers"], ["ZZZZ.TEST"])
+        self.assertFalse(any("?" in u for u in requests))
 
-    def test_discovery_with_no_companies_retains_general_research_and_news(self):
+    def test_no_reviewed_names_preserves_separate_research_and_macro_only(self):
         research = item("New uses for a component", SITE + "component")
         macro = item("Policy announcement", "https://www.bankofcanada.ca/2026/12/announcement/")
-        reports = rss(item("New manufacturer signs supply agreement - Wire", NEWS+"A"*18),
-                      item("Apple expands production capacity - News", NEWS+"B"*18),
-                      item("NEW MANUFACTURER signs supply agreement - Copy", NEWS+"C"*18))
         reviewed = "2026-12-22T17:45:00Z"
         row = dict(title="Power demand changes", published_at="2026-12-21", implication="Demand shifted.",
                    url="https://www.sec.gov/Archives/edgar/data/123/report.htm", reviewed_at=reviewed)
         row["reading_review"] = dict(reviewed_at=reviewed, content_hash=m._review_hash(row))
         publication = dict(repository_url="https://github.com/johnson-lee-v0/ai-news",
                            reviewed_at=reviewed, draft=False)
-        feeds = {m.TOPIC_SEARCHES[0]:reports, m.SOURCES["compounders"]["url"]:rss(research),
-                 m.SOURCES["boc"]["url"]:rss(macro),
+        feeds = {m.SOURCES["compounders"]["url"]:rss(research), m.SOURCES["boc"]["url"]:rss(macro),
                  m.SOURCES["pulse"]["url"]:json.dumps(dict(publication=publication, articles=[row])).encode()}
         snapshot, sources, urls = discover(feeds, [])
-        self.assertEqual(Counter(r["source"] for r in snapshot["events"]),
-                         Counter(news=2, compounders=1, boc=1, pulse=1))
+        self.assertEqual({r["source"]:m.classify_event(r)["kind"] for r in snapshot["events"]},
+                         {"compounders":"research", "boc":"macro", "pulse":"research"})
         self.assertTrue(all(r["tickers"] == [] for r in snapshot["events"]))
         self.assertEqual(sources["news"]["checkedTickers"], [])
         self.assertEqual(sources["news"]["missedTickers"], [])
-        self.assertEqual(sources["news"]["count"], 2)
-        self.assertEqual([url for url in urls if "?" in url], list(m.TOPIC_SEARCHES))
+        self.assertFalse(any("?" in url for url in urls))
         self.assertFalse(set(sources) & m.ISSUERS.keys())
 
-    def test_discovery_quotas_do_not_crowd_out_reviewed_news(self):
-        feeds = {url:rss(*(item(f"Supplier {i} reports new orders {j}", NEWS+"A"*16+str(i)+str(j))
-                           for j in range(m.PER_TOPIC + 4))) for i,url in enumerate(m.TOPIC_SEARCHES)}
-        feeds[m.REVIEWED_SEARCHES["CPRT"]] = rss(
-            *(item("Copart reports " + str(i), NEWS+"B"*17+str(i)) for i in range(6)),
-            item("Unrelated search result", NEWS+"C"*18))
-        snapshot, sources, _ = discover(feeds)
-        tagged = [e for e in snapshot["events"] if e["tickers"]]
-        general = [e for e in snapshot["events"] if not e["tickers"]]
-        self.assertEqual([e["tickers"] for e in tagged], [["CPRT"]] * m.NEWS_PER_COMPANY)
-        self.assertEqual(len(general), m.PER_TOPIC * len(m.TOPIC_SEARCHES))
-        self.assertTrue(all("Supplier" in e["title"] for e in general))
-        self.assertEqual(sources["news"]["count"], len(general) + len(tagged))
+    def test_named_sources_require_their_exact_rss_origin(self):
+        for host, (kind, publisher, *aliases) in m._ORIGINS.items():
+            with self.subTest(host=host):
+                ticker = m._ISSUER_HOST.get(host, "CRWD")
+                headline = m.NEWS_TERMS[ticker] + " publishes quarterly results"
+                article = attributed(headline, publisher=publisher, host=host)
+                with patch.object(m, "_fetch_once", return_value=rss(article)):
+                    rows, partial = m._read("news", m.REVIEWED_SEARCHES[ticker], [dict(ticker=ticker)], NOW)
+                self.assertFalse(partial)
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(m.classify_event(rows[0]), dict(kind=kind, publisher=publisher, headline=headline))
+                self.assertEqual(rows[0]["tickers"], [ticker])
+                self.assertTrue(rows[0]["title"].endswith(f" - {publisher} ({host})"))
 
-    def test_discovery_coverage_requires_a_targeted_request(self):
-        topic = rss(item("Copart reports new orders", NEWS+"D"*18))
-        unavailable = m.REVIEWED_SEARCHES["CPRT"]
-        feeds = {m.TOPIC_SEARCHES[0]:topic, unavailable:m.HTTPError(unavailable, 403, "", {}, None)}
-        rows = [dict(ticker="CPRT"), dict(ticker="ZZZZ.TEST", company="User text")]
-        snapshot, sources, urls = discover(feeds, rows)
-        self.assertEqual(snapshot["events"][0]["tickers"], ["CPRT"])
-        self.assertEqual(sources["news"]["status"], "partial")
-        self.assertEqual(sources["news"]["checkedTickers"], [])
-        self.assertEqual(sources["news"]["missedTickers"], ["CPRT", "ZZZZ.TEST"])
-        self.assertFalse(any("ZZZZ" in u or "User" in u for u in urls))
-        feeds = {m.TOPIC_SEARCHES[0]:b"<bad/>"}
-        _, sources, _ = discover(feeds)
-        self.assertEqual(sources["news"]["status"], "partial")
-        self.assertEqual(sources["news"]["checkedTickers"], ["CPRT", "IA"])
-        self.assertEqual(sources["news"]["missedTickers"], [])
-        self.assertIsNone(sources["news"]["lastSuccess"])
+    def test_no_anonymous_spoofed_or_unmatched_news(self):
+        title = "CrowdStrike publishes annual report"
+        bad = [item(title + " - Reuters", NEWS+"Q"*18),
+               item(title + " - Reuters (reuters.com)", NEWS+"R"*18),
+               attributed(title, label="Benzinga"), attributed(title, publisher="Benzinga", label="Reuters"),
+               attributed(title, publisher="Yahoo Finance", host="finance.yahoo.com"),
+               attributed(title, publisher="The Motley Fool", host="fool.com"),
+               attributed(title, publisher="Benzinga", host="benzinga.com"),
+               attributed(title, publisher="Unknown source", host="unknown.example.com"),
+               attributed("Fortinet reports quarterly earnings"),
+               attributed("Untracked manufacturer reports quarterly earnings"),
+               attributed(title, publisher="Fortinet", host="fortinet.com"),
+               attributed(title).replace("</item>", "<source>Reuters</source></item>")]
+        wire = "https://www.reuters.com"
+        bad += [attributed(title, origin=value) for value in (
+            wire.replace("https", "http"), wire + ".example", wire + "@" + "other.example", wire + "/redirect")]
+        valid = attributed("CrowdStrike to buy a network security provider", "Z", "AP News", "apnews.com")
+        result, sources, _ = discover({m.REVIEWED_SEARCHES["CRWD"]:rss(*bad, valid)})
+        self.assertEqual(len(result["events"]), 1)
+        self.assertEqual(m.classify_event(result["events"][0])["publisher"], "Associated Press")
+        self.assertEqual(sources["news"]["count"], 1)
 
-    def test_discovery_retention_excludes_retired_targets_and_survives_outage(self):
-        url = NEWS+"E"*18
-        old = m._event("news", "Apple invests in production capacity", url, DATE, NOW, [{"ticker":"AAPL"}], NOW)
-        prior = dict(events=[old], sources=[dict(id="news", url=m.SOURCES["news"]["url"],
-                     checkedTickers=["AAPL"], missedTickers=[], lastSuccess=m._stamp(NOW))])
-        first = m.TOPIC_SEARCHES[0]
-        limited = {first:m.HTTPError(first, 429, "", {}, None)}
-        snapshot, sources, urls = discover(limited, previous=prior, now=NOW+timedelta(days=1))
-        self.assertEqual(snapshot["events"], [])
-        self.assertEqual([u for u in urls if "?" in u], [first])
-        self.assertEqual(sources["news"]["status"], "failed")
-        self.assertEqual(sources["news"]["missedTickers"], ["CPRT", "IA"])
-        self.assertIsNone(sources["news"]["lastSuccess"])
-        feeds = {first:rss(item(old["title"], url))}
-        current, records, _ = discover(feeds, previous=prior, now=NOW+timedelta(days=1))
-        self.assertEqual(current["events"], [dict(old, tickers=[])])
-        outage, failed, _ = discover(limited, previous=current, now=NOW+timedelta(days=2))
+    def test_promotion_litigation_and_market_report_ads_are_filtered_before_quota(self):
+        bad = ("CrowdStrike stock picks", "Should you buy CrowdStrike stock now?",
+               "CrowdStrike is one of three stocks to buy", "Best cybersecurity stocks including CrowdStrike",
+               "CrowdStrike price target raised", "CrowdStrike investor alert",
+               "CrowdStrike securities class action announced", "CrowdStrike shareholder deadline reminder",
+               "CrowdStrike and cybersecurity market size 2030", "CrowdStrike market grows at 14% CAGR",
+               "CrowdStrike buy, sell or hold?", "CrowdStrike opinion by Yahoo Finance",
+               "CrowdStrike sponsored research")
+        articles = [attributed(v, chr(65+i), "PRNewswire", "prnewswire.com") for i,v in enumerate(bad)]
+        articles += [attributed("CrowdStrike reports quarterly results " + str(i), chr(75+i),
+                                "Business Wire", "businesswire.com") for i in range(6)]
+        result, sources, _ = discover({m.REVIEWED_SEARCHES["CRWD"]:rss(*articles)})
+        self.assertEqual(sources["news"]["count"], m.NEWS_PER_COMPANY)
+        self.assertTrue(all("quarterly results" in r["title"] for r in result["events"]))
+        self.assertTrue(all(m.classify_event(r)["kind"] == "press" for r in result["events"]))
+
+    def test_sector_query_requires_real_outlook_and_never_earns_issuer_coverage(self):
+        rows = [attributed("Cybersecurity spending forecast " + str(i), chr(65+i), "Gartner", "gartner.com")
+                for i in range(6)]
+        rows.extend([attributed("Manufacturing spending forecast", "H", "Gartner", "gartner.com"),
+                     attributed("New cybersecurity products", "I", "IDC", "idc.com"),
+                     attributed("Cybersecurity budgets rise", "J", "Business Wire", "businesswire.com"),
+                     attributed("Cybersecurity market size forecast", "K", "IDC", "idc.com")])
+        result, sources, urls = discover({m.SECTOR_SEARCH:rss(*rows), m.REVIEWED_SEARCHES["CRWD"]:b"<bad/>"})
+        self.assertEqual(urls.count(m.SECTOR_SEARCH), 1)
+        self.assertEqual(sources["news"]["count"], m.SECTOR_LIMIT)
+        self.assertEqual(sources["news"]["checkedTickers"], ["FTNT"])
+        self.assertEqual(sources["news"]["missedTickers"], ["CRWD"])
+        self.assertEqual(sources["news"]["status"], "partial")
+        self.assertTrue(all(not r["tickers"] and m.classify_event(r)["kind"] == "industry"
+                            and "spending forecast" in r["title"] for r in result["events"]))
+
+    def test_empty_and_filtered_feeds_are_distinct_from_outages(self):
+        empty, sources, _ = discover({m.REVIEWED_SEARCHES["CRWD"]:rss(attributed("CrowdStrike top stocks to buy"))})
+        self.assertFalse(empty["events"])
+        self.assertEqual(sources["news"]["status"], "ok")
+        self.assertEqual(sources["news"]["count"], 0)
+        self.assertEqual(sources["news"]["lastSuccess"], m._stamp(NOW))
+        _, partial, _ = discover({m.SECTOR_SEARCH:b"<broken/>"}, previous=empty, now=NOW+timedelta(days=1))
+        self.assertEqual(partial["news"]["status"], "partial")
+        self.assertEqual(partial["news"]["checkedTickers"], ["CRWD", "FTNT"])
+        self.assertEqual(partial["news"]["missedTickers"], [])
+        self.assertEqual(partial["news"]["lastSuccess"], m._stamp(NOW))
+
+    def test_only_verified_target_history_survives_outage(self):
+        url = m.REVIEWED_SEARCHES["CRWD"]
+        body = "CrowdStrike reports results"
+        current, records, _ = discover({url:rss(attributed(body))})
+        legacy = m._event("news", body + " - Reuters", NEWS+"L"*18, DATE, NOW, [dict(ticker="CRWD")], NOW)
+        self.assertTrue(m.valid_event_url("news", legacy["url"]))
+        self.assertIsNone(m.classify_event(legacy))
+        prior = dict(current, events=current["events"]+[legacy])
+        limited = {url:m.HTTPError(url, 429, "", {}, None)}
+        outage, failed, urls = discover(limited, previous=prior, now=NOW+timedelta(days=1))
+        self.assertEqual([u for u in urls if "?" in u], [url])
         self.assertEqual(outage["events"], current["events"])
+        self.assertEqual(failed["news"]["status"], "failed")
+        self.assertEqual(failed["news"]["missedTickers"], ["CRWD","FTNT"])
         self.assertEqual(failed["news"]["count"], 0)
         self.assertEqual(failed["news"]["lastSuccess"], records["news"]["lastSuccess"])
-        expired, _, _ = discover(limited, previous=current, now=NOW+timedelta(days=31))
+        expired, _, _ = discover(limited, previous=prior, now=NOW+timedelta(days=31))
         self.assertEqual(expired["events"], [])
+
 
     @patch.object(m.time, "sleep")
     def test_retry_once_on_temporary_failure(self, sleep):

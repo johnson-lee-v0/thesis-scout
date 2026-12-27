@@ -35,7 +35,7 @@ def stage(out, base=ROOT):
     frozen = [p.load_json(k,(base/k).read_bytes()) for k in PUBLIC]
     doc = ev.replay(*frozen)
     out.mkdir()
-    p.stage_web(out)
+    p.stage_web(out, doc)
     write(out/"data.json",doc)
     guard.scan(out,"site")
     print("Verified local edition",doc["asOf"],frozen[0]["result"])

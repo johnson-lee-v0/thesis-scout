@@ -333,6 +333,10 @@ def validate_collection(document, stamp, symbols):
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
         check(isinstance(e["tickers"], list) and set(e["tickers"]) <= symbols)
         check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
+        if document.get("indexScan",{}).get("mode") == "discovery" and e["source"] == "news":
+            info = monitor.classify_event(e)
+            check(info and (e["tickers"] or info["kind"] == "industry"))
+            check(e["id"] == hashlib.sha256(("news|" + e["url"]).encode()).hexdigest()[:24])
         if "generation" in document:
             check(e["firstSeen"] > document["resetAt"])
     if "reviewLoop" in document:
@@ -518,12 +522,45 @@ def edition(companies, prior, now, run_url=None, *, research=False, online=False
     return doc
 
 
-def stage_web(stage):
+def display_index(doc):
+    """Give the browser only approved publisher categories bound to this edition."""
+    log = doc.get("reviewLoop", {})
+    active = set(log.get("screened", doc.get("universe", {})))
+    labels = {}
+    for event in doc.get("events", []):
+        # An old Google result lacks validated publisher provenance. The original
+        # signed edition remains available for evidence replay without promotion.
+        if event["source"] == "news" and doc.get("indexScan", {}).get("mode") != "discovery":
+            continue
+        info = monitor.classify_event(event)
+        if not info or event["tickers"] and not active.intersection(event["tickers"]):
+            continue
+        kind, publisher = info["kind"], info["publisher"]
+        check(kind in ("industry","wire","press","trade","issuer","research","macro"))
+        check(re.fullmatch(r"[a-f0-9]{24}",event["id"]) and text(publisher) and len(publisher)<=120)
+        if kind in ("wire","press","trade","issuer") and not event["tickers"]:
+            continue
+        labels[event["id"]] = [kind,publisher]
+    return dict(asOf=doc.get("asOf"), labels=labels)
+
+
+def bind_program(script, doc):
+    marker = "/*publication-index*/null"
+    check(script.count(marker) == 1)
+    payload = json.dumps(display_index(doc), sort_keys=True, ensure_ascii=True, separators=(",",":"))
+    return script.replace(marker, payload.replace("<",r"\u003c").replace(">",r"\u003e"))
+
+
+def stage_web(stage, doc=None):
     # A fresh page must never pair new markup with old cached controls.
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     for name in ("app.js", "styles.css"):
         target = stage / name
-        shutil.copyfile(ROOT / "web" / name, target)
+        source = ROOT / "web" / name
+        if name == "app.js" and doc is not None:
+            target.write_text(bind_program(source.read_text(encoding="utf-8"),doc), encoding="utf-8")
+        else:
+            shutil.copyfile(source, target)
         revision = hashlib.sha256(target.read_bytes()).hexdigest()[:12]
         original = f'"./{name}"'
         check(html.count(original) == 1)
@@ -541,7 +578,7 @@ def build(out, prior, run_url=None):
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         stage = Path(temp) / "site"
         stage.mkdir()
-        stage_web(stage)
+        stage_web(stage, doc)
         (stage / "data.json").write_bytes(payload)
         guard.scan(stage, "site")
         stage.rename(out)

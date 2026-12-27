@@ -41,6 +41,26 @@ class Generation(unittest.TestCase):
         self.now = p.iso("2026-12-26T14:00:00Z")
         self.seed = p.reset_seed(self.now)
 
+    def test_display_labels_require_verified_attribution_and_reviewed_scope(self):
+        def item(ticker, headline, key):
+            return dict(id=key*24, tickers=[ticker], source="news", title=headline,
+                        url="https://news.google.com/rss/articles/"+"G"*22)
+        sample=item("CRWD","CrowdStrike releases quarterly results - Reuters (reuters.com)","a")
+        bad=[item("CRWD","CrowdStrike - The Motley Fool","b"),
+             item("CRWD","Should you buy CrowdStrike - Reuters (reuters.com)","c"),
+             item("CRWD","CrowdStrike - Benzinga","d"),
+             item("FTNT","Fortinet signs new agreement - Reuters (reuters.com)","e")]
+        doc=dict(asOf=self.seed["asOf"],reviewLoop=dict(screened=["CRWD"]),events=[sample,*bad])
+        self.assertFalse(p.display_index(doc)["labels"])
+        doc["indexScan"]=dict(mode="discovery")
+        index=p.display_index(doc)
+        self.assertEqual(index,dict(asOf=doc["asOf"],labels={"a"*24:["wire","Reuters"]}))
+        rendered=p.bind_program("const labels=/*publication-index*/null",doc)
+        self.assertIn("Reuters",rendered)
+        self.assertNotIn("CrowdStrike",rendered)
+        self.assertNotIn("Benzinga",rendered)
+        with self.assertRaises(ValueError):p.bind_program("no label position",doc)
+
     def test_empty_replay_is_offline_and_has_no_review_credit(self):
         ev = p.evidence
         with patch.object(monitor, "collect", side_effect=AssertionError), \

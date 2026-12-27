@@ -4,11 +4,15 @@
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
-## Where new names come from
+## What Scout follows
 
-Start with a news report or suggest a name privately on the Mac. A change in demand can affect a supplier, customer or competitor the story never mentions. Confirm the issuer and exchange before attributing evidence. News reports and archived items never add a name to a watchlist automatically.
+The user selects companies and private research topics. Published cases retain their original decision and valuation dates. News cannot add a company, start a new theme or change a rating. Only the Mac sees private requests.
 
-The News page includes reports without a ticker match. Linked tickers open the evidence for a checked case. Other symbols stay with the report as leads. The Companies and Sources pages show reviewed cases only, even when replaying an earlier edition. Private suggestions and watchlists stay on the Mac.
+Companies lists the previous decision, 12-month price range, date for reassessing the stock and the state of the last news check. Open a case for its operating test and the evidence that could change the decision. Use the source log to distinguish a missed search from a completed search with no matching results.
+
+News & filings separates reporting from company releases and background context. The collector checks the advertised publisher domain, feed label, headline attribution and connection to an existing case. It accepts selected wires, trade publications, research publishers and issuer releases. It excludes stock picks, market-size promotions and investor solicitations. The sector search is limited to outlooks for the existing public cybersecurity cases. Headlines are leads. Reviewers must still confirm claims with original documents. A press wire distributes the sender's statement.
+
+The filings tab links directly to dated annual and quarterly documents cited by the reviewed companies’ analysts. Dates refer to the documents. Central bank and specialist feeds appear separately as background. Unverified Google redirects in earlier editions stay in the archive and are excluded from the displayed news and counts.
 
 An individual case requires independent checks of the documents, segment economics and proposed assessment. A separately verified equity decision may be attached to it. The public record excludes private dispositions, passages and drafts.
 

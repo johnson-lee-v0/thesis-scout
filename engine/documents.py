@@ -327,7 +327,11 @@ def _submissions(reader, t, cik, cutoff):
         if end not in periods or accepted > periods[end][0]:
             periods[end] = accepted, record
     ordered = [periods[p][1] for p in sorted(periods, reverse=True)]
-    choices = dict(zip(SLOTS[1:], ordered))
+    # A foreign annual form is not a quarter. Keep its place in the
+    # chronology so a missing exhibit cannot promote an older US quarter.
+    # Linked interim disclosures are checked separately by the Mac reader.
+    choices = {slot: row for slot, row in zip(SLOTS[1:], ordered)
+               if row["form"].removesuffix("/A") not in ("20-F", "40-F")}
     for row in ordered:
         if row["form"].removesuffix("/A") in ANNUAL:
             fiscal = obj.get("fiscalYearEnd")
@@ -379,7 +383,7 @@ def _eligible(slot, row, choices, subject, cik, day):
     _check((_approved(row["url"]) and match and int(match[1]) == cik) or
            (mirror and int(mirror[1]) == cik and mirror[4] == row["period"].replace("-", "")))
     end, filed, form = row["period"], row["date"], row["form"]
-    _check(form in (ANNUAL if slot == "annual" else (*ANNUAL, "10-Q")))
+    _check(form in (ANNUAL if slot == "annual" else ("10-K", "10-Q")))
     _check(date.fromisoformat(end).isoformat() == end and date.fromisoformat(filed).isoformat() == filed)
     _check(date.fromisoformat(end) <= date.fromisoformat(filed) <= day)
     _check((day - date.fromisoformat(end)).days <= dict(annual=550, quarter_latest=185, quarter_previous=305)[slot])

@@ -155,6 +155,19 @@ class DocumentTest(unittest.TestCase):
         self.assertEqual(row["documents"]["quarter_previous"]["period"], Q3[1])
         self.assertNotIn("latestMetadata", row)
 
+    def test_foreign_annual_never_supplies_a_missing_interim_report(self):
+        self.d["asOf"] = "2026-05-08T18:00:00Z"
+        for form in ("20-F", "40-F"):
+            with self.subTest(form=form):
+                self.set_filings(("6-K", "2026-03-31", "2026-05-06"),
+                                 (form, "2025-12-31", "2026-02-05"), Q3)
+                self.pages[link(1)] += b"<p>Fourth quarter ended December 31, 2025</p>"
+                row = self.run_pass()
+                self.assertEqual(set(row["documents"]), {"annual"})
+                self.assertEqual(row["documents"]["annual"]["form"], form)
+                self.assertEqual(row["missing"], ["quarter_latest", "quarter_previous"])
+                self.assertNotIn(link(0), [call.args[0] for call in self.get.call_args_list])
+
     def test_buyback_table_in_annual_report_is_not_quarterly_results(self):
         for reports, cutoff, slot in (
             ((ANNUAL, Q3), "2026-02-08T18:00:00Z", "quarter_latest"),

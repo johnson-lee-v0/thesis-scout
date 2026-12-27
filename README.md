@@ -6,9 +6,11 @@ Start with the customer decision that could change the economics of a business. 
 
 ## A clean starting point
 
-The segments-v1 reset begins with 195 issuer identities. The Nasdaq 100, Taiwan 0050 and the companies drawn from Citrini contain one overlap. Listings and aliases resolve to a single issuer for analysis. The wider filing lookup supplies identifiers and reporting dates only. Inclusion carries no opinion.
+The roster has 199 issuers across the Nasdaq 100, Taiwan 0050, Citrini and cybersecurity. Cybersecurity adds Rubrik, Okta, SailPoint and Zscaler alongside Palo Alto Networks, CrowdStrike and Fortinet. Listings and aliases resolve to a single issuer for analysis. The wider filing lookup supplies identifiers and reporting dates only. Inclusion carries no opinion.
 
 The reset contains no calls, targets, price alerts, scores, forecasts, assessed stories or completed runs. The empty edition is a publication boundary, not a research result. The first collection requests every business. Only accepted new Case reviews can establish a test. Old editions cannot be used as a new parent.
+
+Individual research can begin before the first scheduled collection. A scoped release must descend directly from the empty reset and contain only checked case reviews. Its receipts count the accepted document, segment and public text checks for each included issuer. It carries no feed activity, completed run, price, rating or target. The next scheduled collection still requests every issuer and takes the published tests forward. The public record excludes private dispositions, passages and drafts.
 
 ## Research sequence
 

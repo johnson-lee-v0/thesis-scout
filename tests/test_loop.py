@@ -375,7 +375,7 @@ class EvidenceTests(unittest.TestCase):
         prior=copy.deepcopy(self.doc)
         plan=ev.plan(new,prior)
         self.assertEqual(set(plan["candidates"]),set(ev.roster(new)))
-        self.assertEqual(len(plan["candidates"]),195)
+        self.assertEqual(len(plan["candidates"]),199)
         self.assertTrue(all("Business review" in r["reasons"] for r in plan["candidates"].values()))
         prior["reviewLoop"]["materials"]["rows"]={t:{} for t in plan["versions"]}
         again=ev.plan(new,prior)

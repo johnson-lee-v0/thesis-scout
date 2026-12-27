@@ -207,7 +207,8 @@ def plan(d, prior):
         a = baseline(d, t)
         reasons = []
         # The first complete business review is an issuer check, not a new investment call.
-        if (fresh or fund.fresh(d)) and t not in previous.get("materials",{}).get("rows",{}):
+        if (fresh or fund.fresh(d)) and (previous.get("scope")=="issuer" or
+                                        t not in previous.get("materials",{}).get("rows",{})):
             reasons.append("Business review")
         covered=None if fresh else fund.applicable(d,t)
         resolved=covered and fund.scored(d,t,a,previous.get("records",[]))
@@ -504,10 +505,54 @@ def validate_history(d):
             require(when(row["asOf"]) < when(rows[i-1]["asOf"]))
 
 
+
+def issuer_release(seed, stamp, notes, materials, receipt):
+    """Publish a first set of individually verified cases without claiming a daily collection."""
+    from engine import publish
+    require(encode(seed)==encode(publish.reset_seed(seed["resetAt"])))
+    require(when(seed["asOf"]) < when(stamp))
+    d = dict(seed, asOf=stamp)
+    records = [record(d, x, stamp) for x in notes]
+    members = {r["ticker"] for r in records}
+    n = len(members)
+    require(0 < n == len(records) < len(seed["universe"]))
+    require(all(r["action"] == CASE_REVIEW for r in records))
+    require(materials["version"] == 3 and materials["checks"] == {t:"checked" for t in members})
+    require(all(type(v) is int for v in receipt.values()) and
+            receipt == dict(analyst=n, challenger=n, reconcile=n, verify=3*n))
+    log = dict(empty_log(), scope="issuer", previous=seed["asOf"], reviewed=stamp,
+               versions={t:digest(baseline(d,t)) for t in members},
+               prompt=digest(PROMPTS), model=MODEL, records=records, verified=n,
+               receipt=receipt, materials=materials, screened=sorted(members))
+    require(reconciled(log) == members)
+    validate_materials(log, members, when(stamp).astimezone(TZ).date().isoformat())
+    for roles in materials["rows"].values():
+        for role, slots in roles.items():
+            require(all(r["status"] in ("cited", "withheld", "optional") for r in slots.values()))
+            if role != "reconcile":
+                require(all(slots[k]["status"] == "cited" for k in
+                            ("annual","quarter_previous","quarter_latest")))
+        for k in ("annual","quarter_previous","quarter_latest"):
+            require(roles["analyst"][k]["period"] == roles["challenger"][k]["period"])
+    guard.review_boundary("review_log.json",log)
+    return dict(d,reviewLoop=log)
+
+
+def validate_issuers(d):
+    from engine import publish
+    log=d["reviewLoop"]
+    notes=[{k:r[k] for k in FIELDS} for r in log["records"]]
+    rebuilt=issuer_release(publish.reset_seed(d["resetAt"]),d["asOf"],notes,
+                           log["materials"],log["receipt"])
+    require(encode(d)==encode(rebuilt))
+
+
 def validate(d):
     log = d["reviewLoop"]
     fresh = d.get("generation") == GENERATION
     if fresh:
+        if log.get("scope") == "issuer":
+            return validate_issuers(d)
         if d["asOf"] == d["resetAt"]:
             from engine import publish
             require(encode(d) == encode(publish.reset_seed(d["resetAt"])))

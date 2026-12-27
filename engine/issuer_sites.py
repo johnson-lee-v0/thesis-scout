@@ -24,6 +24,8 @@ SITES = {
     "CECO": "https://investors.cecoenviro.com/",
     "CEG": "https://investors.constellationenergy.com/",
     "CMCSA": "https://www.cmcsa.com/",
+    "CRWD": "https://ir.crowdstrike.com/",
+    "FTNT": "https://investor.fortinet.com/",
     "INTU": "https://investors.intuit.com/",
     "ISRG": "https://isrg.intuitive.com/",
     "KLAC": "https://ir.kla.com/",
@@ -35,9 +37,13 @@ SITES = {
     "MU": "https://investors.micron.com/",
     "NVDA": "https://investor.nvidia.com/",
     "NXPI": "https://investors.nxp.com/",
+    "OKTA": "https://investor.okta.com/",
     "OSPN": "https://investors.onespan.com/",
+    "PANW": "https://investors.paloaltonetworks.com/",
+    "RBRK": "https://ir.rubrik.com/",
     "RKLB": "https://investors.rocketlabcorp.com/",
     "RMBS": "https://investor.rambus.com/",
+    "SAIL": "https://investor.sailpoint.com/",
     "SMWB": "https://ir.similarweb.com/",
     "SNDK": "https://investor.sandisk.com/",
     "SSP": "https://ir.scripps.com/",
@@ -46,11 +52,13 @@ SITES = {
     "U": "https://investors.unity.com/",
     "YEXT": "https://investors.yext.com/",
     "YOU": "https://ir.clearme.com/",
+    "ZS": "https://ir.zscaler.com/"
 }
 
 
 # Reviewed same-host landing pages. Do not enable automatic redirects.
 _LANDINGS = {
+    "RBRK": "overview/default.aspx", "OKTA": "overview/default.aspx",
     "ANT": "overview/default.aspx", "CDNS": "overview/default.aspx",
     "LITE": "overview/default.aspx", "MU": "overview/default.aspx",
     "U": "overview/default.aspx", "META": "home/default.aspx",

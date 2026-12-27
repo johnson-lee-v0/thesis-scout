@@ -244,7 +244,7 @@ NEWS_TERMS.update(INDEX_TERMS)
 
 
 FOCUS=frozenset(json.loads((Path(__file__).resolve().parents[1]/"research/universe/industryqueries.json").read_bytes())["active"])
-if not FOCUS <= NEWS_TERMS.keys() or len(FOCUS)!=195:
+if not FOCUS <= NEWS_TERMS.keys() or len(FOCUS)!=199:
     raise ValueError("Review issuer membership before changing the screen")
 
 def _news_requests(symbols=NEWS_TERMS):

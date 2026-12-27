@@ -170,6 +170,8 @@ def validate_generation(doc, now):
     if doc["asOf"] == doc["resetAt"]:
         check(evidence.encode(doc) == evidence.encode(reset_seed(doc["asOf"])))
         return
+    if doc.get("reviewLoop",{}).get("scope") == "issuer":
+        return evidence.validate_issuers(doc)
     fixed = reference_data()
     check(all(doc[k] == v for k, v in fixed.items()))
     keys = set(fixed) | {"generation", "resetAt", "asOf", "runUrl", "runs", "events",

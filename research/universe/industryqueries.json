@@ -29,6 +29,7 @@
     "OVH.PA": "OVHcloud",
     "PROX.BR": "Proximus",
     "RBLX": "Roblox",
+    "RBRK": "Rubrik",
     "REA.AX": "REA Group",
     "RMBS": "Rambus",
     "SBGI": "Sinclair Broadcast",
@@ -189,6 +190,7 @@
     "NVDA",
     "NXPI",
     "NXST",
+    "OKTA",
     "ORA",
     "ORLY",
     "OSPN",
@@ -203,12 +205,14 @@
     "PYPL",
     "QCOM",
     "RBLX",
+    "RBRK",
     "REA.AX",
     "REGN",
     "RKLB",
     "RMBS",
     "ROP",
     "ROST",
+    "SAIL",
     "SBGI",
     "SBUX",
     "SHOP",
@@ -238,6 +242,7 @@
     "XEL",
     "YEXT",
     "YOU",
-    "ZETA"
+    "ZETA",
+    "ZS"
   ]
 }

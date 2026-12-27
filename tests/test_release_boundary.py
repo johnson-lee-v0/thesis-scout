@@ -96,6 +96,47 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.validate(dict(self.doc,reviewLoop=overlap))
 
+    def test_scoped_issuer_notes_cannot_impersonate_a_daily_edition(self):
+        stamp = self.log["reviewed"]
+        seed = scout.p.reset_seed(self.doc["resetAt"])
+        cyber = {"RBRK","SAIL","OKTA","CRWD","PANW","ZS","FTNT"}
+        self.assertEqual(cyber,{t for t,r in seed["universe"].items() if "Cybersecurity" in r["groups"]})
+        self.assertTrue(cyber <= set(scout.p.monitor.NEWS_TERMS))
+        self.assertEqual(len(set(seed["notebook"][t]["cik"] for t in ("RBRK","SAIL","OKTA","ZS"))),4)
+        ref = lambda url:dict(status="cited",period="2026-10-31",date="2026-12-01",
+                              url="https://www.sec.gov/Archives/"+url,locator="page 1")
+        fields={k:ref(k) for k in ev.BUSINESS_DOCS}
+        fields["quarter_previous"]=dict(ref("prev"),period="2026-07-31",date="2026-09-01")
+        fields["annual"]=dict(ref("annual"),period="2026-01-31",date="2026-03-01")
+        for k in ev.OPTIONAL_CALLS:
+            fields[k]=dict(status="optional")
+        proof=dict(analyst=fields,challenger=fields,
+                   reconcile=dict(promise=dict(ref("plan"),date="2026-09-01"),result=ref("actual")))
+        docs=dict(version=3,rows={"RBRK":proof},checks={"RBRK":"checked"})
+        note=dict(ticker="RBRK",action=ev.CASE_REVIEW,judgment="Context",confidence="Low",
+                  event="2026-12-01",publication="2026-12-01",due="2027-07-31",reports=[],
+                  sources=[ref("annual")["url"],ref("actual")["url"]],
+                  finding="A customer reported a change.",effect="Revenue impact remains uncertain.",
+                  counter="Customers can switch at renewal.",prediction="Renewal volume should increase.",
+                  next="Measure paid license renewals.")
+        receipt=dict(analyst=1,challenger=1,reconcile=1,verify=3)
+        doc=ev.issuer_release(seed,stamp,[note],docs,receipt)
+        self.assertEqual(doc,ev.replay(*ev.freeze(doc)))
+        self.assertFalse(doc["runs"])
+        self.assertIsNone(ev.completed_run(doc))
+        with patch.object(scout.p.monitor,"collect",side_effect=generation_sources):
+            current=scout.p.collect_generation(doc,ev.when(stamp)+timedelta(hours=1))
+        self.assertEqual(set(current["baselines"]),{"RBRK"})
+        self.assertEqual(set(ev.plan(current,doc)["candidates"]),set(seed["universe"]))
+        for edit in (dict(screened=list(seed["universe"])),dict(pending=["RBRK"]),
+                     dict(receipt=dict(receipt,verify=2)),dict(verified=2),
+                     dict(records=doc["reviewLoop"]["records"]*2),
+                     dict(materials=dict(docs,checks={"RBRK":"rejected"}))):
+            with self.assertRaises(ValueError):
+                ev.replay(*ev.freeze(dict(doc,reviewLoop=dict(doc["reviewLoop"],**edit))))
+        with self.assertRaises(ValueError):
+            ev.issuer_release(doc,stamp,[note],docs,receipt)
+
     def test_only_a_new_verified_review_becomes_a_baseline(self):
         stamp = self.log["reviewed"]
         row = dict(ticker="INTU", action=ev.CASE_REVIEW, judgment="Context", confidence="Low",

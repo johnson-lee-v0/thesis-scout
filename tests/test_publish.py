@@ -22,7 +22,7 @@ def source_data(rows, prior, now):
     return dict(events=[event], sources=sources)
 
 
-def generation_sources(rows, prior, now):
+def generation_sources(rows, prior, now, *, discovery=False):
     """Synthetic transport receipts for the complete active screen."""
     active = {r["ticker"] for r in rows}
     sources = []
@@ -229,6 +229,10 @@ class Publication(unittest.TestCase):
             collected = json.loads((out / "data.json").read_bytes())
             self.assertEqual(collected["runs"][1]["asOf"], seed["asOf"])
             self.assertNotIn("reviewLoop", collected)
+            self.assertEqual(collected["universe"], {})
+            self.assertEqual(collected["indexScan"]["rows"], [])
+            self.assertEqual(self.collect.call_args.args[0], [])
+            self.assertTrue(self.collect.call_args.kwargs["discovery"])
             self.assertEqual(guard.scan(out, "site"), len(guard.SITE))
             page = (out / "index.html").read_text()
             for asset in ("app.js", "styles.css"):

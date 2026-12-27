@@ -151,7 +151,7 @@ class ReleaseBoundary(unittest.TestCase):
         with patch.object(scout.p.monitor,"collect",side_effect=generation_sources):
             current=scout.p.collect_generation(doc,ev.when(stamp)+timedelta(hours=1))
         self.assertEqual(set(current["baselines"]),{"RBRK"})
-        self.assertEqual(set(ev.plan(current,doc)["candidates"]),set(seed["universe"]))
+        self.assertEqual(set(ev.plan(current,doc)["candidates"]),{"RBRK"})
         self.check_incremental_carry(rated)
         for edit in (dict(screened=list(seed["universe"])),dict(pending=["RBRK"]),
                      dict(receipt=dict(receipt,verify=2)),dict(verified=2),
@@ -178,8 +178,16 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertIsNone(ev.completed_run(child))
             self.assertEqual(child["runs"],[])
             scan=child["reviewLoop"]["scan"]
+            self.assertEqual(scan["version"],2)
+            self.assertEqual(set(child["universe"]),set(origin["reviewLoop"]["screened"]))
+            self.assertEqual(set(child["retrieval"]["rows"]),{"RBRK"})
+            self.assertEqual(set(child["indexScan"]),{"mode","filingStatus","filingDates","rows"})
+            self.assertEqual([r["tickers"] for r in child["indexScan"]["rows"]],[["RBRK"]])
             self.assertFalse(scan["new"] or scan["pending"] or any(scan["receipt"].values()))
             for mutate in (lambda d:d["stockCalls"]["RBRK"].update(rating="Skip"),
+                           lambda d:d["indexScan"]["rows"][0].update(cik=1),
+                           lambda d:d["reviewLoop"]["scan"].update(version=1),
+                           lambda d:d["universe"].update(OTHER=origin["universe"]["RBRK"]),
                            lambda d:d["reviewLoop"]["scan"].update(parent="b"*24),
                            lambda d:d["reviewLoop"]["scan"].update(previous=d["asOf"]),
                            lambda d:d["reviewLoop"]["scan"].update(missing=["RBRK"]),

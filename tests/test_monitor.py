@@ -38,7 +38,130 @@ def simulate(articles, previous=None, now=NOW):
     return snapshot, {s["id"]: s for s in snapshot["sources"]}
 
 
+def discover(feeds, companies=COMPANIES, previous=None, now=NOW):
+    """Inspect actual allowlisted transport URLs with the network replaced."""
+    def request(url):
+        reply = feeds.get(url, rss())
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+    with patch.object(m, "_requests", side_effect=AssertionError("legacy news batches")), \
+            patch.object(m, "_fetch_once", side_effect=request) as fetch, \
+            patch("builtins.print"), patch.object(m.time, "sleep"):
+        snapshot = m.collect(companies, previous or {}, now, discovery=True)
+    return snapshot, {s["id"]:s for s in snapshot["sources"]}, [c.args[0] for c in fetch.call_args_list]
+
+
 class MonitorTests(unittest.TestCase):
+    def test_discovery_only_uses_topics_and_reviewed_issuer_requests(self):
+        previous = dict(reviewLoop=dict(screened=["IA", "CPRT"]),
+                        sources=[dict(id="news", missedTickers=["NVDA", "IA"])])
+        rows = [dict(ticker=t, company="untrusted wording", review="caller text") for t in ("IA", "CPRT")]
+        result, sources, urls = discover({}, rows, previous)
+        self.assertFalse(result["events"])
+        expected = {k for k in m.SOURCES if k not in m.ISSUERS or k == "ia"}
+        self.assertEqual(set(sources), expected)
+        self.assertEqual({u for u in urls if "?" not in u},
+                         {m.SOURCES[k]["url"] for k in expected if k != "news"})
+        requests = [u for u in urls if "?" in u]
+        self.assertEqual(requests, [*m.TOPIC_SEARCHES, m.REVIEWED_SEARCHES["IA"], m.REVIEWED_SEARCHES["CPRT"]])
+        self.assertFalse(set(requests).intersection(m.NEWS_BATCHES, m.FOCUS_BATCHES))
+        self.assertFalse(set(requests) & (m.NEWS_BATCHES.keys() | m.FOCUS_BATCHES.keys()))
+        self.assertTrue(set(urls) <= m._ALLOWED_REQUESTS)
+        for url in m.TOPIC_SEARCHES:
+            query = parse_qs(urlsplit(url).query)["q"][0]
+            self.assertTrue(query.endswith(" when:2d"))
+            self.assertFalse(set(re.findall(r'"([^"]+)"', query)) & set(m.NEWS_TERMS.values()))
+        self.assertEqual(sources["news"]["checkedTickers"], ["CPRT", "IA"])
+        self.assertEqual(sources["news"]["missedTickers"], [])
+        self.assertEqual(sources["news"]["status"], "ok")
+        self.assertNotIn("caller text", json.dumps(result))
+        with patch.object(m, "_fetch") as fetch:
+            for extra in ("NVDA", "BAD symbol"):
+                with self.assertRaises(ValueError):
+                    m.collect([dict(ticker=extra)], previous, NOW, discovery=True)
+            fetch.assert_not_called()
+
+    def test_discovery_with_no_companies_retains_general_research_and_news(self):
+        research = item("New uses for a component", SITE + "component")
+        macro = item("Policy announcement", "https://www.bankofcanada.ca/2026/12/announcement/")
+        reports = rss(item("New manufacturer signs supply agreement - Wire", NEWS+"A"*18),
+                      item("Apple expands production capacity - News", NEWS+"B"*18),
+                      item("NEW MANUFACTURER signs supply agreement - Copy", NEWS+"C"*18))
+        reviewed = "2026-12-22T17:45:00Z"
+        row = dict(title="Power demand changes", published_at="2026-12-21", implication="Demand shifted.",
+                   url="https://www.sec.gov/Archives/edgar/data/123/report.htm", reviewed_at=reviewed)
+        row["reading_review"] = dict(reviewed_at=reviewed, content_hash=m._review_hash(row))
+        publication = dict(repository_url="https://github.com/johnson-lee-v0/ai-news",
+                           reviewed_at=reviewed, draft=False)
+        feeds = {m.TOPIC_SEARCHES[0]:reports, m.SOURCES["compounders"]["url"]:rss(research),
+                 m.SOURCES["boc"]["url"]:rss(macro),
+                 m.SOURCES["pulse"]["url"]:json.dumps(dict(publication=publication, articles=[row])).encode()}
+        snapshot, sources, urls = discover(feeds, [])
+        self.assertEqual(Counter(r["source"] for r in snapshot["events"]),
+                         Counter(news=2, compounders=1, boc=1, pulse=1))
+        self.assertTrue(all(r["tickers"] == [] for r in snapshot["events"]))
+        self.assertEqual(sources["news"]["checkedTickers"], [])
+        self.assertEqual(sources["news"]["missedTickers"], [])
+        self.assertEqual(sources["news"]["count"], 2)
+        self.assertEqual([url for url in urls if "?" in url], list(m.TOPIC_SEARCHES))
+        self.assertFalse(set(sources) & m.ISSUERS.keys())
+
+    def test_discovery_quotas_do_not_crowd_out_reviewed_news(self):
+        feeds = {url:rss(*(item(f"Supplier {i} reports new orders {j}", NEWS+"A"*16+str(i)+str(j))
+                           for j in range(m.PER_TOPIC + 4))) for i,url in enumerate(m.TOPIC_SEARCHES)}
+        feeds[m.REVIEWED_SEARCHES["CPRT"]] = rss(
+            *(item("Copart reports " + str(i), NEWS+"B"*17+str(i)) for i in range(6)),
+            item("Unrelated search result", NEWS+"C"*18))
+        snapshot, sources, _ = discover(feeds)
+        tagged = [e for e in snapshot["events"] if e["tickers"]]
+        general = [e for e in snapshot["events"] if not e["tickers"]]
+        self.assertEqual([e["tickers"] for e in tagged], [["CPRT"]] * m.NEWS_PER_COMPANY)
+        self.assertEqual(len(general), m.PER_TOPIC * len(m.TOPIC_SEARCHES))
+        self.assertTrue(all("Supplier" in e["title"] for e in general))
+        self.assertEqual(sources["news"]["count"], len(general) + len(tagged))
+
+    def test_discovery_coverage_requires_a_targeted_request(self):
+        topic = rss(item("Copart reports new orders", NEWS+"D"*18))
+        unavailable = m.REVIEWED_SEARCHES["CPRT"]
+        feeds = {m.TOPIC_SEARCHES[0]:topic, unavailable:m.HTTPError(unavailable, 403, "", {}, None)}
+        rows = [dict(ticker="CPRT"), dict(ticker="ZZZZ.TEST", company="User text")]
+        snapshot, sources, urls = discover(feeds, rows)
+        self.assertEqual(snapshot["events"][0]["tickers"], ["CPRT"])
+        self.assertEqual(sources["news"]["status"], "partial")
+        self.assertEqual(sources["news"]["checkedTickers"], [])
+        self.assertEqual(sources["news"]["missedTickers"], ["CPRT", "ZZZZ.TEST"])
+        self.assertFalse(any("ZZZZ" in u or "User" in u for u in urls))
+        feeds = {m.TOPIC_SEARCHES[0]:b"<bad/>"}
+        _, sources, _ = discover(feeds)
+        self.assertEqual(sources["news"]["status"], "partial")
+        self.assertEqual(sources["news"]["checkedTickers"], ["CPRT", "IA"])
+        self.assertEqual(sources["news"]["missedTickers"], [])
+        self.assertIsNone(sources["news"]["lastSuccess"])
+
+    def test_discovery_retention_excludes_retired_targets_and_survives_outage(self):
+        url = NEWS+"E"*18
+        old = m._event("news", "Apple invests in production capacity", url, DATE, NOW, [{"ticker":"AAPL"}], NOW)
+        prior = dict(events=[old], sources=[dict(id="news", url=m.SOURCES["news"]["url"],
+                     checkedTickers=["AAPL"], missedTickers=[], lastSuccess=m._stamp(NOW))])
+        first = m.TOPIC_SEARCHES[0]
+        limited = {first:m.HTTPError(first, 429, "", {}, None)}
+        snapshot, sources, urls = discover(limited, previous=prior, now=NOW+timedelta(days=1))
+        self.assertEqual(snapshot["events"], [])
+        self.assertEqual([u for u in urls if "?" in u], [first])
+        self.assertEqual(sources["news"]["status"], "failed")
+        self.assertEqual(sources["news"]["missedTickers"], ["CPRT", "IA"])
+        self.assertIsNone(sources["news"]["lastSuccess"])
+        feeds = {first:rss(item(old["title"], url))}
+        current, records, _ = discover(feeds, previous=prior, now=NOW+timedelta(days=1))
+        self.assertEqual(current["events"], [dict(old, tickers=[])])
+        outage, failed, _ = discover(limited, previous=current, now=NOW+timedelta(days=2))
+        self.assertEqual(outage["events"], current["events"])
+        self.assertEqual(failed["news"]["count"], 0)
+        self.assertEqual(failed["news"]["lastSuccess"], records["news"]["lastSuccess"])
+        expired, _, _ = discover(limited, previous=current, now=NOW+timedelta(days=31))
+        self.assertEqual(expired["events"], [])
+
     @patch.object(m.time, "sleep")
     def test_retry_once_on_temporary_failure(self, sleep):
         url = m.SOURCES["grid"]["url"]

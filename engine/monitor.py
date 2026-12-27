@@ -244,8 +244,16 @@ NEWS_TERMS.update(INDEX_TERMS)
 
 
 FOCUS=frozenset(json.loads((Path(__file__).resolve().parents[1]/"research/universe/industryqueries.json").read_bytes())["active"])
-if not FOCUS <= NEWS_TERMS.keys() or len(FOCUS)!=199:
+if not FOCUS <= NEWS_TERMS.keys():
     raise ValueError("Review issuer membership before changing the screen")
+
+
+def _news_url(terms, days=7):
+    phrases = " OR ".join(json.dumps(term) for term in terms)
+    query = urlencode({"q": f"({phrases}) when:{days}d", "hl": "en-US",
+                       "gl": "US", "ceid": "US:en"})
+    return SOURCES["news"]["url"] + "?" + query
+
 
 def _news_requests(symbols=NEWS_TERMS):
     # Interleave the sorted symbols so the monitored names fit into balanced
@@ -254,14 +262,32 @@ def _news_requests(symbols=NEWS_TERMS):
     count = (len(tickers) + 5) // 6
     for offset in range(count):
         group = tuple(tickers[offset::count])
-        phrases = " OR ".join(json.dumps(NEWS_TERMS[s]) for s in group)
-        query = urlencode({"q": f"({phrases}) when:7d", "hl": "en-US",
-                           "gl": "US", "ceid": "US:en"})
-        yield SOURCES["news"]["url"] + "?" + query, group
+        yield _news_url(NEWS_TERMS[s] for s in group), group
 
 
 NEWS_BATCHES = dict(_news_requests())
 FOCUS_BATCHES = dict(_news_requests(FOCUS))
+
+# Open discovery has separate, exact request URLs. A topic match is a lead
+# without an issuer until an existing public identity actually matches.
+TOPIC_SEARCHES = tuple(_news_url(group, days=2) for group in (
+    ("supply agreement", "new orders", "contract award", "customer demand"),
+    ("factory expansion", "production capacity", "supply shortage", "plant closure"),
+    ("product launch", "regulatory approval", "export restrictions", "product recall"),
+    ("quarterly results", "raises guidance", "cuts guidance", "profit warning"),
+))
+PER_TOPIC = 6
+REVIEWED_SEARCHES = {t: _news_url((phrase,)) for t, phrase in NEWS_TERMS.items()}
+
+
+def _discovery_requests(active, missed):
+    for key, row in SOURCES.items():
+        if key != "news" and (key not in ISSUERS or ISSUERS[key] in active):
+            yield key, row["url"]
+    for url in TOPIC_SEARCHES:
+        yield "news", url
+    for ticker in sorted(active & REVIEWED_SEARCHES.keys(), key=lambda t: (t not in missed, t)):
+        yield "news", REVIEWED_SEARCHES[ticker]
 
 
 def _requests(focused=False):
@@ -275,7 +301,8 @@ def _requests(focused=False):
                 yield key, url
 
 
-_ALLOWED_REQUESTS = frozenset(url for _, url in _requests()) | FOCUS_BATCHES.keys()
+_ALLOWED_REQUESTS = frozenset(url for _, url in _requests()).union(
+    FOCUS_BATCHES, TOPIC_SEARCHES, REVIEWED_SEARCHES.values())
 
 
 def _rss(body, issuer=None):
@@ -481,7 +508,7 @@ def _tickers(key, title, companies):
     return sorted(found)
 
 
-def _event(key, title, url, published, seen, companies, now, reading=None):
+def _event(key, title, url, published, seen, companies, now, reading=None, *, general=False):
     date = _time(published)
     if date < now - WINDOW:
         return None
@@ -507,7 +534,7 @@ def _event(key, title, url, published, seen, companies, now, reading=None):
         # TMX release IDs are stable across headline and URL slug edits.
         url = "/".join(url.split("/")[:5])
     tickers = _tickers(key, title, companies)
-    if key == "news" and not tickers:
+    if key == "news" and not tickers and not general:
         return None
     digest = hashlib.sha256((key + "|" + url).encode()).hexdigest()[:24]
     row = dict(id=digest, source=key, title=title, url=url, published=_stamp(date),
@@ -530,6 +557,7 @@ def _event(key, title, url, published, seen, companies, now, reading=None):
 
 def _read(key, url, companies, now):
     body = _fetch(url)
+    general = key == "news" and url in TOPIC_SEARCHES
     if key == "pulse":
         rows = _pulse(body, now)
     elif key == "salt":
@@ -548,13 +576,20 @@ def _read(key, url, companies, now):
             if key in WIRE and not str(values[1]).startswith("https://www.newsfilecorp.com/release/"):
                 raise ValueError
             row = _event(key, *values[:3], now, companies, now,
-                         values[3] if key == "pulse" and len(values) == 4 else None)
+                         values[3] if key == "pulse" and len(values) == 4 else None,
+                         general=general)
             if row:
                 good.append(row)
         except (ValueError, TypeError, OverflowError, IndexError):
             rejects += 1
     if rejects and not good:
         raise ValueError
+    if general:
+        # Bound each topic separately so one busy industry cannot fill the feed.
+        stories, _ = _syndication({r["id"]:r for r in good}, set())
+        broad = sorted((r for r in stories.values() if not r["tickers"]),
+                       key=lambda r:(r["published"],r["id"]), reverse=True)
+        good = [r for r in stories.values() if r["tickers"]] + broad[:PER_TOPIC]
     return good, bool(rejects)
 
 
@@ -582,19 +617,35 @@ def _syndication(events, accepted):
     return retained, observed
 
 
-def collect(companies, previous, now=None):
-    """Public snapshots only. Keep last good rows during feed failures for 30 days."""
+def collect(companies, previous, now=None, *, discovery=False):
+    """Use discovery for public reviewed names plus broad, unassigned leads.
+
+    The default retains historical batch selection for older callers. Neither
+    mode constructs queries from company descriptions or report content.
+    """
     now = _time(now or datetime.now(UTC))
+    companies = list(companies)
     active = {c["ticker"] for c in companies}
-    focused=active==FOCUS
-    batches=FOCUS_BATCHES if focused else NEWS_BATCHES
-    if active - NEWS_TERMS.keys():
-        raise ValueError("A reviewed issuer needs an approved news phrase.")
+    focused = not discovery and active == FOCUS
+    if discovery:
+        reviewed = previous.get("reviewLoop", {}).get("screened")
+        if (reviewed is not None and not active.issubset(reviewed)) or not all(
+                isinstance(t, str) and re.fullmatch(r"[A-Z0-9]{1,8}(?:[.][A-Z0-9]{1,5})?", t) for t in active):
+            raise ValueError("Use only public reviewed symbols for targeted discovery.")
+        batches = {REVIEWED_SEARCHES[t]:(t,) for t in active & REVIEWED_SEARCHES.keys()}
+    else:
+        batches = FOCUS_BATCHES if focused else NEWS_BATCHES
+        if active - NEWS_TERMS.keys():
+            raise ValueError("A reviewed issuer needs an approved news phrase.")
     checked = set()
     last = {}
     events = {key: {} for key in SOURCES}
+    first_seen = {}
     for record in previous.get("sources", []):
         try:
+            if discovery and record["id"] == "news" and active != (
+                    set(record.get("checkedTickers", [])) | set(record.get("missedTickers", []))):
+                continue
             date = _time(record.get("lastSuccess"))
             if date <= now and record.get("url") == SOURCES[record["id"]]["url"]:
                 last[record["id"]] = _stamp(date)
@@ -608,8 +659,13 @@ def collect(companies, previous, now=None):
                 continue
             seen = _time(record["firstSeen"])
             row = _event(key, record["title"], record["url"], record["published"],
-                         seen, companies, now, record.get("pulseReview"))
+                         seen, companies, now, record.get("pulseReview"), general=discovery)
             if row:
+                first_seen[row["id"]] = row["firstSeen"]
+                # Never turn a retired watchlist into fresh general leads. If
+                # a topic search actually finds one again, preserve its date.
+                if discovery and record.get("tickers") and not active.intersection(record["tickers"]):
+                    continue
                 events[key][row["id"]] = row
         except (TypeError, ValueError, KeyError, OverflowError, IndexError):
             continue
@@ -639,9 +695,12 @@ def collect(companies, previous, now=None):
         jobs = {}
         missed = {ticker for source in previous.get("sources", []) if source["id"] == "news"
                   for ticker in source.get("missedTickers", [])}
-        # Give previously missed issuers the first opportunity on a limited feed.
-        for key, url in sorted(_requests(True) if focused else _requests(), key=lambda pair:
-                               -len(missed.intersection(batches.get(pair[1], ())))):
+        if discovery:
+            requests = _discovery_requests(active, missed)
+        else:
+            requests = sorted(_requests(True) if focused else _requests(), key=lambda pair:
+                              -len(missed.intersection(batches.get(pair[1], ()))))
+        for key, url in requests:
             op = (news.submit(search, url) if key == "news"
                   else pool.submit(_read, key, url, companies, now))
             jobs[op] = (key, url)
@@ -650,6 +709,7 @@ def collect(companies, previous, now=None):
             try:
                 result = job.result()
                 if result is None:
+                    failures.add(key)
                     continue
                 rows, partial = result
             except Exception as error:
@@ -659,13 +719,13 @@ def collect(companies, previous, now=None):
                 continue
             successes.add(key)
             if key == "news":
-                checked.update(batches[url])
+                checked.update(batches.get(url, ()))
             if partial:
                 failures.add(key)
             for row in rows:
-                prior = events[key].get(row["id"])
-                if prior and prior["firstSeen"] >= row["published"]:
-                    row["firstSeen"] = prior["firstSeen"]
+                seen = first_seen.get(row["id"])
+                if seen and seen >= row["published"]:
+                    row["firstSeen"] = seen
                 current = accepted[key].get(row["id"])
                 if not current or (row["published"], row["title"]) > (current["published"], current["title"]):
                     accepted[key][row["id"]] = row
@@ -675,7 +735,7 @@ def collect(companies, previous, now=None):
 
     sources, history = [], []
     for key, source in SOURCES.items():
-        if focused and key in ISSUERS and ISSUERS[key] not in active:
+        if (focused or discovery) and key in ISSUERS and ISSUERS[key] not in active:
             continue
         events[key].update(accepted[key])
         if focused and key in ("news","resources","compounders","pulse"):
@@ -686,11 +746,16 @@ def collect(companies, previous, now=None):
         # Prevent a high-volume ticker from crowding out smaller issuers.
         selected = []
         by_ticker = {}
-        # News is capped by the coverage universe, not the shared feed cap.
-        limit = len(active) * NEWS_PER_COMPANY if key == "news" else MAX_PER_SOURCE
+        general_slots = len(TOPIC_SEARCHES) * PER_TOPIC if discovery else 0
+        limit = len(active) * NEWS_PER_COMPANY + general_slots if key == "news" else MAX_PER_SOURCE
         for item in sorted(events[key].values(), key=order, reverse=True):
-            if key == "news" and all(by_ticker.get(t, 0) >= NEWS_PER_COMPANY for t in item["tickers"]):
-                continue
+            if key == "news":
+                if not item["tickers"]:
+                    if not general_slots:
+                        continue
+                    general_slots -= 1
+                elif all(by_ticker.get(t, 0) >= NEWS_PER_COMPANY for t in item["tickers"]):
+                    continue
             selected.append(item)
             for ticker in item["tickers"]:
                 by_ticker[ticker] = by_ticker.get(ticker, 0) + 1

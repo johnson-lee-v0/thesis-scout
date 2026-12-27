@@ -97,10 +97,14 @@ def _read_reference(path):
     return json.loads(body, object_pairs_hook=guard._pairs)
 
 
-def reference_data():
+def reference_data(members=None):
     """Only issuer identities and reporting-period coordinates enter the new book."""
     universe = _read_reference("research/register.json")
-    check(isinstance(universe, dict) and universe.keys() == monitor.FOCUS)
+    check(isinstance(universe, dict))
+    if members is not None:
+        # The original register is an archive for reconstructing signed issuer identities.
+        check(set(members) <= universe.keys())
+        universe = {t:universe[t] for t in sorted(members)}
     for identity in universe.values():
         check(set(identity) == {"name", "theme", "aliases", "groups"})
         check(text(identity["name"]) and text(identity["theme"]))
@@ -110,6 +114,8 @@ def reference_data():
     tw = _read_reference("research/universe/taiwan50.json")
     local = [dict(code=r["code"], ticker=r["ticker"]) for r in tw["rows"]]
     check(len(local) == len({r["ticker"] for r in local}) == len({r["code"] for r in local}) == 50)
+    if members is not None:
+        local = [r for r in local if r["ticker"] in universe]
     check(all(r["ticker"] in universe and re.fullmatch(r"[0-9]{4}", r["code"]) for r in local))
     book = {}
     for path in sorted(name for name in guard.SOURCE if name.startswith("research/coverage/")):
@@ -148,16 +154,24 @@ def collect_generation(prior, now, run_url=None, *, online=False):
     stamp = monitor._stamp(now)
     check(stamp > prior["asOf"])
     check_run(run_url)
-    active = monitor.FOCUS
-    result = monitor.collect([dict(ticker=t) for t in sorted(active)], prior, now)
+    # Only offline historical review fixtures use the superseded collection shape.
+    scoped = prior["reviewLoop"].get("scope") in ("issuer","incremental")
+    check(not online or scoped or prior["asOf"] == prior["resetAt"])
+    discovery = online or scoped
+    active = set(prior["reviewLoop"]["screened"]) if discovery else monitor.FOCUS
+    refs = reference_data(active if discovery else None)
+    rows = [dict(ticker=t) for t in sorted(active)]
+    result = (monitor.collect(rows, prior, now, discovery=True) if discovery
+              else monitor.collect(rows, prior, now))
     events, sources = result["events"], result["sources"]
     old = {e["id"] for e in prior["events"]}
     run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old for e in events),
                ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
     doc = dict(generation=evidence.GENERATION, resetAt=prior["resetAt"], asOf=stamp,
                runUrl=run_url, runs=collection_chain(run, prior), events=events, sources=sources,
-               indexScan=indexscan.build(now, prior, online=online, active=active),
-               baselines=evidence.next_baselines(prior), **reference_data())
+               indexScan=(indexscan.tracked(now, prior, refs["notebook"], online) if discovery
+                          else indexscan.build(now, prior, online=online, active=active)),
+               baselines=evidence.next_baselines(prior), **refs)
     validate(doc, now)
     evidence.require_parent(doc, prior)
     return doc
@@ -172,11 +186,15 @@ def validate_generation(doc, now):
         return
     if doc.get("reviewLoop",{}).get("scope") == "issuer":
         return evidence.validate_issuers(doc)
-    fixed = reference_data()
+    discovery = doc["indexScan"].get("mode") == "discovery"
+    fixed = reference_data(doc["universe"] if discovery else None)
     check(all(doc[k] == v for k, v in fixed.items()))
     keys = set(fixed) | {"generation", "resetAt", "asOf", "runUrl", "runs", "events",
                          "sources", "indexScan", "baselines"}
-    indexscan.validate(doc["indexScan"], stamp)
+    if discovery:
+        indexscan.validate_tracked(doc["indexScan"], stamp, fixed["notebook"])
+    else:
+        indexscan.validate(doc["indexScan"], stamp)
     evidence.validate_baselines(doc)
     if "reviewLoop" in doc:
         from engine import documents
@@ -188,7 +206,7 @@ def validate_generation(doc, now):
         # Only the collector uses the temporary run + parent anchor.
         check(set(doc) == keys and len(doc["runs"]) == 2)
         check(doc["resetAt"] <= doc["runs"][1]["asOf"] < doc["asOf"])
-    validate_collection(doc, stamp, monitor.FOCUS)
+    validate_collection(doc, stamp, set(fixed["universe"]))
 
 
 def validate(document, now):

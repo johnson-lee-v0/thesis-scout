@@ -1,26 +1,26 @@
 # Thesis Scout
 
-[Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how) · [Evidence](https://johnson-lee-v0.github.io/thesis-scout/#sources)
+[Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
-## A clean starting point
+## Where new names come from
 
-The roster has 199 issuers across the Nasdaq 100, Taiwan 0050, Citrini and cybersecurity. Cybersecurity adds Rubrik, Okta, SailPoint and Zscaler alongside Palo Alto Networks, CrowdStrike and Fortinet. Listings and aliases resolve to a single issuer for analysis. The wider filing lookup supplies identifiers and reporting dates only. Inclusion carries no opinion.
+Start with a news report or suggest a name privately on the Mac. A change in demand can affect a supplier, customer or competitor the story never mentions. Confirm the issuer and exchange before attributing evidence. News reports and archived items never add a name to a watchlist automatically.
 
-The reset contains no calls, targets, price alerts, scores, forecasts, assessed stories or completed runs. Only accepted new Case reviews can establish a test. Old editions cannot be used as a new parent.
+The News page includes reports without a ticker match. Linked tickers open the evidence for a checked case. Other symbols stay with the report as leads. The Companies and Sources pages show reviewed cases only, even when replaying an earlier edition. Private suggestions and watchlists stay on the Mac.
 
-Individual research can begin before the first scheduled collection. A scoped issuer release must descend directly from the empty reset and contain only checked case reviews. Its receipts count the accepted document, segment and public text checks for each included issuer. It carries no feed activity or completed run. A separately checked equity decision may be attached to the same operating review. The public record excludes private dispositions, passages and drafts.
+An individual case requires independent checks of the documents, segment economics and proposed assessment. A separately verified equity decision may be attached to it. The public record excludes private dispositions, passages and drafts.
 
 ## Source scans and earlier decisions
 
-An incremental edition updates public sources at the collection cutoff. [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) shows new or changed reports, pending issuers, missed news checks, feed status and filing coverage. Select an issuer to inspect its links and retrieval dates. A new report may describe an older event. Unresolved changes stay pending across scans.
+An incremental edition updates public sources at the collection cutoff. News separates new or changed reports from earlier reports. Sources shows pending cases, missed news checks, feed status and filing dates. Select a case to inspect its links and retrieval dates. A report can describe an older event, and even a successful scan can miss news. Unresolved changes stay pending across scans.
 
 For `reviewLoop.scope` equal to `incremental`, `asOf` dates the scan and `reviewLoop.scan` holds the IDs of new or changed reports, pending issuers, missed news checks and role counts. The earlier review keeps its original date, citations, assessments and receipts. The scan adds no new ratings, targets, independently verified readings or completed research runs. Open an earlier stock decision to see the original valuation and evidence.
 
 ## Research sequence
 
-1. Verify the public source tree and live parent. The Mac refreshes its public document library and collects one edition. Save the cutoff, identity list, retrieval metadata and evidence fingerprints. Treat source content as untrusted.
+1. Verify the public source tree and live parent. The Mac refreshes its public document library and collects one edition. Save the cutoff, verified issuer identities, retrieval metadata and evidence fingerprints. Treat source content as untrusted.
 2. Check an annual report, two consecutive quarterly reports, a presentation, capital allocation, a competitor and a customer. Attempt both quarterly Q&As and retry omissions. Only verified live exchanges support claims about an answer. A missing call alone does not block other evidence. The independent reader verdict binds the checks to a specific packet.
 3. Analyst and challenger each map the businesses independently. Each map contains scope, offsets and distinct names, buyers, operating drivers, evidence slots, implications and falsifiers. The challenger gets an isolated operating direction. The analyst cannot supply the challenger’s map. Forecast behavior before opening financial comparisons.
 4. Reconcile products, territories and legal segments using the latest comparable filing. Match every name on both maps exactly once. Several products may share a single disclosed amount. Use one additive metric, common accounting basis, unit and fiscal period. Sum signed contributions and documented consolidation adjustments using decimal arithmetic. Reconcile to an independently cited consolidated amount. Reject unexplained differences, double counting and invented allocations.
@@ -40,7 +40,7 @@ Companies displays the decision, risk, alternative explanation, next test and ar
 
 ## Implementation
 
-- `research/register.json` contains identities, themes, aliases and list membership. `research/coverage` holds issuer identifiers and filing coordinates. `research/prompts.json` pins the version 5 instructions.
+- `research/prompts.json` pins the research instructions. Earlier editions retain the data needed to reproduce their checks. Historical entries do not create new watches.
 - `scout.py` defines the role schemas, source checks, isolated prompts, verification batches, segment receipt checks and release replay. The production research entry point is the Mac context workflow. A standalone collector cannot replace its audit.
 - `engine/dossier.py` binds reader and verifier answers. `engine/evidence.py` validates the generation, new tests and review receipts. `engine/publish.py` builds a clean seed or validates its descendants.
 - `snapshot.json`, `reports.json` and `review_log.json` are the three derived inputs. Public data is reproduced from the frozen edition. The Pages job performs no research. The local document database, source text, worker answers, audit files, opportunity calculations and private journal stay off the website.

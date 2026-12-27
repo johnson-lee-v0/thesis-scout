@@ -111,7 +111,8 @@ def scan_log(d, prior):
         if (symbol in old_docs and latest != previous) or any(k=="notice" for k,_,_ in latest-previous):
             pending.add(symbol)
     news = next(s for s in d["sources"] if s["id"] == "news")
-    return dict(version=1, previous=prior["asOf"], parent=digest(prior), basis=digest(origin),
+    version = 2 if d["indexScan"].get("mode") == "discovery" else 1
+    return dict(version=version, previous=prior["asOf"], parent=digest(prior), basis=digest(origin),
                 new=changed, pending=sorted(pending & roster_keys), missing=sorted(news["missedTickers"]),
                 receipt=dict(analyst=0, challenger=0, reconcile=0, verify=0))
 
@@ -135,7 +136,8 @@ def validate_incremental(d):
     scan = log["scan"]
     require(type(scan) is dict and set(scan) == {"version","previous","parent","basis","new",
                                                  "pending","missing","receipt"})
-    require(type(scan["version"]) is int and scan["version"] == 1)
+    discovery = d["indexScan"].get("mode") == "discovery"
+    require(type(scan["version"]) is int and scan["version"] == (2 if discovery else 1))
     require(encode(scan["receipt"]) == encode(dict(analyst=0,challenger=0,reconcile=0,verify=0)))
     require(isinstance(scan["parent"], str) and re.fullmatch("[a-f0-9]{24}",scan["parent"]))
     origin = research_basis(d)
@@ -143,7 +145,10 @@ def validate_incremental(d):
     if scan["previous"] == origin["asOf"]:
         require(scan["parent"] == digest(origin) and scan == scan_log(d,origin))
     require(d["baselines"] == next_baselines(origin) and d["runs"] == origin["runs"])
-    require(d["universe"] == origin["universe"] and d["notebook"] == origin["notebook"])
+    for field in ("universe", "notebook"):
+        original = origin[field]
+        expected = {t:original[t] for t in log["screened"] if t in original} if discovery else original
+        require(d[field] == expected)
     require(scan["pending"] == sorted(set(scan["pending"])) and set(scan["pending"]) <= roster(d).keys())
     require(scan["new"] == sorted(set(scan["new"])) and set(scan["new"]) <= {r["id"] for r in d["events"]})
     require(scan["missing"] == sorted(next(s["missedTickers"] for s in d["sources"] if s["id"]=="news")))
@@ -157,6 +162,12 @@ def require_parent(d, prior):
     require(d.get("generation") == prior.get("generation") == GENERATION)
     require(d["resetAt"] == prior["resetAt"] and d["asOf"] > prior["asOf"])
     require(d["baselines"] == next_baselines(prior))
+    if d.get("indexScan",{}).get("mode") == "discovery":
+        require(prior["reviewLoop"].get("scope") in ("issuer","incremental")
+                or prior["asOf"] == prior["resetAt"] and not prior["reviewLoop"]["screened"])
+        require(set(d["universe"]) == set(prior["reviewLoop"]["screened"]))
+    elif prior.get("indexScan",{}).get("mode") == "discovery":
+        raise ValueError("Cannot restore a retired screen")
     if "reviewLoop" in d:
         log=d["reviewLoop"]
         if log.get("scope") == "incremental":
@@ -851,7 +862,8 @@ def replay(snap, events, log):
     keys = SNAPSHOT_FIELDS | {"result"}
     require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}
-    d.update(events=events, reviewLoop=log, **p.reference_data())
+    members = log["screened"] if d["indexScan"].get("mode") == "discovery" else None
+    d.update(events=events, reviewLoop=log, **p.reference_data(members))
     require(freeze(d)[0] == snap)
     p.validate(d, datetime.now(timezone.utc))
     return d

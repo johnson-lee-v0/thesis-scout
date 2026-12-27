@@ -29,6 +29,24 @@ def _filings():
 
 
 class IndexTests(unittest.TestCase):
+    def test_tracked_ciks_do_not_inherit_index_coverage(self):
+        book = {"NEW":dict(cik=12345)}
+        old = dict(rows=[], filingDates=["2026-12-22","2026-12-21","2026-12-18"],filingStatus="ok")
+        def empty(_, day, eligible):
+            self.assertEqual(set(eligible), {12345})
+            return {}
+        with patch.object(ix, "_get", return_value=b""), patch.object(ix, "_read_day", side_effect=empty) as read:
+            first = ix.tracked(NOW, {"indexScan":old}, book, True)
+            self.assertEqual(first["filingStatus"], "ok")
+            self.assertEqual(read.call_count, 3)
+            read.reset_mock()
+            second = ix.tracked(NOW, {"indexScan":first}, book, True)
+            self.assertEqual(second, first)
+            self.assertEqual(read.call_count, 1)
+        with patch.object(ix, "_get", side_effect=[b"",OSError(),b""]), patch.object(ix,"_read_day",side_effect=empty):
+            self.assertEqual(ix.tracked(NOW, {"indexScan":old}, book, True)["filingStatus"], "partial")
+
+
     def setUp(self):
         self.doc = ix.build(NOW)
         self.rows = self.doc["rows"]

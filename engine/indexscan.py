@@ -115,7 +115,10 @@ def _refresh_filings(obj, today, active=None):
     rows = {r["cik"]: r for r in obj["rows"]}
     eligible = {k:v for k,v in rows.items() if active is None or v["tickers"][0] in active}
     dates = set(obj["filingDates"])
-    newest = _day(max(dates))
+    # A former index window may omit a now-tracked issuer. Recheck all
+    # three filing dates until a complete tracked window has been observed.
+    rebuild = obj.get("mode") == "discovery" and obj["filingStatus"] != "ok"
+    newest = _day(min(dates) if rebuild else max(dates))
     obj["filingStatus"] = "stale"
     failures = set()
     loaded = {}
@@ -133,7 +136,8 @@ def _refresh_filings(obj, today, active=None):
         return
     dates = sorted(dates.union(loaded), reverse=True)[:3]
     obj["filingDates"] = dates
-    obj["filingStatus"] = "partial" if any(day >= dates[-1] for day in failures) else "ok"
+    missing = (rebuild and not set(dates) <= loaded.keys()) or any(day >= dates[-1] for day in failures)
+    obj["filingStatus"] = "partial" if missing else "ok"
     for row in rows.values():
         row["filings"] = [f for f in row["filings"] if f["date"] in dates and f["date"] not in loaded]
     for records in loaded.values():
@@ -241,4 +245,55 @@ def build(now, prior=None, online=False, *, active=None):
             else:
                 obj = candidate
     validate(obj, now)
+    return obj
+
+
+def _tracked_rows(book):
+    return [dict(tickers=[t], cik=row["cik"], filings=[]) for t,row in sorted(book.items())]
+
+
+def validate_tracked(obj, now, book):
+    """A rolling SEC window for checked issuer CIKs, independent of ETF membership."""
+    _check(set(obj) == {"mode", "filingStatus", "filingDates", "rows"} and obj["mode"] == "discovery")
+    _check(obj["filingStatus"] in ("stale", "partial", "ok"))
+    dates = obj["filingDates"]
+    _check(isinstance(dates, list) and len(dates) == 3 and dates == sorted(set(dates), reverse=True))
+    _check(all(_day(d) <= _today(now) and _day(d).weekday() < 5 for d in dates))
+    expected = _tracked_rows(book)
+    _check(type(obj["rows"]) is list and len(obj["rows"]) == len(expected))
+    links = set()
+    for row, identity in zip(obj["rows"], expected):
+        _check(set(row) == set(identity) and type(row["cik"]) is int and row["cik"] == identity["cik"]
+               and row["tickers"] == identity["tickers"])
+        events = row["filings"]
+        _check(type(events) is list and len(events) <= 50)
+        for item in events:
+            _check(set(item) == {"date","form","url"} and item["date"] in dates
+                   and item["form"].removesuffix("/A") in FORMS)
+            url = item["url"]
+            accession = url.rsplit("/", 1)[-1].removesuffix("-index.htm")
+            _check(url == _link(row["cik"], accession) and url not in links)
+            links.add(url)
+        _check(events == sorted(events, key=_order, reverse=True))
+
+
+def tracked(now, prior, book, online):
+    from copy import deepcopy
+    old = prior["indexScan"]
+    by_cik = {r["cik"]:r["filings"] for r in old["rows"]}
+    obj = dict(mode="discovery", filingStatus="stale", filingDates=list(old["filingDates"]),
+               rows=_tracked_rows(book))
+    for row in obj["rows"]:
+        row["filings"] = deepcopy(by_cik.get(row["cik"], []))
+    validate_tracked(obj, now, book)
+    if online and book:
+        candidate = deepcopy(obj)
+        if old.get("mode") == "discovery" and set(by_cik) == {r["cik"] for r in obj["rows"]}:
+            candidate["filingStatus"] = old["filingStatus"]
+        try:
+            _refresh_filings(candidate, _today(now))
+            validate_tracked(candidate, now, book)
+        except (OSError, ValueError, StopIteration, csv.Error, KeyError, IndexError, HTTPException):
+            return obj
+        return candidate
     return obj

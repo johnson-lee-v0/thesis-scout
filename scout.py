@@ -755,9 +755,12 @@ def prepare(work, d, prior, *, cache=None):
     identities=dossier.inputs(cases,archive)
     write(work/"identities.json",dict(sorted(identities.items(),key=lambda pair:(pair[1]["theme"],pair[0]))))
     plan = ev.plan(d,prior,changes_only=prior.get("reviewLoop",{}).get("scope") in ("issuer","incremental"))
-    marks = ev.taiwan_marks(d)
-    ev.add_marks(plan,d,marks,prior)
-    ev.notices(plan,d)
+    if d["indexScan"].get("mode") == "discovery" and not d["outlooks"]["taiwan50"]["rows"]:
+        marks = ev.empty_log()["marks"]
+    else:
+        marks = ev.taiwan_marks(d)
+        ev.add_marks(plan,d,marks,prior)
+        ev.notices(plan,d)
     write(work/"marks.json",marks)
     write(work/"plan.json",plan)
     write(work/"previous.json",prior)

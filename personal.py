@@ -19,6 +19,8 @@ ADDRESS = "127.0.0.1"
 
 def overlay(public, now, live=False):
     publish.validate(public, now)
+    if public.get("generation") == "segments-v1":
+        return public
     rows = public["companies"]
     if (public["prospects"] != valuation.load("themes.json")["prospects"]
             or {c["ticker"]: (c["price"], c["priceDate"], c["decision"], c["target"], c["reviewDate"]) for c in rows}

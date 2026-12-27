@@ -58,6 +58,12 @@ class ReadingGate(unittest.TestCase):
         return dict(raw, gap=False,investigate=False,receipt=inputs["ABC"]["reading"]["receipt"],
                     claim="Equipment owners will renew service agreements",
                     score_by="2027-06-30",finding="Distributors have distinct repair contracts.",
+                    scope_basis="Annual Item 1 describes a single equipment business.",
+                    offsets="Longer replacement intervals could increase repair demand.",
+                    segments=[dict(name="Equipment",buyer="Plant operators buy through distributors.",
+                        driver="Service schedules in the annual filing imply repeat repairs.",
+                        evidence_slot="annual",implication="The installed base supports recurring contracts.",
+                        test="Compare contract renewals after the next annual shutdown.")],
                     **{k:"Factory purchasing managers choose the service plan." for k in scout.BUSINESS_FIELDS})
 
     def test_unavailable_calls_retried_omitted_and_verified_without_transcript(self):
@@ -129,6 +135,15 @@ class ReadingGate(unittest.TestCase):
         a["annual"] = a["annual"].replace(source.link(2),source.link(0))
         self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),{"ABC"})
         self.assertEqual(a["claim"],"")
+        self.assertEqual(a["segments"],[])
+
+    def test_segment_evidence_must_be_present_in_the_reviewed_materials(self):
+        sealed=scout.read_materials(self.work,self.d,self.ask)
+        a=self.analyst(sealed)
+        a["segments"][0]["evidence_slot"]="uncited"
+        self.assertEqual(scout.validate_pass(self.work,"analyst",sealed,{"ABC":a}),{"ABC"})
+        self.assertTrue(a["gap"])
+        self.assertEqual((a["claim"],a["segments"],a["offsets"],a["scope_basis"]),("",[],"",""))
 
     def test_unmatched_document_retries_then_blocks_forecast(self):
         self.rows["annual_passage"]="A made up passage in a real filing."
@@ -247,23 +262,34 @@ class ReadingGate(unittest.TestCase):
             scout.read_materials(self.work,self.d,self.ask)
 
     def test_note_changes_require_new_verification(self):
-        a={"ABC":dict(ticker="ABC",finding="Original business evidence.")}
+        a={"ABC":self.analyst({"ABC":{"reading":{"receipt":"checked"}}})}
         row=dict.fromkeys(ev.FIELDS,"")
-        row.update(ticker="ABC",action="Monitor",disposition="proposal",promise="Original promise",result="Result")
+        row.update(ticker="ABC",action="Monitor",disposition="proposal",promise="Original promise",result="Result",
+                   reason="Equipment and repairs form one consolidated business.")
         def packet():
             with patch.object(ev,"baseline",return_value=dict(test="Original test")):
                 return scout.verification_packet(self.d,{},a,{},{"ABC":row})
         # A missing independent challenger cannot reach the verifier.
         with self.assertRaises(KeyError):
             packet()
-        c={"ABC":dict(ticker="ABC",finding="Challenging evidence.")}
+        c={"ABC":dict(a["ABC"],finding="Challenging evidence.",
+                      countertest="Check how many factories brought service in house.")}
+        c["ABC"].pop("claim")
         with patch.object(ev,"baseline",return_value=dict(test="Original test")):
             first=scout.verification_packet(self.d,{},a,c,{"ABC":row})
             verdict=dict(ticker="ABC",accepted=True,reason="Checked primary sources.")
             scout.save_verdicts(self.work,"verify",first,{"ABC":verdict})
             self.assertTrue(scout.verified_rows(self.work,"verify",first)["ABC"]["accepted"])
-            for key in ("result","finding","promise"):
+            self.assertEqual(first["cases"]["ABC"]["reconciliation"],row["reason"])
+            self.assertNotIn("reconciliation",first["cases"]["ABC"]["proposed"])
+            for key in ("result","finding","promise","reason"):
                 changed=scout.verification_packet(self.d,{},a,c,{"ABC":dict(row,**{key:"Changed"})})
+                with self.assertRaises(ValueError):
+                    scout.verified_rows(self.work,"verify",changed)
+            for k in (0,1):
+                passes=copy.deepcopy([a,c])
+                passes[k]["ABC"]["segments"][0]["driver"]="Revised after the original review."
+                changed=scout.verification_packet(self.d,{},*passes,{"ABC":row})
                 with self.assertRaises(ValueError):
                     scout.verified_rows(self.work,"verify",changed)
             for answers in ([],[verdict,verdict],[dict(verdict,accepted=1)],[dict(verdict,reason="")]):
@@ -274,21 +300,22 @@ class ReadingGate(unittest.TestCase):
         node=shutil.which("node")
         if not node:self.skipTest("Node is required for browser logic")
         js=(ev.ROOT/"web/app.js").read_text()
-        helper=js[js.index("  function collectionInputs("):js.index("  function inspectCollection(")]
-        helper+=js[js.index("  const operatingDocuments="):js.index("  function archivedMaterials(")]
+        helper=js[js.index("  function fieldValue("):js.index("  function inspect(n)")]
         script="""
-const assert=require('node:assert/strict');
-const doc={sources:[],events:[],reviewLoop:{screened:['ABC'],new:[]}};
-const fields=collectionInputs(doc,'ABC','ABC').fields;
-assert.equal(fields.filing_lead_count,undefined);
-assert.equal(fields.report_counts.selected,undefined);
-const publicUrl=s=>new URL(s),isDay=s=>true;
-const ref={status:'cited',date:'2026-05-02',period:'2026-03-31',locator:'Item 1',
-  url:'https://www.sec.gov/Archives/',fingerprint:'a'.repeat(24),draft:'private'};
-const rows={ABC:{analyst:{annual:ref}}};
-const projected=documentReview({version:3,rows},'ABC');
-assert.equal(projected.analyst.annual.fingerprint,ref.fingerprint);
-assert.equal(projected.analyst.annual.draft,undefined);
-assert.equal(documentReview({version:2,rows},'ABC').analyst.annual.fingerprint,undefined);
+const assert=require("node:assert/strict");
+const ref={status:"cited",date:"2026-05-02",period:"2026-03-31",locator:"Item 1",
+  url:"https://www.sec.gov/Archives/",fingerprint:"a".repeat(24),draft:"private"};
+const rows={ABC:{analyst:{annual:ref},draft:{},challenger:{call_latest:{status:"optional"}}}};
+const loop={materials:{version:3,rows},pending:[]};
+const book={ABC:{name:"Company"}}, data={sources:[],asOf:"2026-05-31"}, checks={ABC:"checked"};
+assert.deepEqual(fieldValue("ABC",0).feeds,[]);
+assert.equal(fieldValue("ABC",1).check,"checked");
+assert.equal(fieldValue("ABC",1).citations.draft,undefined);
+assert.equal(fieldValue("ABC",2).annual.fingerprint,ref.fingerprint);
+assert.equal(fieldValue("ABC",2).annual.draft,undefined);
+assert.equal(fieldValue("ABC",3).call_latest.status,"optional");
+assert.equal(fieldValue("ABC",4),null);
+loop.materials.version=2;
+assert.equal(fieldValue("ABC",2).annual.fingerprint,undefined);
 """
         subprocess.run([node,"-e",helper+script],check=True,timeout=10)

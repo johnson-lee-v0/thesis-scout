@@ -1,6 +1,7 @@
 """Assemble a self-contained, read-only daily research edition."""
 import argparse
 import hashlib
+from functools import lru_cache
 from datetime import date, datetime, timedelta, timezone
 import json
 import math
@@ -14,13 +15,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 import guard
-from engine import desk
+from engine import evidence
 from engine import indexscan
 from engine import monitor
-from engine import market
-from engine import valuation
-from engine import outlook
-from engine import taiwan
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +85,115 @@ def check_run(url):
     check(url is None or re.fullmatch(re.escape(ACTIONS) + r"[1-9][0-9]{0,19}", url))
 
 
+@lru_cache(maxsize=16)
+def _review_reference(name, body):
+    # Cache validation of immutable bytes only. Never share mutable parsed rows.
+    guard.inspect(name, body)
+
+
+def _read_reference(path):
+    body = (ROOT / path).read_bytes()
+    _review_reference(path, body)
+    return json.loads(body, object_pairs_hook=guard._pairs)
+
+
+def reference_data():
+    """Only issuer identities and reporting-period coordinates enter the new book."""
+    universe = _read_reference("research/register.json")
+    check(isinstance(universe, dict) and universe.keys() == monitor.FOCUS)
+    for identity in universe.values():
+        check(set(identity) == {"name", "theme", "aliases", "groups"})
+        check(text(identity["name"]) and text(identity["theme"]))
+        for key in ("aliases", "groups"):
+            values = identity[key]
+            check(type(values) is list and all(text(v) for v in values) and len(values) == len(set(values)))
+    tw = _read_reference("research/universe/taiwan50.json")
+    local = [dict(code=r["code"], ticker=r["ticker"]) for r in tw["rows"]]
+    check(len(local) == len({r["ticker"] for r in local}) == len({r["code"] for r in local}) == 50)
+    check(all(r["ticker"] in universe and re.fullmatch(r"[0-9]{4}", r["code"]) for r in local))
+    book = {}
+    for path in sorted(name for name in guard.SOURCE if name.startswith("research/coverage/")):
+        rows = _read_reference(path)
+        for t in universe.keys() & rows.keys():
+            source = rows[t]
+            if not source.get("cik"):
+                continue
+            check(t not in book and 0 < int(source["cik"]) < 10**10)
+            meta = book[t] = dict(cik=int(source["cik"]))
+            if source.get("annual"):
+                meta["annual"] = [[day(source["annual"][-1][0]).isoformat()]]
+            if source.get("latest"):
+                meta["latest"] = [day(source["latest"][0]).isoformat()]
+    # The document collector also covers Taiwan issuers outside the index.
+    names = {t:dict(name=r["name"]) for t,r in universe.items()
+             if re.fullmatch(r"[0-9]{4}[.]TWO?", t) and t not in {x["ticker"] for x in local}}
+    return dict(universe=universe, notebook=book, fund=dict(cases={}),
+                outlooks=dict(taiwan50=dict(rows=local), names=names))
+
+
+def reset_seed(stamp):
+    """An empty starting point. It earns no run, coverage, research or price credit."""
+    stamp = monitor._stamp(monitor._time(stamp)) if isinstance(stamp, datetime) else stamp
+    now = iso(stamp)
+    return dict(generation=evidence.GENERATION, resetAt=stamp, asOf=stamp, runUrl=None,
+                runs=[], sources=[], events=[], reviewLoop=evidence.empty_log(), baselines={},
+                indexScan=indexscan.build(now), **reference_data())
+
+
+def collect_generation(prior, now, run_url=None, *, online=False):
+    """Collect against exactly one approved parent, never a historical call sheet."""
+    check(prior.get("generation") == evidence.GENERATION and "reviewLoop" in prior)
+    now = monitor._time(now)
+    validate(prior, now)
+    stamp = monitor._stamp(now)
+    check(stamp > prior["asOf"])
+    check_run(run_url)
+    active = monitor.FOCUS
+    result = monitor.collect([dict(ticker=t) for t in sorted(active)], prior, now)
+    events, sources = result["events"], result["sources"]
+    old = {e["id"] for e in prior["events"]}
+    run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old for e in events),
+               ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
+    doc = dict(generation=evidence.GENERATION, resetAt=prior["resetAt"], asOf=stamp,
+               runUrl=run_url, runs=collection_chain(run, prior), events=events, sources=sources,
+               indexScan=indexscan.build(now, prior, online=online, active=active),
+               baselines=evidence.next_baselines(prior), **reference_data())
+    validate(doc, now)
+    evidence.require_parent(doc, prior)
+    return doc
+
+
+def validate_generation(doc, now):
+    stamp = iso(doc["asOf"])
+    check(doc["generation"] == evidence.GENERATION and iso(doc["resetAt"]) <= stamp <= now)
+    check_run(doc["runUrl"])
+    if doc["asOf"] == doc["resetAt"]:
+        check(evidence.encode(doc) == evidence.encode(reset_seed(doc["asOf"])))
+        return
+    fixed = reference_data()
+    check(all(doc[k] == v for k, v in fixed.items()))
+    keys = set(fixed) | {"generation", "resetAt", "asOf", "runUrl", "runs", "events",
+                         "sources", "indexScan", "baselines"}
+    indexscan.validate(doc["indexScan"], stamp)
+    evidence.validate_baselines(doc)
+    if "reviewLoop" in doc:
+        from engine import documents
+        check(set(doc) == keys | {"reviewLoop", "retrieval"})
+        evidence.validate(doc)
+        check(iso(doc["reviewLoop"]["reviewed"]) <= now)
+        documents.validate_retrieval(doc, now)
+    else:
+        # Only the collector uses the temporary run + parent anchor.
+        check(set(doc) == keys and len(doc["runs"]) == 2)
+        check(doc["resetAt"] <= doc["runs"][1]["asOf"] < doc["asOf"])
+    validate_collection(doc, stamp, monitor.FOCUS)
+
+
 def validate(document, now):
+    if "generation" in document:
+        return validate_generation(document, now)
+    # Historical formats are never inputs to collect_generation or evidence.replay.
+    from engine import market, outlook, taiwan, valuation
     base = {"asOf", "runUrl", "companies", "events", "sources", "runs"}
     # Prior editions may predate the valuation layer. Only history, validated
     # quote records and filtered events are retained. All views are rebuilt.
@@ -167,12 +272,16 @@ def validate(document, now):
                     symbols = set(monitor.FOCUS)
                     if "reviewLoop" in document:
                         check(symbols == set(evidence.roster(document)))
+    validate_collection(document, stamp, symbols)
+
+
+def validate_collection(document, stamp, symbols):
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
     known = {s["id"] for s in sources}
     check(known and len(known) == len(sources))
-    if document.get("reviewLoop", {}).get("materials", {}).get("version") == 3:
+    if "generation" in document or document.get("reviewLoop", {}).get("materials", {}).get("version") == 3:
         excluded = {k for k,t in monitor.ISSUERS.items() if t not in symbols}
         check(known == set(monitor.SOURCES) - excluded)
         for s in sources:
@@ -204,6 +313,8 @@ def validate(document, now):
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
         check(isinstance(e["tickers"], list) and set(e["tickers"]) <= symbols)
         check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
+        if "generation" in document:
+            check(e["firstSeen"] > document["resetAt"])
     if "reviewLoop" in document:
         # Reviewed editions carry the proof-checked ledger validated above.
         for run in document["runs"]:
@@ -267,6 +378,7 @@ def archive(companies, prior):
 
 
 def decisions(document):
+    from engine import valuation
     # Preserve previous editions and ETF origins. Use this map for current calls.
     calls = {}
     for c in document["companies"]:
@@ -289,6 +401,7 @@ def validate_decisions(doc, stamp):
     check(not first or "notebook" in doc)
     check(set(calls) == leads | set(legacy) | extra | first)
     if "notebook" in doc:
+        from engine import desk
         desk.validate(doc, stamp)
     for ticker, r in calls.items():
         check(r["decision"] in ("Buy", "Watch", "Skip") and day(r["asOf"]) <= stamp.date())
@@ -326,6 +439,7 @@ def validate_decisions(doc, stamp):
 
 
 def enrich(doc, prior, now, online=False):
+    from engine import desk, taiwan, valuation
     doc.update(decisions=decisions(doc), impacts=valuation.load("impacts.json"),
                indexScan=indexscan.build(now, prior, online=online, active=monitor.FOCUS))
     desk.extend(doc)
@@ -355,7 +469,7 @@ def edition(companies, prior, now, run_url=None, *, research=False, online=False
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     if research:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            from engine import fund
+            from engine import fund, market, outlook, valuation
             focused=stamp>fund.register()["collection"]
             active=monitor.FOCUS if focused else monitor.NEWS_TERMS.keys()-monitor.INDUSTRY_TERMS.keys()
             job = pool.submit(market.collect, companies, prior, now, active=active)
@@ -401,8 +515,7 @@ def build(out, prior, run_url=None):
     out = out.resolve()
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
     guard.scan(ROOT, "source")
-    companies = load_json("reviews.json", (ROOT / "research/notebook/reviews.json").read_bytes())
-    doc = edition(companies, prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, research=True, online=True)
+    doc = collect_generation(prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, online=True)
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
     guard.inspect("data.json", payload)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
@@ -412,7 +525,7 @@ def build(out, prior, run_url=None):
         (stage / "data.json").write_bytes(payload)
         guard.scan(stage, "site")
         stage.rename(out)
-    print("Companies", len(companies), "headlines", len(doc["events"]), "new", doc["runs"][0]["newCount"])
+    print("Companies", len(doc["universe"]), "headlines", len(doc["events"]), "new", doc["runs"][0]["newCount"])
     for status in ("ok", "partial", "failed"):
         print(status, ", ".join(s["id"] for s in doc["sources"] if s["status"] == status) or "none")
 
@@ -435,16 +548,17 @@ def main():
     mode.add_argument("--previous", type=Path)
     mode.add_argument("--hosted", action="store_true")
     args = parser.parse_args()
-    prior, url = {}, None
+    url = None
     if args.hosted:
         url = ACTIONS + os.environ["GITHUB_RUN_ID"]
         check_run(url)
-        if os.environ.get("GITHUB_RUN_NUMBER") != "1":
-            prior = hosted_previous()
-            check(bool(prior))
+        prior = hosted_previous()
     elif args.previous:
         prior = load_json("data.json", args.previous.read_bytes())
-        check(bool(prior))
+    else:
+        prior = evidence.replay(*(load_json(k, (ROOT / k).read_bytes()) for k in evidence.PUBLIC))
+    committed = load_json("snapshot.json", (ROOT / "snapshot.json").read_bytes())
+    check(evidence.digest(prior) == committed["result"])
     build(args.output, prior, url)
 
 

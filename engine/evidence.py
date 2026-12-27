@@ -12,6 +12,7 @@ from engine import fund
 
 ROOT = Path(__file__).resolve().parents[1]
 TZ = ZoneInfo("America/Toronto")
+GENERATION = "segments-v1"
 MODEL = "gpt-6.3-astra"
 PUBLIC = ("snapshot.json", "reports.json", "review_log.json")
 PROMPTS = json.loads((ROOT / "research/prompts.json").read_bytes())
@@ -34,8 +35,56 @@ def when(value):
     return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
+def empty_log():
+    """Absence of a review is distinct from an attempted or completed intake."""
+    return dict(records=[], open={}, screened=[], new=[], pending=[], gaps=[], missing=[],
+                versions={}, verified=0, marks=dict(rows={}, status="unavailable", date=None, previous=None),
+                materials=dict(version=3, rows={}, checks={}), closes=dict(requested=[], rows={}))
+
+
+def next_baselines(prior):
+    """Only reviewed notes published in this generation may seed future comparisons."""
+    require(prior.get("generation") == GENERATION)
+    result = dict(prior["baselines"])
+    log = prior["reviewLoop"]
+    for row in log["records"]:
+        if row["reviewed"] != log["reviewed"] or row["action"] == "Price check":
+            continue
+        t = row["ticker"]
+        if row["judgment"] == "Resolves":
+            result.pop(t, None)
+        elif row["action"] == CASE_REVIEW:
+            result[t] = dict(date=when(row["reviewed"]).astimezone(TZ).date().isoformat(),
+                             decision="Discovery", prediction=row["prediction"], test=row["next"])
+    return result
+
+
+def require_parent(d, prior):
+    require(d.get("generation") == prior.get("generation") == GENERATION)
+    require(d["resetAt"] == prior["resetAt"] and d["asOf"] > prior["asOf"])
+    require(d["baselines"] == next_baselines(prior))
+    if "reviewLoop" in d:
+        require(d["reviewLoop"]["previous"] == prior["asOf"])
+    else:
+        require(d["runs"][1]["asOf"] == prior["asOf"])
+
+
+def validate_baselines(d):
+    baselines = d["baselines"]
+    require(type(baselines) is dict and baselines.keys() <= d["universe"].keys())
+    start = when(d["resetAt"]).astimezone(TZ).date()
+    end = when(d["asOf"]).astimezone(TZ).date()
+    for row in baselines.values():
+        require(set(row) == {"date", "decision", "prediction", "test"} and row["decision"] == "Discovery")
+        require(start <= date.fromisoformat(row["date"]) <= end)
+        require(all(isinstance(row[k], str) and 16 <= len(row[k]) <= 700 for k in ("prediction", "test")))
+
+
 def roster(d):
     """One research subject per issuer. Keep legal share classes and local lines."""
+    if d.get("generation") == GENERATION:
+        return {t:{k:identity[k] for k in ("name", "theme", "aliases")}
+                for t,identity in d["universe"].items()}
     o = d["outlooks"]
     rows = {}
     def put(t, name, group):
@@ -61,6 +110,9 @@ def roster(d):
 
 
 def listing(d, t):
+    if d.get("generation") == GENERATION:
+        # Eligibility for research does not confer a rating, price or target.
+        return {}
     tw = d["outlooks"]["taiwan50"]
     review=fund.recommendation(d,t) if fund.fresh(d) else None
     if review:
@@ -76,6 +128,9 @@ def listing(d, t):
 
 
 def baseline(d, t):
+    if d.get("generation") == GENERATION:
+        return d["baselines"].get(t, dict(date=None, decision="Discovery",
+            prediction="No published prediction", test="Establish a dated operating test."))
     call = listing(d, t)
     active=fund.applicable(d,t)
     if active:
@@ -92,6 +147,9 @@ def baseline(d, t):
 
 
 def history(d, t):
+    if d.get("generation") == GENERATION:
+        prior = d.get("reviewLoop", {}).get("records", [])
+        return dict(original=baseline(d, t), previous=[r for r in prior if r["ticker"] == t][:4])
     company = next((c for c in d["companies"] if c["ticker"] == t), {})
     prior = d.get("reviewLoop", {}).get("records", [])
     current=fund.case(d,t)
@@ -128,13 +186,16 @@ def prior_signal(prior, t):
 
 
 def plan(d, prior):
+    fresh = d.get("generation") == GENERATION
+    if fresh:
+        require(prior.get("generation") == GENERATION and d["resetAt"] == prior["resetAt"])
     updates = {}
     cutoff = when(d["asOf"])
     today = cutoff.astimezone(TZ).date()
     since = when(prior["asOf"]) if prior.get("reviewLoop") else cutoff - timedelta(days=1)
     previous = prior.get("reviewLoop", {})
     already = {e["id"] for e in prior.get("events", [])} if previous else set()
-    used = {report["id"] for impact in d["impacts"] for report in impact["reports"]}
+    used = {report["id"] for impact in d.get("impacts", []) for report in impact["reports"]}
     used.update(k for row in previous.get("records", []) for k in row["reports"])
     old_filings = {f["url"] for r in prior.get("indexScan", {}).get("rows", []) for f in r["filings"]} if previous else set()
     filings = {r["tickers"][0]: [f for f in r["filings"] if f["url"] not in old_filings]
@@ -146,9 +207,9 @@ def plan(d, prior):
         a = baseline(d, t)
         reasons = []
         # The first complete business review is an issuer check, not a new investment call.
-        if fund.fresh(d) and t not in previous.get("materials",{}).get("rows",{}):
+        if (fresh or fund.fresh(d)) and t not in previous.get("materials",{}).get("rows",{}):
             reasons.append("Business review")
-        covered=fund.applicable(d,t)
+        covered=None if fresh else fund.applicable(d,t)
         resolved=covered and fund.scored(d,t,a,previous.get("records",[]))
         if (a.get("decision")=="Buy" or covered) and quote_request(d,t):
             reasons.append("Price check")
@@ -167,7 +228,8 @@ def plan(d, prior):
         most_recent = next((r for r in previous.get("records", []) if r["ticker"] == t), None)
         if most_recent and (not covered or most_recent["reviewed"]>=d["fund"]["started"]) and most_recent["due"] <= today.isoformat() and not fund.outcome(most_recent):
             reasons.append("Due")
-        if previous and previous.get("versions", {}).get(t) != digest(a) and not (covered and not fund.fresh(prior)):
+        # Rolling a newly checked prediction forward is not a second event.
+        if not fresh and previous.get("versions") and previous["versions"].get(t) != digest(a) and not (covered and not fund.fresh(prior)):
             reasons.append("Revised thesis")
         if t in previous.get("pending", []):
             last = prior_signal(prior, t)
@@ -222,6 +284,12 @@ def check_row(x, asof):
     require(x["action"] != "Price check" or x["judgment"] == "Context")
 
 
+def _check_first_review(row, original):
+    """Only a two-source case review can start a thesis. Quotes stay contextual."""
+    if not original["date"]:
+        require(row["action"] in (CASE_REVIEW, "Price check") and row["judgment"] == "Context")
+
+
 def record(d, draft, reviewed):
     require(set(draft) == FIELDS)
     t = draft["ticker"]
@@ -232,7 +300,12 @@ def record(d, draft, reviewed):
     a = baseline(d,t)
     if a["date"] and draft["event"] <= a["date"]:
         require(draft["judgment"] == "Context")
-    if fund.applicable(d,t) and draft["judgment"]=="Resolves":
+    if d.get("generation") == GENERATION:
+        require(draft["publication"] <= when(d["asOf"]).astimezone(TZ).date().isoformat())
+        _check_first_review(draft, a)
+        if draft["judgment"] == "Resolves":
+            require(fund.outcome(draft) and draft["event"] > a["date"] and draft["publication"] > a["date"])
+    elif fund.applicable(d,t) and draft["judgment"]=="Resolves":
         require(fund.outcome(draft) and draft["event"]>a["date"] and draft["publication"]>a["date"])
     require(draft["action"] != "Closed" or draft["judgment"] == "Resolves")
     return dict(draft, original=a, reviewed=reviewed, firstSeen=min(
@@ -433,10 +506,22 @@ def validate_history(d):
 
 def validate(d):
     log = d["reviewLoop"]
+    fresh = d.get("generation") == GENERATION
+    if fresh:
+        if d["asOf"] == d["resetAt"]:
+            from engine import publish
+            require(encode(d) == encode(publish.reset_seed(d["resetAt"])))
+            return
+        require(PROMPTS["version"] == 5 and log.get("materials", {}).get("version") == 3
+                and log.get("prompt") == digest(PROMPTS))
+        require(when(d["resetAt"]) <= when(log["previous"]))
+        require(all(when(row["asOf"]) > when(d["resetAt"]) for row in d["runs"]))
+        validate_baselines(d)
     version = log.get("materials",{}).get("version",1)
     if version == 3:
         require(set(log)==PUBLIC_REVIEW)
-        require(PROMPTS["version"]==4 and log["prompt"] in (V3_PROMPT,digest(PROMPTS)))
+        if not fresh:
+            require(log["prompt"] in (V3_PROMPT,digest(PROMPTS)))
     else:
         require(set(log)-{"closes","materials"} == (PUBLIC_REVIEW-{"closes","materials"})|{"candidates"})
         require(log["prompt"]==(V2_PROMPT if "materials" in log else LEGACY_PROMPT))
@@ -476,7 +561,7 @@ def validate(d):
         require(date.fromisoformat(marks["previous"]) < date.fromisoformat(marks["date"])
                 <= when(d["asOf"]).astimezone(ZoneInfo("Asia/Taipei")).date())
     for t,q in marks["rows"].items():
-        require(t.endswith(".TW") and t[:-3] in d["outlooks"]["taiwan50"]["decisions"])
+        require(t.endswith(".TW") and t[:-3] in {r["code"] for r in d["outlooks"]["taiwan50"]["rows"]})
         require(set(q)=={"close","prior"} and all(type(v) in (int,float) and 0<v<10000000 for v in q.values()))
     for t,item in log.get("candidates",{}).items():
         require(set(item) in ({"reasons","reports","filings"},{"reasons","reports","filings","localQuote"}))
@@ -499,8 +584,14 @@ def validate(d):
         seen.add(x["key"])
         require(when(x["firstSeen"]) <= when(x["reviewed"]) <= when(log["reviewed"]))
         check_row(x,when(x["reviewed"]).astimezone(TZ).date())
+        if fresh:
+            require(x["ticker"] in members and when(x["firstSeen"]) > when(d["resetAt"]))
+            require(x["reviewed"] == log["reviewed"] or when(x["reviewed"]) <= when(d["asOf"]))
+            require(x["original"]["decision"] == "Discovery")
         a = x["original"]
         require(set(a)=={"date","decision","prediction","test"})
+        if fresh:
+            _check_first_review(x, a)
         require(x["judgment"]=="Context" or not a["date"] or a["date"] < x["event"])
         if x["reviewed"]==log["reviewed"]:
             if version==3:
@@ -510,40 +601,37 @@ def validate(d):
                 require(x["publication"]<=when(d["asOf"]).astimezone(TZ).date().isoformat())
             require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
     require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
-    if fund.fresh(d):
+    if not fresh and fund.fresh(d):
         for t in set(d["fund"]["cases"])|set(d["fund"].get("coverage",{}).get("rows",{})):
             require(len(fund.scored(d,t,baseline(d,t),log["records"]))<=1)
     for t, key in log["open"].items():
         require(any(x["ticker"]==t and x["key"]==key and x["action"]=="Reopen" for x in log["records"]))
 
 
+SNAPSHOT_FIELDS = {"generation", "resetAt", "asOf", "runUrl", "runs", "sources", "indexScan", "baselines"}
+
+
 def freeze(d):
-    guard.review_boundary("data.json",d)
-    snap = {k:d[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
+    """The snapshot contains changing facts. Identities are rebuilt only from the clean roster."""
+    guard.review_boundary("data.json", d)
+    require(d.get("generation") == GENERATION and "reviewLoop" in d)
+    snap = {k:d[k] for k in SNAPSHOT_FIELDS}
     if "retrieval" in d:
         snap["retrieval"] = d["retrieval"]
-    snap["history"] = {c["ticker"]:c["history"] for c in d["companies"]}
-    snap["roster"] = d["outlooks"]["taiwan50"]["roster"]
     snap["result"] = digest(d)
     return snap, d["events"], d["reviewLoop"]
 
 
 def replay(snap, events, log):
-    """Deterministically regenerate large static sections. No live calls in CI."""
+    """Only an empty reset or its verified descendants can be staged."""
     from engine import publish as p
-    stamp = when(snap["asOf"])
-    d = {k:snap[k] for k in ("asOf","runUrl","runs","sources","indexScan","market")}
-    if "retrieval" in snap:
-        d["retrieval"] = snap["retrieval"]
-    rows = p.load_json("reviews.json", (ROOT / "research/notebook/reviews.json").read_bytes())
-    for c in rows:
-        c["history"] = snap["history"][c["ticker"]]
-    d.update(companies=rows, events=events, reviewLoop=log)
-    d.update(p.valuation.build(rows,snap["market"],stamp))
-    p.enrich(d, snap, stamp, online=False)
-    d["outlooks"]["taiwan50"]["roster"] = snap["roster"]
+    require(snap.get("generation") == GENERATION)
+    keys = SNAPSHOT_FIELDS | {"result"}
+    require(set(snap) in (keys, keys | {"retrieval"}))
+    d = {k:v for k,v in snap.items() if k != "result"}
+    d.update(events=events, reviewLoop=log, **p.reference_data())
     require(freeze(d)[0] == snap)
-    p.validate(d,datetime.now(timezone.utc))
+    p.validate(d, datetime.now(timezone.utc))
     return d
 
 
@@ -580,7 +668,8 @@ def taiwan_marks(d):
         require(actions["stat"]=="OK" and "data" in actions)
         excluded = halted | {r[1] for r in actions["data"]}
         rows = {}
-        for code in d["outlooks"]["taiwan50"]["decisions"]:
+        for row in d["outlooks"]["taiwan50"]["rows"]:
+            code = row["code"]
             if code not in live or code in excluded or code not in current or code not in previous:
                 continue
             def number(r, col):
@@ -612,8 +701,8 @@ def add_marks(plan,d,marks,prior):
         q = marks["rows"].get(code+".TW")
         if not q:
             continue
-        a = d["outlooks"]["taiwan50"]["decisions"][code]
-        levels = [a["alert"]]+(a["band"] or [])
+        a = d["outlooks"]["taiwan50"].get("decisions", {}).get(code, {})
+        levels = [a.get("alert")] + (a.get("band") or [])
         if any(level and (q["prior"]<=level)!=(q["close"]<=level) for level in levels) or abs(q["close"]/q["prior"]-1)>=.08:
             item=plan["candidates"].setdefault(row["ticker"],dict(reasons=[],reports=[],filings=[]))
             item["reasons"].append("Price check")

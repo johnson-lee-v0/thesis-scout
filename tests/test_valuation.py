@@ -1,88 +1,87 @@
-import json
-from datetime import datetime, timezone, date
-from pathlib import Path
+"""Synthetic per-share models, matched quote dates and economic comparisons."""
+from datetime import date
 import unittest
-from unittest.mock import patch
 
-import guard
-from engine import market
-from engine import monitor
-from engine import publish
 from engine import valuation as v
 
 
 class CompanyValue(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads(Path("research/notebook/reviews.json").read_bytes())
-        cls.companies = {r["ticker"]: r for r in cls.rows}
-        cls.models = v.load("assumptions.json")
-        cls.facts = v.load("fundamentals.json")
-        cls.directory = v.load("themes.json")
+        cls.rows = [dict(ticker="DEMO",target=120,price=100,priceDate="2026-12-22",
+                         reviewDate="2026-12-23",decision="Watch",currency="USD",blind=110,
+                         valuation="Multiple of forecast earnings")]
+        cls.models = dict(DEMO=dict(metric="P/E",basis=8,basisLabel="Forward EPS",exit=15,
+                                    netDebtPerShare=0,reason="Matched earnings",method="Peer multiple"))
+        cls.facts = dict(DEMO=dict(asOf="2026-12-22",end="2026-09-30",url="https://www.sec.gov/Archives/",
+                                   basePrice=100,ps=4,pe=20,ev=12,pb=2,ebitdaPerShare=10,fcfMargin=12,
+                                   earnings=dict(eps=5,method="Reported EPS",url=None),
+                                   intrinsic=110,stress=70,history=[],context="Reported quarter"))
+        cls.directory = dict(themes=[dict(name="Tools",tickers=["DEMO"],thesis="Replacement cycle",
+                                          watch="Check age of installed base")],
+                             navigation=[dict(name="Industry",children=["Tools"])],peers=[],
+                             queries=dict(DEMO="Demonstrator",NEW="Newco"),
+                             prospects=[dict(ticker="NEW",company="Newco",fund="Broad",theme="Tools",
+                                             reason="Relevant operator",url="https://www.sec.gov/Archives/",
+                                             asOf="2026-12-22")])
 
     def test_all_listings_in_themes_and_models(self):
-        v.validate_inputs(self.rows, self.directory, self.facts, self.models)
-        joined = {row["name"] for row in self.directory["themes"] if "CLS" in row["tickers"]}
-        self.assertTrue({"Fibre optics", "AI racks · TPU & GPU"} <= joined)
-        self.assertEqual(set(monitor.NEWS_TERMS) - set(monitor.INDEX_TERMS), set(self.companies) | {p["ticker"] for p in self.directory["prospects"]})
-
-    def test_navigation_and_public_references(self):
-        groups = self.directory["navigation"]
-        self.assertEqual(len(groups), 6)
-        ai = next(t for t in groups if t["name"] == "AI")
-        self.assertEqual([x["name"] for x in ai["children"]],
-                         ["Energy", "Chips", "Infrastructure", "Models", "Applications"])
-        self.assertIn("Fibre optics", ai["children"][2]["children"])
-        symbols = set(self.directory["queries"])
-        v.validate_directory(self.directory)
-        for bad in [groups[1:], groups+[groups[0]], [dict(name="Extra",children=["Unknown"])]+groups]:
+        v.validate_inputs(self.rows,self.directory,self.facts,self.models)
+        for bad in (dict(queries={}),dict(navigation=[]),dict(themes=[]),
+                    dict(prospects=[dict(self.directory["prospects"][0],decision="Buy")])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                v.validate_inputs(self.rows,dict(self.directory,**bad),self.facts,self.models)
+        for wrong in ([],[dict(name="Industry",children=["Missing"])],
+                      [dict(name="Industry",children=["Tools","Tools"])]):
             with self.assertRaises(ValueError):
-                v.validate_directory(dict(self.directory,navigation=bad))
+                v.validate_directory(dict(self.directory,navigation=wrong))
 
     def test_dated_checks_and_watch_reasons(self):
-        cases, watch = v.load("cases.json"), v.load("watch.json")
-        asof = date(2026, 12, 23)
-        v.validate_checks(self.rows, watch, cases, asof)
-        self.assertNotIn("IRDM", self.directory["queries"])
-        self.assertNotIn("citations", self.directory)
-        for invalid in [dict(watch, IRDM=watch["UBER"]), {}, dict(watch, UBER=dict(reason="fast", why="x"))]:
+        asof = date(2026,12,23)
+        watch = {"DEMO":dict(reason="Proof",why="Check the next renewal cohort.")}
+        lead = dict(id="a"*24,title="Renewal terms",published="2026-12-22T00:00:00Z",
+                    firstSeen="2026-12-22T08:00:00Z")
+        case = dict(ticker="DEMO",company="Demonstrator",follow="DEMO",baseline="2026-12-20",
+                    record="https://github.com/johnson-lee-v0/thesis-scout/blob/123456789abc/reviews.json#L1",
+                    prior="Watch",priorTarget=120,test="Check renewals",lead=lead,eventDate="2026-12-21",
+                    source=dict(label="Filing",url="https://www.sec.gov/Archives/one"),
+                    observed="Revenue held",verdict="Context",impact="Usage fell",outcome="Ambiguous",
+                    next="Check usage",reviewed="2026-12-23",decision="Watch",target=120,
+                    model=self.rows[0]["valuation"],blind=110,currency="USD")
+        v.validate_checks(self.rows,watch,[case],asof)
+        for invalid in ({},dict(DEMO=dict(reason="Fast",why="A price move"))):
             with self.assertRaises(ValueError):
-                v.validate_checks(self.rows, invalid, cases, asof)
-        for patch in [dict(verdict="Confirmed"), dict(baseline="2026-12-29"), dict(reviewed="2026-12-25"),
-                      dict(lead=dict(cases[0]["lead"], firstSeen="2026-12-12T10:20:00Z")),
-                      dict(follow="IRDM"), dict(decision="Retired"), dict(target=-1)]:
-            with self.assertRaises(ValueError):
-                v.validate_checks(self.rows, watch, [dict(cases[0], **patch)], asof)
+                v.validate_checks(self.rows,invalid,[case],asof)
+        for change in (dict(verdict="Confirmed"),dict(baseline="2026-12-29"),dict(reviewed="2026-12-25"),
+                       dict(lead=dict(lead,firstSeen="2026-12-12T10:20:00Z")),dict(follow="UNKNOWN"),
+                       dict(decision="Retired"),dict(target=-1)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                v.validate_checks(self.rows,watch,[dict(case,**change)],asof)
         with self.assertRaises(ValueError):
-            v.validate_checks(self.rows, watch, cases + cases, asof)
-
-    def test_unrated_issuers_keep_a_source_and_theme(self):
-        names = {t["name"] for t in self.directory["themes"]}
-        for r in self.directory["prospects"]:
-            self.assertTrue(r["theme"] in names and r["url"].startswith("https://"))
-            self.assertNotIn(r["ticker"],self.companies)
-            self.assertNotIn("decision", r)
+            v.validate_checks(self.rows,watch,[case,case],asof)
 
     def test_bad_model_fails_closed(self):
-        bad = {**self.models, "CRM": dict(self.models["CRM"], exit=100)}
-        with self.assertRaises(ValueError):
-            v.validate_inputs(self.rows, self.directory, self.facts, bad)
+        for change in (dict(exit=100),dict(basisLabel="Forecast sales"),dict(netDebtPerShare=20)):
+            with self.assertRaises(ValueError):
+                v.validate_inputs(self.rows,self.directory,self.facts,dict(DEMO=dict(self.models["DEMO"],**change)))
 
     def test_earnings_multiple_and_exit_basis(self):
-        facts = {**self.facts, "FDS":dict(self.facts["FDS"], pe=15.23)}
-        with self.assertRaises(ValueError):
-            v.validate_inputs(self.rows, self.directory, facts, self.models)
-        bad = {**self.models, "FDS": dict(self.models["FDS"], basisLabel="Forecast sales")}
-        with self.assertRaises(ValueError):
-            v.validate_inputs(self.rows, self.directory, self.facts, bad)
+        for change in (dict(pe=15.23),dict(basePrice=101),dict(end="2027-01-01"),dict(stress=121)):
+            with self.assertRaises(ValueError):
+                v.validate_inputs(self.rows,self.directory,dict(DEMO=dict(self.facts["DEMO"],**change)),self.models)
 
     def test_reprice_ev_and_equity_separately(self):
-        for ticker in ("CLS", "GLW"):
-            old = self.facts[ticker]
-            quote = dict(price=old["basePrice"]+10, date=old["asOf"], status="ok")
-            moved = v.mark(self.companies[ticker], quote, old)["ratios"]
-            self.assertAlmostEqual(moved["ev"]-old["ev"],10/old["ebitdaPerShare"])
+        old = self.facts["DEMO"]
+        for move in (-10,10):
+            quote = dict(price=old["basePrice"]+move,date=old["asOf"],status="ok")
+            moved = v.mark(self.rows[0],quote,old)["ratios"]
+            self.assertAlmostEqual(moved["ev"]-old["ev"],move/old["ebitdaPerShare"])
             self.assertAlmostEqual(moved["ps"]/old["ps"],quote["price"]/old["basePrice"])
+
+    def test_stale_quote_keeps_price_and_date_together(self):
+        for quote in (dict(price=80,date="2026-12-21"),dict(price=None,date="2026-12-23")):
+            result = v.mark(self.rows[0],quote,self.facts["DEMO"])
+            self.assertEqual((result["price"],result["date"],result["source"]),(100,"2026-12-22","review"))
 
     def test_growth_with_multiple_contraction(self):
         q = {"price": 100, "ratios":{"ps": 5}}
@@ -136,19 +135,3 @@ class CompanyValue(unittest.TestCase):
         self.assertEqual(v.mark(c,q,f)["ratios"]["pfcf"],20)
         f["fcfMargin"]=-1
         self.assertIsNone(v.mark(c,q,f)["ratios"]["pfcf"])
-
-    def test_offline_full_edition(self):
-        now = datetime(2026,12,23,17,tzinfo=timezone.utc)  # Noon in Toronto
-        example = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
-                                 "2026-12-22T12:00:00Z", now, self.rows, now)
-        sources = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(now))
-                   for k,s in monitor.SOURCES.items()]
-        with patch.object(market,"_get",side_effect=OSError), patch.object(monitor,"collect",return_value=dict(events=[example],sources=sources)):
-            doc = publish.edition(self.rows,{},now,research=True)
-            publish.validate(doc,now)
-            self.assertEqual(len(doc["valuations"]),len(self.rows))
-            guard.inspect("data.json",json.dumps(doc,ensure_ascii=False).encode())
-            self.assertEqual(doc["valuations"]["CRM"]["price"]["source"], "review")
-            doc["sources"][-1].update(checkedTickers=["CRM"],missedTickers=[])
-            with self.assertRaises(ValueError):
-                publish.validate(doc,now)

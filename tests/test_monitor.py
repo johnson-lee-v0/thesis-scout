@@ -99,15 +99,9 @@ class MonitorTests(unittest.TestCase):
     def test_news_batches_cover_the_whole_public_book(self):
         root = Path(__file__).resolve().parents[1]
         approved = json.loads((root / "research/universe/themes.json").read_text())["queries"]
-        issued=json.loads((root / "research/notebook/reviews.json").read_text())
-        leads=json.loads((root / "research/universe/themes.json").read_text())["prospects"]
-        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads})
-        companies = json.loads((root / "research/universe/sp500.json").read_text())["rows"]
+        issuers=json.loads((root / "research/register.json").read_text())
+        self.assertEqual(m.FOCUS, set(issuers))
         approved.update(json.loads((root / "research/universe/indexqueries.json").read_text())["queries"])
-        roster=json.loads((root / "research/notebook/outlooks.json").read_text())["nasdaq100"]
-        tw = json.loads((root / "research/universe/taiwan50.json").read_text())["rows"]
-        self.assertEqual(set(approved), {r["ticker"] for r in issued + leads + tw} |
-                         {r["tickers"][0] for r in companies} | {r["ticker"] for r in roster["rows"]})
         approved.update(json.loads((root / "research/universe/industryqueries.json").read_text())["queries"])
         self.assertEqual(len(approved),len(m.NEWS_TERMS))
         actual = []

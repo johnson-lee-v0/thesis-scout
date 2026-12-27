@@ -171,6 +171,42 @@ def material_check(row, day):
             [k for k,v in docs.items() if v["status"]=="invalid"])
 
 
+SEGMENT_FIELDS=("name","buyer","driver","evidence_slot","implication","test")
+
+
+def segment_complete(row, docs):
+    """Each role maps the issuer independently. A cited slot supplies the date and locator."""
+    def clean(value):
+        return " ".join(value.casefold().split()) if isinstance(value,str) else ""
+    def specific(value):
+        text=clean(value)
+        return len(text)>=12 and text.strip(" .") not in {
+            "not available","not applicable","insufficient evidence","not disclosed"}
+
+    parts=row.get("segments")
+    if not isinstance(parts,list) or not parts or not all(specific(row.get(k)) for k in ("scope_basis","offsets")):
+        return False
+    names,views=set(),set()
+    for part in parts:
+        if not isinstance(part,dict) or set(part)!=set(SEGMENT_FIELDS):
+            return False
+        name=clean(part["name"])
+        slot=part["evidence_slot"]
+        if (not name or name in names or not isinstance(slot,str) or slot not in MATERIALS
+                or docs.get(slot,{}).get("status")!="cited"):
+            return False
+        if not all(specific(part[k]) for k in ("buyer","driver","implication","test")):
+            return False
+        # A shared buyer or industry shock is possible. A renamed copy of the
+        # same mechanism, materiality argument and disproof adds no analysis.
+        view=tuple(clean(part[k]) for k in ("driver","implication","test"))
+        if view in views or len(set(view))!=len(view):
+            return False
+        names.add(name)
+        views.add(view)
+    return True
+
+
 def business_complete(row, day):
     if row.get("gap") is not False or not row.get("sources") or not row.get("finding","").strip():
         return False
@@ -187,7 +223,10 @@ def business_complete(row, day):
         keys=BUSINESS_FIELDS
     else:
         keys=("countertest",)
-    return all(len(row.get(k,"").strip())>=12 for k in keys) and not material_check(row,day)[0]
+    docs=checked_docs(row,day,MATERIALS)
+    return (all(len(row.get(k,"").strip())>=12 for k in keys) and segment_complete(row,docs)
+            and all(v["status"]=="cited" or (k in ev.OPTIONAL_CALLS and v["status"]=="missing")
+                    for k,v in docs.items()))
 
 
 def comparison_complete(row,day):
@@ -410,20 +449,24 @@ def validate_pass(work,role,inputs,rows):
     parsed={t:checked_docs(r,day,MATERIALS) for t,r in rows.items()}
     gaps=dossier.bind(role,inputs,rows,parsed)
     for t,row in rows.items():
-        if not business_complete(row,day):
+        if ("claim" in row)!=(role=="analyst") or not business_complete(row,day):
             row["gap"]=True
             gaps.add(t)
+            # An unavailable source or a failed receipt cannot anchor a projection.
+            row.update(segments=[],scope_basis="",offsets="")
             if role=="analyst":row["claim"]=""
     return gaps
 
 
 def verification_packet(d,prior,analyst,challenger,proposals):
+    """Bind both private maps and their reconciliation to the exact public proposal."""
     log=prior.get("reviewLoop",{})
     opened={row["ticker"]:row for row in log.get("records",[])
             if log.get("open",{}).get(row["ticker"])==row["key"]}
     return dossier.batch(d["asOf"],{
         t:dict(proposed=x,original=ev.baseline(d,t),openReview=opened.get(t),
                issuerMaterials=analyst[t],challengerMaterials=challenger[t],
+               reconciliation=proposals[t]["reason"],
                promise=proposals[t]["promise"],result=proposals[t]["result"])
         for t,x in proposals_only(proposals).items()})
 
@@ -441,11 +484,46 @@ def export_verification(work,d,prior):
     print("Independently check verify-packets.json and save verify-verdicts.json with its batch and rows",len(packet["cases"]))
 
 
+BRIDGE_FILE="segment-audit.json"
+
+
+def segment_receipt(d,analyst,challenger,reconcile,verified):
+    """Bind local verification coverage to the raw role rows before any gap normalization."""
+    require(d.get("generation")==ev.GENERATION and set(analyst)==set(challenger)
+            and set(reconcile)<=set(analyst) and set(verified)==set(reconcile))
+    covered={}
+    for t,row in reconcile.items():
+        disposition=row["disposition"]
+        require(disposition in ("proposal","clear","pending"))
+        price=(disposition=="proposal" and row.get("action")=="Price check" and
+               row.get("judgment")=="Context" and row.get("op_status")=="pending" and not row.get("idea"))
+        if disposition=="pending" or price:
+            require(verified[t]=="pending")
+            continue
+        require(verified[t] in ("pass","pursue") and row.get("op_status")==verified[t])
+        covered[t]=verified[t]
+    payload=[d["generation"],d["resetAt"],d["asOf"],analyst,challenger,reconcile,covered]
+    return dict(cutoff=d["asOf"],covered=covered,digest=hashlib.sha256(ev.encode(payload)).hexdigest())
+
+
+def check_segment_receipt(work,d,analyst,challenger,reconcile):
+    path=work/BRIDGE_FILE
+    if path.is_symlink() or not path.is_file() or path.stat().st_nlink!=1:
+        raise ValueError("Complete the Mac segment audit before finishing this edition.")
+    proof=read(path)
+    covered=proof["covered"]
+    require(isinstance(covered,dict))
+    verified={t:covered.get(t,"pending") for t in reconcile}
+    require(proof==segment_receipt(d,analyst,challenger,reconcile,verified))
+
+
 def review_materials(work,d,plan,result,*,inputs,prior):
     """Apply the same completeness rules to CLI, Mac and externally supplied passes."""
     day=ev.when(d["asOf"]).astimezone(ev.TZ).date().isoformat()
     members=set(plan["versions"])
     a,c,r=(load_passes(work,role) for role in ("analyst","challenger","reconcile"))
+    if d.get("generation")==ev.GENERATION:
+        check_segment_receipt(work,d,a,c,r)
     require(set(a)==set(c)==members==set(result["screened"]))
     require(set(r)==set(plan["candidates"]))
     require(result["receipt"]["analyst"]==len(a) and result["receipt"]["challenger"]==len(c)
@@ -495,7 +573,7 @@ def review_materials(work,d,plan,result,*,inputs,prior):
 
 def direction(row):
     claim=row.get("claim","")
-    if not isinstance(claim,str) or re.search(
+    if row.get("gap") or not isinstance(claim,str) or re.search(
             r"\d|[$€£%]|https?[:]|\b(buy|watch|skip|target|multiple|EBITDA|earnings|stock|valuation|estimate|confidence|consensus|guidance|Scout)\b",claim,re.I):
         return ""
     return " ".join(claim.split())
@@ -520,6 +598,12 @@ def schema(role):
         field("receipt")
         for key in MATERIALS:
             field(key)
+        field("scope_basis")
+        field("offsets")
+        part={k:dict(type="string") for k in SEGMENT_FIELDS}
+        part["evidence_slot"]["enum"]=list(MATERIALS)
+        properties["segments"]=dict(type="array",items=dict(
+            type="object",properties=part,required=list(part),additionalProperties=False))
         if role=="analyst":
             field("claim")
             for key in (*BUSINESS_FIELDS,"score_by"):field(key)
@@ -585,27 +669,31 @@ For a missing document write check date | unknown | HTTPS archive checked | Unav
             instruction.append("Before any analysis, save one short exact qualitative source passage of 16 to 240 characters in each corresponding _passage field. No figures, guidance, prior views or opinions. For audio transcribe only the short relevant reply in its original language. Use empty text only when unavailable. Open the complete source behind each filing excerpt. Match supplied filing URLs, forms, periods and publication dates. Use Q4 results only for an explicit fourth-quarter disclosure. For missing filings use official local equivalents. Recheck superseding filings, issuer identity and reporting period. Do not predict.")
         else:
             instruction.append("Copy the receipt exactly. If ready is false give only a sourced coverage check, gap true and blank forecast fields. Seek missing documents for the next review. Do not infer a thesis or provide a prediction on an incomplete reading.")
+            instruction.append("""When ready and supported, build segments independently from the latest annual and quarterly business descriptions. In scope_basis cite the filing slot and locator, reportable names and any reorganization. Map every material business once. Distinguish legal reporting units from inferred product lines. For a genuine single business give one row and explain why. Where one reported segment hides distinct businesses, label the supported operating lines and any undisclosed split. For a conglomerate or holding company trace the underlying businesses, shared resources and customer overlap. Do not invent divisions or weights.
+In each row use a unique name and identify the actual user, payer, budget and substitute in buyer. In driver connect a specific technical or industry constraint to the buying decision and direction of repeat paid use. Check the relevant evidence, such as production yield and qualification, capacity utilization, switching work, regulatory approval or renewal terms. Separate facts from inference and explain why a product feature would change demand. Set evidence_slot to the exact key of a cited document in your own row whose dated observation supports this mechanism. Name the relevant passage in driver. In implication explain the segment's materiality to the issuer and the limit of that inference. In test give an observable disproof and when to check it. In offsets explain what could amplify, cannibalize or reverse the combined result and which driver dominates. Even for one business test substitution or capacity constraints.
+Write at least twelve characters in each explanation. Do not reuse a generic mechanism and test across divisions. Keep these projections qualitative. If material evidence is missing, state the precise gap, set gap true and return segments [], scope_basis and offsets empty.""")
         if role=="analyst":
-            instruction.append("Do not add any omitted calls. Use the exact document_index URLs, publication dates, period ends and locators, adding the document type and speaker where required. Only for ready issuers write claim as one directional operating sentence with no numbers, financial terms, links or ratings. Write buyer (user and budget holder), usage (reason for actual repeat spend), edge (specific competitive mechanism) and downside (strongest alternative) separately, at least twelve characters each. Give score_by as YYYY-MM-DD within five years. Include confidence with reasons, a leading clue and the dated falsifier in finding.")
+            instruction.append("Do not add any omitted calls. Use the exact document_index URLs, publication dates, period ends and locators, adding the document type and speaker where required. For a complete map write one issuer-level claim and score_by. This is the only scored forecast. Give the direction of customer behavior without reasoning, segment weights, numbers, financial terms, links or ratings. Write buyer (user and budget holder), usage (reason for actual repeat spend), edge (specific competitive mechanism) and downside (strongest alternative) separately, at least twelve characters each. Give score_by as YYYY-MM-DD within five years. Include confidence with reasons, a leading clue and the dated falsifier in finding.")
         elif role=="challenger":
-            instruction.append("In countertest name the buyer action that would overturn the claim and the concrete evidence to check. Distinguish indirect comparisons. Return an explicit gap for missing contrary evidence.")
+            instruction.append("Independently identify the segments from the filings. For each driver give the strongest rival explanation, the observed evidence for or against it and its effect on the supplied direction. For each test explain what would disprove that objection. In countertest name the buyer action that would overturn the issuer claim and the concrete evidence to check. If no claim was supplied, return only the coverage gap. Distinguish indirect comparisons. Return an explicit gap for missing contrary evidence.")
         if role!="reader":instruction.append("Set investigate true only for a specific dated development that could change the operating case. State the date, primary source and its significance in the finding.")
     if role=="reconcile":
         instruction.append("""Always fill promise and result, including on a clear disposition. These two evidence fields stay separate from the assessment sources. Use publication YYYY-MM-DD | fiscal period end YYYY-MM-DD | public HTTPS URL | precise locator (page, slide, paragraph, item or timestamp) | Metric (unit) = value. Use the identical metric label, unit, period end and perimeter on both rows. Cite an original forecast published on or before that period end and a separate subsequent report of the actual outcome. Prefer the latest comparable completed quarter. Explain the comparison, management capital allocation vs actual investment and the consequence for owners in reason. Never claim a beat against an unrelated period. If either side is unverifiable, use check date | unknown | HTTPS archive checked | Unavailable | specific reason and stay pending. Missing required evidence in either independent pass also requires pending. Never use an unverified or omitted answer. If the conclusion would depend on it, keep that case pending. Record a separately supported close even if the business review stays pending.""")
         instruction.append("""Now read the financial sections. Separate the dated guidance baseline and actual result from the incremental operating driver investors might overlook. Compare price-implied assumptions only where supportable. Never invent consensus or count guidance as a new prediction. For each forecast compare a dated, matched period, scope and unit with the latest verified expectation. Distinguish consensus, management guidance, a price-implied hurdle and a prior result. Name the customer choice that could produce a beat or miss, why it might be missing from the baseline, and the evidence against that inference. Quantify the difference with a reproducible sensitivity when possible. Never label a guidance difference as market mispricing. With no comparable expectation, test a rival operating explanation and disclose the gap. A growth percentage alone cannot support a proposal. Quantify retained units after substitution, unit contribution and cash after reinvestment, or give a sourced break-even hurdle. Give the strongest competing explanation and dated disproof.
-Preserve the original dated rationale. Identify each still-valid driver and what the latest evidence adds, weakens or overturns. Compare incremental gross contribution with the prior matched period on the same units and basis. If costs are undisclosed, label the gap and separate revenue from profit. Distinguish a measurable market-implied assumption from speculation about what investors may be missing.
-Use disposition proposal for a supported change. For an open review, address the original issue, what changed, its cash consequence, what remains uncertain and the next test. Keep the review open unless matched evidence resolves it. Never recycle old commentary as fresh. For a completed, independently supportable investment assessment with the same rating, propose a public Case review even when there is no new event. Use disposition proposal, action Case review, judgment Context, reports [], and at least two distinct original public sources. Put the key customer or buyer insight in finding. In effect explain the overlooked variable and why the evidence does or does not justify paying more, including the cash consequence. Give the best contrary explanation in counter. State a separate dated operating prediction with confidence and a measurable next test. Compare like with like. Explain how this differs from any earlier test. Date the principal underlying observation and its publication, never pretend it was just announced. Write original public prose without drafts, private fields or investment instructions. A case review cannot resolve an earlier test or change a rating. Do not duplicate an existing review, manufacture an angle, or publish thin evidence. Prioritize actual material changes. When no distinct public conclusion remains use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
+In reason match both segment maps to the reporting perimeter, explaining any differences in names, groupings, acquisitions or missing lines. Reopen the underlying sources to settle disagreements. Keep pending for unresolved material differences. Compare segment contributions and materiality on consistent dates and units. Subtract internal transfers, displacement, shared costs and required reinvestment once. Include ownership, net claims and dilution where relevant. Show how the consolidated change could affect cash per share, what expectations already require and how a different multiple could offset it. If a split or valuation is unverifiable, withhold that inference and explain the limitation. Do not infer stock upside from a better business. Compare incremental gross contribution with the prior matched period on the same units and basis. If costs are undisclosed, label the gap and separate revenue from profit. Distinguish a measurable market-implied assumption from speculation about what investors may be missing.
+Start from the new operating research. A first review has no inherited rating, target, expectation or open test. For a distinct, independently supported assessment propose a public Case review even without a new event. Use disposition proposal, action Case review, judgment Context, reports [], and at least two distinct original public sources. In finding name the business, the buyer decision and the technical or commercial reason it changes demand. In effect explain the most important offset elsewhere in the issuer, the net cash consequence and what the evidence supports about the stock at the stated benchmark. Disclose an unknown market hurdle. Give the strongest competing explanation in counter, including a different business when material. State a separate dated operating prediction with confidence and a measurable next test. Compare like with like. Explain how this differs from any earlier test. Date the principal underlying observation and its publication, never pretend it was just announced. Write original public prose without drafts, private fields or investment instructions. A case review cannot resolve an earlier test or change a rating. Do not duplicate an existing review, manufacture an angle, or publish thin evidence. Prioritize actual material changes. When no distinct public conclusion remains use disposition clear only after affirmative review. Use pending for blocked coverage or unresolved current evidence. A future outcome alone is not missing evidence. For both clear and pending choose action No change, give a specific reason naming the checked test or missing evidence and leave unused strings and arrays empty.
 For proposals provide 16 to 700 characters each for finding, effect, counter, prediction and next. Dates use YYYY-MM-DD. Due must be after review, no later than five years. Include exact matched report IDs only, 1–5 approved public source URLs without fragments or queries except exact Taiwan MOPS issuer notice links. Leave original tests intact. No price as evidence of operating success.""")
     if role=="verify" and any(item.get("proposed",{}).get("action")==ev.CASE_REVIEW for item in cases.values()):
-        instruction.append("A Case review is a distinct dated analysis of an unchanged call. Old evidence explicitly identified as background is permitted. Check both cited originals and the matched promise and result. Verify the published text independently. Distinguish historical observation from a new prediction and separate the starting test. Reject weak, redundant, misdated or unsupported commentary, inferred market expectations without evidence, or suggestions that a new rating or a scored event follows.")
+        instruction.append("A Case review is a distinct dated assessment. It does not require a previous call. Old evidence explicitly identified as background is permitted. Check both cited originals and the matched promise and result. Verify the published text independently. Distinguish historical observation from a new prediction and preserve any earlier test from this research generation. Reject weak, redundant, misdated or unsupported commentary, inferred market expectations without evidence, or suggestions that a new rating or a scored event follows.")
     if role=="verify" and cases and all("documentReview" in c for c in cases.values()):
         instruction.append("Pre-forecast source check only. Match exact passages to the primary documents, issuer, fiscal periods, dates, locators and document type. Confirm the latest annual, two consecutive quarters, investor presentation, capital allocation, distinct competitor and independent customer evidence. The omitted_calls list identifies excluded evidence. Ignore those empty fields. Check every cited call by reopening the exchange. Verify a real question, named management reply, exact words and correct fiscal period. For recordings listen at the timestamp. A public transcript is unnecessary. Corroborate secondary transcripts against the audio or an independent full record. Verify official local equivalents and superseding filings. A notice, snippet, paid promotion or uncorroborated passage fails. Reject any required gap or unverified citation. Do not write an operating view.")
         return "\n".join(instruction)+"\n"+ev.encode(dict(cutoff=cutoff,cases=cases)).decode()
     if role=="verify":
+        instruction.append("For assessments compare both independent segment maps with the latest issuer disclosures. Verify each evidence_slot against that role's own dated locator and check the technical mechanism, real buyer behavior, rival explanation, materiality and disproof. Matching labels alone are insufficient. Resolve regrouped businesses from source documents. Reject an unexplained omission, a duplicated flow or a claim about stock value unsupported by consolidated economics and a comparable expectation. A Case review must explain the decisive business and offset in public language without copying internal fields.")
         instruction.append("Check the dated filing, presentation or call section behind the relevant claim. Distinguish reported performance, guidance and the inferred incremental driver. Test the unit bridge, rival explanation and falsifier. Reject unsupported consensus gaps and repetition on a reopened case. Verify the forecast period, units and arithmetic. Reject a bare growth rate, a stale expectation or a guidance change presented as evidence about the share price.")
     if role=="reconcile":
-        instruction.append("""If current.activeCase exists, start reconciliation from its exact operating claim, rival explanation, dated test and cash consequences. Older studies and models are dated context only. Treat publishedView as an earlier opinion. Recheck its source, period, assumptions, strongest alternative and disproof against new evidence. It is never an actual result or a substitute for the original operating test. Reopened cases need a new, specific observation. A price move never scores the business. Only use Resolves for that original operating test with verified later events and publications, matching period and units. Begin its effect with Confirmed. or Disproved. or Inconclusive. Once resolved, do not score the same test again. A price-only clear does not certify an operating development.""")
-        instruction.append("""Only if quoteRequest is present, check the exact listing, date, share basis, corporate actions, suspension, successor and regular close. For a public exchange close permitted for display, return close_evidence as YYYY-MM-DD | currency | symbol | price | exact exchange history URL from the packet | public listing URL | public action-check URL. Use a plain decimal in the specified currency. No after-hours price, fund mark, search excerpt, delayed last trade or restricted data. Otherwise leave close_evidence empty. Never alter the original target or its range on a price update.""")
+        instruction.append("""Use only an earlier case explicitly supplied from the segments-v1 generation. Never recover archived opinions or ratings. A first assessment cannot reopen or resolve a test. For a genuine reopening, identify the exact prior test, new dated observation, cash consequence, remaining uncertainty and next test. Keep the issue open until matched evidence resolves it. A price move never scores the business. Only use Resolves for that original operating test with verified later events and publications, matching period and units. Begin its effect with Confirmed. or Disproved. or Inconclusive. Once resolved, do not score the same test again. A price-only clear does not certify an operating development.""")
+        instruction.append("""Only if quoteRequest is present, check the exact listing, date, share basis, corporate actions, suspension, successor and regular close. For a public exchange close permitted for display, return close_evidence as YYYY-MM-DD | currency | symbol | price | exact exchange history URL from the packet | public listing URL | public action-check URL. Use a plain decimal in the specified currency. No after-hours price, fund mark, search excerpt, delayed last trade or restricted data. Otherwise leave close_evidence empty. Never create or revise a target on a price update.""")
     if role=="verify":
         instruction.append("""For exchangeClose packets independently check the exchange's exact regular-session closing row, the active listing, currency and unchanged share basis since decisionBasis, actions, halts and rights to display. Reject a mismatch, unsupported redistribution, absent row, listing change or unverified date. This is separate from a business assessment.""")
     return "\n".join(instruction)+"\n"+ev.encode(dict(cutoff=cutoff,cases=cases)).decode()
@@ -661,7 +749,7 @@ def collect(work, prior):
 def prepare(work, d, prior, *, cache=None):
     require(ev.when(d["asOf"]) > ev.when(prior["asOf"]))
     require(d["runs"][1]["asOf"]==prior["asOf"])
-    p.outlook.require_revision(prior,d)
+    ev.require_parent(d,prior)
     cases = ev.roster(d)
     archive=documents.prepare(work,d,cases,prior=prior,cache=cache)
     identities=dossier.inputs(cases,archive)
@@ -677,31 +765,9 @@ def prepare(work, d, prior, *, cache=None):
 
 
 def published_views(d):
-    """Read only the public, dated opinions after both isolated business passes."""
-    day = ev.when(d["asOf"]).astimezone(ev.TZ).date().isoformat()
-    script = (ROOT / "web/app.js").read_text(encoding="utf-8")
-    def section(name):
-        marker = "const " + name + "="
-        require(script.count(marker) == 1)
-        return json.JSONDecoder(object_pairs_hook=guard._pairs).raw_decode(script.split(marker, 1)[1])[0]
-    reviewed = section("commentaryDate")
-    # A same-day edition could have preceded this note. Never give it prediction credit.
-    if day <= reviewed:
-        return {}
-    opinions = section("commentary")
-    guidance = section("guidanceCases")
-    reasons = section("decisionContext")
-    active = set(d["fund"]["cases"]) | set(d["fund"]["coverage"]["picks"])
-    views = {t:dict(asOf=reviewed, operating=v, comparison=guidance.get(t),
-                    decisionContext=reasons.get(t))
-             for t,v in opinions.items() if t in active}
-    study = section("cyberStudy")
-    if day > study["date"]:
-        for t,row in {**study["cases"], **study["related"]}.items():
-            if t in views:
-                views[t]["agentSecurity"] = dict(asOf=study["date"], claim=row["claim"],
-                                                  test=row["test"], sources=row["links"])
-    return views
+    """Only verified records from this generation may inform a follow-up."""
+    require(d.get("generation")==ev.GENERATION)
+    return {t:dict(row) for t,row in d["baselines"].items()}
 
 
 def packets(d, prior, plan, analyst, challenger):
@@ -846,6 +912,8 @@ def finish_closes(work,d,plan,result,*,external):
 
 
 def research(work, d, prior):
+    if d.get("generation")==ev.GENERATION:
+        raise ValueError("Use the Mac workflow for independent segment verification.")
     cutoff=d["asOf"]
     cases=read_materials(work,d,lambda role,items:batches(role,items,cutoff,3))
     day=ev.when(cutoff).astimezone(ev.TZ).date().isoformat()
@@ -874,10 +942,7 @@ def research(work, d, prior):
     attempts=0
     for attempt in range(2):
         if not proposed:break
-        tests={t:dict(proposed=x,original=ev.baseline(d,t),openReview=pack[t]["openReview"],
-                      issuerMaterials=analyst[t],challengerMaterials=challenge[t],
-                      promise=proposals[t]["promise"],result=proposals[t]["result"])
-               for t,x in proposed.items()}
+        tests=verification_packet(d,prior,analyst,challenge,{t:proposals[t] for t in proposed})["cases"]
         results=batches("verify",tests,cutoff,3)
         attempts+=len(results)
         retry={}
@@ -936,7 +1001,7 @@ def novel_records(new,old):
 
 
 def finish(work, d, prior, result, *, external=False):
-    p.outlook.require_revision(prior,d)
+    ev.require_parent(d,prior)
     require(set(result)=={"assessments","screened","gaps","receipt","unchanged"})
     require(ev.digest(prior)==read(ROOT/"snapshot.json")["result"])
     require(len({x["ticker"] for x in result["assessments"]})==len(result["assessments"]))
@@ -1011,7 +1076,7 @@ def check_release(work):
     with tempfile.TemporaryDirectory(dir=work) as temp:
         rebuilt=Path(temp)/"rebuilt"
         doc=stage(rebuilt,work/"public")
-        require(doc["reviewLoop"]["previous"]==prior["asOf"])
+        ev.require_parent(doc,prior)
         require(doc["runs"]==ev.completed_history(doc,prior))
         require((rebuilt/"data.json").read_bytes()==(work/"verified"/"data.json").read_bytes())
     print("Verified three public files against current history and offline replay")
@@ -1088,6 +1153,8 @@ def main():
         finish(w,d,prior,read(w/"result.json"),external=True)
     else:
         prior=p.hosted_previous()
+        if args.command=="run" and prior.get("generation")==ev.GENERATION:
+            parser.error("Use the Mac workflow for independent segment verification before collection.")
         if ev.digest(prior)!=read(ROOT/"snapshot.json")["result"]:
             raise ValueError("Live edition differs from the checked source. Check deployment before collection.")
         if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]) and set(prior.get("reviewLoop",{}).get("screened",[]))==p.monitor.FOCUS:
@@ -1097,10 +1164,9 @@ def main():
         d=collect(w,prior)
         prepare(w,d,prior)
         if args.command=="prepare":
-            print('First run prompt and schema for reader on identities.json, save reader.json, then run python3 -B scout.py read-packets WORK. Follow the retry and verification instructions until business-inputs.json is ready. '
-                  'Use business-inputs.json for analyst and challenger. Run verify-packets after reconciliation and save the independent verify-verdicts.json before finish. Save keyed analyst.json and challenger.json and full reconcile.json rows in the external work directory. Use the latest prompt and schema. Never publish raw passes. '
-                  'Run python3 -B scout.py close-packets WORK before finish. '
-                  'Missing quote checks leave prices unavailable. Keep all drafts out of result.json.')
+            print('Continue the same work folder through Mac document reading, independent analysis, '
+                  'reconciliation and context audit. Complete verify-packets and close-packets before finish. '
+                  'Keep the local segment audit and all drafts out of the public files.')
             return
         result=research(w,d,prior)
         write(w/"result.json",result)

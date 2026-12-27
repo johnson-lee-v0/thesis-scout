@@ -23,6 +23,12 @@ class IssuerMaterialTests(unittest.TestCase):
         sample=dict(ticker="TEST",finding="Employers narrowed the scope at renewal.",
                     gap=False,investigate=False,sources=[],
                     claim="Renewing customers will retain fewer seats",score_by="2027-11-30",
+                    scope_basis="Annual Item 1 reports a single team software business.",
+                    offsets="Fewer paid users may be offset by more usage per retained seat.",
+                    segments=[dict(name="Team software",buyer="IT managers renew collaboration licenses.",
+                        driver="The quarterly filing shows automation displacing occasional seats.",
+                        evidence_slot="quarter_latest",implication="Seat losses affect the only product.",
+                        test="Check active seats for the same cohort at the next renewal.")],
                     **{k:"An observable customer choice." for k in scout.BUSINESS_FIELDS})
         for k in scout.MATERIALS:
             quarter=k.startswith(("call_","quarter_"))
@@ -52,8 +58,56 @@ class IssuerMaterialTests(unittest.TestCase):
             self.assertIn("qualitative clue",text)
             keys=scout.schema(role)["properties"]["rows"]["items"]["required"]
             self.assertTrue(set(scout.MATERIALS)<=set(keys))
+            self.assertTrue({"segments","offsets","scope_basis"}<=set(keys))
+            part=scout.schema(role)["properties"]["rows"]["items"]["properties"]["segments"]["items"]
+            self.assertFalse(part["additionalProperties"])
+            self.assertEqual(set(part["required"]),set(scout.SEGMENT_FIELDS))
+            self.assertEqual(set(part["properties"]["evidence_slot"]["enum"]),set(scout.MATERIALS))
+            self.assertNotIn(source["segments"][0]["driver"],text)
         for bad in ["Shares trade at 45", "The rating is Watch", "Consensus expects lower earnings"]:
             self.assertEqual(scout.direction(dict(claim=bad)),"")
+        self.assertFalse(scout.direction(dict(self.sample(),gap=True)))
+
+    def test_segment_maps_require_distinct_business_tests_and_cited_evidence(self):
+        a=self.sample()
+        core=a["segments"][0]
+        second=dict(name="Infrastructure",buyer="Engineers procure computing time.",
+                    driver="The annual report links new workloads to capacity availability.",
+                    evidence_slot="annual",implication="Spare capacity could cushion the loss of seats.",
+                    test="Check workloads on newly commissioned capacity next quarter.")
+        a.update(scope_basis="Annual Item 1 separates team software from infrastructure.",
+                 offsets="Internal workloads must be excluded from incremental use.",
+                 segments=[core,second])
+        c=dict(a,countertest="Examine outside purchases at renewal.",
+               segments=[dict(core,driver="Rival migration work could keep seats active."),
+                         dict(second,driver="Unused reservations could mask falling use.")])
+        c.pop("claim")
+        for row in (a,c):
+            self.assertTrue(scout.business_complete(row,self.day))
+            for change in [dict(segments=[]),dict(segments="draft"),dict(scope_basis=""),
+                           dict(offsets="not applicable"),dict(segments=[None]),
+                           dict(segments=[core,dict(second,name="  TEAM  software ")]),
+                           dict(segments=[core,dict(core,name="Infrastructure")]),
+                           dict(segments=[dict(core,test="")]),dict(segments=[dict(core,buyer=None)]),
+                           dict(segments=[dict(core,extra="unexpected")]),
+                           dict(segments=[dict(core,evidence_slot="promise")]),
+                           dict(segments=[dict(core,evidence_slot="call_previous")],
+                                call_previous=f"{self.day} | unknown | {self.url} | Unavailable | No accessible answer.")]:
+                with self.subTest(role="claim" in row,change=change):
+                    self.assertFalse(scout.business_complete(dict(row,**change),self.day))
+
+    def test_reconciliation_receives_both_maps_without_exporting_working_fields(self):
+        a=self.sample()
+        c=dict(a,countertest="Procurement may still pay for spare capacity.",
+               segments=[dict(a["segments"][0],name="Collaboration tools")])
+        c.pop("claim")
+        packet=dict(analyst=a,challenger=c)
+        prompt=scout.prompt("reconcile",{"TEST":packet},self.cutoff)
+        self.assertEqual(json.loads(prompt.splitlines()[-1])["cases"]["TEST"],packet)
+        self.assertIn("unresolved material differences",prompt)
+        self.assertIn("segments-v1",prompt)
+        self.assertIn("no inherited rating",prompt)
+        self.assertTrue({"segments","scope_basis","offsets"}.isdisjoint(ev.FIELDS))
 
     def test_material_retry_and_absence(self):
         base=self.sample()
@@ -164,6 +218,8 @@ class IssuerMaterialTests(unittest.TestCase):
             self.assertNotIn("Orders (units)",json.dumps(materials))
             self.assertNotIn("Smith",json.dumps(materials))
             self.assertNotIn("claim",json.dumps(materials))
+            self.assertNotIn("segments",json.dumps(materials))
+            self.assertNotIn(a["offsets"],json.dumps(materials))
             log=dict(materials=materials,receipt=result["receipt"],gaps=[],pending=[],candidates=plan["candidates"])
             ev.validate_materials(log,{"TEST"},self.day)
             old=dict(log,prompt=ev.V3_PROMPT)
@@ -195,6 +251,53 @@ class IssuerMaterialTests(unittest.TestCase):
              "locator":"p. 1","url":"https://evidence.example/statement"}
         self.assertEqual(scout.public_docs({"annual":src}),{"annual":{"status":"withheld"}})
 
+    def test_private_audit_binds_every_role_and_preserves_pending(self):
+        doc=dict(generation=ev.GENERATION,resetAt="2026-12-23T02:00:00Z",asOf=self.cutoff)
+        r={"TEST":dict(self.comparison(),op_status="pass"),
+           "P":dict(ticker="P",disposition="pending"),
+           "Q":dict(ticker="Q",disposition="proposal",action="Price check",judgment="Context",op_status="pending")}
+        a={t:dict(self.sample(),ticker=t) for t in r}
+        c={t:dict(a[t],countertest="Recheck product adoption.") for t in r}
+        outcomes=dict(TEST="pass",P="pending",Q="pending")
+        proof=scout.segment_receipt(doc,a,c,r,outcomes)
+        self.assertEqual(set(proof),{"cutoff","covered","digest"})
+        self.assertEqual(proof["covered"],{"TEST":"pass"})
+        self.assertNotIn("adoption",json.dumps(proof))
+        for invalid in (dict(outcomes,TEST="pending"),dict(outcomes,TEST="pursue"),
+                        dict(outcomes,P="pass"),dict(outcomes,Q="pass"),{}):
+            with self.assertRaises(ValueError):
+                scout.segment_receipt(doc,a,c,r,invalid)
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory)
+            def check():
+                scout.check_segment_receipt(folder,doc,a,c,r)
+            with self.assertRaisesRegex(ValueError,"Mac segment audit"):check()
+            scout.write(folder/scout.BRIDGE_FILE,proof)
+            check()
+            for row,key in ((a["TEST"],"finding"),(c["Q"],"countertest"),(r["TEST"],"reason"),
+                            (r["P"],"disposition"),(doc,"asOf"),(doc,"resetAt")):
+                with patch.dict(row,{key:"Changed"}),self.assertRaises(ValueError):
+                    check()
+            scout.write(folder/scout.BRIDGE_FILE,dict(proof,covered={}))
+            with self.assertRaises(ValueError):check()
+            with self.assertRaisesRegex(ValueError,"Mac workflow"):scout.research(folder,doc,{})
+
+    def test_finish_requires_local_audit_before_public_output(self):
+        doc=dict(generation=ev.GENERATION,resetAt="2026-12-23T02:00:00Z",asOf=self.cutoff)
+        prior=dict(asOf=doc["resetAt"])
+        result=dict(assessments=[],unchanged=[],receipt={},screened=[],gaps=[])
+        with tempfile.TemporaryDirectory() as directory,patch.object(ev,"require_parent"),\
+             patch.object(ev,"roster",return_value={}),patch.object(ev,"plan",return_value=dict(candidates={})),\
+             patch.object(scout,"read_materials",return_value={}):
+            folder=Path(directory)
+            scout.write(folder/"snapshot.json",dict(result=ev.digest(prior)))
+            scout.write(folder/"plan.json",dict(versions={},candidates={}))
+            scout.save_business_passes(folder,{},{})
+            scout.save_comparisons(folder,{})
+            with patch.object(scout,"ROOT",folder),self.assertRaisesRegex(ValueError,"Mac segment audit"):
+                scout.finish(folder,doc,prior,result,external=True)
+            self.assertFalse((folder/"public").exists())
+
     def test_open_coverage_cannot_be_silently_cleared(self):
         clear=dict(action="No change",disposition="clear",reason="Current filing still describes the same customer mix.")
         self.assertTrue(scout.cleared(clear,self.sample(),self.sample()))
@@ -210,27 +313,31 @@ class IssuerMaterialTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bundle = [scout.read(ev.ROOT/k) for k in ev.PUBLIC]
-        cls.doc = ev.replay(*cls.bundle)
-        cls.log = cls.doc["reviewLoop"]
+        seed=scout.p.reset_seed("2026-12-26T14:00:00Z")
+        cls.bundle=ev.freeze(seed)
+        cls.doc=ev.replay(*cls.bundle)
+        cls.log=cls.doc["reviewLoop"]
+        monitor=scout.p.monitor
+        sources=[dict(id=k,**spec,status="failed",count=0,lastSuccess=None)
+                 for k,spec in monitor.SOURCES.items()
+                 if k not in monitor.ISSUERS or monitor.ISSUERS[k] in monitor.FOCUS]
+        with patch.object(monitor,"collect",return_value=dict(events=[],sources=sources)):
+            cls.collected=scout.p.collect_generation(cls.doc,ev.when("2026-12-26T21:00:00Z"))
 
     def test_issuer_and_listing_boundaries(self):
-        everyone = ev.roster(self.doc)
-        self.assertEqual(set(everyone),set(self.log["screened"]))
+        everyone=ev.roster(self.doc)
+        self.assertEqual(set(everyone),scout.p.monitor.FOCUS)
         self.assertIn("GOOG",everyone["GOOGL"]["aliases"])
         self.assertNotIn("GOOG",everyone)
-        self.assertEqual(self.doc["decisions"]["TSM"]["currency"],"USD")
-        self.assertEqual(ev.listing(self.doc,"TSM")["currency"],
-                         "TWD" if ev.fund.fresh(self.doc) else "USD")
-        self.assertEqual(ev.listing(self.doc,"ASX")["currency"],"TWD")
-        self.assertEqual(ev.listing(self.doc,"2301.TW")["currency"],"TWD")
-        if ev.fund.fresh(self.doc):
-            self.assertEqual(set(everyone),set(self.doc["fund"]["cases"])|set(self.doc["fund"]["coverage"]["picks"]))
-        else:
-            self.assertTrue(set(self.doc["decisions"])<=set(everyone))
-        self.assertTrue(set(self.doc["outlooks"]["names"])<=set(everyone))
+        self.assertFalse(self.log["screened"])
+        for ticker in everyone:
+            self.assertEqual(ev.listing(self.doc,ticker),{})
+            self.assertIsNone(ev.quote_request(self.collected,ticker))
+            self.assertIsNone(ev.baseline(self.collected,ticker)["date"])
+        self.assertFalse(self.collected["baselines"])
+        self.assertFalse(scout.published_views(self.collected))
 
-    def test_unchanged_reviews_are_separate_dated_evidence(self):
+    def test_initial_reviews_are_separate_dated_evidence(self):
         row=dict(ticker="INTU", action=ev.CASE_REVIEW, judgment="Context", reports=[],
                  confidence="Medium", event="2026-09-30", publication="2026-10-20", due="2027-11-30",
                  sources=["https://www.sec.gov/Archives/one","https://www.sec.gov/Archives/two"],
@@ -240,7 +347,7 @@ class EvidenceTests(unittest.TestCase):
         stamp="2026-12-27T02:00:00Z"
         item=ev.record(self.doc,row,stamp)
         same=ev.record(self.doc,dict(row,sources=list(reversed(row["sources"]))),stamp)
-        event=ev.record(self.doc,dict(row,action="Monitor"),stamp)
+        event=dict(key=ev.review_key(dict(row,action="Monitor")))
         self.assertFalse(scout.novel_records([same],[item]))
         self.assertNotEqual(event["key"],item["key"])
         self.assertFalse(ev.fund.outcome(item))
@@ -264,23 +371,22 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(ev.digest(self.doc),self.bundle[0]["result"])
 
     def test_first_material_cycle_covers_all_active_cases(self):
-        new=dict(self.doc,asOf="2026-12-26T14:00:00Z")
+        new=self.collected
         prior=copy.deepcopy(self.doc)
-        prior["reviewLoop"].pop("materials",None)
         plan=ev.plan(new,prior)
         self.assertEqual(set(plan["candidates"]),set(ev.roster(new)))
         self.assertEqual(len(plan["candidates"]),195)
         self.assertTrue(all("Business review" in r["reasons"] for r in plan["candidates"].values()))
-        prior["reviewLoop"]["materials"]={"version":2,"rows":{t:{} for t in plan["versions"]}}
+        prior["reviewLoop"]["materials"]["rows"]={t:{} for t in plan["versions"]}
         again=ev.plan(new,prior)
         self.assertFalse(any("Business review" in r["reasons"] for r in again["candidates"].values()))
 
     def test_altered_evidence_is_not_publishable(self):
-        for edit in (dict(model="unknown"),dict(screened=[]),dict(versions={}),dict(verified=-1)):
+        for edit in (dict(model="unknown"),dict(screened=["INTU"]),dict(versions={"INTU":"old"}),dict(verified=-1)):
             with self.assertRaises(ValueError):
                 ev.validate(dict(self.doc,reviewLoop=dict(self.log,**edit)))
         changed = copy.deepcopy(self.bundle)
-        changed[1][0]["title"]="Changed after analysis"
+        changed[1].append(dict(title="Changed after analysis"))
         with self.assertRaises(ValueError):
             ev.replay(*changed)
 
@@ -291,15 +397,18 @@ class EvidenceTests(unittest.TestCase):
                next="Check the next quarter.",confidence="Low",action="Price check",reports=[],
                sources=["https://www.twse.com.tw/"],event="2026-12-23",publication="2026-12-23",
                judgment="Context",due="2027-03-31")
-        now="2026-12-24T15:00:00Z"
-        x.update(event=ev.baseline(self.doc,t)["date"],publication=ev.baseline(self.doc,t)["date"])
-        r=ev.record(self.doc,x,now)
+        now="2026-12-26T23:00:00Z"
+        x.update(event="2026-12-26",publication="2026-12-26")
+        date=x["event"]
+        sample=dict(self.collected,baselines={t:dict(date=date,decision="Discovery",
+                    prediction="Orders will rise in the next quarter.",test="Check new orders next quarter.")})
+        r=ev.record(sample,x,now)
         self.assertEqual(r["original"]["date"],x["event"])
         for edit in [dict(judgment="Resolves"),dict(judgment="Supports",action="Monitor"),
                      dict(due="2026-12-23"),dict(sources=[]),dict(reports=["0"*24]),
                      dict(decision="Buy"),dict(next=""),dict(publication="2026-12-22")]:
             with self.assertRaises(ValueError):
-                ev.record(self.doc,dict(x,**edit),now)
+                ev.record(sample,dict(x,**edit),now)
 
     def test_limit_issuer_query_to_public_fields(self):
         prefix="https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1"
@@ -309,18 +418,18 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(ev.link_ok(prefix+"?file=x"))
 
     def test_fresh_edition_does_not_reopen_all_old_links(self):
-        plan=ev.plan(self.doc,self.doc)
+        previous=copy.deepcopy(self.doc)
+        log=previous["reviewLoop"]
+        log["materials"]["rows"]={t:{} for t in ev.roster(previous)}
+        log["pending"]=["INTU"]
+        plan=ev.plan(self.collected,previous)
         self.assertFalse(plan["new"])
-        for t,row in plan["candidates"].items():
-            if row["filings"] or row["reports"]:
-                self.assertIn(t,self.log["pending"])
-                self.assertIn("Prior lead",row["reasons"])
-        self.assertTrue(set(self.log["open"])<=set(plan["candidates"]))
-        self.assertTrue(set(self.log["pending"])<=set(plan["candidates"]))
-        dummy = {k:None for k in plan["candidates"]}
-        packets=scout.packets(self.doc,self.doc,plan,dummy,dummy)
-        for t in self.log["pending"]:
-            self.assertEqual(packets[t]["priorSignal"],ev.prior_signal(self.doc,t))
+        self.assertEqual(set(plan["candidates"]),{"INTU"})
+        self.assertIn("Prior lead",plan["candidates"]["INTU"]["reasons"])
+        dummy={"INTU":{}}
+        packet=scout.packets(self.collected,previous,plan,dummy,dummy)["INTU"]
+        self.assertEqual(packet["priorSignal"],ev.prior_signal(previous,"INTU"))
+        self.assertIsNone(packet["publishedView"])
 
     def test_recent_monitor_keeps_priority_over_older_open_record(self):
         rows = [{"key":str(k),"reviewed":k} for k in range(402,0,-1)]
@@ -330,15 +439,24 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(kept[-1],rows[-1])
 
     def test_reopened_case_has_original_note_even_outside_recent_history(self):
-        plan=ev.plan(self.doc,self.doc)
+        prior=copy.deepcopy(self.doc)
+        log=prior["reviewLoop"]
+        log["open"]={"INTU":"original"}
+        log["versions"]={"INTU":ev.digest(ev.baseline(prior,"INTU"))}
+        log["records"]=[dict(ticker="INTU",key=str(i),due="2027-03-01",reports=[]) for i in range(6)]
+        log["records"][-1]["key"]="original"
+        plan=ev.plan(self.collected,prior)
         dummy={t:{} for t in plan["candidates"]}
-        pack=scout.packets(self.doc,self.doc,plan,dummy,dummy)
-        for t,k in self.log["open"].items():
-            self.assertEqual(pack[t]["openReview"]["key"],k)
+        packet=scout.packets(self.collected,prior,plan,dummy,dummy)["INTU"]
+        self.assertEqual(packet["openReview"]["key"],"original")
+        self.assertNotIn("original",[x["key"] for x in packet["previous"]["previous"]])
         self.assertEqual(scout.novel_records([{"key":"past"},{"key":"fresh"},{"key":"fresh"}],
                                              [{"key":"past"}]),[{"key":"fresh"}])
 
-    def test_independent_exchange_close_gate(self):
+    # Exchange transport remains testable on a synthetic eligible listing. The
+    # reset roster itself deliberately carries no quote or rating.
+    @patch.object(ev,"listing",return_value=dict(decision="Watch",currency="USD",asOf="2026-12-20"))
+    def test_independent_exchange_close_gate(self,listing):
         self.assertEqual(ev.close_session("2026-12-24T17:59:59Z","USD"),"2026-12-23")
         self.assertEqual(ev.close_session("2026-12-24T18:00:00Z","USD"),"2026-12-24")
         self.assertEqual(ev.close_session("2026-12-28T13:00:00Z","USD"),"2026-12-24")
@@ -346,7 +464,7 @@ class EvidenceTests(unittest.TestCase):
         sample=dict(self.doc,asOf="2026-12-24T22:00:00Z")
         symbol="INTU"
         plan={"candidates":{symbol:{}}}
-        original=copy.deepcopy(sample["decisions"][symbol])
+        original=copy.deepcopy(listing.return_value)
         items=["2026-12-24","USD",symbol,"123.45","https://www.nasdaq.com/market-activity/stocks/intu/historical-nocp",
                "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt","https://www.sec.gov/Archives/"]
         def collect(values,ok):
@@ -358,9 +476,10 @@ class EvidenceTests(unittest.TestCase):
                               "https://foo.example/","https://example.org/"]):
             self.assertFalse(collect(items[:i]+[v]+items[i+1:],True))
         self.assertEqual(collect(items,True)[symbol]["price"],123.45)
-        self.assertEqual(original,sample["decisions"][symbol])
+        self.assertEqual(original,listing.return_value)
 
-    def test_external_closing_handoff_and_verification_receipt(self):
+    @patch.object(ev,"listing",return_value=dict(decision="Watch",currency="USD",asOf="2026-12-20"))
+    def test_external_closing_handoff_and_verification_receipt(self,listing):
         sample=dict(self.doc,asOf="2026-12-24T22:00:00Z")
         plan={"candidates":{"INTU":{},"EXPE":{}}}
         row=dict(ticker="INTU",finding="Draft rationale",close_evidence=(

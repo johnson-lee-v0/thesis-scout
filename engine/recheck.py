@@ -1,20 +1,7 @@
 """Independent anonymous valuation assumptions. Run with python -B, no web or price inputs."""
 recognized=set()
-# Extra examination of challenges and counterarguments, BEFORE looking at any implied values.
-reviews={
-'X0009':('A 50% net margin in both periods supports profitability. ROE of 10% limits the return from reinvestment.', 'Without capex or operating cash margins, the fraction of OCF available to owners is uncertain.'),
-'X0103':('A stable 20% net margin and 20% capital return support continued growth despite slower recent sales.', 'Cash conversion of 2.0 may be temporary. No recurring premium for the excess is assumed.'),
-'X0124':('At 10% ROE, retained profit can grow book value modestly even with mixed sales trends.', 'Net margin trails normal by five points. The debt ratio of 0.8 increases sensitivity to asset losses.'),
-'X0157':('Sales grew at double-digit rates in both observations. A 20% cash margin far exceeds the 5% net margin.', 'Allow for partial reversal of the cash surplus. No evidence separates working capital from recurring cash.'),
-'X0188':('The two 5% growth rates and unchanged 15% net margin support steady earnings growth.', 'A debt ratio of 0.8 could amplify the 25% ROE. Returns on capital are unavailable.'),
-'X0196':('Both growth readings are 20%, yet the 30% cash margin is three times the net margin and ROE is 10%.', 'A modest cash margin reversal could absorb much of the revenue gain. Investment requirements are unclear.'),
-'X0310':('The 35% operating margin supports profitability, but the latest sales growth slowed to 5%.', 'Debt ratio is 1.0 and neither return measure is present. Cash margin may fall toward the 25% net margin.'),
-'X0318':('A 30% ROE and 1.0 cash conversion offer support for a partial recovery toward the 15% normal margin.', 'A recent 5% sales contraction makes a recovery less reliable. Capital returns are unavailable.'),
-'X0319':('A 45% capital return confirms strong economics despite potential distortion of 50% ROE.', 'Net margin of 15% is triple normal. Recent sales growth alone cannot justify holding the full gain.'),
-'X0327':('Two flat sales observations leave a small margin recovery as the main earnings driver.', 'Cash conversion of 1.75 may be episodic. A 10% ROE limits the case for reinvesting aggressively.'),
-'X0342':('Both sales observations are 5%, cash and net margins are 10%, and capital earns 20%.', 'The 0.3 debt ratio helps, but a single cash conversion observation cannot establish durability.'),
-'X0351':('Stable 20% margins and full cash conversion support growth despite the latest slowdown to 5%.', 'Neither leverage nor capital return is supplied. A 45% ROE alone cannot establish investment efficiency.')
-}
+reviews={}
+
 def clip(x,low,high): return min(high,max(low,x))
 def fallback(x,val): return val if x is None else x
 

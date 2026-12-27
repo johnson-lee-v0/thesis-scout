@@ -9,7 +9,7 @@ from engine import independent
 from engine import closing
 
 # Issuer adjustments replace the cohort estimates. See the evidence in outlooks.
-FOCUS = {"EXPE": (18, 15), "DECK": (7.50, 12), "CVS": (7.40, 11)}
+FOCUS = {}
 
 
 def check(ok):

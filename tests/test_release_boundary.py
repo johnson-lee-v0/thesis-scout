@@ -1,6 +1,8 @@
 """Offline checks for public review receipts and private planning inputs."""
 from datetime import timedelta
 import unittest
+from unittest.mock import patch
+from tests.test_publish import generation_sources
 
 import guard
 import scout
@@ -10,9 +12,29 @@ from engine import evidence as ev
 class ReleaseBoundary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = ev.replay(*(scout.read(ev.ROOT / name) for name in ev.PUBLIC))
-        old = cls.doc["reviewLoop"]
-        # Exercise the new format even when CI is replaying the earlier edition.
+        stamp = "2026-12-26T15:00:00Z"
+        seed = scout.p.reset_seed("2026-12-26T14:00:00Z")
+        with patch.object(scout.p.monitor, "collect", side_effect=generation_sources):
+            doc = scout.p.collect_generation(seed, ev.when(stamp))
+        plan = ev.plan(doc, seed)
+        cases = sorted(ev.roster(doc))
+        if set(cases) != set(plan["candidates"]):
+            raise AssertionError("First review must cover every active issuer")
+        def withheld(keys):
+            return {k:dict(status="withheld") for k in keys}
+        rows = {t:dict(analyst=withheld(ev.BUSINESS_DOCS), challenger=withheld(ev.BUSINESS_DOCS),
+                       reconcile=withheld(ev.RESULT_DOCS)) for t in cases}
+        materials = dict(version=3, rows=rows, checks={t:"checked" for t in cases})
+        plan["closes"] = dict(requested=[], rows={})
+        n = len(cases)
+        old = ev.public_review(dict(plan, materials=materials, model=ev.MODEL, prompt=ev.digest(ev.PROMPTS),
+             reviewed=stamp, screened=cases, gaps=[], receipt=dict(analyst=n,challenger=n,reconcile=n,verify=n),
+             pending=[], records=[], open={}, verified=0, previous=seed["asOf"], marks=ev.empty_log()["marks"]))
+        doc["reviewLoop"] = old
+        doc["runs"] = ev.completed_history(doc, seed)
+        doc["retrieval"] = dict(version=1, rows={t:dict(asOf=stamp, files=[], withheld=0) for t in cases})
+        ev.require_parent(doc, seed)
+        cls.doc = ev.replay(*ev.freeze(doc))
         private = {t:dict(reasons=["Private routing detail"]) for t in ev.reconciled(old)}
         cls.work = dict(old, candidates=private, prompt=ev.digest(ev.PROMPTS),
                         materials=dict(old["materials"], version=3,
@@ -61,17 +83,44 @@ class ReleaseBoundary(unittest.TestCase):
         stamp = self.log["reviewed"]
         day = ev.when(stamp).astimezone(ev.TZ).date()
         t = sorted(ev.reconciled(self.log))[0]
-        draft = dict(ticker=t,action="Monitor",judgment="Context",confidence="Low",
+        draft = dict(ticker=t,action=ev.CASE_REVIEW,judgment="Context",confidence="Low",
                      finding="A customer reported an update.",effect="No change to the original case.",
                      counter="The change may reverse.",prediction="Retention should be stable.",
                      next="Check the following quarter.",event=day.isoformat(),publication=day.isoformat(),
-                     due=(day+timedelta(days=45)).isoformat(),sources=["https://www.sec.gov/"],reports=[])
+                     due=(day+timedelta(days=45)).isoformat(),reports=[],
+                     sources=["https://www.sec.gov/Archives/one","https://www.sec.gov/Archives/two"])
         note = ev.record(self.doc,draft,stamp)
         overlap = dict(self.log,records=[note]+self.log["records"],pending=sorted(set(self.log["pending"])|{t}),
                        receipt=dict(self.log["receipt"],verify=self.log["receipt"]["verify"]+1),
                        verified=self.log["verified"]+1)
         with self.assertRaises(ValueError):
             ev.validate(dict(self.doc,reviewLoop=overlap))
+
+    def test_only_a_new_verified_review_becomes_a_baseline(self):
+        stamp = self.log["reviewed"]
+        row = dict(ticker="INTU", action=ev.CASE_REVIEW, judgment="Context", confidence="Low",
+                   event="2026-12-23", publication="2026-12-24", due="2027-01-31", reports=[],
+                   sources=["https://www.sec.gov/Archives/one", "https://www.sec.gov/Archives/two"],
+                   finding="A customer reported an update.", effect="No change to the original case.",
+                   counter="The change may reverse.", prediction="Retention should be stable.",
+                   next="Check the following quarter.")
+        note = ev.record(self.doc, row, stamp)
+        with self.assertRaises(ValueError):
+            ev.record(self.doc, dict(row, action="Monitor", judgment="Supports"), stamp)
+        log = dict(self.log, records=[note], verified=1,
+                   receipt=dict(self.log["receipt"], verify=self.log["receipt"]["verify"] + 1))
+        doc = dict(self.doc, reviewLoop=log)
+        doc["runs"] = ev.completed_history(doc, {})
+        prior = ev.replay(*ev.freeze(doc))
+        with patch.object(scout.p.monitor, "collect", side_effect=generation_sources):
+            current = scout.p.collect_generation(prior, ev.when(stamp) + timedelta(hours=1))
+        self.assertEqual(set(current["baselines"]), {"INTU"})
+        self.assertFalse(ev.plan(current, prior)["candidates"])
+        self.assertEqual(ev.baseline(current, "INTU")["prediction"], row["prediction"])
+        self.assertEqual(ev.history(prior, "INTU")["previous"], [note])
+        for patch_fields in (dict(baselines={}), dict(resetAt=stamp)):
+            with self.assertRaises(ValueError):
+                ev.require_parent(dict(current, **patch_fields), prior)
 
     def test_fingerprints_are_scoped_to_cited_reports(self):
         ref = dict(status="cited",date="2026-11-01",period="2026-09-30",

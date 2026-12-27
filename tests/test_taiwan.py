@@ -1,11 +1,10 @@
-"""Deterministic checks for local ordinary shares and ADR overlap."""
+"""Issuer identity, local share classes and synthetic constituent disclosures."""
 from copy import deepcopy
 from datetime import datetime, timezone
-import json
 import unittest
 from unittest.mock import patch
 
-from engine import taiwan
+from engine import evidence as ev, publish, taiwan, twrating
 
 
 NOW=datetime(2026,12,23,17,tzinfo=timezone.utc)
@@ -14,27 +13,30 @@ NOW=datetime(2026,12,23,17,tzinfo=timezone.utc)
 class TaiwanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        d={"outlooks":{}}
-        taiwan.add(d,NOW)
-        cls.book=d["outlooks"]["taiwan50"]
-        cls.existing={"TSM","2454.TW","ASX"}
+        cls.seed=publish.reset_seed("2026-12-26T14:00:00Z")
+        cls.rows=cls.seed["outlooks"]["taiwan50"]["rows"]
+        cls.book=dict(asOf="2026-12-23", rows=[dict(r,weight=2,qty=100) for r in cls.rows])
 
     def test_universe(self):
-        tickers=taiwan.validate(self.book,self.existing,NOW)
-        self.assertEqual(len(tickers-self.existing),47)
+        tickers={r["ticker"] for r in self.rows}
+        self.assertEqual(len(tickers),50)
+        self.assertTrue(tickers <= ev.roster(self.seed).keys())
         self.assertFalse(tickers & {"2330.TW","3711.TW","2449.TW"})
-        self.assertIn("1301.TW",tickers)
-        self.assertEqual([r["code"] for r in self.book["rows"][:5]],["2330","2454","2317","2308","3711"])
+        self.assertTrue({"TSM","ASX","1301.TW"} <= tickers)
+        self.assertEqual(len({r["code"] for r in self.rows}),50)
+        for row in self.rows:
+            code=row["code"]
+            self.assertEqual(set(row),{"code","ticker"})
+            self.assertEqual(row["ticker"],taiwan.ALIASES.get(code,code+".TW"))
+            self.assertFalse(ev.listing(self.seed,row["ticker"]))
 
     def test_reject_changes(self):
-        with self.assertRaises(ValueError):
-            taiwan.validate(self.book,self.existing,NOW.replace(hour=0))  # Still December 22 in Toronto
-        for key,value in (("ticker","2330.TW"),("weight",60.0),("qty",680000000),("volume22",0),
-                          ("decision","Buy"),("close23",2145),("rival","")):
-            changed=deepcopy(self.book)
-            changed["rows"][0][key]=value
+        for field,value in (("ticker","2330.TW"),("weight",60.0),("decision","Buy"),("target",10)):
+            changed=deepcopy(self.seed)
+            row=next(r for r in changed["outlooks"]["taiwan50"]["rows"] if r["code"]=="2330")
+            row[field]=value
             with self.assertRaises(ValueError):
-                taiwan.validate(changed,self.existing,NOW)
+                publish.validate(changed,ev.when(self.seed["asOf"]))
 
     def page(self, substitute=None):
         entries=[]
@@ -45,57 +47,56 @@ class TaiwanTests(unittest.TestCase):
                 ','.join(entries)+'],FutureWeights:[]}(null,1,2));</script>').encode()
 
     def test_live_checks_fail_closed(self):
-        for page,state in [(self.page(),"matched"),(b"empty","unavailable"),
-                            (self.page('2330'),"unavailable"),(self.page("2449"),"unavailable")]:
-            with patch.object(taiwan.monitor,"_fetch_once",return_value=page):
-                doc={"outlooks":{}}
-                taiwan.add(doc,NOW,True)
-                book=doc["outlooks"]["taiwan50"]
-                taiwan.validate(book,self.existing,NOW)
-                self.assertEqual(book["roster"]["status"],state)
-                self.assertEqual(book["rows"],self.book["rows"])
+        with patch.object(taiwan.monitor,"_fetch_once",return_value=self.page()):
+            matched=taiwan.compare(self.book,NOW)
+        self.assertEqual(matched["status"],"matched")
+        for page in (b"empty",self.page("2330"),self.page("2449"),
+                     self.page().replace(b"qty:100",b"qty:0",1),
+                     self.page().replace(b"weights:2",b"weights:3"),
+                     self.page().replace(b"2026/12/23",b"2026/12/25")):
+            with patch.object(taiwan.monitor,"_fetch_once",return_value=page),self.assertRaises(ValueError):
+                taiwan.compare(self.book,NOW)
 
     def test_change_is_flagged_without_rewriting_review(self):
+        original=deepcopy(self.book)
         later=self.page("2449").replace(b"2026/12/23",b"2026/12/24")
         with patch.object(taiwan.monitor,"_fetch_once",return_value=later):
             delta=taiwan.compare(self.book,NOW)
         self.assertEqual((delta["status"],delta["added"],delta["removed"]),("changed",["2449"],["1301"]))
+        self.assertEqual(original,self.book)
 
-    def test_listing_ratings(self):
-        decisions=self.book["decisions"]
-        self.assertEqual(set(decisions),{r["code"] for r in self.book["rows"]})
-        self.assertEqual(decisions["2330"]["symbol"],"2330.TW")
-        self.assertEqual(decisions["3711"]["symbol"],"3711.TW")
-        for r in self.book["rows"]:
-            d=decisions[r["code"]]
-            self.assertEqual((d["currency"],d["price"],d["priceDate"]),("TWD",r["close22"],"2026-12-22"))
-            self.assertIn(d["decision"],{"Buy","Watch","Skip"})
-            self.assertEqual(d["band"],sorted([d["named"]["value"],d["second"]["value"]]))
-            self.assertEqual(d["own"]["n"],len(r["history"]))
-            self.assertEqual(d["peer"]["n"],len(r["peers"]))
-            self.assertIs(d["blind"]["recognized"],False)
-            if r["metric"]=="P/B":
-                self.assertEqual(d["base"],d["financials"]["bv"])
-            if d["decision"]=="Watch" and d["price"]>d["band"][0]:
-                self.assertIn(d["wait"],{"Price","Both"})
-
-    def test_ratings_cannot_drift(self):
-        for field,new in (("price",347.09),("currency","USD"),("band",[1,2]),("decision","Review")):
-            book=deepcopy(self.book)
-            book["decisions"]["2330"][field]=new
+    def test_per_share_model_rejects_invalid_inputs(self):
+        self.assertEqual(twrating.model(10,10,12),dict(forecast=11,value=132))
+        for growth,multiple in ((-100,12),(5,0),(True,12),(5,float("nan"))):
             with self.assertRaises(ValueError):
-                taiwan.validate(book,self.existing,NOW)
+                twrating.model(10,growth,multiple)
 
-    def test_independence(self):
-        from engine import twrating
-        source=twrating.valuation.load("twreviews.json")
-        for field,v in (("recognized",True),("isolated",False),("reviewer",source["2330"]["named"]["reviewer"])):
-            bad=deepcopy(source)
-            bad["2330"]["blind"][field]=v
-            with patch.object(twrating.valuation,"load",return_value=bad):
-                with self.assertRaises(ValueError):
-                    twrating.build(self.book)
-        del source["2330"]
-        with patch.object(twrating.valuation,"load",return_value=source):
-            with self.assertRaises(ValueError):
-                twrating.build(self.book)
+    def test_local_review_requires_independent_analysts_and_matching_share_basis(self):
+        row=dict(code="0001",metric="P/E",close22=100,op=12,pb=2,pe=10,peers=[],
+                 history=[("20251231",9)],test="Recheck output after qualification.")
+        common=dict(metric="P/E",period="FY 2027")
+        packet=dict(
+            named=dict(common,symbol="0001.TW",reviewer="named",growth=10,exit=12,
+                       stressGrowth=-20,stressExit=8,bridge="More shipments after qualification.",
+                       multipleWhy="Historical cycle average.",stress="Lower plant utilization.",
+                       exitRule="Watch for failed qualifications.",reason="Contracts are approaching renewal.",
+                       sources=[dict(label="Fixture",date="2026-12-22",url="https://www.twse.com.tw/")]),
+            blind=dict(common,reviewer="second",recognized=False,isolated=True,confidence="Low",
+                       method="Flat output at current utilization.",risk="Capacity could go unused.",
+                       growth=0,exit=10),
+            audit=dict(common,reviewer="audit",symbol="0001.TW",currency="TWD",price=100,
+                       priceDate="2026-12-22",asOf="2026-12-23",horizon="2027-12-22",
+                       listingChecked=True,actionsChecked=True,basisChecked=True,
+                       why="Customer approval remains open.",rule="Require evidence of approval.",
+                       decision="Watch",wait="Proof",alert=90),
+            financials=dict(assets=100,equity=50,parent=40,net=10,bv=50,nonop=0))
+        result=twrating.underwrite(row,packet,{})
+        self.assertEqual((result["band"],result["stress"]["value"]),([100,132],64))
+        for role,key,value in (("blind","recognized",True),("blind","isolated",False),
+                               ("blind","reviewer","named"),("audit","currency","USD"),
+                               ("audit","symbol","0002.TW"),("audit","price",102),
+                               ("audit","basisChecked",False),("blind","period","FY 2028")):
+            changed=deepcopy(packet)
+            changed[role][key]=value
+            with self.subTest(role=role,key=key),self.assertRaises(ValueError):
+                twrating.underwrite(row,changed,{})

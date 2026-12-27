@@ -22,13 +22,82 @@ def source_data(rows, prior, now):
     return dict(events=[event], sources=sources)
 
 
+def generation_sources(rows, prior, now):
+    """Synthetic transport receipts for the complete active screen."""
+    active = {r["ticker"] for r in rows}
+    sources = []
+    for k, source in monitor.SOURCES.items():
+        if k in monitor.ISSUERS and monitor.ISSUERS[k] not in active:
+            continue
+        row = dict(source, id=k, status="ok", lastSuccess=monitor._stamp(now), count=0)
+        if k == "news":
+            row.update(checkedTickers=sorted(active), missedTickers=[])
+        sources.append(row)
+    return dict(events=[], sources=sources)
+
+
+class Generation(unittest.TestCase):
+    def setUp(self):
+        self.now = p.iso("2026-12-26T14:00:00Z")
+        self.seed = p.reset_seed(self.now)
+
+    def test_empty_replay_is_offline_and_has_no_review_credit(self):
+        ev = p.evidence
+        with patch.object(monitor, "collect", side_effect=AssertionError), \
+             patch.object(p, "enrich", side_effect=AssertionError):
+            doc = ev.replay(*ev.freeze(self.seed))
+        self.assertEqual(doc, self.seed)
+        self.assertEqual(set(ev.roster(doc)), monitor.FOCUS)
+        self.assertEqual(doc["reviewLoop"], ev.empty_log())
+        self.assertFalse(doc["runs"] or doc["events"] or doc["sources"] or doc["baselines"])
+        self.assertFalse(doc["fund"]["cases"])
+        for identity in ev.roster(doc).values():
+            self.assertEqual(set(identity), {"name", "theme", "aliases"})
+        for meta in doc["notebook"].values():
+            self.assertLessEqual(set(meta), {"cik", "annual", "latest"})
+
+    def test_reset_cannot_be_refilled_even_with_an_updated_digest(self):
+        ev = p.evidence
+        for mutate in (lambda d:d["reviewLoop"].update(screened=["A"]),
+                       lambda d:d["fund"]["cases"].update(A={}),
+                       lambda d:d["runs"].append({}),
+                       lambda d:d["events"].append({}),
+                       lambda d:d.update(decisions={})):
+            doc = copy.deepcopy(self.seed)
+            mutate(doc)
+            with self.assertRaises(ValueError):
+                ev.replay(*ev.freeze(doc))
+        snap, events, log = ev.freeze(self.seed)
+        with self.assertRaises(ValueError):
+            ev.replay(dict(snap, generation="earlier"), events, log)
+        with self.assertRaises(ValueError):
+            ev.replay(dict(snap, result="0"*24), events, log)
+
+    def test_collection_refuses_unrelated_or_transient_parents(self):
+        with patch.object(monitor, "collect", side_effect=generation_sources) as collect:
+            for parent in ({}, dict(self.seed, generation="earlier")):
+                with self.assertRaises(ValueError):
+                    p.collect_generation(parent, self.now + timedelta(seconds=5))
+            collect.assert_not_called()
+            doc = p.collect_generation(self.seed, self.now + timedelta(seconds=5))
+            with self.assertRaises(ValueError):
+                p.collect_generation(doc, self.now + timedelta(seconds=10))
+            self.assertEqual(collect.call_count, 1)
+            self.assertEqual(doc["runs"][1]["asOf"], self.seed["asOf"])
+            for field in ("sources", "runs"):
+                with self.assertRaises(ValueError):
+                    p.validate(dict(doc, **{field:[]}), self.now + timedelta(seconds=10))
+
+
 class Publication(unittest.TestCase):
     def setUp(self):
-        self.rows = json.loads((p.ROOT / "research/notebook/reviews.json").read_bytes())
         self.now = datetime(2026, 12, 23, tzinfo=timezone.utc)
-        self.rows = [next(row for row in self.rows if row["ticker"] == "XPEL")]
-        self.rows[0]["reviewDate"] = "2026-12-22"
-        self.rows[0]["priceDate"] = "2026-12-21"
+        source = dict(label="Fixture", url="https://www.sec.gov/Archives/")
+        self.rows = [dict(ticker="XPEL", company="Example", theme="Fixture", decision="Watch",
+                          reviewDate="2026-12-22", priceDate="2026-12-21", price=1.0, currency="USD",
+                          target=None, blind=None, reviewer="Test", headline="Fixture", thesis="Fixture",
+                          review="Fixture", risk="Fixture", trigger="Fixture", valuation="Fixture",
+                          blindNote="Fixture", origin=source, evidence=[source], history=[])]
         self.next = self.now + timedelta(days=1)
         self.url = p.ACTIONS + "12345"
         patcher = patch.object(monitor, "collect", side_effect=source_data)
@@ -153,8 +222,13 @@ class Publication(unittest.TestCase):
             p.build(p.ROOT / "edition", {})
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "site"
-            with patch.object(p, "edition", return_value=self.first()):
-                p.build(out, {})
+            seed = p.reset_seed("2026-12-26T01:00:00Z")
+            self.collect.side_effect = generation_sources
+            with patch.object(p.indexscan, "_refresh_filings", side_effect=OSError):
+                p.build(out, seed)
+            collected = json.loads((out / "data.json").read_bytes())
+            self.assertEqual(collected["runs"][1]["asOf"], seed["asOf"])
+            self.assertNotIn("reviewLoop", collected)
             self.assertEqual(guard.scan(out, "site"), len(guard.SITE))
             page = (out / "index.html").read_text()
             for asset in ("app.js", "styles.css"):

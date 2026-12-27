@@ -1,30 +1,47 @@
 """Offline checks for dated theses, evidence links and valuation arithmetic."""
 from copy import deepcopy
 from datetime import datetime, timezone, timedelta
-import json
 import unittest
 from unittest.mock import patch
 
-import guard
-from engine import market
-from engine import monitor
-from engine import outlook
-from engine import publish
-from engine import valuation as v
+from engine import outlook, publish, valuation as v
 
 
 class ForwardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = v.load("reviews.json")
-        cls.leads = v.load("themes.json")["prospects"]
-        cls.cases = v.load("cases.json")
-        cls.theses = v.load("theses.json")
-        cls.studies = v.load("studies.json")
-        cls.uber = next(c for c in cls.cases if c["ticker"] == "UBER")
-        cls.key = cls.uber["lead"]["id"]
-        cls.study = cls.studies[cls.key]
-        cls.now = datetime(2026, 12, 23, 17, tzinfo=timezone.utc)  # Noon in Toronto
+        day="2026-12-23"
+        cls.now=datetime(2026,12,23,17,tzinfo=timezone.utc)
+        cls.rows=[dict(ticker="UBER",reviewDate=day,decision="Buy",target=100,currency="USD",
+                       trigger="Check trips after promotion expiry.",price=80,priceDate="2026-12-22")]
+        cls.leads=[dict(ticker="DEMO",asOf=day)]
+        cls.key="a"*24
+        cls.uber=dict(ticker="UBER",currency="USD",reviewed=day,target=100,lead=dict(id=cls.key))
+        cls.cases=[cls.uber]
+        cls.sources=[dict(label="Synthetic source "+str(i)+" 2026-12-22",
+                          url="https://www.sec.gov/Archives/fixture"+str(i)) for i in range(2)]
+        cls.theses=dict(UBER=dict(asOf=day,more="Higher utilization",less="Merchant discounts",
+                                  points=["Trip demand","Driver availability","Service mix"]),
+                        DEMO=dict(asOf=day,points=["Fleet size","Contract term","Renewal terms"]))
+        scale=dict(tripsMillions=100,fares={"Route One":20,"Route Two":10},usdPerPound=1.25,
+                   fxDay="2026-12-22",mobilityQuarterMillions=100,dilutedSharesMillions=200,
+                   fcfMillions=[70,10,20],reserveMillions=[8,2,4],sources=cls.sources,exit=20,basis=5)
+        cls.study=dict(ticker="UBER",asOf=day,question="Who captures incremental trips?",
+                       finding="Incentives lower retained fees.",next="Check driver retention.",scale=scale,
+                       tests=[dict(label=k,evidence="Synthetic observations",reading="Check repeated use",
+                                   sources=cls.sources) for k in ("Trips","Pricing","Competition")])
+        cls.studies={cls.key:cls.study}
+        cls.models=dict(UBER=dict(metric="P/FCF",basis=5,exit=20,netDebtPerShare=0))
+        cls.earlier=dict(UBER=dict(decision="Watch",reviewDate="2026-12-22",priceDate="2026-12-21",
+                         price=75,currency="USD",target=80,margin=25,trigger="Compare renewal terms.",
+                         testNote="Customer behavior was inconclusive.",
+                         model=dict(metric="P/S",basis=20,exit=4,netDebtPerShare=0)))
+        cls.story=dict(heading="Synthetic trip case",hook="Check utilization",sources=cls.sources,
+                       reviewDate=day,asOf=day,decision="Buy",target=100,recheck=None,
+                       stress=dict(basis=4,multiple=15,method="Lower utilization"),
+                       comparable=dict(period="2026-09-30",sales=200,operating=60,equipment=10,software=5,refund=2),
+                       judgment="Compare paid trips after discounts.",judgmentRefs=[1],
+                       **{k:dict(title="Review "+k,body="Evidence for "+k,refs=[2]) for k in outlook.STEPS})
 
     def validate(self, theses=None, studies=None, day=None):
         outlook.validate(self.rows, self.leads, self.cases,
@@ -77,13 +94,13 @@ class ForwardTests(unittest.TestCase):
     def test_one_point_of_london_market_is_gross_rider_spend(self):
         scale = self.study["scale"]
         result = outlook.london(scale, self.uber["target"])
-        self.assertAlmostEqual(result["tripsMillions"], 1.5)
-        self.assertEqual(result["annualizedMillions"], 118048)
-        self.assertAlmostEqual(result["routes"]["Euston"]["spendMillions"], 44.11515)
-        self.assertAlmostEqual(result["routes"]["Abbey Wood"]["share"], 24.93465 / 118048)
-        self.assertAlmostEqual(result["cashPerDollarMillions"], 128.14525)
-        self.assertAlmostEqual(result["cashPerTrip"], 128.14525 / 1.5)
-        self.assertEqual((result["reported"], result["reserve"], result["adjusted"]), (10421, 1834, 8587))
+        self.assertEqual(result["tripsMillions"],1)
+        self.assertEqual(result["annualizedMillions"],400)
+        self.assertEqual(result["routes"]["Route One"]["spendMillions"],25)
+        self.assertAlmostEqual(result["routes"]["Route Two"]["share"],12.5/400)
+        self.assertEqual(result["cashPerDollarMillions"],10)
+        self.assertEqual(result["cashPerTrip"],10)
+        self.assertEqual((result["reported"],result["reserve"],result["adjusted"]),(80,10,70))
         for change in [dict(reserveMillions=scale["fcfMillions"]), dict(fcfMillions=[1, 2]),
                        dict(usdPerPound=0), dict(fares={"Test":1}), dict(exit=17),
                        dict(tripsMillions=True), dict(dilutedSharesMillions=float("nan"))]:
@@ -124,56 +141,15 @@ class ForwardTests(unittest.TestCase):
         self.assertEqual([o["value"] for o in w["last"]], [17, 18, None, 20])
         self.assertTrue(all(o["day"] < price["date"] for o in w["last"]))
 
-    def test_public_snapshot_and_tamper_checks(self):
-        source = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
-                                "2026-12-22T12:00:00Z", self.now, self.rows, self.now)
-        feeds = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(self.now))
-                 for k,s in monitor.SOURCES.items()]
-        with patch.object(market, "_get", side_effect=OSError), patch.object(
-                monitor, "collect", return_value=dict(events=[source], sources=feeds)):
-            doc = publish.edition(deepcopy(self.rows), {}, self.now, research=True)
-        data = json.dumps(doc, ensure_ascii=False, allow_nan=False).encode()
-        guard.inspect("data.json", data)
-        publish.validate(json.loads(data), self.now)
-        self.assertEqual(doc["forecasts"], v.load("forecasts.json"))
-        previous = doc.copy()
-        for field in ("notebook", "outlooks", "decisions", "impacts", "indexScan"):
-            del previous[field]
-        publish.validate(previous, self.now)
-        for field in ("earlier", "variants", "research"):
-            del previous[field]
-        publish.validate(previous, self.now)
-        del previous["briefs"]
-        publish.validate(previous, self.now)
-        del previous["forecasts"]
-        publish.validate(previous, self.now)  # The last pre-forecast public edition.
-        with self.assertRaises(ValueError):
-            publish.validate(dict(doc, forecasts={}), self.now)
-        self.assertEqual(doc["studies"], self.studies)
-        self.assertEqual(doc["theses"], self.theses)
-        for row in self.rows:
-            item = doc["valuations"][row["ticker"]]
-            w = item["willingness"]
-            if w is None:
-                self.assertIsNone(row["target"])
-            elif w["hold"] is not None:
-                self.assertAlmostEqual(w["hold"]+w["repricing"], row["target"], delta=.0051)
-                self.assertAlmostEqual(w["hold"]-w["operations"], item["price"]["price"])
-                self.assertTrue(all(o["day"] < item["price"]["date"] for o in w["last"]))
-        for dest, field in [(doc["materiality"][self.key], "cashPerTrip"),
-                            (doc["valuations"]["UBER"]["willingness"], "perTurn")]:
-            original = dest[field]
-            dest[field] += 1
-            with self.assertRaises(ValueError):
-                publish.validate(doc, self.now)
-            dest[field] = original
-
     def test_operating_views_require_full_coverage_and_valid_inputs(self):
-        views = v.load("forecasts.json")
         universe = {c["ticker"] for c in self.rows + self.leads}
+        views = {t:dict(asOf="2026-12-23",category="Cyclical",months=12,confidence="Low",
+                        prediction="Paid usage will increase.",why="New regions are open.",
+                        challenge="Discounts may drive usage.",disproof="Check unpromoted renewals.",
+                        sources=self.sources) for t in universe}
         self.assertEqual(set(views), universe)
         outlook.validate_forecasts(views, universe, self.now.date())
-        for key in ("NVDA", self.leads[0]["ticker"]):
+        for key in ("UBER", self.leads[0]["ticker"]):
             missing = views.copy()
             del missing[key]
             with self.assertRaises(ValueError):
@@ -188,7 +164,7 @@ class ForwardTests(unittest.TestCase):
                     outlook.validate_forecasts(bad, universe, self.now.date())
 
     def test_buy_requires_claims_and_traceable_evidence(self):
-        stories, models = v.load("briefs.json"), v.load("assumptions.json")
+        stories, models = {"UBER":self.story}, self.models
         validate = lambda book: outlook.validate_briefs(book, self.rows, models)
         validate(stories)
         name = next(r["ticker"] for r in self.rows if r["decision"] == "Buy")
@@ -202,24 +178,21 @@ class ForwardTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate({**stories, name:dict(item, **change)})
 
-    def test_hasbro_comparable_cash_and_stress(self):
-        data = v.load("briefs.json")
-        models = v.load("assumptions.json")
-        h = data["HAS"]["comparable"]
-        cash = h["operating"] - h["equipment"] - h["software"] - h["refund"]
-        self.assertAlmostEqual(cash, 1068.5)
-        self.assertAlmostEqual(cash / h["sales"], .2062, places=4)
-        for change in (dict(software=-1), dict(sales=0), dict(period="2027-01-01")):
-            patch = dict(data["HAS"], comparable=dict(h, **change))
+    def test_comparable_cash_and_stress(self):
+        h=self.story["comparable"]
+        self.assertEqual(h["operating"]-h["equipment"]-h["software"]-h["refund"],43)
+        for change in (dict(software=-1),dict(sales=0),dict(period="2027-01-01"),dict(refund=60)):
+            changed=dict(self.story,comparable=dict(h,**change))
             with self.assertRaises(ValueError):
-                outlook.validate_briefs(dict(data, HAS=patch), self.rows, models)
-        for k, bear in (("HAS", 93.72), ("NVDA", 103.96)):
-            stress = data[k]["stress"]
-            self.assertAlmostEqual(stress["basis"] * stress["multiple"], bear, places=2)
+                outlook.validate_briefs({"UBER":changed},self.rows,self.models)
 
     def test_issuer_studies_cannot_assign_prices_or_ratings(self):
-        research = v.load("research.json")
-        key, item = next(iter(research.items()))
+        key="DEMO"
+        item=dict(heading="Customer behavior",months=12,confidence="Medium",asOf="2026-12-23",
+                  view="More paid renewals",need="Contract service",evidence="Active workshops",
+                  economics="Assume 10 more contracts",challenge="Vendor switching",
+                  surprise="Longer service intervals",test="Check volume in 2027",sources=self.sources)
+        research={key:item}
         outlook.validate_research(research, self.leads, self.now.date())
         for edit in [dict(target=200), dict(decision="Buy"), dict(months=61),
                      dict(test="Next results"), dict(sources=item["sources"][:1]),
@@ -227,38 +200,31 @@ class ForwardTests(unittest.TestCase):
             with self.subTest(edit=edit), self.assertRaises(ValueError):
                 outlook.validate_research({**research, key:dict(item, **edit)}, self.leads, self.now.date())
 
-    def test_meta_change_has_same_sales_and_independent_prior_condition(self):
-        before, models = v.load("earlier.json"), v.load("assumptions.json")
-        variants, stories = v.load("variants.json"), v.load("briefs.json")
-        old = before["META"]
-        self.assertAlmostEqual(old["model"]["basis"] * old["model"]["exit"], 669.11)
-        self.assertAlmostEqual(models["META"]["exit"]*old["margin"]/100, 6.67)
-        self.assertIn("$385", old["trigger"])
-        outlook.validate_changes(before, variants, self.rows, models, stories)
-        for edit in [dict(target=500), dict(margin=30), dict(currency="CAD"), dict(trigger="")]:
-            with self.subTest(edit=edit), self.assertRaises(ValueError):
-                outlook.validate_changes(dict(before,META=dict(old,**edit)), variants, self.rows, models, stories)
+    def test_cash_multiple_matches_previous_sales_basis(self):
+        validate=lambda previous: outlook.validate_changes({"UBER":previous},{},self.rows,self.models,
+                                                          {"UBER":self.story})
+        old=self.earlier["UBER"]
+        validate(old)
+        for edit in (dict(target=500),dict(margin=30),dict(currency="CAD"),dict(trigger="")):
+            with self.subTest(edit=edit),self.assertRaises(ValueError):
+                validate(dict(old,**edit))
 
     def test_no_silent_rewrite_of_original_trigger(self):
-        models = v.load("assumptions.json")
-        old = v.load("earlier.json")
-        prior = dict(earlier=old, companies=self.rows,
-                     valuations={k:dict(model=a) for k,a in models.items()})
+        prior = dict(earlier=self.earlier,companies=self.rows,
+                     valuations={k:dict(model=a) for k,a in self.models.items()})
         outlook.require_revision(prior, deepcopy(prior))
         for field, value in [("decision", "Skip"), ("trigger", "Drop this test."), ("target", 10)]:
             new = deepcopy(prior)
-            c = next(x for x in new["companies"] if x["ticker"] == "META")
+            c = new["companies"][0]
             c[field] = value
             with self.assertRaises(ValueError):
                 outlook.require_revision(prior, new)
 
     def test_quotes_move_independently_of_all_dated_calls(self):
-        us = v.load("models.json")["TSM"]
-        us["band"] = sorted([us["target"], us["blind"]["estimate"]])
-        tw = v.load("twreviews.json")["2330"]
+        us = dict(asOf="2026-12-23",price=50,target=70,band=[60,70],named=dict(basis=7))
         local = dict(symbol="2330.TW", currency="TWD", price=100, asOf="2026-12-23",
-                     band=[120, 140], target=120, named=tw["named"], blind=tw["blind"])
-        book = v.load("closing.json")["reviews"]["INTU"]
+                     band=[120, 140], target=120, named=dict(exit=12), blind=dict(exit=14))
+        book = dict(blind=dict(exit=10))
         call = dict(asOf="2026-12-23", price=278.02, target=408.78, band=[408.78,506.94],
                     previous=dict(target=592.71, band=[319.75,592.71]), sessionReview=True)
         prior = dict(asOf="2026-12-24T19:00:00Z",
@@ -311,26 +277,13 @@ class ForwardTests(unittest.TestCase):
 
     def test_private_prices_never_cross_publication_boundary(self):
         import personal
-        source = monitor._event("compounders", "XPEL review", "https://www.undiscoveredcompounders.com/p/xpel",
-                                "2026-12-22T12:00:00Z", self.now, self.rows, self.now)
-        feeds = [dict(s, id=k, status="ok", count=int(k=="compounders"), lastSuccess=monitor._stamp(self.now))
-                 for k,s in monitor.SOURCES.items()]
-        with patch.object(market, "_get", side_effect=OSError), patch.object(
-                monitor, "collect", return_value=dict(events=[source], sources=feeds)):
-            doc = publish.edition(deepcopy(self.rows), {}, self.now, research=True)
-
-        def mocked(rows, now, live=False):
-            return {r["ticker"]:market._quote(r, "ok", day=now.date(), price=r.get("price", 50)+1) for r in rows}
-        with patch.object(personal.alpaca_feed, "collect", side_effect=mocked):
-            local = personal.overlay(doc, self.now)
-        self.assertEqual(local["discoveryPrices"]["AAPL"]["price"], 51)
-        self.assertNotIn("MDA.TO", local["discoveryPrices"])
-        self.assertEqual(local["valuations"]["META"]["price"]["price"], 723.49)
-        self.assertEqual(doc["valuations"]["META"]["price"]["price"], 722.49)
-        self.assertEqual(doc["companies"],local["companies"])
-        self.assertNotEqual(doc["valuations"]["META"]["price"]["ratios"]["pe"],local["valuations"]["META"]["price"]["ratios"]["pe"])
-        self.assertEqual(doc["valuations"]["META"]["model"],local["valuations"]["META"]["model"])
-        with self.assertRaises(ValueError):
-            publish.validate(local,self.now)
-        with self.assertRaises(ValueError):
-            publish.validate(dict(doc,market=local["market"]),self.now)
+        doc=publish.reset_seed("2026-12-26T14:00:00Z")
+        before=deepcopy(doc)
+        now=datetime(2026,12,26,16,tzinfo=timezone.utc)
+        with patch.object(personal.alpaca_feed,"collect") as feed:
+            self.assertEqual(personal.overlay(doc,now),before)
+            feed.assert_not_called()
+        self.assertEqual(doc,before)
+        for key in ("market","indexPrices","discoveryPrices"):
+            with self.assertRaises(ValueError):
+                publish.validate(dict(doc,**{key:{"DEMO":123}}),now)

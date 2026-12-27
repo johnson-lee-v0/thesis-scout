@@ -152,6 +152,7 @@ class ReleaseBoundary(unittest.TestCase):
             current=scout.p.collect_generation(doc,ev.when(stamp)+timedelta(hours=1))
         self.assertEqual(set(current["baselines"]),{"RBRK"})
         self.assertEqual(set(ev.plan(current,doc)["candidates"]),set(seed["universe"]))
+        self.check_incremental_carry(rated)
         for edit in (dict(screened=list(seed["universe"])),dict(pending=["RBRK"]),
                      dict(receipt=dict(receipt,verify=2)),dict(verified=2),
                      dict(records=doc["reviewLoop"]["records"]*2),
@@ -160,6 +161,46 @@ class ReleaseBoundary(unittest.TestCase):
                 ev.replay(*ev.freeze(dict(doc,reviewLoop=dict(doc["reviewLoop"],**edit))))
         with self.assertRaises(ValueError):
             ev.issuer_release(doc,stamp,[note],docs,receipt)
+
+    def check_incremental_carry(self, origin):
+        from copy import deepcopy
+        prior = origin
+        for i in (1,2):
+            with patch.object(scout.p.monitor,"collect",side_effect=generation_sources):
+                current=scout.p.collect_generation(prior,ev.when(origin["asOf"])+timedelta(hours=i))
+            self.assertEqual(ev.plan(current,prior,changes_only=True)["candidates"],{})
+            retrieval=dict(version=1,rows={t:dict(asOf=current["asOf"],files=[],withheld=0)
+                                           for t in ev.roster(current)})
+            child=ev.incremental(current,prior,retrieval)
+            self.assertEqual(ev.replay(*ev.freeze(child)),child)
+            self.assertEqual(ev.research_basis(child),origin)
+            self.assertEqual(child["stockCalls"],origin["stockCalls"])
+            self.assertIsNone(ev.completed_run(child))
+            self.assertEqual(child["runs"],[])
+            scan=child["reviewLoop"]["scan"]
+            self.assertFalse(scan["new"] or scan["pending"] or any(scan["receipt"].values()))
+            for mutate in (lambda d:d["stockCalls"]["RBRK"].update(rating="Skip"),
+                           lambda d:d["reviewLoop"]["scan"].update(parent="b"*24),
+                           lambda d:d["reviewLoop"]["scan"].update(previous=d["asOf"]),
+                           lambda d:d["reviewLoop"]["scan"].update(missing=["RBRK"]),
+                           lambda d:d["reviewLoop"]["scan"]["receipt"].update(analyst=1),
+                           lambda d:d["reviewLoop"]["scan"].update(pending=["UNKNOWN"]),
+                           lambda d:d["reviewLoop"]["scan"].update(new=["a"*24]),
+                           lambda d:d["reviewLoop"]["scan"].update(extra="detail"),
+                           lambda d:d["reviewLoop"]["records"][0].update(prediction="A different view."),
+                           lambda d:d["reviewLoop"]["materials"]["checks"].update(RBRK="missing")):
+                bad=deepcopy(child)
+                mutate(bad)
+                with self.assertRaises(ValueError):
+                    ev.require_parent(bad,prior)
+                    ev.replay(*ev.freeze(bad))
+            prior=child
+
+    def test_same_url_edited_headline_is_an_update(self):
+        event=dict(id="a"*24, title="Old", firstSeen="2026-12-26T10:00:00Z",tickers=["RBRK"])
+        parent=dict(events=[event])
+        self.assertEqual(ev.changed_reports(dict(events=[dict(event,firstSeen="later")]),parent),[])
+        self.assertEqual(ev.changed_reports(dict(events=[dict(event,title="Changed")]),parent),[event["id"]])
 
     def operating_case(self):
         stamp = self.log["reviewed"]

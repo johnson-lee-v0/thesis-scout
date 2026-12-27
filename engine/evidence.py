@@ -60,12 +60,111 @@ def next_baselines(prior):
     return result
 
 
+def research_basis(d):
+    """Reconstruct the original issuer edition and check all of its receipts."""
+    from engine import publish
+    log = d["reviewLoop"]
+    if log.get("scope") != "incremental":
+        require(log.get("scope") == "issuer")
+        validate_issuers(d)
+        return d
+    history = dict(log, scope="issuer")
+    scan = history.pop("scan")
+    origin = dict(publish.reset_seed(d["resetAt"]), asOf=history["reviewed"], reviewLoop=history)
+    for field in ("stockCalls", "valuationGaps"):
+        if field in d:
+            origin[field] = d[field]
+    require(digest(origin) == scan["basis"])
+    validate_issuers(origin)
+    return origin
+
+
+def changed_reports(d, prior):
+    # An edited title, issuer mapping or publication can keep the same source URL.
+    def body(event):
+        return {k:v for k,v in event.items() if k != "firstSeen"}
+    old = {e["id"]:body(e) for e in prior["events"]}
+    return sorted(e["id"] for e in d["events"] if old.get(e["id"]) != body(e))
+
+
+def scan_log(d, prior):
+    """Only disclose leads traceable to this public collection. No private routing data."""
+    origin = research_basis(prior)
+    changed = changed_reports(d, prior)
+    roster_keys = set(roster(d))
+    pending = set(prior["reviewLoop"].get("scan", {}).get("pending", []))
+    for e in d["events"]:
+        if e["id"] in changed and STORY.search(e["title"]):
+            pending.update(e["tickers"])
+    def filings(doc):
+        return {r["tickers"][0]:r["filings"] for r in doc["indexScan"]["rows"]}
+    old = filings(prior)
+    for symbol, rows in filings(d).items():
+        if rows != old.get(symbol, []):
+            pending.add(symbol)
+    old_docs = prior.get("retrieval", {}).get("rows", {})
+    for symbol, row in d["retrieval"]["rows"].items():
+        def coordinates(files):
+            return {(item["kind"],item["url"],item["fingerprint"]) for item in files}
+        latest = coordinates(row["files"])
+        previous = coordinates(old_docs.get(symbol,{}).get("files",[]))
+        if (symbol in old_docs and latest != previous) or any(k=="notice" for k,_,_ in latest-previous):
+            pending.add(symbol)
+    news = next(s for s in d["sources"] if s["id"] == "news")
+    return dict(version=1, previous=prior["asOf"], parent=digest(prior), basis=digest(origin),
+                new=changed, pending=sorted(pending & roster_keys), missing=sorted(news["missedTickers"]),
+                receipt=dict(analyst=0, challenger=0, reconcile=0, verify=0))
+
+
+def incremental(d, prior, retrieval):
+    """A collection can update sources only. An opinion requires a different release."""
+    require_parent(d,prior)
+    require("reviewLoop" not in d and "stockCalls" not in d and "valuationGaps" not in d)
+    result = dict(d, retrieval=retrieval, runs=prior["runs"])
+    for key in ("stockCalls","valuationGaps"):
+        if key in prior:
+            result[key] = prior[key]
+    result["reviewLoop"] = dict(prior["reviewLoop"], scope="incremental", scan=scan_log(result,prior))
+    require_parent(result,prior)
+    validate_incremental(result)
+    return result
+
+
+def validate_incremental(d):
+    log = d["reviewLoop"]
+    scan = log["scan"]
+    require(type(scan) is dict and set(scan) == {"version","previous","parent","basis","new",
+                                                 "pending","missing","receipt"})
+    require(type(scan["version"]) is int and scan["version"] == 1)
+    require(encode(scan["receipt"]) == encode(dict(analyst=0,challenger=0,reconcile=0,verify=0)))
+    require(isinstance(scan["parent"], str) and re.fullmatch("[a-f0-9]{24}",scan["parent"]))
+    origin = research_basis(d)
+    require(when(origin["asOf"]) <= when(scan["previous"]) < when(d["asOf"]))
+    if scan["previous"] == origin["asOf"]:
+        require(scan["parent"] == digest(origin) and scan == scan_log(d,origin))
+    require(d["baselines"] == next_baselines(origin) and d["runs"] == origin["runs"])
+    require(d["universe"] == origin["universe"] and d["notebook"] == origin["notebook"])
+    require(scan["pending"] == sorted(set(scan["pending"])) and set(scan["pending"]) <= roster(d).keys())
+    require(scan["new"] == sorted(set(scan["new"])) and set(scan["new"]) <= {r["id"] for r in d["events"]})
+    require(scan["missing"] == sorted(next(s["missedTickers"] for s in d["sources"] if s["id"]=="news")))
+    require(all(set(e["tickers"]) & roster(d).keys() <= set(scan["pending"]) for e in d["events"]
+                if e["id"] in scan["new"] and STORY.search(e["title"])))
+    require(completed_run(d) is None)
+    guard.review_boundary("data.json",d)
+
+
 def require_parent(d, prior):
     require(d.get("generation") == prior.get("generation") == GENERATION)
     require(d["resetAt"] == prior["resetAt"] and d["asOf"] > prior["asOf"])
     require(d["baselines"] == next_baselines(prior))
     if "reviewLoop" in d:
-        require(d["reviewLoop"]["previous"] == prior["asOf"])
+        log=d["reviewLoop"]
+        if log.get("scope") == "incremental":
+            require(encode(research_basis(d)) == encode(research_basis(prior)))
+            require(encode(log["scan"]) == encode(scan_log(d,prior)))
+            require(d["runs"] == prior["runs"])
+        else:
+            require(log["previous"] == prior["asOf"])
         # A scheduled review may only carry forward the accepted public calls.
         require(encode(d.get("stockCalls")) == encode(prior.get("stockCalls")))
     else:
@@ -189,7 +288,7 @@ def prior_signal(prior, t):
     return dict(reasons=["Prior lead"], reports=reports, filings=filings)
 
 
-def plan(d, prior):
+def plan(d, prior, *, changes_only=False):
     fresh = d.get("generation") == GENERATION
     if fresh:
         require(prior.get("generation") == GENERATION and d["resetAt"] == prior["resetAt"])
@@ -205,13 +304,17 @@ def plan(d, prior):
     filings = {r["tickers"][0]: [f for f in r["filings"] if f["url"] not in old_filings]
                for r in d["indexScan"]["rows"]}
     active = [e for e in d["events"] if e["id"] not in (already|used) and (previous or when(e["firstSeen"]) >= since)]
+    if changes_only:
+        require(fresh and previous.get("scope") in ("issuer","incremental"))
+        changed = set(changed_reports(d,prior))
+        active = [e for e in d["events"] if e["id"] in changed and e["id"] not in used]
     missing = set(next((s.get("missedTickers", []) for s in d["sources"] if s["id"] == "news"), []))
     retained = {e["id"] for e in d["events"]} - used
     for t in roster(d):
         a = baseline(d, t)
         reasons = []
         # The first complete business review is an issuer check, not a new investment call.
-        if (fresh or fund.fresh(d)) and (previous.get("scope")=="issuer" or
+        if not changes_only and (fresh or fund.fresh(d)) and (previous.get("scope")=="issuer" or
                                         t not in previous.get("materials",{}).get("rows",{})):
             reasons.append("Business review")
         covered=None if fresh else fund.applicable(d,t)
@@ -465,6 +568,8 @@ def validate_materials(log,members,day):
 def completed_run(d):
     """Only a complete, independently checked intake earns a history row."""
     log = d["reviewLoop"]
+    if log.get("scope") == "incremental":
+        return None
     refs = log.get("materials", {})
     checks = refs.get("checks", {})
     members = set(log["screened"])
@@ -616,6 +721,8 @@ def validate(d):
     if fresh:
         if log.get("scope") == "issuer":
             return validate_issuers(d)
+        if log.get("scope") == "incremental":
+            return validate_incremental(d)
         if d["asOf"] == d["resetAt"]:
             from engine import publish
             require(encode(d) == encode(publish.reset_seed(d["resetAt"])))

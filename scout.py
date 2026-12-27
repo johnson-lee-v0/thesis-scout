@@ -754,7 +754,7 @@ def prepare(work, d, prior, *, cache=None):
     archive=documents.prepare(work,d,cases,prior=prior,cache=cache)
     identities=dossier.inputs(cases,archive)
     write(work/"identities.json",dict(sorted(identities.items(),key=lambda pair:(pair[1]["theme"],pair[0]))))
-    plan = ev.plan(d,prior)
+    plan = ev.plan(d,prior,changes_only=prior.get("reviewLoop",{}).get("scope") in ("issuer","incremental"))
     marks = ev.taiwan_marks(d)
     ev.add_marks(plan,d,marks,prior)
     ev.notices(plan,d)
@@ -1051,6 +1051,38 @@ def finish(work, d, prior, result, *, external=False):
         d["stockCalls"] = json.loads(ev.encode(prior["stockCalls"]))
     ev.require_parent(d,prior)
     ev.validate(d)
+    write_release(work, d, prior)
+    print("Current checks",len(new),"| open cases",len(opened))
+
+
+def finish_incremental(work, d, prior, audit):
+    """Publish no new operating claims. Require the actual archive and Mac audit."""
+    require(ev.digest(prior) == read(ROOT/"snapshot.json")["result"])
+    require(prior == read(work/"previous.json") and d == read(work/"collected/data.json"))
+    p.validate(prior,datetime.now(UTC))
+    p.validate(d,datetime.now(UTC))
+    ids = checked_passes(work,d)
+    require(audit == read(work/"incremental-audit.json"))
+    require(set(audit)=={"version","cutoff","parent","collection","identities","library","queue","basis","checked"})
+    require(audit["version"]==1 and audit["parent"]==ev.digest(prior) and audit["cutoff"]==d["asOf"])
+    require(audit["collection"]==ev.digest(d) and audit["identities"]==ev.digest(ids))
+    leads=read(work/"document-leads.json")
+    require(leads["cutoff"]==d["asOf"] and leads["issuers"]==sorted(ids) and audit["library"]==ev.digest(leads))
+    require(audit["queue"]==ev.digest(read(work/"incremental-queue.json")))
+    basis=ev.research_basis(prior)
+    require(audit["basis"]==ev.digest(basis) and audit["checked"]==sorted(basis["reviewLoop"]["screened"]))
+    archive={t:v["dossier"] for t,v in ids.items()}
+    out=ev.incremental(d,prior,documents.public_retrieval(archive,d["asOf"]))
+    p.validate(out,datetime.now(UTC))
+    if (work/"release.json").exists():
+        check_release(work)
+        require((work/"verified"/"data.json").read_bytes()==ev.encode(out))
+        return
+    write_release(work,out,prior)
+    check_release(work)
+
+
+def write_release(work, d, prior):
     require(not any((work/k).exists() for k in ("public","verified","release.json")))
     # Do not expose a partial bundle if replay or validation fails.
     with tempfile.TemporaryDirectory(dir=work) as temp:
@@ -1066,7 +1098,6 @@ def finish(work, d, prior, result, *, external=False):
         (path/"verified").rename(work/"verified")
         out.rename(work/"public")
         write(work/"release.json",receipt)
-    print("Current checks",len(new),"| open cases",len(opened))
 
 
 def release_receipt(work,previous):
@@ -1172,13 +1203,16 @@ def main():
             parser.error("Use the Mac workflow for independent segment verification before collection.")
         if ev.digest(prior)!=read(ROOT/"snapshot.json")["result"]:
             raise ValueError("Live edition differs from the checked source. Check deployment before collection.")
-        if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]) and set(prior.get("reviewLoop",{}).get("screened",[]))==p.monitor.FOCUS:
+        if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]) and (prior.get("reviewLoop",{}).get("scope")=="incremental" or set(prior.get("reviewLoop",{}).get("screened",[]))==p.monitor.FOCUS):
             print("Current edition already live")
             return
         w.mkdir(mode=0o700)
         d=collect(w,prior)
         prepare(w,d,prior)
         if args.command=="prepare":
+            if prior.get('reviewLoop',{}).get('scope') in ('issuer','incremental'):
+                print('Keep the frozen collection for the Mac change check. No research credit for retrieval.')
+                return
             print('Continue the same work folder through Mac document reading, independent analysis, '
                   'reconciliation and context audit. Complete verify-packets and close-packets before finish. '
                   'Keep the local segment audit and all drafts out of the public files.')

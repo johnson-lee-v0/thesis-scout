@@ -456,7 +456,7 @@ def collection_chain(run, prior):
     if "reviewLoop" in prior:
         sources = prior["sources"]
         anchor = dict(asOf=prior["asOf"], runUrl=prior["runUrl"],
-                      newCount=len(prior["reviewLoop"]["new"]), total=len(sources),
+                      newCount=len(prior["reviewLoop"].get("scan",prior["reviewLoop"])["new"]), total=len(sources),
                       ok=sum(s["status"] == "ok" for s in sources))
         return [run, anchor]
     return [run] + [r for r in prior.get("runs", []) if r["asOf"] != run["asOf"]][:29]

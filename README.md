@@ -8,9 +8,15 @@ Start with the customer decision that could change the economics of a business. 
 
 The roster has 199 issuers across the Nasdaq 100, Taiwan 0050, Citrini and cybersecurity. Cybersecurity adds Rubrik, Okta, SailPoint and Zscaler alongside Palo Alto Networks, CrowdStrike and Fortinet. Listings and aliases resolve to a single issuer for analysis. The wider filing lookup supplies identifiers and reporting dates only. Inclusion carries no opinion.
 
-The reset contains no calls, targets, price alerts, scores, forecasts, assessed stories or completed runs. The empty edition is a publication boundary, not a research result. The first collection requests every business. Only accepted new Case reviews can establish a test. Old editions cannot be used as a new parent.
+The reset contains no calls, targets, price alerts, scores, forecasts, assessed stories or completed runs. Only accepted new Case reviews can establish a test. Old editions cannot be used as a new parent.
 
-Individual research can begin before the first scheduled collection. A scoped release must descend directly from the empty reset and contain only checked case reviews. Its receipts count the accepted document, segment and public text checks for each included issuer. It carries no feed activity or completed run. A separately checked equity decision may be attached to the same operating review. The next scheduled collection still requests every issuer and takes the published tests forward. The public record excludes private dispositions, passages and drafts.
+Individual research can begin before the first scheduled collection. A scoped issuer release must descend directly from the empty reset and contain only checked case reviews. Its receipts count the accepted document, segment and public text checks for each included issuer. It carries no feed activity or completed run. A separately checked equity decision may be attached to the same operating review. The public record excludes private dispositions, passages and drafts.
+
+## Source scans and earlier decisions
+
+An incremental edition updates public sources at the collection cutoff. [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) shows new or changed reports, pending issuers, missed news checks, feed status and filing coverage. Select an issuer to inspect its links and retrieval dates. A new report may describe an older event. Unresolved changes stay pending across scans.
+
+For `reviewLoop.scope` equal to `incremental`, `asOf` dates the scan and `reviewLoop.scan` holds the IDs of new or changed reports, pending issuers, missed news checks and role counts. The earlier review keeps its original date, citations, assessments and receipts. The scan adds no new ratings, targets, independently verified readings or completed research runs. Open an earlier stock decision to see the original valuation and evidence.
 
 ## Research sequence
 
@@ -50,4 +56,4 @@ python3 -B scout.py stage "$OUTPUT"
 python3 -B guard.py site "$OUTPUT"
 ```
 
-Verify the parent and compare the reproduced data byte for byte with the checked edition. Reject an unexpected source revision, an unrecognized file or any conflicting deployment. A new edition requires a fresh Mac audit. Never publish agent packets or raw claims.
+Verify the parent and compare the reproduced data byte for byte with the checked edition. Reject an unexpected source revision, an unrecognized file or any conflicting deployment. A new assessment requires a fresh Mac research audit. Never publish agent packets or raw claims.

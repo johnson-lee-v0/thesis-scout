@@ -191,14 +191,30 @@ def link_ok(url):
 FIELDS = {"ticker","event","publication","sources","finding","effect","counter","prediction","confidence",
           "next","due","judgment","action","reports"}
 LABELS = ("Context", "Supports", "Challenges", "Resolves")
-ACTIONS = ("Reopen", "Price check", "Monitor", "Closed")
+CASE_REVIEW = "Case review"
+ACTIONS = ("Reopen", "Price check", "Monitor", "Closed", CASE_REVIEW)
+
+
+def review_key(row):
+    # A comparison of the same references is one review, never a second event.
+    base=[row["ticker"],row["event"],sorted(row["sources"])]
+    if row["action"]==CASE_REVIEW:
+        base.insert(0,CASE_REVIEW)
+    return digest(base)
 
 
 def check_row(x, asof):
     require(x["judgment"] in LABELS and x["action"] in ACTIONS and x["confidence"] in ("Low","Medium","High"))
     require(all(isinstance(x[k],str) and 16 <= len(x[k]) <= 700 and "<" not in x[k] and ">" not in x[k]
                 for k in ("finding","effect","counter","prediction","next")))
-    require(1 <= len(x["sources"]) <= 5 and all(link_ok(url) for url in x["sources"]))
+    sources=x["sources"]
+    require(isinstance(sources,list) and all(isinstance(u,str) for u in sources))
+    if x["action"]==CASE_REVIEW:
+        require(x["judgment"]=="Context" and x["reports"]==[])
+        require(2<=len(sources)==len(set(sources))<=5)
+        require(all(link_ok(u) or guard.research_link(u) for u in sources))
+    else:
+        require(1 <= len(sources) <= 5 and all(link_ok(url) for url in sources))
     require(isinstance(x["reports"],list) and len(x["reports"]) == len(set(x["reports"])) <= 25)
     require(all(re.fullmatch("[0-9a-f]{24}", v) for v in x["reports"]))
     require(date.fromisoformat(x["event"]) <= date.fromisoformat(x["publication"]) <= asof)
@@ -221,7 +237,7 @@ def record(d, draft, reviewed):
     require(draft["action"] != "Closed" or draft["judgment"] == "Resolves")
     return dict(draft, original=a, reviewed=reviewed, firstSeen=min(
         (reports[k]["firstSeen"] for k in draft["reports"]),default=reviewed),
-        key=digest([t,draft["event"],sorted(draft["sources"])]))
+        key=review_key(draft))
 
 
 def close_session(stamp, unit):
@@ -473,7 +489,7 @@ def validate(d):
     seen = set()
     for x in log["records"]:
         require(set(x)==FIELDS|{"original","reviewed","firstSeen","key"})
-        require(x["key"] == digest([x["ticker"],x["event"],sorted(x["sources"])]) and x["key"] not in seen)
+        require(x["key"] == review_key(x) and x["key"] not in seen)
         seen.add(x["key"])
         require(when(x["firstSeen"]) <= when(x["reviewed"]) <= when(log["reviewed"]))
         check_row(x,when(x["reviewed"]).astimezone(TZ).date())
@@ -483,6 +499,9 @@ def validate(d):
         if x["reviewed"]==log["reviewed"]:
             if version==3:
                 require(x["ticker"] in reviewed and x["ticker"] not in log["pending"])
+            if x["action"]==CASE_REVIEW:
+                require(version==3 and log["materials"]["checks"][x["ticker"]]=="checked")
+                require(x["publication"]<=when(d["asOf"]).astimezone(TZ).date().isoformat())
             require(record(d, {k:x[k] for k in FIELDS}, x["reviewed"])==x)
     require(log["verified"] == sum(x["reviewed"]==log["reviewed"] for x in log["records"]))
     if fund.fresh(d):

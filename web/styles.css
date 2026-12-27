@@ -1502,3 +1502,15 @@ footer { justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-top
   #fund .cyber-card .f-band { font-size:14px }
   #fund .cyber-card .f-identity { flex-wrap:wrap }
 }
+
+/* Published reasoning and the signed investment case use independent dates. */
+#fund .review-filter { border-style:dashed; color:var(--sea) }
+#fund .review-filter[aria-pressed=true] { border:1px solid var(--sea); background:var(--sea); color:white }
+.case-reading { background:var(--white); padding:clamp(16px,2.5vw,28px); margin:8px 0 24px;
+  border:1px solid var(--line); border-left:4px solid var(--sea); border-radius:10px; overflow-wrap:anywhere }
+.case-reading h3 { font-size:clamp(19px,2vw,24px); line-height:1.3; max-width:63ch; margin:8px 0 }
+.case-reading .case-reason { max-width:84ch; font-size:16px; line-height:1.6; margin:10px 0 14px }
+.case-reading .links { margin-top:8px }
+.case-reading .links a { white-space:normal; max-width:100%; overflow-wrap:anywhere }
+.case-reading .note { min-width:0 }
+.case-reading .eyebrow { color:var(--sea) }

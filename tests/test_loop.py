@@ -201,6 +201,28 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(set(self.doc["decisions"])<=set(everyone))
         self.assertTrue(set(self.doc["outlooks"]["names"])<=set(everyone))
 
+    def test_unchanged_reviews_are_separate_dated_evidence(self):
+        row=dict(ticker="INTU", action=ev.CASE_REVIEW, judgment="Context", reports=[],
+                 confidence="Medium", event="2026-09-30", publication="2026-10-20", due="2027-11-30",
+                 sources=["https://www.sec.gov/Archives/one","https://www.sec.gov/Archives/two"],
+                 finding="The customer faces switching costs.",effect="Renewal alone leaves spending uncertain.",
+                 counter="A competing product could charge less.",prediction="Existing customers will renew.",
+                 next="Check repeat spending in the same cohort.")
+        stamp="2026-12-27T02:00:00Z"
+        item=ev.record(self.doc,row,stamp)
+        same=ev.record(self.doc,dict(row,sources=list(reversed(row["sources"]))),stamp)
+        event=ev.record(self.doc,dict(row,action="Monitor"),stamp)
+        self.assertFalse(scout.novel_records([same],[item]))
+        self.assertNotEqual(event["key"],item["key"])
+        self.assertFalse(ev.fund.outcome(item))
+        self.assertIn(ev.CASE_REVIEW,scout.schema("reconcile")["properties"]["rows"]["items"]["properties"]["action"]["enum"])
+        self.assertIn("Case review",scout.prompt("reconcile",{},stamp))
+        self.assertIn("independently",scout.prompt("verify",{"INTU":{"proposed":row}},stamp))
+        for wrong in (dict(judgment="Resolves"),dict(reports=["0"*24]),dict(sources=row["sources"][:1]),
+                      dict(sources=[row["sources"][0]]*2),dict(sources=row["sources"]+["https://invalid.invalid/draft"])):
+            with self.assertRaises(ValueError):
+                ev.record(self.doc,dict(row,**wrong),stamp)
+
     def test_versioned_comparison_and_isolation(self):
         identity = ev.roster(self.doc)["INTU"]
         self.assertEqual(set(identity),{"name","theme","aliases"})

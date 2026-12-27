@@ -982,9 +982,19 @@ def research(work, d, prior):
                 receipt=dict(analyst=len(analyst),challenger=len(challenge),reconcile=len(pack),verify=attempts+price_checks+reading_checks(work)))
 
 
-def retain(new, old, opened):
-    # Protect open cases from eviction, then restore chronology for date checks.
-    keep = [x for x in old if x["key"] in opened.values() or ev.fund.outcome(x)]
+def retain(new, old, opened, calls=None):
+    # Keep the operating basis of each dated call as well as any later review
+    # that would prevent the older call from being presented as current.
+    protected = set(opened.values())
+    for t, call in (calls or {}).items():
+        rows = [r for r in old if r["ticker"]==t and r["action"]!="Price check"]
+        basis = [r for r in rows if r["action"]==ev.CASE_REVIEW and
+                 ev.when(r["reviewed"]).astimezone(ev.TZ).date().isoformat()<=call["as_of"]]
+        require(basis)
+        protected.add(max(basis,key=lambda r:r["reviewed"])["key"])
+        if not any(r["ticker"]==t and r["action"]!="Price check" for r in new):
+            protected.add(max(rows,key=lambda r:r["reviewed"])["key"])
+    keep = [x for x in old if x["key"] in protected or ev.fund.outcome(x)]
     require(len(new)+len(keep)<=400)
     rows = (new+keep+[x for x in old if x not in keep])[:400]
     return sorted(rows, key=lambda x:x["reviewed"], reverse=True)
@@ -1001,6 +1011,7 @@ def novel_records(new,old):
 
 
 def finish(work, d, prior, result, *, external=False):
+    require("stockCalls" not in d)
     ev.require_parent(d,prior)
     require(set(result)=={"assessments","screened","gaps","receipt","unchanged"})
     require(ev.digest(prior)==read(ROOT/"snapshot.json")["result"])
@@ -1027,7 +1038,8 @@ def finish(work, d, prior, result, *, external=False):
             opened[x["ticker"]] = x["key"]
         elif x["action"]=="Closed":
             opened.pop(x["ticker"],None)
-    records = retain(new,old,opened)
+    records = retain(new,old,opened,prior.get("stockCalls"))
+    d = dict(d)
     d["reviewLoop"] = ev.public_review(dict(plan, materials=materials, model=ev.MODEL, prompt=ev.digest(ev.PROMPTS), reviewed=stamp,
                            screened=result["screened"], gaps=result["gaps"], receipt=result["receipt"],
                            pending=sorted(pending),records=records,open=opened,verified=len(new),previous=prior["asOf"],marks=read(work/"marks.json")))
@@ -1035,6 +1047,9 @@ def finish(work, d, prior, result, *, external=False):
     # The sealed reader inputs are already checked against every archived body.
     # Retrieval is separate from the operating review and cannot authorize a note.
     d["retrieval"] = documents.public_retrieval({t:v["dossier"] for t,v in inputs.items()},d["asOf"])
+    if "stockCalls" in prior:
+        d["stockCalls"] = json.loads(ev.encode(prior["stockCalls"]))
+    ev.require_parent(d,prior)
     ev.validate(d)
     require(not any((work/k).exists() for k in ("public","verified","release.json")))
     # Do not expose a partial bundle if replay or validation fails.

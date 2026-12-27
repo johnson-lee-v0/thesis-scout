@@ -180,7 +180,7 @@ def validate_generation(doc, now):
     evidence.validate_baselines(doc)
     if "reviewLoop" in doc:
         from engine import documents
-        check(set(doc) == keys | {"reviewLoop", "retrieval"})
+        check(set(doc)-{"stockCalls","valuationGaps"} == keys | {"reviewLoop", "retrieval"})
         evidence.validate(doc)
         check(iso(doc["reviewLoop"]["reviewed"]) <= now)
         documents.validate_retrieval(doc, now)

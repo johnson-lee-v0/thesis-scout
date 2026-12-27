@@ -1,5 +1,7 @@
 """Offline checks for public review receipts and private planning inputs."""
 from datetime import timedelta
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 from tests.test_publish import generation_sources
@@ -7,6 +9,19 @@ from tests.test_publish import generation_sources
 import guard
 import scout
 from engine import evidence as ev
+
+
+def stock_call(ticker):
+    return dict(ticker=ticker,rating="Watch",reason="Wait for renewal evidence.",
+                risk="both",edge="Lower switching costs",counter="Renewal orders fell.",
+                trigger="Check reported retention.",exit="Retention below the threshold.",
+                due="2027-03-01",revision="First valuation",currency="USD",as_of="2026-12-26",
+                low=75,high=85,stress_low=60,confidence="Medium",expectations="Steady demand",
+                stress="Lower renewal volume",comparison="Historical margins",wait="Missed upside",
+                change_reason="",checks=dict(ev.STOCK_CHECKS),
+                methods=[dict(label="Earnings",value=75,calculation="5 × 15"),
+                         dict(label="Cash flow",value=85,calculation="5 × 17")],
+                sources=["https://www.sec.gov/Archives/one","https://www.sec.gov/Archives/two"])
 
 
 class ReleaseBoundary(unittest.TestCase):
@@ -122,6 +137,15 @@ class ReleaseBoundary(unittest.TestCase):
         receipt=dict(analyst=1,challenger=1,reconcile=1,verify=3)
         doc=ev.issuer_release(seed,stamp,[note],docs,receipt)
         self.assertEqual(doc,ev.replay(*ev.freeze(doc)))
+        gap=dict(doc,valuationGaps={"RBRK":"closing_price"})
+        self.assertEqual(gap,ev.replay(*ev.freeze(gap)))
+        for bad in [{"SAIL":"financials"},{"RBRK":"Skip"},{"RBRK":"personal note"}]:
+            with self.assertRaises(ValueError):ev.freeze(dict(doc,valuationGaps=bad))
+        rated=dict(doc,stockCalls={"RBRK":stock_call("RBRK")})
+        with self.assertRaises(ValueError):ev.freeze(dict(rated,valuationGaps=gap["valuationGaps"]))
+        self.assertEqual(rated,ev.replay(*ev.freeze(rated)))
+        with self.assertRaises(ValueError):
+            ev.freeze(dict(doc,stockCalls={"SAIL":stock_call("SAIL")}))
         self.assertFalse(doc["runs"])
         self.assertIsNone(ev.completed_run(doc))
         with patch.object(scout.p.monitor,"collect",side_effect=generation_sources):
@@ -137,7 +161,7 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.issuer_release(doc,stamp,[note],docs,receipt)
 
-    def test_only_a_new_verified_review_becomes_a_baseline(self):
+    def operating_case(self):
         stamp = self.log["reviewed"]
         row = dict(ticker="INTU", action=ev.CASE_REVIEW, judgment="Context", confidence="Low",
                    event="2026-12-23", publication="2026-12-24", due="2027-01-31", reports=[],
@@ -146,12 +170,17 @@ class ReleaseBoundary(unittest.TestCase):
                    counter="The change may reverse.", prediction="Retention should be stable.",
                    next="Check the following quarter.")
         note = ev.record(self.doc, row, stamp)
-        with self.assertRaises(ValueError):
-            ev.record(self.doc, dict(row, action="Monitor", judgment="Supports"), stamp)
         log = dict(self.log, records=[note], verified=1,
                    receipt=dict(self.log["receipt"], verify=self.log["receipt"]["verify"] + 1))
         doc = dict(self.doc, reviewLoop=log)
         doc["runs"] = ev.completed_history(doc, {})
+        return doc, row, note
+
+    def test_only_a_new_verified_review_becomes_a_baseline(self):
+        stamp = self.log["reviewed"]
+        doc, row, note = self.operating_case()
+        with self.assertRaises(ValueError):
+            ev.record(self.doc, dict(row, action="Monitor", judgment="Supports"), stamp)
         prior = ev.replay(*ev.freeze(doc))
         with patch.object(scout.p.monitor, "collect", side_effect=generation_sources):
             current = scout.p.collect_generation(prior, ev.when(stamp) + timedelta(hours=1))
@@ -162,6 +191,91 @@ class ReleaseBoundary(unittest.TestCase):
         for patch_fields in (dict(baselines={}), dict(resetAt=stamp)):
             with self.assertRaises(ValueError):
                 ev.require_parent(dict(current, **patch_fields), prior)
+
+    def test_stock_calls_only_in_frozen_snapshot(self):
+        doc=self.operating_case()[0]
+        before=ev.freeze(doc)
+        self.assertNotIn("stockCalls",before[0])
+        call=stock_call("INTU")
+        rated=dict(doc,stockCalls={"INTU":call})
+        frozen=ev.freeze(rated)
+        self.assertEqual(before[1:],frozen[1:])
+        self.assertEqual(frozen[0]["stockCalls"],rated["stockCalls"])
+        self.assertEqual(ev.replay(*frozen),rated)
+        self.assertEqual(ev.next_baselines(doc),ev.next_baselines(rated))
+        self.assertEqual(ev.history(rated,"INTU"),ev.history(doc,"INTU"))
+        self.assertEqual(ev.freeze(doc),before)
+        with self.assertRaises(ValueError):
+            ev.freeze(dict(self.doc,stockCalls=rated["stockCalls"]))
+        methods=call["methods"]
+        edits=[dict(ticker="RBRK"),dict(rating="Pass"),dict(risk="unknown"),dict(confidence="Certain"),
+               dict(currency="EUR"),dict(as_of="2026-12-25"),dict(as_of="9999-01-01"),
+               dict(due=call["as_of"]),dict(reason=" "),dict(checks=dict(call["checks"],release=1)),
+               dict(checks=dict(call["checks"],recognition="recognized")),dict(checks=dict(call["checks"],verified=False)),
+               dict(low=55),dict(high=99),dict(stress_low=90),dict(stress_low=False),
+               dict(methods=methods[:1]),dict(methods=[dict(methods[0],reverse="Hidden"),methods[1]]),
+               dict(sources=call["sources"][:1]),dict(sources=call["sources"][:1]*2),
+               dict(sources=[call["sources"][0],"https://example.org/blocked"])]
+        edits.extend({key:1} for key in ("close","close_date","upside_pct","cash","reverse","notes"))
+        for edit in edits:
+            with self.subTest(edit=edit):
+                bad=dict(doc,stockCalls={"INTU":dict(call,**edit)})
+                with self.assertRaises(ValueError):
+                    ev.freeze(bad)
+                with self.assertRaises(ValueError):
+                    ev.validate(bad)
+                with self.assertRaises(ValueError):
+                    ev.replay(dict(frozen[0],stockCalls=bad["stockCalls"],result=ev.digest(bad)),*frozen[1:])
+
+    def test_daily_finish_carries_prior_call_through_a_gap(self):
+        prior=dict(self.operating_case()[0],stockCalls={"INTU":stock_call("INTU")})
+        now=ev.when(prior["asOf"])+timedelta(hours=1)
+        with patch.object(scout.p.monitor,"collect",side_effect=generation_sources):
+            d=scout.p.collect_generation(prior,now)
+        self.assertNotIn("stockCalls",d)
+        with self.assertRaises(ValueError):
+            scout.p.validate(dict(d,stockCalls=prior["stockCalls"]),now)
+        plan=ev.plan(d,prior)
+        plan["candidates"]["INTU"]={}
+        plan["closes"]=dict(requested=[],rows={})
+        names=sorted(plan["versions"])
+        materials=self.log["materials"]
+        rows={t:{k:v for k,v in roles.items() if k!="reconcile" or t in plan["candidates"]}
+              for t,roles in materials["rows"].items()}
+        materials=dict(materials,rows=rows,checks=dict(materials["checks"],INTU="missing"))
+        retrieval=dict(version=1,rows={t:dict(asOf=d["asOf"],files=[],withheld=0) for t in names})
+        result=dict(screened=names,gaps=["INTU"],unchanged=[],assessments=[],
+                    receipt=dict(self.log["receipt"],reconcile=len(plan["candidates"])))
+        with tempfile.TemporaryDirectory() as tmp,patch.object(scout,"ROOT",Path(tmp)/"source"), \
+                patch.object(scout,"read_materials",return_value={}), \
+                patch.object(scout,"review_materials",return_value=materials), \
+                patch.object(scout,"finish_closes"),patch.object(scout.documents,"public_retrieval",return_value=retrieval):
+            scout.ROOT.mkdir()
+            work=Path(tmp)/"work"
+            work.mkdir()
+            scout.write(scout.ROOT/"snapshot.json",ev.freeze(prior)[0])
+            scout.write(work/"plan.json",plan)
+            scout.write(work/"marks.json",ev.empty_log()["marks"])
+            with self.assertRaises(ValueError):
+                scout.finish(work,d,prior,dict(result,stockCalls={}))
+            with self.assertRaises(ValueError):
+                scout.finish(work,dict(d,stockCalls={}),prior,result)
+            scout.finish(work,d,prior,result)
+            verified=scout.read(work/"verified"/"data.json")
+        self.assertNotIn("stockCalls",d)
+        self.assertEqual(ev.encode(verified["stockCalls"]),ev.encode(prior["stockCalls"]))
+        self.assertIn("INTU",verified["reviewLoop"]["gaps"])
+        with self.assertRaises(ValueError):
+            ev.require_parent(dict(verified,stockCalls={"INTU":dict(stock_call("INTU"),rating="Buy")}),prior)
+
+    def test_retention_keeps_dated_basis_and_newer_operating_evidence(self):
+        basis=self.operating_case()[2]
+        later=dict(basis,key="later",action="Monitor",reviewed="2026-12-27T15:00:00Z")
+        other=[dict(later,key=str(i),ticker="OTHER") for i in range(400)]
+        kept=scout.retain([],other+[later,basis],{},{"INTU":stock_call("INTU")})
+        self.assertEqual(len(kept),400)
+        self.assertIn(basis,kept)
+        self.assertIn(later,kept)
 
     def test_fingerprints_are_scoped_to_cited_reports(self):
         ref = dict(status="cited",date="2026-11-01",period="2026-09-30",

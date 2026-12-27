@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from sys import float_info
 from urllib.parse import urlsplit
 
 import guard
@@ -65,7 +66,10 @@ def require_parent(d, prior):
     require(d["baselines"] == next_baselines(prior))
     if "reviewLoop" in d:
         require(d["reviewLoop"]["previous"] == prior["asOf"])
+        # A scheduled review may only carry forward the accepted public calls.
+        require(encode(d.get("stockCalls")) == encode(prior.get("stockCalls")))
     else:
+        require("stockCalls" not in d)
         require(d["runs"][1]["asOf"] == prior["asOf"])
 
 
@@ -544,7 +548,66 @@ def validate_issuers(d):
     notes=[{k:r[k] for k in FIELDS} for r in log["records"]]
     rebuilt=issuer_release(publish.reset_seed(d["resetAt"]),d["asOf"],notes,
                            log["materials"],log["receipt"])
-    require(encode(d)==encode(rebuilt))
+    require(encode({k:v for k,v in d.items() if k not in ("stockCalls","valuationGaps")})==encode(rebuilt))
+    validate_stock_calls(d)
+
+
+STOCK_FIELDS = frozenset(("ticker rating reason edge risk counter trigger exit due revision currency "
+                          "as_of low high stress_low methods sources confidence expectations stress "
+                          "comparison wait change_reason checks").split())
+STOCK_CHECKS = dict(named=True, anonymous=True, recognition="unrecognized",
+                    reconciled=True, verified=True, release=True)
+
+
+def validate_stock_calls(d):
+    """Check a dated release against its recorded operating case, never a quote alone."""
+    if "valuationGaps" in d:
+        gaps=d["valuationGaps"]
+        require(type(gaps) is dict and bool(gaps) and gaps.keys()<=set(d["reviewLoop"]["screened"]))
+        require(not gaps.keys() & d.get("stockCalls",{}).keys())
+        require(all(k in d["universe"] and v in ("closing_price","transaction","financials","verification")
+                    for k,v in gaps.items()))
+    if "stockCalls" not in d:
+        return
+    calls, log = d["stockCalls"], d["reviewLoop"]
+    require(d.get("generation")==GENERATION and type(calls) is dict and calls)
+    require(calls.keys() <= d["universe"].keys() and calls.keys() <= set(log["screened"]))
+    today = datetime.now(TZ).date()
+    text_keys = STOCK_FIELDS - {"checks","low","high","stress_low","methods","sources"}
+    def text(value, *, optional=False):
+        return type(value) is str and len(value)<=6000 and (optional or bool(value.strip()))
+    def amount(value):
+        return type(value) in (int,float) and 0 <= value <= float_info.max
+    for t, call in calls.items():
+        require(type(call) is dict and set(call)==STOCK_FIELDS)
+        require(all(text(call[k], optional=k=="change_reason") for k in text_keys))
+        require(call["ticker"]==t and call["rating"] in ("Buy","Watch","Skip"))
+        require(call["risk"] in ("price","business","both","none"))
+        require(call["confidence"] in ("High","Medium","Low") and call["currency"] in ("USD","CAD","TWD"))
+        require(encode(call["checks"])==encode(STOCK_CHECKS))
+        as_of, due = (date.fromisoformat(call[k]) for k in ("as_of","due"))
+        require(as_of.isoformat()==call["as_of"] and due.isoformat()==call["due"] and as_of<=today and as_of<due)
+        # Older cases can remain in history through a later gap or reassessment.
+        # A new case must pass this edition's operating and evidence checks.
+        require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and
+                    when(r["reviewed"]).astimezone(TZ).date()<=as_of for r in log["records"]))
+        if t in log["pending"] or t in log["gaps"] or log["materials"]["checks"].get(t)!="checked":
+            require(as_of<=when(log["reviewed"]).astimezone(TZ).date())
+            require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and r["reviewed"]<log["reviewed"]
+                        for r in log["records"]))
+        methods, sources = call["methods"], call["sources"]
+        require(type(methods) is list and len(methods)==2)
+        for m in methods:
+            require(type(m) is dict and set(m)=={"label","value","calculation"})
+            require(text(m["label"]) and text(m["calculation"]) and amount(m["value"]) and m["value"]>0)
+        require(len({m["label"].strip().casefold() for m in methods})==2)
+        require(all(amount(call[k]) for k in ("low","high","stress_low")))
+        require([call["low"],call["high"]]==sorted(m["value"] for m in methods)
+                and call["stress_low"]<=call["low"])
+        require(type(sources) is list and all(text(u) and u.startswith("https://") and
+                (link_ok(u) or guard.research_link(u)) and urlsplit(u).path.strip("/") for u in sources))
+        require(2<=len(set(sources))==len(sources))
+    guard.inspect("snapshot.json",encode(calls))
 
 
 def validate(d):
@@ -651,6 +714,7 @@ def validate(d):
             require(len(fund.scored(d,t,baseline(d,t),log["records"]))<=1)
     for t, key in log["open"].items():
         require(any(x["ticker"]==t and x["key"]==key and x["action"]=="Reopen" for x in log["records"]))
+    validate_stock_calls(d)
 
 
 SNAPSHOT_FIELDS = {"generation", "resetAt", "asOf", "runUrl", "runs", "sources", "indexScan", "baselines"}
@@ -663,6 +727,12 @@ def freeze(d):
     snap = {k:d[k] for k in SNAPSHOT_FIELDS}
     if "retrieval" in d:
         snap["retrieval"] = d["retrieval"]
+    if "valuationGaps" in d:
+        validate_stock_calls(d)
+        snap["valuationGaps"]=d["valuationGaps"]
+    if "stockCalls" in d:
+        validate(d)
+        snap["stockCalls"] = d["stockCalls"]
     snap["result"] = digest(d)
     return snap, d["events"], d["reviewLoop"]
 
@@ -672,7 +742,7 @@ def replay(snap, events, log):
     from engine import publish as p
     require(snap.get("generation") == GENERATION)
     keys = SNAPSHOT_FIELDS | {"result"}
-    require(set(snap) in (keys, keys | {"retrieval"}))
+    require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}
     d.update(events=events, reviewLoop=log, **p.reference_data())
     require(freeze(d)[0] == snap)

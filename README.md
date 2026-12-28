@@ -6,9 +6,9 @@ Start with the customer decision that could change the economics of a business. 
 
 ## What Scout follows
 
-Open a published company review for a TradingView quote on a verified listing. The quote may be delayed. The symbol link works even when the embedded display is blocked. Scout never reads this widget into a calculation. A dated 12-month target is a Scout model estimate.
+Companies shows a TradingView quote beside each verified listing. Quotes can be delayed. The symbol link also works if the widget is blocked or you are using the offline Mac view. Scout keeps these quotes separate from the dated review price and the 12-month model target.
 
-The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. For a market multiple, reported financial inputs must come from SEC filings and market prices require independent verification. Missing debt stays unknown. EV/EBITDA requires a complete enterprise value calculation and positive, comparable EBITDA.
+The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. Market multiples use financial inputs from SEC filings and independently verified market prices.
 
 Each published company with supported [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) has a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A new filing does not change the date or conclusions of an earlier investment review.
 
@@ -18,9 +18,9 @@ The checked snapshot carries these dated display fields separately from the rese
 
 The user selects companies and private research topics. Published cases retain their original decision and valuation dates. News cannot add a company, start a new theme or change a rating. Only the Mac sees private requests.
 
-Companies lists the previous decision, 12-month price range, date for reassessing the stock and the state of the last news check. Open a case for its operating test and the evidence that could change the decision. Use the source log to distinguish a missed search from a completed search with no matching results.
+Open a case for its operating test and the evidence that could change the decision. Sources lists feed availability, the filing index status and any gaps in the check.
 
-The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve all reviewed names. This path makes zero Google News requests. The older search logic remains available for regression tests. An access denial or rate limit stops requests to the affected host for that run. Other publishers continue. Transient transport failures get one bounded retry.
+The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve all reviewed names. An access denial or rate limit pauses that host for the rest of the run. Other publishers continue. Transient transport failures get one retry.
 
 News & filings shows publisher links with Scout topic labels. The reader checks the channel, article host, date and name match and excludes stock picks, promotions and investor solicitations. A checked feed supplied usable items within seven days. A check cannot establish that every company was covered. Sector outlooks can provide context for existing cybersecurity reviews. Headlines are leads. Reviewers must confirm claims in original documents.
 

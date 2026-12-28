@@ -81,6 +81,17 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("box('case-id',ticker(t),company,ratingBadge(s))",js)
         self.assertIn("'stock-rating is-'",js)
 
+    def test_list_reuses_the_checked_quote_and_current_source_notes(self):
+        js=(guard.Path(guard.__file__).parent/"web/app.js").read_text()
+        self.assertIn("marketQuote(t,true)",js)
+        self.assertIn("const quote=marketQuote(t);",js)
+        self.assertEqual(js.count("el('iframe')"),1)
+        self.assertIn("frame.loading='lazy'",js)
+        self.assertIn("data.notebook?.[t]?.cik!==listing[0]",js)
+        self.assertIn("checks[t]!=='checked'",js)
+        self.assertNotIn("Google News",js)
+        self.assertNotIn("EV/EBITDA",js)
+
     def test_sensitive_content(self):
         values = [
             "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",

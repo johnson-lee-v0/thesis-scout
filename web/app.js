@@ -38,7 +38,12 @@
   const main=document.getElementById('content'), edition=document.getElementById('edition');
   const stats=(...pairs)=>box('stats',...pairs.map(([v,k])=>box('stat',el('span','',v),el('small','',k))));
   const title=(head,what,why)=>main.append(p(head,'kicker'),heading(what,1),p(why,'lead'));
-  const ticker=t=>el('span','ticker',t);
+  const ticker=t=>{
+    const symbol=el('span','ticker',t);
+    // Let the company notes wrap while keeping the listing symbol together.
+    if(symbol.style)symbol.style.flexShrink='0';
+    return symbol;
+  };
   const list=(...items)=>box('chips',...items);
   const divider=()=>el('hr');
   let data,book,loop,checks,latest,desk,scan,reports=[],archive=[];
@@ -83,12 +88,21 @@
       'The review still needs evidence on '+study.gap+'.':reason)];
   }
   const sourceList=sources=>box('ai-sources',...sources.map(s=>link(s.label+' ↗',s.url,'small')));
+  const hasProse=(row,keys)=>keys.every(k=>typeof row?.[k]==='string'&&row[k].trim());
   function studyContext(t){
-    const row=profile(t),scenario=row.scenario;
+    const row=profile(t),{scenario,periodReview,workingCase}=row;
     const context=box('block',list(label('AI · '+row.layer),small(row.role+' · As of '+showDate(studyDate(row)))),
       box('cols',block(row.readingVerified===true?'Evidence':'What the sources say',row.proof),block('Next test',row.test)),
       sourceList(row.sources));
-    if(scenario&&['base','upside','downside','question'].every(k=>typeof scenario[k]==='string'&&scenario[k].trim())){
+    if(hasProse(periodReview,['heading','detail'])){
+      context.append(note(periodReview.heading,periodReview.detail));
+    }
+    if(hasProse(workingCase,['assumption','effect'])){
+      context.append(divider(),list(heading('Working assumption',3),tag('Illustrative only','muted')),
+        box('cols',block('Assumption',workingCase.assumption),block('Effect',workingCase.effect)),
+        p('This example shows how one assumption affects the estimate. It cannot establish a rating on its own.','block small soft'));
+    }
+    if(hasProse(scenario,['base','upside','downside','question'])){
       context.append(divider(),heading('How the business could develop',3),
         note('Base case · existing business',scenario.base),
         box('cols',block('Upside',scenario.upside),block('Downside',scenario.downside)),
@@ -254,7 +268,7 @@
      'Compare a dated forecast with the outcome for the same metric and period. Then identify a customer decision that could beat or miss a credible reference point. Separate management guidance, market expectations, base rates and what a verified price implies.',
      ['Benchmark','Variant & stress','Decision'],
      'Stress the strongest assumption, quantify the cash consequence and name the next dated test. Independent reviewers check the evidence behind the assessment. Quote checks are separate. A move in price cannot settle an operating question.',
-     'A company can earn a rating while a growth hypothesis remains open. Value the verified business first and test the uncertain outcome separately. Every rating needs blind and named valuations, an identity check and independent review.',
+     'A company can earn a rating while a growth hypothesis remains open. Value the verified business first and test the uncertain outcome separately. Every rating needs an identity check, a named valuation and independent review. If the issuer is recognized, Scout excludes the blind estimate and labels the exception.',
      'reviewLoop.receipt · records · pending'],
     ['Publisher','Release and revisit','Which claims reach the reader?',
      'Only accepted assessments and permitted citation details reach the company view. The Mac checks its release against the previous edition. The site reproduces the output from three public files without collecting again.',
@@ -286,7 +300,9 @@
     node.append(box('line',list(ticker(t),heading(book[t].name,3)),tag(status?(!study&&scan?'Earlier reading · ':'')+status:'No reading receipt',status==='checked'?'':'muted')));
     const slots={annual:study?'Annual financials':'Annual report',quarter_latest:'Latest quarter',quarter_previous:'Previous quarter',presentation:'Investor presentation',capital_allocation:'Capital allocation',competitor:'Competitor',customer:'Customer',call_latest:'Latest live Q&A',call_previous:'Previous live Q&A',promise:'Prior guidance',result:'Reported result'};
     if(study){
-      if(!validCall(t))node.append(note(candidate(t)?'Research status':'Why it is unrated',studyHold(study)[1]));
+      const s=validCall(t);
+      appendReviewNotes(node,t,s);
+      if(!s)node.append(note(candidate(t)?'Research status':'Why it is unrated',studyHold(study)[1]));
       node.append(studyContext(t),link('Open company →','#review-'+t,'small'));
       if(!Object.keys(study.documents).length)return node;
       node.append(p(read?'Selected public documents from the independent reading check.':
@@ -335,7 +351,9 @@
       if(n===1&&!candidate(t))return {asOf,check:study.readingVerified===true?'checked':'unconfirmed',citations:study.documents};
       if(n===5){
         const stockDecision=validCall(t);
-        return {asOf,stockDecision,valuationGap:stockDecision?null:studyHold(study)[1],stage:study.stage,scenario:study.scenario};
+        const {stage,scenario,periodReview,workingCase,reviewPath,priceReference}=study;
+        return {asOf,stockDecision,valuationGap:stockDecision?null:studyHold(study)[1],stage,scenario,
+          periodReview,workingCase,reviewPath,priceReference};
       }
       return null;
     }
@@ -410,7 +428,8 @@
       if(i===5)panel.append(box('block',heading('From an operating test to a stock decision',3),
         p('Pass means the operating idea lacks a demonstrated edge. Both Pass and Pursue go to valuation. An ordinary business outcome can still be attractive at a low enough price.','block'),
         p('If a future order is uncertain, the base case can value the existing business without credit for the order. The upside and downside cases show what could change. Missing financial evidence, share counts or a verified close still block a rating.'),
-        p('A worker sees only normalized figures and cannot search. Its estimate is locked before a separate identity check. A named analyst uses the filings to build two valuations. An independent reviewer reopens the evidence and investigates mismatched decisions or a gap of 15% or more.'),
+        p('A worker sees only normalized figures and cannot search. Its estimate is locked before a separate identity check. If the issuer is recognized, the estimate is excluded. A named analyst uses the filings to build two valuations. An independent reviewer reopens the evidence and investigates mismatched decisions or a gap of 15% or more.'),
+        p('After two failed checks of the latest close, Scout may use the most recent verified close from the previous five trading sessions. Two independently checked price histories must agree. The company page shows both session dates.'),
         p('The 12-month target spans two named estimates of the price per share and excludes dividends. The anonymous result tests the assumptions and never sets the range. Work backward from the close to the assumptions it requires, then stress the strongest assumption. Check the opposing evidence and name the event that could change the decision.'),
         p('Buy means the case justifies entry. Watch means wait for a specific change. Skip means the case fell short at the reviewed price. Unrated means the assessment remains incomplete.','soft')));
       panel.append(box('block',block('How the check works',how)),box('guard',block('Decision rule',stop)),divider(),fold('Inspect public fields',inspect(i)));
@@ -474,11 +493,32 @@
     if(location.hash==='#feed-status'){main.replaceChildren(heading('Source coverage',1));if(scan)main.append(gapDetails());main.append(feeds,link('Inspect company evidence →','#sources','go block'));}
     else main.append(feeds);
   }
+  const excluded='identified_excluded';
+  function checkedPath(checks){
+    if(!checks||Object.keys(checks).length!==6||
+       !['named','reconciled','verified','release'].every(k=>checks[k]===true))return false;
+    return (checks.recognition==='unrecognized'&&checks.anonymous===true)||
+      (checks.recognition===excluded&&checks.anonymous===false);
+  }
+  function earlierClose(ref,asOf){
+    const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
+      Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+    return ref&&day(ref.referenceDate)&&day(ref.latestSession)&&day(asOf)&&
+      ref.referenceDate<ref.latestSession&&ref.latestSession<=asOf;
+  }
   function validCall(t){
     const study=studyFor(t);
     const s=study?studies.stockCalls[t]:desk?.stockCalls?.[t]??data.stockCalls?.[t];
-    if(study&&(study.stage!=='reviewed'||study.readingVerified===false||s?.ticker!==t||s.as_of!==studyDate(study)||
-       s.checks?.recognition!=='unrecognized'||!['named','anonymous','reconciled','verified','release'].every(k=>s.checks[k]===true)))return null;
+    if(!s||typeof s!=='object')return null;
+    if((study||'checks' in s)&&!checkedPath(s.checks))return null;
+    const dated='referenceDate' in s||'latestSession' in s;
+    if(dated&&!earlierClose(s,s.as_of))return null;
+    if(study){
+      if(study.stage!=='reviewed'||study.readingVerified===false||s.ticker!==t||s.as_of!==studyDate(study))return null;
+      const ref=study.priceReference;
+      if((study.reviewPath===excluded)!==(s.checks.recognition===excluded)||Boolean(ref)!==dated||
+         (ref&&(ref.referenceDate!==s.referenceDate||ref.latestSession!==s.latestSession)))return null;
+    }
     const text=v=>typeof v==='string'&&v.trim().length>0;
     const validSource=url=>{
       try{
@@ -486,7 +526,7 @@
         return u.protocol==='https:'&&!u.username&&!u.password;
       }catch{return false;}
     };
-    if(!s||(s.ticker&&s.ticker!==t)||
+    if((s.ticker&&s.ticker!==t)||
        !['Buy','Watch','Skip'].includes(s.rating)||![s.as_of,s.currency,s.reason,s.edge,s.risk,s.counter,s.trigger,s.exit,s.due].every(text)||
        ![s.low,s.high,s.stress_low].every(Number.isFinite)||s.low<=0||s.low>s.high||
        !Array.isArray(s.methods)||s.methods.length!==2||!s.methods.every(m=>text(m?.label)&&Number.isFinite(m.value)&&text(m.calculation))||
@@ -494,6 +534,25 @@
       return null;
     }
     return s;
+  }
+  function reviewNotes(t,s){
+    const study=studyFor(t),notes=[];
+    const privatePath=s&&desk?.stockCalls?.[t]===s?s.reviewPath:null;
+    if((s?s.checks?.recognition??privatePath:study?.reviewPath)===excluded){
+      notes.push({title:'Recognized · blind estimate excluded',showInList:true,
+                  detail:'Named valuation + independent review'+(s?'':' required')});
+    }
+    const ref=s?.referenceDate?s:study?.priceReference;
+    if(ref&&earlierClose(ref,s?.as_of||studyDate(study))){
+      notes.push({title:'Earlier close · '+showDate(ref.referenceDate),detail:
+        'Two checks could not confirm the latest close on '+showDate(ref.latestSession)+'. Two price histories agreed on the earlier close.'});
+    }
+    return notes;
+  }
+  function appendReviewNotes(parent,t,s){
+    for(const {title,detail} of reviewNotes(t,s)){
+      parent.append(box('chips block',tag(title,'warn'),small(detail)));
+    }
   }
   function statements(t){
     if(studyFor(t))return validCall(t)?studies.financialMetrics[t]:null;
@@ -584,6 +643,7 @@
       meta.append(small('As of '+showDate(studyDate(profile(t)))));
     }
     main.append(trail,name,meta);
+    appendReviewNotes(main,t,s);
     if(scan?.missing.includes(t))main.append(p(recovered(t)?'News search recovered at '+scanTime(retry().checked)+'. The last rating stands.':searchReason(),'search-context'));
     if(s){
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
@@ -732,6 +792,7 @@
     const r=latest.get(t),local=desk?.ideas?.[t];
     const c=box('case');
     if(!focused)c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(validCall(t),t)),small(book[t].theme)));
+    if(!focused)appendReviewNotes(c,t,validCall(t));
     c.append(stockDecision(t,focused));
     if(profile(t))c.append(studyContext(t));
     if(!focused&&scanState(t))c.append(box('block',link(scanState(t)+' →','#evidence-'+t,'small')));
@@ -809,13 +870,18 @@
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':'Withheld';
       const date=s?.due||latest.get(t)?.due;
       const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||entry(t)==='unrated'?' issue':''));
+      const evidence=cell('status','Evidence',state);
+      for(const {title,detail,showInList} of reviewNotes(t,s)){
+        company.append(el('span','company-layer',title));
+        if(showInList)evidence.append(el('span','company-layer',detail));
+      }
       if(!s&&studyFor(t))state.title=studyHold(study)[1];
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
       return box('case-line',box('case-id',ticker(t),company,ratingBadge(s,t)),
         marketQuote(t,true)||small('Quote unavailable'),
         cell('value-range','12-month model target',el('span','',span)),
         cell('due','Review by',el('span','',date?showDate(date):'—')),
-        cell('status','Evidence',state),open);
+        evidence,open);
     };
     const columns=['Company & rating',desk?'TradingView':'Market quote','12-month model target','Review by','Evidence',''];
     const header=box('case-line col-head',...columns.map(k=>el('span','',k)));

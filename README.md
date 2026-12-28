@@ -46,7 +46,7 @@ For `reviewLoop.scope` equal to `incremental`, `asOf` dates the scan and `review
 4. Reconcile products, territories and legal segments using the latest comparable filing. Match every name on both maps exactly once. Several products may share a single disclosed amount. Use one additive metric, common accounting basis, unit and fiscal period. Sum signed contributions and documented consolidation adjustments using decimal arithmetic. Reconcile to an independently cited consolidated amount. Reject unexplained differences, double counting and invented allocations.
 5. Model volume net of displaced business, retained contribution and further investment. Compare a dated prior promise and result on like terms. State the incremental driver, strongest rival explanation, downside and a dated observable test. Guidance, price-implied assumptions, historical experience and consensus are distinct baselines.
 6. A separate verifier reopens the sources and checks the business segments, the operating case and the proposed public conclusion. Both Pass and Pursue proceed to independent valuation. When a future event remains uncertain, an independently verified assessment of the existing business can support a valuation while the event stays open. A price move cannot settle that question. The first case review requires two distinct original sources and gets no predictive credit for earlier events.
-7. The Mac audit binds both maps and the final reconciliation to the generation and cutoff. Release only the approved assessment fields and public evidence coordinates. The next cycle preserves open work and revisits the dated original test. New ratings and targets require a separately authorized named valuation, anonymous estimate with recognition check and independent reconciliation.
+7. The Mac audit binds both maps and the final reconciliation to the generation and cutoff. Release only the approved assessment fields and public evidence coordinates. The next cycle preserves open work and revisits the dated original test. A new rating or target requires a recorded recognition check, a named valuation, independent review and explicit publication approval.
 
 The deployed website has seven interactive stages. Inspect an issuer to distinguish available links, retrieved documents, cited evidence, review status and assessment dates. A missing receipt means no certified reading. Configured model and role settings are separate from the receipts for actual checks.
 
@@ -68,22 +68,42 @@ flowchart TD
     F --> J
     J -->|No| G
     J -->|Yes| V[Blind estimate]
-    V --> R{Identity still hidden?}
-    R -->|No| G
-    R -->|Yes| N[Named valuation using two methods]
+    V --> R{Recognition check}
+    R -->|Incomplete| G
+    R -->|Recognized| X[Exclude blind estimate and flag the exception]
+    R -->|Unrecognized| N[Named valuation using two methods]
+    X --> N
     N --> I{Independent approval?}
     I -->|No| G
-    I -->|Yes| S[Publish the authorized decision]
+    I -->|Yes| P{Publication authorized?}
+    P -->|Yes| S[Publish the dated decision and any exceptions]
+    P -->|No| K[Keep the decision private]
     G --> H[Unrated with a specific reason]
 ```
 
-Use the latest completed regular session at the review cutoff, including holidays and half days. Multiplying the verified close by the share count gives the market value used to scale the anonymous financial figures. The worker sees the ratios alone. The live TradingView widget is for display. A change in its quote cannot alter a dated decision.
+### Which close was used?
+
+Scout checks the latest completed regular session at the review cutoff, allowing for holidays and half days. If two checks fail to confirm that close, Scout can use the most recent verifiable close from the **five previous trading sessions**. Two independently checked price histories must agree on the listing, date, currency and unadjusted regular close. The statements must already have been public then. A conflicting official price, a material intervening event or a change in share basis blocks the comparison.
+
+**Earlier close** gives the reference date beside the rating or status. Open the company to see the latest session date as well. A TradingView quote can be delayed and never changes the dated comparison.
+
+### Which reporting periods are comparable?
+
+For a recent listing, a prospectus may support a full current trailing year while leaving an earlier quarter unavailable. Scout can reconstruct the current trailing year from the audited fiscal year plus the latest year to date, less the same months a year earlier. Revenue, operating income and earnings attributable to common shareholders must each reconcile to the checked filings, including any losses.
+
+In that case the growth comparison uses only matching three-, six- or nine-month periods from the same interim filing. Scout labels their duration and leaves the earlier twelve-month figures empty. It never annualizes the interim results or fills in a missing quarter.
+
+### Which assumptions affect the valuation?
 
 Start with what the company earns today. For example, a supplier can reserve capacity before a customer places a repeat order. The **base case** can value existing operations without assuming the order arrives. The **upside** case asks how much profit a new order could add after displaced sales and investment. The **downside** case considers the cost of unused capacity. The company page shows the open question and the next evidence to look for when these scenarios are available.
 
-Uncertainty about future growth can be modeled. Missing required documents, unreconciled financial statements, an unsupported diluted share count or an unverified close still block a rating. The Mac verifies the instrument, any merger or split, the last completed trading session and comparable reported periods. An isolated valuation worker receives only numeric observations scaled to an opening equity value of one. A separate recognition check runs after the estimate is locked. Recognized cases are excluded.
+The company page separates an **illustrative working assumption** from the evidence and shows its effect on the estimate. For example, if awards remain uncertain, a model can start with verified outstanding shares after treasury shares and any depositary conversion. The model must label projected dilution as an assumption and test how a range of outcomes affects value per share. An illustration alone cannot establish a rating. Missing required documents, unreconciled statements, an unsupported share basis or an unverified close still block a decision.
 
-The named analyst receives the operating evidence and financial statements without the anonymous estimate. Two business-appropriate methods produce a 12-month range. The calculation separates normalized earnings or cash, dilution, reinvestment and any net claims from the exit multiple. An independent reviewer checks both approaches against original sources and reconciles material differences, including any directional conflict or valuation gap of at least 15%. A negative operating view can still lead to Buy. A strong product can still lead to Skip.
+### What happens if the issuer is recognized?
+
+The anonymous reviewer receives only figures scaled to an opening equity value of one and, where relevant, the length of the interim comparison. Scout locks the estimate before a separate identity check. **Recognized · blind estimate excluded** means the company was identified and the estimate carries no weight. The case can proceed through **Named valuation + independent review**. The label remains visible even when a check is incomplete and the company stays unrated.
+
+The named analyst receives the operating evidence and financial statements without the anonymous estimate. Two business-appropriate methods produce a 12-month range. The calculation separates normalized earnings or cash, dilution, reinvestment and any net claims from the exit multiple. An independent reviewer checks both approaches against original sources. When a blind comparison is valid, the reviewer investigates any directional conflict or valuation gap of at least 15%. A negative operating view can still lead to Buy. A strong product can still lead to Skip.
 
 Companies displays the decision, risk, alternative explanation, next test and arithmetic. Withheld means a check remains open. The Mac retains licensed or unconfirmed prices and all worker records locally. The site accepts only the verified display fields. A dated decision is carried forward unchanged until an authorized reassessment. A new target requires new evidence and an explanation of the revised inputs. A routine refresh cannot overwrite a published call.
 

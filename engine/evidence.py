@@ -674,6 +674,29 @@ STOCK_FIELDS = frozenset(("ticker rating reason edge risk counter trigger exit d
                           "comparison wait change_reason checks").split())
 STOCK_CHECKS = dict(named=True, anonymous=True, recognition="unrecognized",
                     reconciled=True, verified=True, release=True)
+_IDENTIFIED_CHECKS = dict(STOCK_CHECKS, anonymous=False, recognition="identified_excluded")
+_PRICE_DATES = frozenset(("referenceDate", "latestSession"))
+
+
+def _price_reference(ticker, pair, day, currency=None):
+    """Rebuild the five eligible earlier sessions using the listing's calendar."""
+    require(type(pair) is dict and pair.keys()==_PRICE_DATES)
+    require(type(ticker) is str and not ticker.endswith((".TW", ".TWO")))
+    unit="CAD" if ticker.endswith((".TO", ".V")) else "USD"
+    require(currency is None or currency==unit)
+    reference=_statement_day(pair["referenceDate"])
+    latest=_statement_day(pair["latestSession"])
+    # Private receipts bind the exact timestamp. A public Toronto date can
+    # describe a review before or after the regular close on a trading day.
+    def session(end):
+        return _statement_day(close_session(end.isoformat()+"T23:59:59Z",unit))
+    require(reference<latest and (latest==session(day) or
+            latest.isoformat()==close_session(day.isoformat()+"T12:00:00Z",unit)))
+    for _ in range(5):
+        latest=session(latest-timedelta(days=1))
+        if latest<=reference:
+            break
+    require(latest==reference)
 
 
 def validate_stock_calls(d):
@@ -712,14 +735,16 @@ def _validate_call_fields(calls):
     def amount(value):
         return type(value) in (int,float) and 0 <= value <= float_info.max
     for t, call in calls.items():
-        require(type(call) is dict and set(call)==STOCK_FIELDS)
+        require(type(call) is dict and set(call) in (STOCK_FIELDS, STOCK_FIELDS | _PRICE_DATES))
         require(all(text(call[k], optional=k=="change_reason") for k in text_keys))
         require(call["ticker"]==t and call["rating"] in ("Buy","Watch","Skip"))
         require(call["risk"] in ("price","business","both","none"))
         require(call["confidence"] in ("High","Medium","Low") and call["currency"] in ("USD","CAD","TWD"))
-        require(encode(call["checks"])==encode(STOCK_CHECKS))
+        require(encode(call["checks"]) in (encode(STOCK_CHECKS), encode(_IDENTIFIED_CHECKS)))
         as_of, due = (date.fromisoformat(call[k]) for k in ("as_of","due"))
         require(as_of.isoformat()==call["as_of"] and due.isoformat()==call["due"] and as_of<=today and as_of<due)
+        if "referenceDate" in call:
+            _price_reference(t,{k:call[k] for k in _PRICE_DATES},as_of,call["currency"])
         methods, sources = call["methods"], call["sources"]
         require(type(methods) is list and len(methods)==2)
         for m in methods:
@@ -1010,7 +1035,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 41336058556066602233187097848856569143350045725570732006936037341306383111781
+STUDY_DIGEST = 57063652456514700335690235624791621236025036723498681438668904338716115184611
 
 
 def _study_filings(refs, cik, day):
@@ -1053,6 +1078,48 @@ def _study_statements(row, day, refs, accessions):
                 and ytd["accession"].replace("-","")==accessions["quarter_previous"])
 
 
+_PROFILE_TEXT = frozenset("name layer venue symbol role proof gap test blocker holdReason".split())
+_PROFILE_FIELDS = _PROFILE_TEXT | {
+    "ticker","stage","documents","asOf","cik","readingVerified","scenario","sources",
+    "workingCase","periodReview","reviewPath","priceReference"}
+
+
+def _study_profile(t, profile, day):
+    """Keep private records out of the profile, including profiles without a call."""
+    require(profile.keys()<=_PROFILE_FIELDS)
+    require(all(type(profile[k]) is str for k in profile.keys() & _PROFILE_TEXT))
+    if "cik" in profile:
+        require(type(profile["cik"]) is int and 0<profile["cik"]<10**10)
+    if "readingVerified" in profile:
+        require(type(profile["readingVerified"]) is bool)
+    if "scenario" in profile:
+        scenario=profile["scenario"]
+        require(type(scenario) is dict and set(scenario)=={"question","base","upside","downside"}
+                and all(type(v) is str for v in scenario.values()))
+    if "sources" in profile:
+        require(type(profile["sources"]) is list)
+        for source in profile["sources"]:
+            require(type(source) is dict and set(source)=={"label","url"} and
+                    all(type(v) is str for v in source.values()))
+    require(profile["documents"].keys()<=set(BUSINESS_DOCS))
+    for ref in profile["documents"].values():
+        require(type(ref) is dict and set(ref)=={"date","period","url","locator","status"}
+                and all(type(v) is str for v in ref.values()))
+    for key,fields in (("workingCase",{"assumption","effect"}),("periodReview",{"heading","detail"})):
+        if key not in profile:
+            continue
+        item=profile[key]
+        require(type(item) is dict and set(item)==fields)
+        for text in item.values():
+            require(type(text) is str and text.strip() and len(text)<=550 and
+                    not guard.URL.search(text) and not re.search(r"(?i)//|\bmailto:|\b[a-z0-9-]+[.][a-z]{2,}\b",text))
+    if "reviewPath" in profile:
+        require(profile["reviewPath"]=="identified_excluded")
+    if "priceReference" in profile:
+        require(profile.get("venue") not in ("TWSE","TPEx"))
+        _price_reference(t,profile["priceReference"],day)
+
+
 def validate_issuer_studies(d, studies):
     """Bind separately approved issuer work to this reset, outside the scan receipt."""
     require(type(studies) is dict and set(studies)=={
@@ -1072,6 +1139,7 @@ def validate_issuer_studies(d, studies):
                 type(profile.get("documents")) is dict)
         dates[t]=_statement_day(profile.get("asOf",studies["asOf"]))
         require(first<=dates[t]<=last)
+        _study_profile(t,profile,dates[t])
     reviewed={t for t,r in profiles.items() if r["stage"]=="reviewed"}
     require(reviewed==calls.keys() and metrics.keys()<=reviewed)
     _validate_call_fields(calls)
@@ -1079,6 +1147,10 @@ def validate_issuer_studies(d, studies):
         profile,day=profiles[t],dates[t]
         refs,cik=profile["documents"],profile.get("cik")
         require(call["as_of"]==day.isoformat() and type(cik) is int and 0<cik<10**10)
+        require(("reviewPath" in profile)==(call["checks"]["recognition"]=="identified_excluded"))
+        require(("priceReference" in profile)==("referenceDate" in call))
+        if "priceReference" in profile:
+            require(profile["priceReference"]=={k:call[k] for k in _PRICE_DATES})
         if t.endswith(".TW") or profile.get("venue")=="TWSE":
             require(profile.get("venue")=="TWSE" and re.fullmatch(r"[0-9]{4,6}[.]TW",t)
                     and profile.get("symbol")==t[:-3] and call["currency"]=="TWD")

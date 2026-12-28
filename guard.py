@@ -165,7 +165,10 @@ def issuer_notice(raw):
 
 # Exact public citations reviewed for the active cohort. These fingerprints
 # never authorize other URLs, other queries or other parts of the same host.
+# SK hynix, Korea DART, board decision disclosed December 24, 2026.
+_DART_FUND = 8399432184595177311148666548356692823522783212552410329104450968412153235484
 _CITATIONS = frozenset({
+    _DART_FUND,
     24088280732031783987097473721004494755116660333286243383789536065182141395037,  # blogs.cisco.com
     20077525700556640762467874337209922996027752602778964363462260277005812058277,  # docs.evolveum.com
     73505209563089409755930423472059070303389934821434410076608619223325709034019,  # duo.com
@@ -738,6 +741,10 @@ def _urls(text, data, test=False, static=False):
         else:
             raise Blocked("numeric address")
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
+        # The filing identifier is a query parameter. Match the whole reviewed
+        # citation, including the exact path and query, in the rendered page.
+        if static and int.from_bytes(hashlib.sha256(raw.encode()).digest(),"big")==_DART_FUND:
+            continue
         display = static and (raw in _DISPLAY or
                               int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS))
         require(host in HOSTS or fixture or display or raw == WINBOND_REPLAY or

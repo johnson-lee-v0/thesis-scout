@@ -291,6 +291,108 @@ class ReleaseBoundary(unittest.TestCase):
     def pin_study(self,row):
         return patch.object(ev,"STUDY_DIGEST",int.from_bytes(hashlib.sha256(ev.encode(row)).digest(), "big"))
 
+    def test_excluded_estimate_requires_all_remaining_checks(self):
+        doc=self.operating_case()[0]
+        checks=dict(ev.STOCK_CHECKS,anonymous=False,recognition="identified_excluded")
+        call=dict(stock_call("INTU"),checks=checks)
+        rated=dict(doc,stockCalls={"INTU":call})
+        self.assertEqual(ev.replay(*ev.freeze(rated)),rated)
+        for edit in (dict(anonymous=True),dict(anonymous=0),dict(recognition="unrecognized"),
+                     dict(recognition="identified"),dict(named=False),dict(reconciled=False),
+                     dict(verified=False),dict(release=False),dict(release=1),dict(extra=True)):
+            with self.subTest(edit=edit),self.assertRaises(ValueError):
+                ev._validate_call_fields({"INTU":dict(call,checks=dict(checks,**edit))})
+
+    def test_only_reviewed_dart_address_is_eligible(self):
+        url="https:"+"//dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800001"
+        for name in ("app.js","snapshot.json"):
+            guard.inspect(name,ev.encode([url]))
+            for changed in (url+"1",url+"&x=1",url.replace("dart.","other."),url+"#extra"):
+                with self.subTest(changed=changed,name=name),self.assertRaises(guard.Blocked):
+                    guard.inspect(name,ev.encode([changed]))
+
+    def test_earlier_dates_require_both_fields_and_the_listing_calendar(self):
+        dates=dict(referenceDate="2026-12-23",latestSession="2026-12-24")
+        for ticker,currency in (("INTU","USD"),("ABC.TO","CAD"),("ABC.V","CAD")):
+            call=dict(stock_call(ticker),currency=currency,**dates)
+            ev._validate_call_fields({ticker:call})
+            for field in dates:
+                with self.subTest(field=field),self.assertRaises(ValueError):
+                    ev._validate_call_fields({ticker:{k:v for k,v in call.items() if k!=field}})
+            for edit in (dict(latestSession="2026-12-23",referenceDate="2026-12-22"),
+                         dict(latestSession="2026-12-25"),dict(latestSession="2026-12-28"),
+                         dict(referenceDate="2026-12-24"),dict(referenceDate="2026-12-28"),
+                         dict(referenceDate="20261223"),dict(referenceDate=None),
+                         dict(currency="TWD"),dict(close=1),dict(extra=True)):
+                with self.subTest(ticker=ticker,edit=edit),self.assertRaises(ValueError):
+                    ev._validate_call_fields({ticker:dict(call,**edit)})
+        # December 28 was a Canadian holiday. Count sessions across both holiday weekends.
+        day=ev._statement_day("2027-01-05")
+        for ticker,oldest in (("INTU","2026-12-28"),("ABC.TO","2026-12-24")):
+            pair=dict(referenceDate=oldest,latestSession=day.isoformat())
+            ev._price_reference(ticker,pair,day)
+            for earlier in ("2026-12-23","2026-12-27","2027-01-01"):
+                with self.subTest(ticker=ticker,earlier=earlier),self.assertRaises(ValueError):
+                    ev._price_reference(ticker,dict(pair,referenceDate=earlier),day)
+        with self.assertRaises(ValueError):
+            ev._price_reference("ABC.TO",dict(referenceDate="2026-12-28",latestSession=day.isoformat()),day)
+
+    def test_early_close_day_has_preclose_and_after_close_research(self):
+        day=ev._statement_day("2026-12-24")
+        for latest,earlier in (("2026-12-23","2026-12-22"),("2026-12-24","2026-12-23")):
+            ev._price_reference("INTU",dict(referenceDate=earlier,latestSession=latest),day)
+        with self.assertRaises(ValueError):
+            ev._price_reference("INTU",dict(referenceDate="2026-12-21",latestSession="2026-12-22"),day)
+
+    def test_profiles_and_calls_must_agree_on_review_path_and_price_dates(self):
+        doc,studies=self.issuer_study()
+        dates=dict(referenceDate="2026-12-22",latestSession="2026-12-24")
+        checks=dict(ev.STOCK_CHECKS,anonymous=False,recognition="identified_excluded")
+        studies["profiles"]["INTU"].update(reviewPath="identified_excluded",priceReference=dates)
+        studies["stockCalls"]["INTU"].update(checks=checks,**dates)
+        frozen,events,log=ev.freeze(doc)
+        with self.pin_study(studies):
+            self.assertEqual(ev.replay(dict(frozen,issuerStudies=studies),events,log),doc)
+        for edit in ("missing path","ordinary checks","missing dates","ordinary close","different date"):
+            bad=deepcopy(studies)
+            profile=bad["profiles"]["INTU"]
+            call=bad["stockCalls"]["INTU"]
+            if edit=="missing path":del profile["reviewPath"]
+            if edit=="ordinary checks":call["checks"]=dict(ev.STOCK_CHECKS)
+            if edit=="missing dates":del profile["priceReference"]
+            if edit=="ordinary close":
+                for key in dates:del call[key]
+            if edit=="different date":profile["priceReference"]["referenceDate"]="2026-12-23"
+            with self.subTest(edit=edit),self.pin_study(bad),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,bad)
+
+    def test_unrated_profile_accepts_only_the_public_explanations(self):
+        doc,studies=self.issuer_study()
+        pending=dict(ticker="ABC",stage="pending",documents={})
+        studies["profiles"]["ABC"]=pending
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        dates=dict(referenceDate="2026-12-23",latestSession="2026-12-24")
+        pending.update(reviewPath="identified_excluded",priceReference=dates,
+                       workingCase=dict(assumption="Renewals are stable.",effect="Fewer replacement sales."),
+                       periodReview=dict(heading="Comparable quarters",detail="Reported sales rose."))
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        edits=[dict(reviewPath=None),dict(reviewPath="unrecognized"),dict(unknown="Hidden"),
+               dict(priceReference=None),dict(priceReference=dict(dates,price=1)),
+               dict(priceReference=dict(dates,referenceDate="2026-12-25")),
+               dict(priceReference=dict(latestSession=dates["latestSession"]))]
+        for key in ("workingCase","periodReview"):
+            obj=pending[key]
+            edits.extend(({key:None},{key:dict(obj,raw="Other")},{key:{}}))
+            for field in obj:
+                for bad in ("", "   ", False, "Long "*111, "See https://www.sec.gov/Archives/one",
+                            "See www.sec.gov", ["Unexpected"]):
+                    edits.append({key:dict(obj,**{field:bad})})
+        for change in edits:
+            with self.subTest(edit=change),patch.dict(pending,change),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+
     def test_issuer_studies_use_the_same_release_checks_without_changing_the_scan(self):
         doc,studies=self.issuer_study()
         frozen,events,log=ev.freeze(doc)

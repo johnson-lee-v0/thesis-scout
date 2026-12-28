@@ -774,7 +774,7 @@
         "role": "Nuclear restart",
         "proof": "A 20-year Microsoft contract supports the Crane plant restart. Delivery depends on regulatory approvals.",
         "test": "Check licensing, the grid connection and the first power delivered against restart spending.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Constellation · SEC",
@@ -788,7 +788,7 @@
         "role": "Contracted power",
         "proof": "Vistra agreed to supply Meta with 2,609 MW under 20-year agreements. Of that, 433 MW depends on increasing output at three existing plants.",
         "test": "Track the extra 433 MW separately from existing output. Check construction costs and commercial start dates.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Vistra · SEC",
@@ -818,8 +818,8 @@
         "name": "TSMC",
         "role": "Advanced foundry",
         "proof": "NVIDIA, AMD and Broadcom all source chips from TSMC. A switch between chip designs can still leave demand at the same foundry.",
-        "test": "Compare the next gross margin with management’s 65–67% range. Verify that capacity reservations become wafer orders, since some deposits are refundable by agreement.",
-        "status": "Research only",
+        "test": "Check actual wafer deliveries and the profit on additional production. TSMC can refund or credit some deposits. Its overall margin cannot establish profitability for a single customer.",
+        "status": "Unrated · wafer margins",
         "sources": [
           {
             "label": "TSMC · Q4 guidance",
@@ -840,6 +840,10 @@
           {
             "label": "NVIDIA · FY26 10-K, manufacturing",
             "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+          },
+          {
+            "label": "TSMC · Revenue recognition",
+            "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
           }
         ]
       },
@@ -848,8 +852,8 @@
         "name": "NVIDIA",
         "role": "Accelerated systems",
         "proof": "Data Center supplied about 93% of third-quarter FY2027 sales. IREN reported its first Horizon phase in service for Microsoft in November and three others under construction.",
-        "test": "Check acceptance of the next three phases. Separate hardware shipments from paid usage by the ultimate customer.",
-        "status": "Research only",
+        "test": "Look for a new equipment order beyond the original four phases. IREN can buy hardware before securing a customer, and customer acceptance alone cannot prove a fresh NVIDIA sale.",
+        "status": "Unrated · new orders",
         "sources": [
           {
             "label": "NVIDIA · Q3 10-Q, commitments & revenue",
@@ -858,6 +862,10 @@
           {
             "label": "IREN · November customer update",
             "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000065/irenreportsq1-fy27result.htm"
+          },
+          {
+            "label": "IREN · Purchase timing",
+            "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm"
           }
         ]
       },
@@ -865,13 +873,17 @@
         "ticker": "AMD",
         "name": "Advanced Micro Devices",
         "role": "Server processors and GPUs",
-        "proof": "Data Center operating margin rose from 24.7% to 33.7% year over year in Q3 2026. The segment includes both server CPUs and accelerators.",
-        "test": "Seek repeat Instinct deployments in production before attributing the margin increase to GPUs.",
-        "status": "Research only",
+        "proof": "Data Center margin rose from 24.7% to 33.7% year over year in Q3. Both valuation models still require stronger economics to justify buying. The blind estimate was substantially lower.",
+        "test": "Review by 2 Feb 2027. Look for at least $12.82B in quarterly Data Center sales, a 34% segment margin and over $554M in cash flow after capital spending. Recheck the entry price too.",
+        "status": "Watch",
         "sources": [
           {
             "label": "AMD · Q3 10-Q, segment note",
             "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
+          },
+          {
+            "label": "AMD · FY25 10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
           }
         ]
       },
@@ -880,8 +892,8 @@
         "name": "Broadcom",
         "role": "Custom chips and switches",
         "proof": "Broadcom reported $22.3 billion in Q4 FY2026 AI semiconductor sales. Its $26 billion next-quarter forecast implies about 17% sequential growth.",
-        "test": "Check actual sales against that forecast, then compare collections with vendor loans and equipment guarantees.",
-        "status": "Research only",
+        "test": "Track actual collections separately from the loan facility, swap guarantees and conditional financing for rent. No rent notes had been issued as of 1 Nov 2026.",
+        "status": "Unrated · financing",
         "sources": [
           {
             "label": "Broadcom · Q4 results",
@@ -898,8 +910,8 @@
         "name": "Micron Technology",
         "role": "Memory and storage",
         "proof": "DRAM sales rose 17% sequentially in Q1 FY2027. Prices rose about 10% while bit shipments grew at a mid-single-digit rate.",
-        "test": "Track inventory and bits shipped alongside contract pricing to separate demand growth from a price cycle.",
-        "status": "Research only",
+        "test": "Look for repeat HBM4E deliveries to a production customer. Purchase commitments across several products and years cannot establish the volume for one chip.",
+        "status": "Unrated · repeat orders",
         "sources": [
           {
             "label": "Micron · Q1 10-Q, MD&A",
@@ -912,8 +924,8 @@
         "name": "SK hynix",
         "role": "High-bandwidth memory",
         "proof": "SK hynix reported contracts covering over half of total 2027–28 capacity across products. Prices can still change within agreed ranges.",
-        "test": "Test the company’s expectation that HBM4 will beat HBM3E on both shipments and revenue in Q4 2026.",
-        "status": "Research only",
+        "test": "Check whether customers accept more HBM4 than HBM3E in Q4. Aggregate contracts do not establish the mix of orders by generation.",
+        "status": "Unrated · product mix",
         "sources": [
           {
             "label": "SK hynix · Q3 results",
@@ -950,9 +962,9 @@
         "ticker": "COHR",
         "name": "Coherent",
         "role": "Optical components",
-        "proof": "Datacenter & Communications sales rose $862 million in the September quarter year over year. Total sales rose $789 million as Industrial shrank. The segment includes telecom.",
-        "test": "Check segment profit and cash collection as customers move to faster optical links.",
-        "status": "Research only",
+        "proof": "Datacenter & Communications sales rose 79% year over year. Inventory absorbed $737M in the September quarter. Operating cash flow was negative, and the shares traded above both model estimates.",
+        "test": "Review by 9 Feb 2027. Look for $2.65B in quarterly sales, including $2.20B in Datacenter & Communications, a 40% gross margin and positive operating cash flow excluding new advances. Recheck the entry price too.",
+        "status": "Watch",
         "sources": [
           {
             "label": "Coherent · Q1 segment table",
@@ -961,6 +973,10 @@
           {
             "label": "Coherent · Q1 results",
             "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
+          },
+          {
+            "label": "Coherent · Q1 cash flow",
+            "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/iivi-20260930.htm"
           }
         ]
       },
@@ -969,12 +985,16 @@
         "name": "Corning",
         "role": "Fibre and connectors",
         "proof": "Optical Communications products supplied $727 million of the $755 million increase in consolidated sales in Q3 2026. That includes carrier networks.",
-        "test": "Check repeat enterprise orders after the first installation wave and compare them with working capital needs.",
-        "status": "Research only",
+        "test": "Look for Meta to accept repeat deliveries from Hickory. Construction alone leaves the volume that will come from the new lines unknown.",
+        "status": "Unrated · shipments",
         "sources": [
           {
             "label": "Corning · Q3 10-Q, product sales",
             "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"
+          },
+          {
+            "label": "Corning · Hickory expansion",
+            "url": "https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2026/03/corning-and-meta-celebrate-start-of-construction-on-cable-manufacturing-expansion-in-north-carolina-to-support-ai-buildout.html"
           }
         ]
       },
@@ -983,12 +1003,16 @@
         "name": "Nebius Group",
         "role": "AI cloud services",
         "proof": "Of $973.8 million in Q3 2026 AI cloud revenue, $325.1 million came from nonrecurring partnerships. The remaining $648.7 million can still include one-time sales.",
-        "test": "Compare repeat billing with energized capacity, financing costs and spending on replacement equipment.",
-        "status": "Research only",
+        "test": "Reconcile awards, warrants and convertible debt before valuing each share. The diluted loss per share excludes securities that would reduce the reported loss per share.",
+        "status": "Unrated · dilution",
         "sources": [
           {
             "label": "Nebius · Q3 filing, revenue & cash flow",
             "url": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d1.htm"
+          },
+          {
+            "label": "Nebius · Notes 2, 14 and 15",
+            "url": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm"
           }
         ]
       }
@@ -1015,7 +1039,7 @@
         "role": "Gemini models",
         "proof": "Google distributes Gemini through consumer subscriptions and enterprise cloud services. The accounts combine it with other offerings.",
         "test": "Look for paid Gemini consumption and incremental profit after inference costs, apart from infrastructure rentals.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Alphabet · SEC",
@@ -1029,7 +1053,7 @@
         "role": "Model development and distribution",
         "proof": "Meta announced the launch of Muse and Muse Wonder in its Q3 2026 results. Its existing advertising business provides a way to monetize its own models.",
         "test": "Separate the incremental benefit to advertisers from higher total ad spending. Compare that benefit with computing costs.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Meta results · SEC",
@@ -1060,7 +1084,7 @@
         "role": "Workplace applications",
         "proof": "Microsoft includes Microsoft 365 Copilot and GitHub Copilot in broader cloud measures alongside other subscriptions and services.",
         "test": "Check paid renewals and usage per customer. A bundled subscription can grow without higher paid AI usage.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Microsoft · SEC",
@@ -1074,7 +1098,7 @@
         "role": "Enterprise agents",
         "proof": "Agentforce lets organizations deploy agents across sales, service, marketing and commerce inside existing workflows.",
         "test": "Look for expansion after pilots and lower cost per resolved request after errors and human review.",
-        "status": "Research only",
+        "status": "Candidate",
         "sources": [
           {
             "label": "Salesforce · SEC",
@@ -1092,17 +1116,21 @@
       const item=el('article','ai-company');
       const name=heading(c.name,3);
       name.append(el('span','ai-status',c.status));
+      if(['Watch','Buy','Skip'].includes(c.status)){
+        name.lastElementChild.classList.add('stock-rating','is-'+c.status.toLowerCase());
+        name.lastElementChild.setAttribute('aria-label',c.status+' rating as of 27 December 2026');
+      }
       item.append(box('ai-identity',name,box('ai-role',ticker(c.ticker),el('span','',c.role))),
         box('ai-proof',label('Evidence'),p(c.proof),sourceList(c.sources)),
         block('Next test',c.test));
       return item;
     }
     title('Research · 27 Dec 2026','Five layers of AI',
-      'Follow the cost of a single AI task from the power grid to the software a customer pays for. Compare the evidence and what would change each case.');
+      'Follow the cost of a single AI task from the power grid to the software a customer pays for. Two companies earned Watch ratings. The other seven reviews show what’s missing. Six more companies are candidates for future research.');
     const search=el('input');
     search.type='search';search.id='ai-search';
-    search.placeholder='Company, ticker or role';
-    search.setAttribute('aria-label','Search AI companies by name, ticker or role');
+    search.placeholder='Company, ticker, role or status';
+    search.setAttribute('aria-label','Search AI companies by name, ticker, role or status');
     const filters=box('ai-filters'),total=el('span','small soft');
     filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter by layer');
     total.setAttribute('role','status');
@@ -1127,7 +1155,7 @@
       aiResearch.forEach((entry,i)=>{
         if(selectedLayer&&entry.layer!==selectedLayer)return;
         const matches=entry.companies.filter(c=>
-          [c.name,c.ticker,c.role].some(v=>v.toLowerCase().includes(query)));
+          [c.name,c.ticker,c.role,c.status].some(v=>v.toLowerCase().includes(query)));
         if(!matches.length&&query)return;
         found+=matches.length;
         const section=el('section','ai-layer'),name=heading(entry.layer);

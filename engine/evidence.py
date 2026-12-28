@@ -1,5 +1,6 @@
 """Immutable evidence snapshots and a listing-aware research queue."""
 from datetime import datetime, timedelta, timezone, date
+from decimal import Decimal, localcontext
 from zoneinfo import ZoneInfo
 import hashlib
 import json
@@ -855,10 +856,147 @@ def freeze(d):
     return snap, d["events"], d["reviewLoop"]
 
 
+def validate_disclosure_coverage(row):
+    require(type(row) is dict and set(row)=={"asOf","house","senate"} and type(row["asOf"]) is str)
+    stamp=when(row["asOf"])
+    require(stamp.strftime("%Y-%m-%dT%H:%M:%SZ")==row["asOf"] and stamp<=datetime.now(timezone.utc))
+    require(all(type(row[k]) is int and 0<=row[k]<=10000 for k in ("house","senate")))
+
+
+# Public statement observations only. Source links are reconstructed from checked coordinates.
+_FLOW = {
+    "revenue":("Revenues","SalesRevenueNet","Revenue excluding assessed tax","Revenue including assessed tax"),
+    "operating_income":("OperatingIncomeLoss",), "net_income":("NetIncomeLoss",),
+    "operating_cash_flow":("NetCashProvidedByUsedInOperatingActivities",),
+    "capex":("PaymentsToAcquirePropertyPlantAndEquipment","PaymentsToAcquireProductiveAssets"),
+    "diluted_eps":("EarningsPerShareDiluted",), "diluted_shares":("WeightedAverageNumberOfDilutedSharesOutstanding",)
+}
+_BALANCE = {"cash":("CashAndCashEquivalentsAtCarryingValue",), "debt":("Debt",),
+            "long_term_debt":("LongTermDebt",), "shares":("CommonStockSharesOutstanding",)}
+_LONG = ("LongTermDebtCurrent","LongTermDebtNoncurrent")
+_DEBT_PARTS = {"long_term_debt":(_LONG,), "debt":(
+    ("DebtCurrent","LongTermDebtNoncurrent"), ("ShortTermBorrowingsAndCurrentPortionOfLongTermDebt","LongTermDebtNoncurrent"),
+    ("ShortTermBorrowings","LongTermDebt"), ("ShortTermBorrowings",*_LONG))}
+_METRIC_FIELDS = frozenset("amount unit start end filed accession concept form".split())
+
+
+def _statement_day(raw):
+    require(type(raw) is str and date.fromisoformat(raw).isoformat()==raw)
+    return date.fromisoformat(raw)
+
+
+def _financial_rows(row, day, refs):
+    groups=("annual","quarter","ttm","balance")
+    require(type(row) is dict and set(row)=={"cik","cutoff","currency",*groups} and row["currency"]=="USD")
+    cutoff=_statement_day(row["cutoff"])
+    periods={}
+    for group in groups:
+        g=row[group]
+        require(type(g) is dict and set(g)=={"period","metrics"} and type(g["metrics"]) is dict)
+        periods[group]=_statement_day(g["period"])
+    require(periods["annual"]<=periods["quarter"]==periods["balance"]==periods["ttm"]<=cutoff<day)
+    known={}
+    for key in ("annual","quarter_latest","quarter_previous"):
+        ref=refs.get(key,{})
+        match=re.search(r"/edgar/data/[0-9]+/([0-9]{18})/",ref.get("url",""),re.I)
+        if match:known[match[1]]=(ref["date"],ref["period"])
+    filings,observations={},{}
+
+    def line(x,component):
+        require(type(x) is dict and set(x)==_METRIC_FIELDS|{"operation" if component else "components"}
+                and all(type(x[k]) is str for k in _METRIC_FIELDS))
+        require(re.fullmatch(r"-?(?:0|[1-9][0-9]{0,24})(?:\.[0-9]{1,15})?",x["amount"]))
+        amount=Decimal(x["amount"])
+        require(x["unit"]==unit and (not point or amount>=0) and (unit!="shares" or amount>0))
+        end,filed=_statement_day(x["end"]),_statement_day(x["filed"])
+        require(end<=filed<=cutoff and x["form"] in ("10-K","10-Q","10-K/A","10-Q/A"))
+        accession=x["accession"]
+        require(re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}",accession) and
+                int(accession[:10])==row["cik"] and accession[11:13]==x["filed"][2:4] and int(accession[-6:]))
+        if accession.replace("-","") in known:
+            published,period=known[accession.replace("-","")]
+            require(x["filed"]==published and x["end"]<=period)
+        signature=(filed,x["form"])
+        require(filings.setdefault(accession,signature)==signature)
+        if component or not x["components"]:
+            key=(x["concept"],x["start"],end)
+            require(observations.setdefault(key,(amount,accession))==(amount,accession))
+        if point:
+            require(x["start"]=="" and end==periods[group])
+            return 0
+        span=(end-_statement_day(x["start"])).days+1
+        for i,(lo,hi) in enumerate(((77,105),(168,196),(259,287),(350,378)),1):
+            if lo<=span<=hi:return i
+        raise ValueError("Unmatched statement interval")
+
+    for group in groups:
+        point=group=="balance"
+        concepts=_BALANCE if point else _FLOW
+        values=row[group]["metrics"]
+        require(values.keys()<=concepts.keys())
+        starts=set()
+        for name,x in values.items():
+            unit="shares" if name in ("shares","diluted_shares") else "USD/shares" if name=="diluted_eps" else "USD"
+            require(line(x,False)==(0 if point else 1 if group=="quarter" else 4))
+            starts.add(x["start"])
+            require(len(starts)==1)
+            require(x["end"]==row[group]["period"] and (group!="annual" or x["form"].startswith("10-K")))
+            parts=x["components"]
+            require(type(parts) is list and len(parts)<=3)
+            if group=="ttm":
+                require(bool(parts)==(periods["ttm"]!=periods["annual"]))
+                base=row["annual"]["metrics"].get(name)
+                if not parts and base:require(x==base)
+            if not (point and parts):
+                require(x["concept"] in {"us-gaap:"+c for c in concepts[name]})
+            if not parts:continue
+            lengths=[line(p,True) for p in parts]
+            ops=[p["operation"] for p in parts]
+            last=max(parts,key=lambda p:(p["filed"],p["end"],p["accession"]))
+            require(all(x[k]==last[k] for k in ("accession","filed","form")))
+            if point:
+                require(x["concept"]=="derived:debt" and ops==["add"]*len(parts)
+                        and all(p["accession"]==x["accession"] for p in parts)
+                        and tuple(p["concept"] for p in parts) in
+                        [tuple("us-gaap:"+tag for tag in tags) for tags in _DEBT_PARTS.get(name,())])
+            else:
+                require(name not in ("diluted_eps","diluted_shares") and all(p["concept"]==x["concept"] for p in parts))
+                if group=="quarter":
+                    require(ops==["add","subtract"] and lengths[0]==lengths[1]+1 and parts[0]["start"]==parts[1]["start"])
+                else:
+                    require(group=="ttm" and ops==["add","add","subtract"] and lengths[0]==4
+                            and lengths[1]==lengths[2]<4 and parts[0]["form"].startswith("10-K")
+                            and parts[0]["end"]==row["annual"]["period"] and parts[0]["start"]==parts[2]["start"]
+                            and (_statement_day(parts[1]["start"])-periods["annual"]).days==1
+                            and (periods[group]-_statement_day(parts[2]["end"])).days in (364,365,366,371))
+                    if base:require(all(parts[0][k]==base[k] for k in _METRIC_FIELDS))
+                require(parts[-2]["end"]==x["end"] and (_statement_day(x["start"])-_statement_day(parts[-1]["end"])).days==1)
+            with localcontext() as context:
+                context.prec=50
+                require(Decimal(x["amount"])==sum(Decimal(p["amount"])*(1 if p["operation"]=="add" else -1) for p in parts))
+
+
+def validate_financial_metrics(d, metrics):
+    """Validate optional display data separately from the original research receipt."""
+    calls=d.get("stockCalls",{})
+    require(type(metrics) is dict and metrics.keys()<=calls.keys() & set(d["reviewLoop"]["screened"]))
+    day=when(d["asOf"]).astimezone(TZ).date()
+    for t,row in metrics.items():
+        ciks={x["cik"] for x in d["indexScan"]["rows"] if t in x["tickers"]}
+        if t in d["notebook"]:ciks.add(d["notebook"][t]["cik"])
+        require(type(row) is dict and calls[t]["currency"]=="USD" and type(row.get("cik")) is int
+                and 0<row["cik"]<10**10 and ciks=={row["cik"]})
+        refs=d["reviewLoop"].get("materials",{}).get("rows",{}).get(t,{}).get("analyst",{})
+        _financial_rows(row,day,refs)
+    guard.inspect("snapshot.json",encode(metrics))
+
+
 def replay(snap, events, log):
     """Only an empty reset or its verified descendants can be staged."""
     from engine import publish as p
     require(snap.get("generation") == GENERATION)
+    extra=snap
+    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage")}
     keys = SNAPSHOT_FIELDS | {"result"}
     require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}
@@ -866,6 +1004,8 @@ def replay(snap, events, log):
     d.update(events=events, reviewLoop=log, **p.reference_data(members))
     require(freeze(d)[0] == snap)
     p.validate(d, datetime.now(timezone.utc))
+    if "financialMetrics" in extra:validate_financial_metrics(d,extra["financialMetrics"])
+    if "disclosureCoverage" in extra:validate_disclosure_coverage(extra["disclosureCoverage"])
     return d
 
 

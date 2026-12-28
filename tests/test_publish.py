@@ -41,6 +41,17 @@ class Generation(unittest.TestCase):
         self.now = p.iso("2026-12-26T14:00:00Z")
         self.seed = p.reset_seed(self.now)
 
+    def test_display_rejects_unapproved_extras_and_binds_coverage(self):
+        doc=dict(asOf="2020-01-01T10:00:00Z",events=[])
+        status=dict(asOf="2020-01-02T10:00:00Z",house=3,senate=2)
+        good=dict(disclosureCoverage=status)
+        source="/*publication-index*/null"
+        data=json.loads(p.bind_program(source,doc,panels=good))
+        self.assertEqual(data,dict(good,asOf=doc["asOf"],labels={}))
+        for bad in (dict(good,observations=[]),dict(disclosureCoverage=dict(status,notes=[])),
+                    dict(disclosureCoverage=dict(status,house=True))):
+            with self.assertRaises(ValueError):p.bind_program(source,doc,panels=bad)
+
     def test_display_labels_require_verified_attribution_and_reviewed_scope(self):
         def item(ticker, headline, key):
             return dict(id=key*24, tickers=[ticker], source="news", title=headline,

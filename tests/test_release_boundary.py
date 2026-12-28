@@ -1,4 +1,5 @@
 """Offline checks for public review receipts and private planning inputs."""
+from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 import tempfile
@@ -224,6 +225,78 @@ class ReleaseBoundary(unittest.TestCase):
         doc = dict(self.doc, reviewLoop=log)
         doc["runs"] = ev.completed_history(doc, {})
         return doc, row, note
+
+    def financial_case(self):
+        doc=dict(self.operating_case()[0],stockCalls={"INTU":stock_call("INTU")})
+        cik=doc["notebook"]["INTU"]["cik"]
+        quarter=dict(amount="120",unit="USD",start="2026-08-01",end="2026-10-31",filed="2026-11-21",
+                     accession=f"{cik:010d}-26-000002",form="10-Q",components=[],
+                     concept="us-gaap:Revenue excluding assessed tax")
+        annual=dict(quarter,amount="400",start="2025-08-01",end="2026-07-31",filed="2026-08-31",
+                    accession=f"{cik:010d}-26-000001",form="10-K")
+        def part(x,op="add",**fields):
+            return dict({k:v for k,v in x.items() if k!="components"},operation=op,**fields)
+        prior=part(quarter,"subtract",amount="100",start="2025-08-01",end="2025-10-31")
+        trailing=dict(quarter,amount="420",start="2025-11-01",components=[part(annual),part(quarter),prior])
+        debt=dict(quarter,amount="50",start="",concept="derived:debt")
+        debt["components"]=[part(debt,amount="15",concept="us-gaap:LongTermDebtCurrent"),
+                            part(debt,amount="35",concept="us-gaap:LongTermDebtNoncurrent")]
+        group=lambda metric,x:dict(period=x["end"],metrics={metric:x})
+        fields=dict(cik=cik,currency="USD",cutoff="2026-12-24",annual=group("revenue",annual),
+                    quarter=group("revenue",quarter),ttm=group("revenue",trailing),balance=group("long_term_debt",debt))
+        return doc,{"INTU":fields}
+
+    def test_optional_display_data_preserves_research_digest_and_replay(self):
+        doc,metrics=self.financial_case()
+        frozen,events,log=ev.freeze(doc)
+        coverage=dict(asOf="2026-12-27T23:53:53Z",house=29,senate=15)
+        for fields in ({},dict(financialMetrics=metrics),dict(disclosureCoverage=coverage),
+                       dict(financialMetrics=metrics,disclosureCoverage=coverage)):
+            snap=dict(frozen,**fields)
+            original=deepcopy(snap)
+            replay=ev.replay(snap,events,log)
+            self.assertEqual(doc,replay)
+            self.assertEqual(ev.digest(replay),frozen["result"])
+            self.assertEqual(original,snap)
+        ev.validate_financial_metrics(doc,{})
+        gap=deepcopy(metrics)
+        gap["INTU"]["balance"]["metrics"].clear()
+        ev.validate_financial_metrics(doc,gap)
+        for bad in (None,[],{},dict(coverage,house=True),dict(coverage,senate=-1),dict(coverage,house=10001),
+                    dict(coverage,asOf="2026-1-01T20:00:00Z"),dict(coverage,asOf="9999-12-31T12:00:00Z"),
+                    dict(coverage,draft="note")):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                ev.replay(dict(frozen,disclosureCoverage=bad),events,log)
+        with self.assertRaises(ValueError):
+            ev.replay(dict(frozen,financialMetrics=None),events,log)
+        with self.assertRaises(ValueError):
+            ev.replay(dict(frozen,financialMetrics=metrics,result="0"*24),events,log)
+
+    def test_only_matching_public_metrics_pass(self):
+        doc,metrics=self.financial_case()
+        row=metrics["INTU"]
+        annual=row["annual"]["metrics"]["revenue"]
+        quarter=row["quarter"]["metrics"]["revenue"]
+        trailing=row["ttm"]["metrics"]["revenue"]
+        debt=row["balance"]["metrics"]["long_term_debt"]
+        for source,edits in ((row,dict(gap="reason",cik=1,currency="EUR",cutoff="2026-12-26")),
+                             (row["annual"],dict(period="2026-07-32",note="draft")),
+                             (row["quarter"]["metrics"],dict(rating=quarter)),
+                             (annual,dict(form="10-Q",unit="shares",amount="wrong",start="2026-03-15")),
+                             (quarter,dict(source="report.txt",amount=True,unit="USD/shares",
+                                           accession="0000000123-26-000002",filed="2026-12-25",
+                                           concept="us-gaap:Unlisted",components={})),
+                             (trailing,dict(amount="419",start="2025-11-03",components=[])),
+                             (trailing["components"][1],dict(concept="us-gaap:Revenues",amount="121",extra=1)),
+                             (trailing["components"][2],dict(operation="add",end="2025-10-29",components=[])),
+                             (debt,dict(amount="51",components=[])),
+                             (debt["components"][0],dict(operation="subtract",concept="us-gaap:LongTermDebtNoncurrent"))):
+            for key,value in edits.items():
+                with self.subTest(key=key,value=value),patch.dict(source,{key:value}),self.assertRaises(ValueError):
+                    ev.validate_financial_metrics(doc,metrics)
+        for change in (dict(stockCalls={}),dict(stockCalls={"INTU":dict(stock_call("INTU"),currency="CAD")}),
+                       dict(reviewLoop=dict(doc["reviewLoop"],screened=[])),dict(notebook={"INTU":{"cik":1}})):
+            with self.assertRaises(ValueError):ev.validate_financial_metrics(dict(doc,**change),metrics)
 
     def test_only_a_new_verified_review_becomes_a_baseline(self):
         stamp = self.log["reviewed"]

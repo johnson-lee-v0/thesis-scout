@@ -370,6 +370,14 @@
       if(scan.version===1&&scan.missing.some(t=>!Object.hasOwn(book,t)))gaps.append(small('The earlier scan also missed news searches outside the published cases.'));
       main.append(gaps);
     }
+    const coverage=!desk&&publicationIndex?.asOf===data.asOf&&publicationIndex?.disclosureCoverage;
+    if(coverage&&Number.isFinite(Date.parse(coverage.asOf))&&[coverage.house,coverage.senate].every(n=>Number.isSafeInteger(n)&&n>=0)){
+      const origin=link('Kadoa ↗','https://github.com/kadoa-org/congress-trading-monitor');
+      const when=el('time','',scanTime(coverage.asOf));when.dateTime=coverage.asOf;when.title=coverage.asOf;
+      const note=small('These unverified filing leads are for educational research. ');
+      note.append('Files held for quality review · House '+coverage.house+' · Senate '+coverage.senate+'. Last successful ',origin,' sync · ',when);
+      main.append(box('disclosure-coverage',label('Congressional disclosures'),note));
+    }
     const panel=box('panel',heading('Company evidence',3),inspect(null));main.append(panel);
     const feeds=box('panel',heading('Collection status',3));feeds.id='feed-status';
     if(loop.scope==='issuer')feeds.append(p('Individual reviews use primary documents. News scans are recorded separately.','block soft'));
@@ -400,6 +408,67 @@
       return null;
     }
     return s;
+  }
+  // Called only for a validated stock decision. The offline view supplies its own panel.
+  function appendStatements(panel,t){
+    if(desk||publicationIndex?.asOf!==data.asOf||!latest.has(t)||checks[t]!=='checked')return;
+    const m=publicationIndex.financialMetrics?.[t];
+    if(!m||!loop.screened.includes(t)||m.currency!==data.stockCalls[t].currency||
+       !['quarter','annual','ttm','balance'].every(key=>m[key]?.period&&m[key]?.metrics))return;
+    const ids=new Set((data.indexScan?.rows||[]).filter(r=>r.tickers.includes(t)).map(r=>r.cik));
+    if(data.notebook?.[t])ids.add(data.notebook[t].cik);
+    if(!Number.isSafeInteger(m.cik)||m.cik<=0||ids.size!==1||!ids.has(m.cik))return;
+    const names={revenue:'Revenue',operating_income:'Operating income',net_income:'Net income',
+      diluted_eps:'Diluted EPS',operating_cash_flow:'Operating cash flow',capex:'Asset purchases',
+      diluted_shares:'Avg. diluted shares',cash:'Cash and equivalents',shares:'Shares outstanding',
+      debt:'Total debt',long_term_debt:'Long-term debt'};
+    const groups=[['quarter','Quarter'],['ttm','Trailing year'],['annual','Fiscal year']];
+    const section=fold('Financial statements · SEC XBRL · '+m.quarter.period);
+    section.className='financial-metrics sec-statements';
+    const source=fold('Amounts, calculations and SEC filings');
+    const exact=new Intl.NumberFormat('en-US',{maximumFractionDigits:15});
+    const rounded=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+    function value(k,group,title){
+      const row=m[group].metrics[k];
+      if(!row?.amount||!Number.isFinite(Number(row.amount)))return '—';
+      const parts=row.components?.length?row.components:[row];
+      if(!parts.every(c=>/^\d{10}-\d{2}-\d{6}$/.test(c.accession)&&c.filed<=m.cutoff))return '—';
+      const item=box('pe-row',label(title+' · '+names[k]),p(exact.format(row.amount)+' '+row.unit));
+      for(const c of parts){
+        const op=c.operation==='subtract'?'Subtract ':c.operation==='add'?'Add ':'';
+        const url='https://www.sec.gov/Archives/edgar/data/'+m.cik+'/'+c.accession.replaceAll('-','')+'/'+c.accession+'-index.htm';
+        item.append(small(op+exact.format(c.amount)+' '+c.unit+' · '+(c.start?c.start+' to ':'')+c.end+' · '+c.concept),
+          link(c.form+' · Filed '+c.filed+' ↗',url,'small'));
+      }
+      source.append(item);
+      return rounded.format(Number(row.amount)/(k==='diluted_eps'?1:1000000));
+    }
+    const table=el('table','statement'),head=el('tr'),thead=el('thead'),body=el('tbody');
+    const caption=el('caption','small soft',m.currency+' and shares in millions, except per-share figures. A dash marks an unverified amount.');
+    head.append(el('th','','Period ended'));
+    for(const [key,title] of groups){
+      const th=el('th','',title),date=el('time','',showDate(m[key].period));
+      th.scope='col';date.dateTime=m[key].period;th.append(date);head.append(th);
+    }
+    thead.append(head);table.append(caption,thead,body);
+    for(const k of ['revenue','operating_income','net_income','diluted_eps','operating_cash_flow','capex','diluted_shares']){
+      const tr=el('tr'),th=el('th','',names[k]);
+      th.scope='row';tr.append(th);
+      for(const [group,title] of groups)tr.append(el('td','',value(k,group,title)));
+      body.append(tr);
+    }
+    const balance=box('balance-data');
+    for(const k of ['cash','shares','debt','long_term_debt']){
+      if(k==='long_term_debt'&&!m.balance.metrics[k])continue;
+      balance.append(block(names[k],value(k,'balance','Balance sheet')));
+    }
+    section.append(table,small('Balance sheet · '+showDate(m.balance.period)+' · millions'),balance);
+    if(groups.some(([key])=>m[key].metrics.revenue?.concept==='us-gaap:Revenue including assessed tax'))
+      section.append(small('Some reported revenue includes assessed taxes.'));
+    if(groups.some(([key])=>m[key].metrics.capex?.concept.endsWith('ProductiveAssets')))
+      section.append(small('Asset purchases may include productive assets beyond property and equipment.'));
+    section.append(small('SEC Company Facts · Filings through '+showDate(m.cutoff)+'. Trailing EPS and average shares appear only when reported for the full period.'),source);
+    panel.append(section);
   }
   function stockDecision(t){
     const s=validCall(t);
@@ -443,6 +512,7 @@
     details.append(box('block',label('Valuation sources'),list(...s.sources.map((u,i)=>
       link((i+1)+' · '+new URL(u).hostname.replace(/^www[.]/,'')+' ↗',u,'small')))));
     panel.append(box('block',details));
+    appendStatements(panel,t);
     if(scan)return panel;
     if(stale)return box('block',small('A new valuation is needed before this decision can be used again.'),
       fold('Earlier valuation · '+s.as_of,panel));

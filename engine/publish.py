@@ -544,21 +544,37 @@ def display_index(doc):
     return dict(asOf=doc.get("asOf"), labels=labels)
 
 
-def bind_program(script, doc):
+def public_panels(doc, snapshot):
+    """Only validated statement facts and aggregate coverage may accompany the research."""
+    fields = {}
+    if "financialMetrics" in snapshot:
+        evidence.validate_financial_metrics(doc, snapshot["financialMetrics"])
+        fields["financialMetrics"] = snapshot["financialMetrics"]
+    if "disclosureCoverage" in snapshot:
+        evidence.validate_disclosure_coverage(snapshot["disclosureCoverage"])
+        fields["disclosureCoverage"] = snapshot["disclosureCoverage"]
+    return fields
+
+
+def bind_program(script, doc, *, panels=None):
     marker = "/*publication-index*/null"
     check(script.count(marker) == 1)
-    payload = json.dumps(display_index(doc), sort_keys=True, ensure_ascii=True, separators=(",",":"))
+    index = display_index(doc)
+    if panels is not None:
+        check(public_panels(doc,panels)==panels)
+        index.update(panels)
+    payload = json.dumps(index, sort_keys=True, ensure_ascii=True, separators=(",",":"))
     return script.replace(marker, payload.replace("<",r"\u003c").replace(">",r"\u003e"))
 
 
-def stage_web(stage, doc=None):
+def stage_web(stage, doc=None, *, panels=None):
     # A fresh page must never pair new markup with old cached controls.
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     for name in ("app.js", "styles.css"):
         target = stage / name
         source = ROOT / "web" / name
         if name == "app.js" and doc is not None:
-            target.write_text(bind_program(source.read_text(encoding="utf-8"),doc), encoding="utf-8")
+            target.write_text(bind_program(source.read_text(encoding="utf-8"),doc,panels=panels), encoding="utf-8")
         else:
             shutil.copyfile(source, target)
         revision = hashlib.sha256(target.read_bytes()).hexdigest()[:12]

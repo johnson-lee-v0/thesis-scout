@@ -209,3 +209,32 @@ main>a:first-child+.kicker{margin-top:15px}
  .tab-count{display:block;font-size:12px}
  .case-list .case-line:first-child+.case-line{border-top:0}
 }
+
+.disclosure-coverage{margin:20px 0;padding:14px 18px;border-left:3px solid #82bea8;background:#edf3ee}
+.disclosure-coverage .label{margin-bottom:3px}
+.disclosure-coverage p{max-width:none}
+.sec-statements{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sec-statements details,.sec-statements>.small{margin:14px 0 6px}
+.sec-statements .statement{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.sec-statements .statement caption{text-align:left;padding-bottom:7px}
+.sec-statements th,.sec-statements td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+.sec-statements th:first-child{text-align:left;padding-left:0}
+.sec-statements thead th{vertical-align:bottom;font-size:14px}
+.sec-statements time{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.sec-statements tbody th{font-weight:500}
+.sec-statements .balance-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;padding:14px 16px;border-radius:9px;background:var(--mint)}
+.sec-statements .balance-data p{font-variant-numeric:tabular-nums;font-weight:600}
+.sec-statements .label{margin-bottom:3px}
+.sec-statements .pe-row{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.sec-statements .pe-row p{margin:4px 0}
+.sec-statements .pe-row a{display:inline-block;margin:3px 0;line-height:1.7}
+@media(max-width:600px){
+ .sec-statements .statement,.sec-statements .statement caption,.sec-statements thead,.sec-statements tbody{display:block}
+ .sec-statements tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);padding:9px 0;gap:4px}
+ .sec-statements th,.sec-statements td{border:0;padding:0;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+ .sec-statements th:first-child{grid-column:1/-1;font-weight:600}
+ .sec-statements thead th{font-size:13px;align-self:end}
+ .sec-statements time{font-size:12px}
+ .sec-statements .balance-data{grid-template-columns:1fr 1fr;padding:12px;gap:10px;overflow-wrap:anywhere}
+ .sec-statements .label{font-size:11px;letter-spacing:.05em}
+}

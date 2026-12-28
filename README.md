@@ -6,6 +6,12 @@ Start with the customer decision that could change the economics of a business. 
 
 ## What Scout follows
 
+Each published company with supported [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) has a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A new filing does not change the date or conclusions of an earlier investment review.
+
+Sources also reports the last successful [Kadoa](https://github.com/kadoa-org/congress-trading-monitor) archive check and the number of House and Senate files held for quality review. The counts describe coverage. They provide no evidence of a specific trade.
+
+The checked snapshot carries these dated display fields separately from the research record. The offline build validates them and binds them to the matching edition in the web application. Individual disclosure records, private watchlists and restricted price histories stay outside the release.
+
 The user selects companies and private research topics. Published cases retain their original decision and valuation dates. News cannot add a company, start a new theme or change a rating. Only the Mac sees private requests.
 
 Companies lists the previous decision, 12-month price range, date for reassessing the stock and the state of the last news check. Open a case for its operating test and the evidence that could change the decision. Use the source log to distinguish a missed search from a completed search with no matching results.

@@ -35,7 +35,7 @@ def stage(out, base=ROOT):
     frozen = [p.load_json(k,(base/k).read_bytes()) for k in PUBLIC]
     doc = ev.replay(*frozen)
     out.mkdir()
-    p.stage_web(out, doc)
+    p.stage_web(out, doc, panels=p.public_panels(doc, frozen[0]))
     write(out/"data.json",doc)
     guard.scan(out,"site")
     print("Verified local edition",doc["asOf"],frozen[0]["result"])
@@ -1058,7 +1058,7 @@ def finish(work, d, prior, result, *, external=False):
     print("Current checks",len(new),"| open cases",len(opened))
 
 
-def finish_incremental(work, d, prior, audit):
+def finish_incremental(work, d, prior, audit, *, panels=None):
     """Publish no new operating claims. Require the actual archive and Mac audit."""
     require(ev.digest(prior) == read(ROOT/"snapshot.json")["result"])
     require(prior == read(work/"previous.json") and d == read(work/"collected/data.json"))
@@ -1077,22 +1077,43 @@ def finish_incremental(work, d, prior, audit):
     archive={t:v["dossier"] for t,v in ids.items()}
     out=ev.incremental(d,prior,documents.public_retrieval(archive,d["asOf"]))
     p.validate(out,datetime.now(UTC))
+    if panels is None:
+        panels=carry_panels(out)
+    require(p.public_panels(out,panels)==panels)
     if (work/"release.json").exists():
         check_release(work)
+        require(p.public_panels(out,read(work/"public"/PUBLIC[0]))==panels)
         require((work/"verified"/"data.json").read_bytes()==ev.encode(out))
         return
-    write_release(work,out,prior)
+    write_release(work,out,prior,panels=panels)
     check_release(work)
 
 
-def write_release(work, d, prior):
+def carry_panels(d):
+    """Retain dated facts for unchanged published issuers across other release paths."""
+    old=read(ROOT/PUBLIC[0])
+    metrics=old.get("financialMetrics",{})
+    active=set(d.get("stockCalls",{})) & set(d.get("reviewLoop",{}).get("screened",[]))
+    data={t:r for t,r in metrics.items() if t in active}
+    panels={"financialMetrics":data} if data else {}
+    if "disclosureCoverage" in old:
+        panels["disclosureCoverage"]=old["disclosureCoverage"]
+    return p.public_panels(d,panels)
+
+
+def write_release(work, d, prior, *, panels=None):
     require(not any((work/k).exists() for k in ("public","verified","release.json")))
     # Do not expose a partial bundle if replay or validation fails.
     with tempfile.TemporaryDirectory(dir=work) as temp:
         path=Path(temp)
         out=path/"public"
         out.mkdir()
-        for name,value in zip(PUBLIC,ev.freeze(d)):
+        if panels is None:
+            panels=carry_panels(d)
+        require(p.public_panels(d,panels)==panels)
+        frozen=ev.freeze(d)
+        frozen[0].update(panels)
+        for name,value in zip(PUBLIC,frozen):
             payload=ev.encode(value)
             guard.inspect(name,payload)
             (out/name).write_bytes(payload)
@@ -1127,7 +1148,7 @@ def check_release(work):
         doc=stage(rebuilt,work/"public")
         ev.require_parent(doc,prior)
         require(doc["runs"]==ev.completed_history(doc,prior))
-        require((rebuilt/"data.json").read_bytes()==(work/"verified"/"data.json").read_bytes())
+        require(all((rebuilt/k).read_bytes()==(work/"verified"/k).read_bytes() for k in guard.SITE))
     print("Verified three public files against current history and offline replay")
 
 

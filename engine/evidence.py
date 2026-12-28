@@ -893,7 +893,7 @@ def _statement_day(raw):
     return date.fromisoformat(raw)
 
 
-def _financial_rows(row, day, refs):
+def _financial_rows(row, day, refs, *, study_accessions=None):
     groups=("annual","quarter","ttm","balance")
     require(type(row) is dict and set(row)=={"cik","cutoff","currency",*groups} and row["currency"]=="USD")
     cutoff=_statement_day(row["cutoff"])
@@ -920,9 +920,20 @@ def _financial_rows(row, day, refs):
         require(end<=filed<=cutoff and x["form"] in ("10-K","10-Q","10-K/A","10-Q/A"))
         accession=x["accession"]
         require(re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}",accession) and
-                int(accession[:10])==row["cik"] and accession[11:13]==x["filed"][2:4] and int(accession[-6:]))
-        if accession.replace("-","") in known:
-            published,period=known[accession.replace("-","")]
+                int(accession[:10]) and accession[11:13]==x["filed"][2:4] and int(accession[-6:]))
+        version=accession.replace("-","")
+        if int(accession[:10])!=row["cik"]:
+            # A filing agent may own the accession prefix. Only individually approved
+            # studies bind the exact EDGAR issuer path and version via _study_filings.
+            require(study_accessions and version in study_accessions.values() and version in known)
+            reported=known[version][1]
+            comparative=(component and group=="ttm" and x["operation"]=="subtract"
+                         and version==study_accessions["quarter_latest"]
+                         and reported==row["quarter"]["period"])
+            require(x["end"]==reported or comparative)
+            require(x["form"].startswith("10-K" if version==study_accessions["annual"] else "10-Q"))
+        if version in known:
+            published,period=known[version]
             require(x["filed"]==published and x["end"]<=period)
         signature=(filed,x["form"])
         require(filings.setdefault(accession,signature)==signature)
@@ -999,7 +1010,47 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 47887932411195047444052611244289393202697500917981373605266870132294696879100
+STUDY_DIGEST = 41336058556066602233187097848856569143350045725570732006936037341306383111781
+
+
+def _study_filings(refs, cik, day):
+    """A missing display panel never substitutes for a checked filing."""
+    accessions={}
+    for slot in ("annual","quarter_latest","quarter_previous"):
+        ref=refs.get(slot)
+        require(type(ref) is dict and set(ref)=={"date","period","url","locator","status"}
+                and ref["status"]=="cited" and type(ref["locator"]) is str and ref["locator"].strip())
+        require(_statement_day(ref["period"])<=_statement_day(ref["date"])<=day)
+        require(type(ref["url"]) is str and link_ok(ref["url"]))
+        url=urlsplit(ref["url"])
+        require(url.netloc=="www.sec.gov" and not url.query)
+        match=re.fullmatch(rf"/Archives/edgar/data/{cik}/([0-9]{{18}})/[A-Za-z0-9][A-Za-z0-9_.-]*",url.path)
+        require(match and match[1][10:12]==ref["date"][2:4])
+        accessions[slot]=match[1]
+    latest=refs["quarter_latest"]["period"]
+    require(refs["quarter_previous"]["period"]<latest and refs["annual"]["period"]<=latest)
+    # Even when the year and Q4 end together, keep the separate quarterly evidence.
+    require(len({refs[k]["url"] for k in accessions})==3)
+    return accessions
+
+
+def _study_statements(row, day, refs, accessions):
+    _financial_rows(row,day,refs,study_accessions=accessions)
+    annual=row["annual"]["metrics"].get("revenue")
+    quarter=row["quarter"]["metrics"].get("revenue")
+    require(annual and quarter and row["annual"]["period"]==refs["annual"]["period"]
+            and row["quarter"]["period"]==refs["quarter_latest"]["period"]
+            and annual["accession"].replace("-","")==accessions["annual"])
+    if quarter["accession"].replace("-","")==accessions["quarter_latest"]:
+        return
+    # SEC Company Facts may tag Q4 in the checked 10-K instead of the Q4 exhibit.
+    # Accept only the exact year-end accession, period and verified Q3 boundary.
+    require(quarter["accession"]==annual["accession"] and quarter["end"]==annual["end"]
+            and _statement_day(quarter["start"])==_statement_day(refs["quarter_previous"]["period"])+timedelta(days=1))
+    if quarter["components"]:
+        year,ytd=quarter["components"]
+        require(all(year[k]==annual[k] for k in _METRIC_FIELDS)
+                and ytd["accession"].replace("-","")==accessions["quarter_previous"])
 
 
 def validate_issuer_studies(d, studies):
@@ -1007,40 +1058,40 @@ def validate_issuer_studies(d, studies):
     require(type(studies) is dict and set(studies)=={
         "resetAt","asOf","layers","profiles","stockCalls","financialMetrics"})
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
-    day=_statement_day(studies["asOf"])
-    require(studies["resetAt"]==d["resetAt"] and
-            when(d["resetAt"]).astimezone(TZ).date()<=day<=datetime.now(TZ).date())
+    first=when(d["resetAt"]).astimezone(TZ).date()
+    last=_statement_day(studies["asOf"])
+    require(studies["resetAt"]==d["resetAt"] and first<=last<=datetime.now(TZ).date())
     layers=studies["layers"]
     require(type(layers) is list and len(layers)==5 and all(type(r) is dict for r in layers))
     profiles,calls,metrics=(studies[k] for k in ("profiles","stockCalls","financialMetrics"))
     require(all(type(x) is dict for x in (profiles,calls,metrics)))
+    dates={}
     for t,profile in profiles.items():
         require(type(profile) is dict and profile.get("ticker")==t and
                 profile.get("stage") in ("candidate","pending","reviewed") and
                 type(profile.get("documents")) is dict)
+        dates[t]=_statement_day(profile.get("asOf",studies["asOf"]))
+        require(first<=dates[t]<=last)
     reviewed={t for t,r in profiles.items() if r["stage"]=="reviewed"}
-    require(reviewed==calls.keys()==metrics.keys())
+    require(reviewed==calls.keys() and metrics.keys()<=reviewed)
     _validate_call_fields(calls)
     for t,call in calls.items():
-        profile,row=profiles[t],metrics[t]
+        profile,day=profiles[t],dates[t]
         refs,cik=profile["documents"],profile.get("cik")
-        require(call["as_of"]==studies["asOf"] and call["currency"]=="USD")
-        require(type(cik) is int and 0<cik<10**10 and type(row) is dict and
-                type(row.get("cik")) is int and row["cik"]==cik)
-        for slot in ("annual","quarter_latest","quarter_previous"):
-            ref=refs.get(slot)
-            require(type(ref) is dict and set(ref)=={"date","period","url","locator","status"}
-                    and ref["status"]=="cited" and type(ref["locator"]) is str and ref["locator"].strip())
-            require(_statement_day(ref["period"])<=_statement_day(ref["date"])<=day)
-            require(type(ref["url"]) is str and link_ok(ref["url"]) and
-                    urlsplit(ref["url"]).netloc=="www.sec.gov" and
-                    re.fullmatch(rf"/Archives/edgar/data/{cik}/[0-9]{{18}}/[^/?#]+",urlsplit(ref["url"]).path))
-        require(refs["quarter_previous"]["period"]<refs["quarter_latest"]["period"])
-        _financial_rows(row,day,refs)
-        for slot,group in (("annual","annual"),("quarter_latest","quarter")):
-            fact=row[group]["metrics"].get("revenue")
-            require(fact and row[group]["period"]==refs[slot]["period"] and
-                    "/"+fact["accession"].replace("-","")+"/" in refs[slot]["url"])
+        require(call["as_of"]==day.isoformat() and type(cik) is int and 0<cik<10**10)
+        if t.endswith(".TW") or profile.get("venue")=="TWSE":
+            require(profile.get("venue")=="TWSE" and re.fullmatch(r"[0-9]{4,6}[.]TW",t)
+                    and profile.get("symbol")==t[:-3] and call["currency"]=="TWD")
+        else:
+            require(call["currency"]=="USD")
+        accessions=_study_filings(refs,cik,day)
+        if t in metrics:
+            row=metrics[t]
+            require(type(row) is dict and type(row.get("cik")) is int and row["cik"]==cik
+                    and call["currency"]=="USD")
+            _study_statements(row,day,refs,accessions)
+        else:
+            require(all(refs[k]["url"] in call["sources"] for k in ("annual","quarter_latest")))
     guard.inspect("snapshot.json",encode(studies))
 
 

@@ -2,7 +2,9 @@
 
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
 
-The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) review connects energy, chips, infrastructure, models and applications. Filter by layer or company to see each business’s role, the supporting sources and the next test. The dated study stays separate from scheduled news checks and the stock ratings in Companies.
+The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) view filters the [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) directory by energy, chips, infrastructure, models and applications. Both views open the same company page. Each profile keeps its own date, supporting sources and next test. The latest news scan has a separate date.
+
+**Unrated** means the review is incomplete. Open the company to see which check remains open. A **candidate** is a research lead. **Skip** means the completed valuation found an unattractive balance of risk and reward at the price reviewed.
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
@@ -12,7 +14,7 @@ Companies shows a TradingView quote beside each verified listing. Quotes can be 
 
 The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. Market multiples use financial inputs from SEC filings and independently verified market prices.
 
-Each published company with supported [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) has a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A new filing does not change the date or conclusions of an earlier investment review.
+Rated companies with comparable [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) can show a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A verified valuation can still link directly to the SEC filings when the structured feed cannot support a comparable table. A new filing does not change the date or conclusions of an earlier investment review.
 
 Sources also reports the last successful [Kadoa](https://github.com/kadoa-org/congress-trading-monitor) archive check and the number of House and Senate files held for quality review. The counts describe coverage. They provide no evidence of a specific trade.
 
@@ -22,7 +24,7 @@ The user selects companies and private research topics. Published cases retain t
 
 Open a case for its operating test and the evidence that could change the decision. Sources lists feed availability, the filing index status and any gaps in the check.
 
-The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve all reviewed names. An access denial or rate limit pauses that host for the rest of the run. Other publishers continue. Transient transport failures get one retry.
+The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve the scheduled coverage list. A company can appear in the directory without being added to scheduled coverage. An access denial or rate limit pauses that host for the rest of the run. Other publishers continue. Transient transport failures get one retry.
 
 News & filings shows publisher links with Scout topic labels. The reader checks the channel, article host, date and name match and excludes stock picks, promotions and investor solicitations. A checked feed supplied usable items within seven days. A check cannot establish that every company was covered. Sector outlooks can provide context for existing cybersecurity reviews. Headlines are leads. Reviewers must confirm claims in original documents.
 
@@ -43,14 +45,43 @@ For `reviewLoop.scope` equal to `incremental`, `asOf` dates the scan and `review
 3. Analyst and challenger each map the businesses independently. Each map contains scope, offsets and distinct names, buyers, operating drivers, evidence slots, implications and falsifiers. The challenger gets an isolated operating direction. The analyst cannot supply the challenger’s map. Forecast behavior before opening financial comparisons.
 4. Reconcile products, territories and legal segments using the latest comparable filing. Match every name on both maps exactly once. Several products may share a single disclosed amount. Use one additive metric, common accounting basis, unit and fiscal period. Sum signed contributions and documented consolidation adjustments using decimal arithmetic. Reconcile to an independently cited consolidated amount. Reject unexplained differences, double counting and invented allocations.
 5. Model volume net of displaced business, retained contribution and further investment. Compare a dated prior promise and result on like terms. State the incremental driver, strongest rival explanation, downside and a dated observable test. Guidance, price-implied assumptions, historical experience and consensus are distinct baselines.
-6. A separate verifier reopens the sources, checks the segment perimeter, the operating case and the proposed public conclusion. Price checks cannot clear a business test. Both operating outcomes, Pass and Pursue, proceed to independent valuation. A rejected growth thesis can still leave an attractive security. Missing evidence remains pending. The first Case review requires two distinct original sources and gets no predictive credit for earlier events.
+6. A separate verifier reopens the sources and checks the business segments, the operating case and the proposed public conclusion. Both Pass and Pursue proceed to independent valuation. When a future event remains uncertain, an independently verified assessment of the existing business can support a valuation while the event stays open. A price move cannot settle that question. The first case review requires two distinct original sources and gets no predictive credit for earlier events.
 7. The Mac audit binds both maps and the final reconciliation to the generation and cutoff. Release only the approved assessment fields and public evidence coordinates. The next cycle preserves open work and revisits the dated original test. New ratings and targets require a separately authorized named valuation, anonymous estimate with recognition check and independent reconciliation.
 
 The deployed website has seven interactive stages. Inspect an issuer to distinguish available links, retrieved documents, cited evidence, review status and assessment dates. A missing receipt means no certified reading. Configured model and role settings are separate from the receipts for actual checks.
 
 ## How the stock decision works
 
-The operating case is fixed first. The Mac verifies the instrument, any merger or split, the last completed trading session and comparable reported periods. An isolated valuation worker receives only numeric observations scaled to an opening equity value of one. A separate recognition check runs after the estimate is locked. Recognized cases are excluded.
+The earlier workflow could stop on an unproven growth idea. The current workflow can check what the company earns without that growth. For eligible new reviews, separate workers can prepare the financial inputs while the business review proceeds. Each company advances as its own checks finish.
+
+```mermaid
+flowchart TD
+    A[New name or material change] --> D{Original documents verified?}
+    D -->|No| G[Record the missing evidence]
+    D -->|Yes| B[Analyst, challenger and investigation]
+    D -->|Yes| F[SEC statements and dated market price]
+    B --> T{Future growth still uncertain?}
+    T -->|Yes| C[Independently verify the existing business only]
+    T -->|No| E[Verify the operating case]
+    C --> J{Business and financial checks passed?}
+    E --> J
+    F --> J
+    J -->|No| G
+    J -->|Yes| V[Blind estimate]
+    V --> R{Identity still hidden?}
+    R -->|No| G
+    R -->|Yes| N[Named valuation using two methods]
+    N --> I{Independent approval?}
+    I -->|No| G
+    I -->|Yes| S[Publish the authorized decision]
+    G --> H[Unrated with a specific reason]
+```
+
+Use the latest completed regular session at the review cutoff, including holidays and half days. Multiplying the verified close by the share count gives the market value used to scale the anonymous financial figures. The worker sees the ratios alone. The live TradingView widget is for display. A change in its quote cannot alter a dated decision.
+
+Start with what the company earns today. For example, a supplier can reserve capacity before a customer places a repeat order. The **base case** can value existing operations without assuming the order arrives. The **upside** case asks how much profit a new order could add after displaced sales and investment. The **downside** case considers the cost of unused capacity. The company page shows the open question and the next evidence to look for when these scenarios are available.
+
+Uncertainty about future growth can be modeled. Missing required documents, unreconciled financial statements, an unsupported diluted share count or an unverified close still block a rating. The Mac verifies the instrument, any merger or split, the last completed trading session and comparable reported periods. An isolated valuation worker receives only numeric observations scaled to an opening equity value of one. A separate recognition check runs after the estimate is locked. Recognized cases are excluded.
 
 The named analyst receives the operating evidence and financial statements without the anonymous estimate. Two business-appropriate methods produce a 12-month range. The calculation separates normalized earnings or cash, dilution, reinvestment and any net claims from the exit multiple. An independent reviewer checks both approaches against original sources and reconciles material differences, including any directional conflict or valuation gap of at least 15%. A negative operating view can still lead to Buy. A strong product can still lead to Skip.
 

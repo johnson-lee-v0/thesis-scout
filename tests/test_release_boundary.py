@@ -273,9 +273,8 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.replay(dict(frozen,financialMetrics=metrics,result="0"*24),events,log)
 
-    def test_issuer_studies_use_the_same_release_checks_without_changing_the_scan(self):
+    def issuer_study(self):
         doc,metrics=self.financial_case()
-        frozen,events,log=ev.freeze(doc)
         cik=metrics["INTU"]["cik"]
         def source(n,issued,period):
             return dict(date=issued,period=period,status="cited",locator="Financial statements",
@@ -283,13 +282,20 @@ class ReleaseBoundary(unittest.TestCase):
         refs=dict(annual=source(1,"2026-08-31","2026-07-31"),
                   quarter_previous=source(3,"2026-08-30","2026-07-31"),
                   quarter_latest=source(2,"2026-11-21","2026-10-31"))
-        studies=dict(resetAt=doc["resetAt"],asOf="2026-12-27",layers=[{} for _ in range(5)],
-                     profiles={"INTU":dict(ticker="INTU",stage="reviewed",documents=refs,cik=cik)},
-                     stockCalls={"INTU":dict(stock_call("INTU"),as_of="2026-12-27")},financialMetrics=metrics)
-        def pin(row):
-            return patch.object(ev,"STUDY_DIGEST",int.from_bytes(hashlib.sha256(ev.encode(row)).digest(), "big"))
+        call=dict(stock_call("INTU"),as_of="2026-12-27",
+                  sources=[refs[k]["url"] for k in ("annual","quarter_latest")])
+        return doc,dict(resetAt=doc["resetAt"],asOf="2026-12-27",layers=[{} for _ in range(5)],
+                        profiles={"INTU":dict(ticker="INTU",stage="reviewed",documents=refs,cik=cik)},
+                        stockCalls={"INTU":call},financialMetrics=metrics)
+
+    def pin_study(self,row):
+        return patch.object(ev,"STUDY_DIGEST",int.from_bytes(hashlib.sha256(ev.encode(row)).digest(), "big"))
+
+    def test_issuer_studies_use_the_same_release_checks_without_changing_the_scan(self):
+        doc,studies=self.issuer_study()
+        frozen,events,log=ev.freeze(doc)
         snap=dict(frozen,issuerStudies=studies)
-        with pin(studies):
+        with self.pin_study(studies):
             self.assertEqual(ev.replay(snap,events,log),doc)
             self.assertEqual(scout.p.public_panels(doc,snap),{"issuerStudies":studies})
             with patch.object(scout,"read",return_value=snap):
@@ -302,7 +308,9 @@ class ReleaseBoundary(unittest.TestCase):
         # Even a new digest cannot bypass independent case, statement or date checks.
         for path,value in [
                 (("resetAt",),"2026-12-25T00:00:00Z"),(("asOf",),"9999-01-01"),
-                (("profiles","INTU","stage"),"pending"),(("financialMetrics",),{}),
+                (("profiles","INTU","stage"),"pending"),(("financialMetrics","OTHER"),{}),
+                (("profiles","INTU","asOf"),"2026-12-28"),(("profiles","INTU","asOf"),"2026-12-26"),
+                (("profiles","INTU","asOf"),"20261227"),(("profiles","INTU","asOf"),None),
                 (("financialMetrics","INTU","cik"),123), (("stockCalls","INTU","as_of"),"2026-12-26"),
                 (("stockCalls","INTU","checks","verified"),False), (("stockCalls","INTU","low"),1),
                 (("profiles","INTU","documents","annual","url"),"https://www.sec.gov/Archives/other"),
@@ -313,8 +321,115 @@ class ReleaseBoundary(unittest.TestCase):
             for key in path[:-1]:
                 row=row[key]
             row[path[-1]]=value
-            with self.subTest(path=path),pin(bad),self.assertRaises(ValueError):
+            with self.subTest(path=path),self.pin_study(bad),self.assertRaises(ValueError):
                 scout.p.public_panels(doc,{"issuerStudies":bad})
+
+    def test_study_individual_dates_and_optional_metrics(self):
+        doc,studies=self.issuer_study()
+        profile=studies["profiles"]["INTU"]
+        profile["asOf"]=studies["stockCalls"]["INTU"]["as_of"]="2026-12-26"
+        local=deepcopy(profile)
+        local.update(ticker="2330.TW",venue="TWSE",symbol="2330",asOf="2026-12-27",cik=1046179)
+        for ref in local["documents"].values():
+            ref["url"]=ref["url"].replace("/data/"+str(profile["cik"])+"/","/data/1046179/")
+        studies["profiles"]["2330.TW"]=local
+        studies["stockCalls"]["2330.TW"]=dict(stock_call("2330.TW"),as_of=local["asOf"],currency="TWD",
+            sources=[local["documents"][k]["url"] for k in ("annual","quarter_latest")])
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+            with self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,dict(studies,financialMetrics={}))
+        no_panels=dict(studies,financialMetrics={})
+        with self.pin_study(no_panels):
+            ev.validate_issuer_studies(doc,no_panels)
+
+        # Re-approving the batch does not move individual cutoffs or excuse missing evidence.
+        for path,value in [
+                (("financialMetrics","INTU","cutoff"),"2026-12-26"),
+                (("financialMetrics","2330.TW"),dict(studies["financialMetrics"]["INTU"],cik=1046179)),
+                (("profiles","INTU","documents","quarter_latest","date"),"2026-12-27"),
+                (("profiles","2330.TW","symbol"),"2331"),
+                (("profiles","2330.TW","venue"),"NASDAQ"),
+                (("profiles","2330.TW","documents","quarter_previous"),None),
+                (("profiles","2330.TW","documents","annual","url"),profile["documents"]["annual"]["url"]),
+                (("stockCalls","2330.TW","currency"),"USD"),
+                (("stockCalls","2330.TW","sources"),stock_call("INTU")["sources"]),
+                (("stockCalls","2330.TW","checks","anonymous"),False)]:
+            bad=deepcopy(studies)
+            row=bad
+            for k in path[:-1]:row=row[k]
+            row[path[-1]]=value
+            with self.subTest(path=path),self.pin_study(bad),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,bad)
+
+    def test_agent_accessions_require_the_exact_approved_study_filings(self):
+        doc,studies=self.issuer_study()
+        refs=studies["profiles"]["INTU"]["documents"]
+        metrics=studies["financialMetrics"]
+        row=metrics["INTU"]
+        prefix=f"{row['cik']:010d}"
+        agent="0001628280"
+        self.assertNotEqual(prefix,agent)
+        for ref in refs.values():
+            ref["url"]=ref["url"].replace("/"+prefix+"26","/"+agent+"26")
+        studies["stockCalls"]["INTU"]["sources"]=[refs[k]["url"] for k in ("annual","quarter_latest")]
+        for group in ("annual","quarter","ttm","balance"):
+            for fact in row[group]["metrics"].values():
+                for part in [fact,*fact["components"]]:
+                    part["accession"]=part["accession"].replace(prefix,agent)
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        # Even identical public references in a routine scan do not authorize a different prefix.
+        issuer=doc["reviewLoop"]["materials"]["rows"]["INTU"]
+        with patch.dict(issuer,analyst=refs),self.assertRaises(ValueError):
+            ev.validate_financial_metrics(doc,metrics)
+        current=refs["quarter_latest"]
+        filing=current["url"]
+        prior=row["ttm"]["metrics"]["revenue"]["components"][2]
+        debt=row["balance"]["metrics"]["long_term_debt"]
+        for target,field,value in [
+                (current,"url",filing.replace("/data/"+str(row["cik"])+"/","/data/123/")),
+                (current,"url",filing.replace("www.sec.gov","example.org")),
+                (current,"url",filing.replace(agent+"26",agent+"25")),
+                (current,"url",filing.replace("26000002","26000009")),
+                (current,"date","2026-11-22"),
+                (current,"period","2026-11-01"),
+                (debt,"accession",agent+"-26-000999"),
+                (prior,"accession",agent+"-26-000999"),
+                (prior,"filed","2026-11-22"),
+                (prior,"form","10-K")]:
+            with self.subTest(field=field,value=value),patch.dict(target,{field:value}),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+
+    def test_study_quarter_four_must_match_year_and_previous_quarter(self):
+        doc,studies=self.issuer_study()
+        refs=studies["profiles"]["INTU"]["documents"]
+        row=studies["financialMetrics"]["INTU"]
+        refs["quarter_latest"].update(period="2026-07-31",date="2026-08-31")
+        refs["quarter_previous"].update(period="2026-04-30",date="2026-05-30")
+        row["ttm"]=deepcopy(row["annual"])
+        row["balance"]=dict(period="2026-07-31",metrics={})
+        annual=row["annual"]["metrics"]["revenue"]
+        quarter=dict(annual,amount="110",start="2026-05-01")
+        row["quarter"]=dict(period="2026-07-31",metrics=dict(revenue=quarter))
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        year={k:v for k,v in annual.items() if k!="components"}
+        ytd=dict(year,amount="290",end="2026-04-30",form="10-Q",filed="2026-05-30",
+                 accession=f"{row['cik']:010d}-26-000003")
+        quarter["components"]=[dict(year,operation="add"),dict(ytd,operation="subtract")]
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        for target,key,value in [
+                (refs["quarter_latest"],"url",refs["annual"]["url"]),
+                (refs["quarter_previous"],"period","2026-05-01"),
+                (quarter["components"][1],"accession",f"{row['cik']:010d}-26-000009"),
+                (quarter,"amount","120")]:
+            original=target[key]
+            target[key]=value
+            with self.subTest(key=key),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+            target[key]=original
 
     def test_only_matching_public_metrics_pass(self):
         doc,metrics=self.financial_case()

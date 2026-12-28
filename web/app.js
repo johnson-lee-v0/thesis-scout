@@ -411,7 +411,7 @@
   }
   // Called only for a validated stock decision. The offline view supplies its own panel.
   function appendStatements(panel,t){
-    if(desk||publicationIndex?.asOf!==data.asOf||!latest.has(t)||checks[t]!=='checked')return;
+    if(desk||!publicationIndex||publicationIndex.asOf!==data.asOf||!latest.has(t)||checks[t]!=='checked')return;
     const m=publicationIndex.financialMetrics?.[t];
     if(!m||!loop.screened.includes(t)||m.currency!==data.stockCalls[t].currency||
        !['quarter','annual','ttm','balance'].every(key=>m[key]?.period&&m[key]?.metrics))return;

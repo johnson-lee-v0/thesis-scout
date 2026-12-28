@@ -108,6 +108,24 @@ class PublicationTest(unittest.TestCase):
         for forbidden in ("stockCalls", "ratingBadge(", "innerHTML", "fetch(", "aiResearch"):
             self.assertNotIn(forbidden, study)
 
+    def test_statement_fallback_for_unbound_previews_and_date_mismatch(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helper=js[js.index("  function statements("):js.index("  function appendStatements(")]
+        subprocess.run(["node","-e",helper+"""
+            const assert=require("node:assert/strict");
+            const studyFor=()=>null, data={};
+            let publicationIndex=null,desk=null;
+            assert.equal(statements("ABC"),null);
+            publicationIndex={financialMetrics:{ABC:{cik:5}}};
+            assert.equal(statements("ABC"),null);
+            data.asOf="2026-12-10T18:00:00Z";
+            publicationIndex.asOf="2026-12-09T18:00:00Z";
+            assert.equal(statements("ABC"),null);
+            publicationIndex.asOf=data.asOf;
+            assert.deepEqual(statements("ABC"),{cik:5});
+            assert.equal(statements("OTHER"),null);
+        """],check=True)
+
     def test_sensitive_content(self):
         values = [
             "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",

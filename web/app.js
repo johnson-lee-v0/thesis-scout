@@ -465,7 +465,8 @@
   function statements(t){
     if(studyFor(t))return validCall(t)?studies.financialMetrics[t]:null;
     if(desk)return desk.financialMetrics?.[t];
-    return publicationIndex?.asOf===data.asOf?publicationIndex.financialMetrics?.[t]:null;
+    if(!publicationIndex||!data.asOf||publicationIndex.asOf!==data.asOf)return null;
+    return publicationIndex.financialMetrics?.[t]??null;
   }
   function appendStatements(panel,t){
     const study=studyFor(t);

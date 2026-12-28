@@ -470,6 +470,65 @@
     section.append(small('SEC Company Facts · Filings through '+showDate(m.cutoff)+'. Trailing EPS and average shares appear only when reported for the full period.'),source);
     panel.append(section);
   }
+  // Exchange identifiers for checked public decisions only. Never infer the
+  // venue of a private idea or a new listing from its ticker.
+  const listings=new Map([
+    ['CRWD',[1535527,'NASDAQ']],['FTNT',[1262039,'NASDAQ']],['OKTA',[1660134,'NASDAQ']],
+    ['PANW',[1327567,'NASDAQ']],['RBRK',[1943896,'NYSE']],['SAIL',[2030781,'NASDAQ']],
+    ['ZS',[1713683,'NASDAQ']]
+  ]);
+  function appendMarket(t){
+    const listing=listings.get(t);
+    if(!listing||data.notebook?.[t]?.cik!==listing[0]||data.stockCalls?.[t]?.currency!=='USD'||
+       data.indexScan?.rows?.some(r=>r.tickers?.includes(t)&&r.cik!==listing[0])||
+       !latest.has(t)||checks[t]!=='checked'||!loop.screened.includes(t)||!validCall(t))return;
+    const [cik,exchange]=listing, symbol=exchange+':'+t;
+    const quote=box('market-quote');
+    if(!desk&&location.protocol==='https:'){
+      const frame=el('iframe');
+      frame.title=t+' quote on TradingView';
+      frame.referrerPolicy='no-referrer';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+      const endpoint='https://www.tradingview-widget.com/embed-widget/single-quote/';
+      frame.src=endpoint+'?locale=en#'+encodeURIComponent(JSON.stringify({
+        symbol,width:'100%',height:101,colorTheme:'light',isTransparent:false
+      }));
+      quote.append(frame);
+    }
+    quote.append(box('quote-caption',link(t+' on TradingView ↗','https://www.tradingview.com/symbols/'+exchange+'-'+t+'/'),
+      el('span','soft','Quote may be delayed')));
+    const metrics=desk?desk.financialMetrics?.[t]:publicationIndex&&publicationIndex.asOf===data.asOf?
+      publicationIndex.financialMetrics?.[t]:null;
+    const year=metrics?.ttm, rows=year?.metrics;
+    const card=box('market-panel');
+    if(metrics?.cik===cik&&metrics.currency==='USD'&&year?.period&&rows?.revenue){
+      const amount=k=>{
+        const r=rows[k];
+        if(!r||r.unit!=='USD'||r.end!==year.period||!r.start||r.start!==rows.revenue.start||
+           !r.amount||!Number.isFinite(Number(r.amount)))return null;
+        const parts=r.components?.length?r.components:[r];
+        return parts.every(c=>/^\d{10}-\d{2}-\d{6}$/.test(c.accession)&&c.filed<=metrics.cutoff)?Number(r.amount):null;
+      };
+      const revenue=amount('revenue');
+      const margin=(k,name)=>{
+        const numerator=amount(k);
+        const value=revenue>0&&numerator!==null?(numerator/revenue).toLocaleString('en-US',{
+          style:'percent',minimumFractionDigits:1,maximumFractionDigits:1
+        }):'—';
+        return box('',el('span','small soft',name),el('strong','',value));
+      };
+      const missing=metrics.balance?.metrics?.debt?'':' Total debt is unverified. A missing debt figure cannot be treated as zero.';
+      const detail=fold('How to read these margins and EV/EBITDA',
+        p('Scout divides operating income, net income and operating cash flow by revenue for the same trailing year. See the financial statements below for each SEC filing.'),
+        p('EV/EBITDA compares enterprise value with earnings before interest, taxes, depreciation and amortization. It is most useful when these earnings are positive and stable.'+missing+
+          ' Scout withholds the multiple until both inputs are verified.'));
+      card.append(box('market-financials',label('SEC filings · Year ended '+showDate(year.period)),
+        box('margin-values',margin('operating_income','Operating margin'),margin('net_income','Net margin'),
+          margin('operating_cash_flow','Cash flow margin')),detail));
+    }
+    card.append(quote);
+    main.append(card);
+  }
   function stockDecision(t){
     const s=validCall(t);
     const text=v=>typeof v==='string'&&v.trim().length>0;
@@ -483,7 +542,7 @@
     const price=v=>v>0&&v<0.01?v.toPrecision(4):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
     const money=v=>s.currency+' '+price(v);
     const summary=list(tag(s.rating,s.rating==='Buy'?'':s.rating==='Watch'?'warn':'muted'),
-      el('strong','','12-month price target · '+money(s.low)+'–'+price(s.high)));
+      el('strong','','12-month price target · Scout model · '+money(s.low)+'–'+price(s.high)));
     if(text(s.confidence))summary.append(small(s.confidence+' confidence'));
     const reviewed=latest.get(t)?.reviewed;
     const day=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'America/Toronto'});
@@ -492,7 +551,7 @@
     const panel=box('guard',label((stale?'Earlier stock decision · ':'Stock decision · ')+s.as_of),summary);
     if(Number.isFinite(s.close)&&text(s.close_date)){
       const move=Number.isFinite(s.upside_pct)?' · Midpoint vs. close '+s.upside_pct.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:1})+'%':'';
-      panel.append(small('Close · '+money(s.close)+' on '+s.close_date+move));
+      panel.append(small('Review close · '+money(s.close)+' on '+s.close_date+move));
     }
     const risk={price:'Price',business:'Business',both:'Price and business',none:'None identified'};
     panel.append(p(s.reason,'block'),box('cols',block('Why the price may be wrong',s.edge),block('Main risk',risk[s.risk]||s.risk)),
@@ -572,7 +631,7 @@
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
       return box('case-line',box('case-id',ticker(t),company),
         cell('decision','Last decision',tag(s?.rating||'Withheld',!s||s.rating==='Skip'?'muted':s.rating==='Watch'?'warn':'')),
-        cell('value-range','12-month target',el('span','',span)),
+        cell('value-range','12-month model target',el('span','',span)),
         cell('due','Review by',el('span','',date?showDate(date):'No date')),
         cell('status','News check',state),open);
     };
@@ -583,12 +642,12 @@
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
       number.textContent=matched.length+' '+(matched.length===1?'company':'companies');
-      dataRows.replaceChildren(box('case-line col-head',...['Company','Last decision','12-month target','Review by','News check',''].map(k=>el('span','',k))),...matched.map(row));
+      dataRows.replaceChildren(box('case-line col-head',...['Company','Last decision','12-month model target','Review by','News check',''].map(k=>el('span','',k))),...matched.map(row));
       if(!matched.length)dataRows.append(p('No matching company. Try a different name or ticker.','empty'));
     }
     input.oninput=draw;
     tools.append(box('case-meta',heading('Company reviews',2),number),box('search-tools',input,sort));
-    main.append(tools,dataRows,small('Targets are per share. Open a company to see the original valuation date, assumptions and evidence that could change the decision.'));
+    main.append(tools,dataRows,small('Targets are Scout’s per-share estimates. Open a company to see the original valuation date, assumptions and evidence that could change the decision.'));
     draw();
   }
   function companies(only='',recent=false){
@@ -596,6 +655,7 @@
     if(only){
       main.append(link('← All companies','#companies','small'));
       title('Company review',book[only].name,scan?'This assessment retains its original date. The latest source scan did not change the valuation.':'Open the evidence and the conditions for a reassessment.');
+      appendMarket(only);
     }else{
       title('Company research','Investment cases',scan?'Decisions from '+toronto(loop.reviewed)+'. New evidence can prompt a review before the dates below.':'Each company appears after an independent review.');
       if(scan)main.append(scanSummary());

@@ -6,6 +6,10 @@ Start with the customer decision that could change the economics of a business. 
 
 ## What Scout follows
 
+Open a published company review for a TradingView quote on a verified listing. The quote may be delayed. The symbol link works even when the embedded display is blocked. Scout never reads this widget into a calculation. A dated 12-month target is a Scout model estimate.
+
+The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. For a market multiple, reported financial inputs must come from SEC filings and market prices require independent verification. Missing debt stays unknown. EV/EBITDA requires a complete enterprise value calculation and positive, comparable EBITDA.
+
 Each published company with supported [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) has a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A new filing does not change the date or conclusions of an earlier investment review.
 
 Sources also reports the last successful [Kadoa](https://github.com/kadoa-org/congress-trading-monitor) archive check and the number of House and Senate files held for quality review. The counts describe coverage. They provide no evidence of a specific trade.

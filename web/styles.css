@@ -238,3 +238,21 @@ main>a:first-child+.kicker{margin-top:15px}
  .sec-statements .balance-data{grid-template-columns:1fr 1fr;padding:12px;gap:10px;overflow-wrap:anywhere}
  .sec-statements .label{font-size:11px;letter-spacing:.05em}
 }
+
+/* Keep the quote and the dated SEC figures independent of the model. */
+.market-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,355px);gap:24px;align-items:center;padding:19px 23px;background:white;border:1px solid var(--line);border-radius:15px;margin:22px 0}
+.market-panel>*{min-width:0}
+.market-financials details{border:0;padding:0;margin:0;font-size:14px}
+.market-financials summary{color:var(--accent);font-weight:550}
+.market-financials details p{margin:9px 0;color:var(--sub)}
+.margin-values{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 20px;gap:10px}
+.margin-values strong{display:block;font:normal clamp(24px,2.6vw,34px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+.market-quote{width:100%;max-width:355px;justify-self:end}
+.market-quote:only-child{grid-column:1/-1;justify-self:center}
+.market-quote iframe{border:0;display:block;width:100%;height:101px}
+.quote-caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;font-size:12px;margin-top:6px}
+@media(max-width:900px){
+  .market-panel{grid-template-columns:1fr;gap:20px;padding:16px}
+  .market-quote{grid-row:1;justify-self:center}
+  .margin-values .small{font-size:13px;line-height:1.35;display:flex;align-items:end;min-height:2.7em}
+}

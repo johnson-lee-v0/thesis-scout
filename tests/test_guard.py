@@ -68,6 +68,15 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("script-src 'self'",html)
         self.assertIn("connect-src 'self'",html)
         self.assertIn("frame-src "+next(x for x in guard._DISPLAY if 'single-quote' in x)+";",html)
+        js=(guard.Path(guard.__file__).parent/"web/app.js").read_text()
+        for url in guard._DISPLAY:
+            self.assertEqual(js.count(url),1)
+        self.assertIn("if(!desk&&location.protocol==='https:')",js)
+        self.assertIn("frame.referrerPolicy='no-referrer'",js)
+        self.assertIn("frame.setAttribute('sandbox'",js)
+        self.assertNotIn("frame.contentWindow",js)
+        self.assertNotIn("frame.contentDocument",js)
+        self.assertIn("12-month price target · Scout model",js)
 
     def test_sensitive_content(self):
         values = [

@@ -92,6 +92,18 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("Google News",js)
         self.assertNotIn("EV/EBITDA",js)
 
+    def test_ai_study_is_linked_and_separate_from_stock_decisions(self):
+        root = Path(guard.__file__).parent / "web"
+        self.assertIn('href="#ai"', (root / "index.html").read_text())
+        js = (root / "app.js").read_text()
+        study = js.split("function aiLayers(){", 1)[1].split("function companies(", 1)[0]
+        self.assertIn("page==='ai')aiLayers()", js)
+        self.assertIn("name.append(el('span','ai-status',c.status))", study)
+        self.assertIn("sourceList(c.sources)", study)
+        self.assertIn("button.dataset.layer", study)
+        for forbidden in ("stockCalls", "ratingBadge(", "innerHTML", "fetch(", "book["):
+            self.assertNotIn(forbidden, study)
+
     def test_sensitive_content(self):
         values = [
             "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",

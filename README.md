@@ -1,6 +1,8 @@
 # Thesis Scout
 
-[Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
+[Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
+
+The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) review connects energy, chips, infrastructure, models and applications. Filter by layer or company to see each business’s role, the supporting sources and the next test. The dated study stays separate from scheduled news checks and the stock ratings in Companies.
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 

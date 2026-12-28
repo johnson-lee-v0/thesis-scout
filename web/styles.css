@@ -339,3 +339,80 @@ main>a:first-child+.kicker{margin-top:15px}
  .case-id .ticker{font-size:11px}
  .status-link.issue{font-size:13px}
 }
+
+/* The AI study has its own date and evidence. Research status stays beside each name. */
+.case-overview,.ai-toolbar,.ai-summary,.ai-role,.ai-sources,.ai-name,.ai-empty{
+ display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px
+}
+.case-overview,.ai-toolbar{justify-content:space-between}
+.ai-link{display:inline-block;background:var(--mint);color:var(--pine);border:1px solid #c0d9ca;padding:8px 14px;text-decoration:none;border-radius:9px;font-size:14px;font-weight:600}
+.ai-link:hover{background:#d0e8d8;text-decoration:underline}
+.ai-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:26px 0 14px}
+.ai-filter{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 14px;font-size:15px;font-weight:600;text-align:left;border-color:var(--line)}
+.ai-filter span{font:600 13px var(--mono);color:var(--sub)}
+.ai-filter[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+.ai-filter[aria-pressed=true] span{color:var(--lime)}
+.ai-summary a,.ai-sources a{font-weight:550}
+#ai-search{width:255px;padding:8px 12px;font-size:15px}
+.ai-layer{background:white;border:1px solid var(--line);border-radius:14px;margin:22px 0 32px}
+.ai-overview,.ai-company{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:26px;padding:23px 26px}
+.ai-overview{border-radius:13px 13px 0 0;background:var(--pine);color:white}
+.ai-name{align-self:start;gap:12px;flex-wrap:nowrap}
+.ai-name .mono{font-size:14px;letter-spacing:0;color:var(--lime);border:1px solid #678c7f;width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%}
+.ai-name h2{font-size:clamp(23px,2.1vw,29px)}
+.ai-insight{grid-column:2/-1;font-size:15px;color:#e0eee7}
+.ai-insight p{max-width:none}
+.ai-insight p+p{margin-top:6px}
+.ai-question{font-size:19px;line-height:1.3;font-weight:600;color:white;letter-spacing:-.02em}
+.ai-sources{gap:6px 16px;margin-top:12px}
+.ai-sources a{overflow-wrap:anywhere;font-size:13px}
+.ai-insight .ai-sources a{color:var(--lime)}
+.ai-company{font-size:15px;line-height:1.5}
+.ai-company+ .ai-company{border-top:1px solid var(--line)}
+.ai-company .label{font-size:11px;margin:0 0 6px}
+.ai-company h3{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;font-size:19px;line-height:1.3}
+.ai-role{margin-top:10px;font-size:14px;gap:6px 9px;color:var(--sub);overflow-wrap:anywhere}
+.ai-role .ticker{padding:3px 7px}
+.ai-status{font-size:12px;line-height:1.35;font-weight:600;letter-spacing:0;background:#f6eedc;color:#724518;border-radius:5px;padding:4px 7px}
+.ai-empty{padding:22px 0}
+@media(max-width:1110px){
+ .mast .mono{display:none}
+ .ai-filter{padding-inline:10px;font-size:14px}
+ .ai-overview,.ai-company{column-gap:20px;padding:20px}
+}
+@media(max-width:960px){
+ .ai-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ai-company,.ai-overview{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+ .ai-identity,.ai-insight,.ai-name{grid-column:1/-1}
+ .ai-role{margin-top:6px}
+ .ai-overview{row-gap:10px}
+ .ai-layer{margin:17px 0 24px}
+}
+@media(max-width:840px){
+ .mast{gap:16px}
+ nav{gap:16px;font-size:14px}
+}
+@media(max-width:730px){
+ .mast{gap:0}
+ nav{width:100%;justify-content:space-between;gap:6px}
+ .ai-company,.ai-overview{grid-template-columns:minmax(0,1fr);padding:18px}
+ .case-overview{margin-bottom:12px;gap:2px 12px}
+ #ai-search{width:100%;font-size:16px}
+ .ai-summary{justify-content:space-between;width:100%}
+}
+@media(max-width:560px){
+ nav{font-size:13px}
+ .ai-filters{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+ .ai-filter{min-height:44px;padding:9px 11px}
+ .ai-sources a{font-size:14px}
+ .ai-name .mono{width:32px;height:32px;font-size:13px}
+ .ai-overview,.ai-company{padding:16px}
+ .ai-question{font-size:18px}
+}
+.nav-short{display:none}
+@media(max-width:426px){
+ .nav-full{display:none}
+ .nav-short{display:inline}
+ nav{gap:3px}
+ nav a{padding:12px 0}
+}

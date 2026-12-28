@@ -60,6 +60,17 @@
     return states.filter(v=>v==='checked').length+' of '+states.length+' publisher feeds had recent items.';
   }
   const publicationIndex=/*publication-index*/null;
+  // A layer is a filter over the company directory, never a source of ratings.
+  let studies=null;
+  const profile=t=>studies&&Object.hasOwn(studies.profiles,t)?studies.profiles[t]:null;
+  const studyFor=t=>latest.has(t)||desk?.ideas?.[t]?null:profile(t);
+  const candidate=t=>studyFor(t)?.stage==='candidate';
+  const sourceList=sources=>box('ai-sources',...sources.map(s=>link(s.label+' ↗',s.url,'small')));
+  function studyContext(t){
+    const row=profile(t);
+    return box('block',list(label('AI · '+row.layer),small(row.role+' · '+showDate(studies.asOf))),
+      box('cols',block('Evidence',row.proof),block('Next test',row.test)),sourceList(row.sources));
+  }
   const kindNames={wire:'News wire',business:'Business news',press:'Press release',industry:'Industry outlook',trade:'Trade press',issuer:'Company release',macro:'Central bank',research:'Research feed'};
   const showDate=day=>day?new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Undated';
   const caseTickers=items=>items.filter(t=>Object.hasOwn(book,t));
@@ -155,7 +166,7 @@
     let selectedKind=groups.reports.length?'reports':'filings',filter='all',shown=8;
     const buttons=new Map();
     const toggle=el('button','load');
-    const choices=[['all','All companies'],...Object.keys(book).sort().map(t=>[t,t+' · '+book[t].name])];
+    const choices=[['all','All companies'],...Object.keys(book).filter(t=>!studyFor(t)).sort().map(t=>[t,t+' · '+book[t].name])];
     const select=chooser('Filter reports by company',choices,'all',v=>{filter=v;shown=8;draw();});
     const draw=()=>{
       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selectedKind));
@@ -243,11 +254,16 @@
   }
   function inspectDocuments(t) {
     const node=box('block');
-    const refs=loop.materials.rows[t];
-    const status=checks[t];
-    node.append(box('line',list(ticker(t),heading(book[t].name,3)),tag(status?(scan?'Earlier reading · ':'')+status:'No reading receipt',status==='checked'?'':'muted')));
+    const study=studyFor(t);
+    const refs=study?(candidate(t)?null:{'Document review':study.documents}):loop.materials.rows[t];
+    const status=study?(candidate(t)?'Candidate':'Documents checked'):checks[t];
+    node.append(box('line',list(ticker(t),heading(book[t].name,3)),tag(status?(!study&&scan?'Earlier reading · ':'')+status:'No reading receipt',status==='checked'?'':'muted')));
     const slots={annual:'Annual report',quarter_latest:'Latest quarter',quarter_previous:'Previous quarter',presentation:'Investor presentation',capital_allocation:'Capital allocation',competitor:'Competitor',customer:'Customer',call_latest:'Latest live Q&A',call_previous:'Previous live Q&A',promise:'Prior guidance',result:'Reported result'};
-    if(scan){
+    if(study){
+      node.append(studyContext(t),link('Open company →','#review-'+t,'small'));
+      if(candidate(t))return node;
+      node.append(p('Selected public documents from the independent reading check.','block soft'));
+    }else if(scan){
       if(scanState(t))node.append(p(scanState(t),'guard small'));
       const leads=reports.filter(r=>r.tickers.includes(t));
       if(scan.pending.includes(t)&&!leads.length)node.append(small('A previous source change still needs review. No qualifying new headline is available to support it.'));
@@ -263,7 +279,7 @@
       node.append(box('block',fold('Retrieved documents · '+items.length,
         small('Retrieval alone establishes no reading. '+retrieved.withheld+' source references withheld.'),...items)));
     }
-    if(scan&&refs)node.append(box('block',label('Earlier citations · '+toronto(loop.reviewed))));
+    if(!study&&scan&&refs)node.append(box('block',label('Earlier citations · '+toronto(loop.reviewed))));
     if(!refs)node.append(p('No documents have been certified for this company in the current workflow.','block soft'));
     else for(const [key,title] of Object.entries(slots)){
       const entries=new Map();
@@ -284,7 +300,13 @@
     if(desk?.counts?.[t])node.append(p(desk.counts[t]+' documents indexed locally. Reading is checked separately.','block small soft'));
     return node;
   }
-  function fieldValue(t,n){
+  function fieldValue(t,n,study=null){
+    if(study){
+      if(n===0)return {issuer:study.name,asOf:studies.asOf,layer:study.layer,stage:study.stage,sources:study.sources};
+      if(n===1&&!candidate(t))return {check:'checked',citations:study.documents};
+      if(n===5)return {stockDecision:validCall(t),valuationGap:study.gap||null,stage:study.stage};
+      return null;
+    }
     const docs={};
     const allowed=['status','date','period','url','locator'];
     if(loop.materials.version===3)allowed.push('fingerprint');
@@ -309,8 +331,8 @@
       selected=t;
       if(n===null)panel.replaceChildren(inspectDocuments(t));
       else{
-        const fields=fieldValue(t,n);
-        panel.replaceChildren(small((scan&&n>0?'Earlier review · '+toronto(loop.reviewed)+' · ':'')+stages[n][7]),fields?el('pre','',JSON.stringify(fields,null,2)):p('No published receipt for this stage and issuer.','guard small'));
+        const fields=fieldValue(t,n,studyFor(t));
+        panel.replaceChildren(small((!studyFor(t)&&scan&&n>0?'Earlier review · '+toronto(loop.reviewed)+' · ':'')+stages[n][7]),fields?el('pre','',JSON.stringify(fields,null,2)):p('No published receipt for this stage and issuer.','guard small'));
         panel.append(link('Inspect all source slots ↗','#evidence-'+t,'small'));
       }
     };
@@ -420,7 +442,10 @@
     else main.append(feeds);
   }
   function validCall(t){
-    const s=desk?.stockCalls?.[t]??data.stockCalls?.[t];
+    const study=studyFor(t);
+    const s=study?studies.stockCalls[t]:desk?.stockCalls?.[t]??data.stockCalls?.[t];
+    if(study&&(study.stage!=='reviewed'||s?.ticker!==t||s.as_of!==studies.asOf||
+       s.checks?.recognition!=='unrecognized'||!['named','anonymous','reconciled','verified','release'].every(k=>s.checks[k]===true)))return null;
     const text=v=>typeof v==='string'&&v.trim().length>0;
     const validSource=url=>{
       try{
@@ -437,14 +462,20 @@
     }
     return s;
   }
-  // Called only for a validated stock decision. The offline view supplies its own panel.
+  function statements(t){
+    if(studyFor(t))return validCall(t)?studies.financialMetrics[t]:null;
+    if(desk)return desk.financialMetrics?.[t];
+    return publicationIndex?.asOf===data.asOf?publicationIndex.financialMetrics?.[t]:null;
+  }
   function appendStatements(panel,t){
-    if(desk||!publicationIndex||publicationIndex.asOf!==data.asOf||!latest.has(t)||checks[t]!=='checked')return;
-    const m=publicationIndex.financialMetrics?.[t];
-    if(!m||!loop.screened.includes(t)||m.currency!==data.stockCalls[t].currency||
+    const study=studyFor(t);
+    if(!study&&(desk||!latest.has(t)||checks[t]!=='checked'||!loop.screened.includes(t)))return;
+    const m=statements(t);
+    if(!m||m.currency!==validCall(t)?.currency||
        !['quarter','annual','ttm','balance'].every(key=>m[key]?.period&&m[key]?.metrics))return;
     const ids=new Set((data.indexScan?.rows||[]).filter(r=>r.tickers.includes(t)).map(r=>r.cik));
     if(data.notebook?.[t])ids.add(data.notebook[t].cik);
+    if(study)ids.add(study.cik);
     if(!Number.isSafeInteger(m.cik)||m.cik<=0||ids.size!==1||!ids.has(m.cik))return;
     const names={revenue:'Revenue',operating_income:'Operating income',net_income:'Net income',
       diluted_eps:'Diluted EPS',operating_cash_flow:'Operating cash flow',capex:'Asset purchases',
@@ -495,20 +526,23 @@
       section.append(small('Some reported revenue includes assessed taxes.'));
     if(groups.some(([key])=>m[key].metrics.capex?.concept.endsWith('ProductiveAssets')))
       section.append(small('Asset purchases may include productive assets beyond property and equipment.'));
+    if(study&&t==='COHR')section.append(small('Preferred dividends of $1.623 million reduce trailing net income of $963.322 million to $961.699 million for common shares. The SEC feed lacks a comparable operating income line. The model reconciles EBIT from the filings.'));
+    if(study&&t==='AMD')section.append(small('Trailing asset purchases exclude $8 million from discontinued operations.'));
     section.append(small('SEC Company Facts · Filings through '+showDate(m.cutoff)+'. Trailing EPS and average shares appear only when reported for the full period.'),source);
     panel.append(section);
   }
-  function ratingBadge(s){
+  function ratingBadge(s,t){
     const badge=el('span','stock-rating is-'+(s?s.rating.toLowerCase():'withheld'));
-    badge.append(el('span','','Rating'),el('strong','',s?.rating||'Withheld'));
+    badge.append(el('span','',s?'Rating':'Status'),el('strong','',s?.rating||(candidate(t)?'Candidate':studyFor(t)?'Unrated':'Withheld')));
     if(s)badge.title='Last verified rating · '+showDate(s.as_of);
     return badge;
   }
   function reviewHeader(t){
     const s=validCall(t), state=scanState(t);
     const trail=box('line',link('← All companies','#companies','small'));
+    if(profile(t))trail.append(link('Five layers of AI →','#ai','small'));
     if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
-    const name=box('review-title',heading(book[t].name,1),ratingBadge(s));
+    const name=box('review-title',heading(book[t].name,1),ratingBadge(s,t));
     const meta=list(ticker(t),small(book[t].theme));
     if(s){
       meta.append(small('Last rated '+showDate(s.as_of)));
@@ -540,19 +574,22 @@
     bar.append(link('Evidence →','#evidence-'+t));
     main.append(bar);
   }
-  // Exchange identifiers for checked public decisions only. Never infer the
-  // venue of a private idea or a new listing from its ticker.
+  // Approved venues only. A listing never confers research or rating status.
   const listings=new Map([
     ['CRWD',[1535527,'NASDAQ']],['FTNT',[1262039,'NASDAQ']],['OKTA',[1660134,'NASDAQ']],
     ['PANW',[1327567,'NASDAQ']],['RBRK',[1943896,'NYSE']],['SAIL',[2030781,'NASDAQ']],
     ['ZS',[1713683,'NASDAQ']]
   ]);
   function marketQuote(t,compact=false){
-    const listing=listings.get(t);
-    if(!listing||data.notebook?.[t]?.cik!==listing[0]||data.stockCalls?.[t]?.currency!=='USD'||
+    const listing=listings.get(t),study=studyFor(t);
+    if(study){
+      if(study.ticker!==t||!study.symbol||!study.venue||
+         (data.notebook?.[t]?.cik&&data.notebook[t].cik!==study.cik)||
+         data.indexScan?.rows?.some(r=>r.tickers?.includes(t)&&r.cik!==study.cik))return;
+    }else if(!listing||data.notebook?.[t]?.cik!==listing[0]||data.stockCalls?.[t]?.currency!=='USD'||
        data.indexScan?.rows?.some(r=>r.tickers?.includes(t)&&r.cik!==listing[0])||
        !latest.has(t)||checks[t]!=='checked'||!loop.screened.includes(t)||!validCall(t))return;
-    const exchange=listing[1], symbol=exchange+':'+t;
+    const exchange=study?.venue||listing[1],code=study?.symbol||t,symbol=exchange+':'+code;
     const quote=box('market-quote');
     if(!desk&&location.protocol==='https:'){
       const frame=el('iframe');
@@ -566,7 +603,7 @@
       }));
       quote.append(frame);
     }
-    const caption=box('quote-caption',link(t+' on TradingView ↗','https://www.tradingview.com/symbols/'+exchange+'-'+t+'/'));
+    const caption=box('quote-caption',link(t+' on TradingView ↗','https://www.tradingview.com/symbols/'+exchange+'-'+code+'/'));
     if(!compact&&!desk)caption.append(el('span','soft','Quote may be delayed'));
     quote.append(caption);
     return quote;
@@ -574,9 +611,8 @@
   function appendMarket(t){
     const quote=marketQuote(t);
     if(!quote)return;
-    const cik=listings.get(t)[0];
-    const metrics=desk?desk.financialMetrics?.[t]:publicationIndex&&publicationIndex.asOf===data.asOf?
-      publicationIndex.financialMetrics?.[t]:null;
+    const cik=studyFor(t)?.cik||listings.get(t)[0];
+    const metrics=statements(t);
     const year=metrics?.ttm, rows=year?.metrics;
     const card=box('market-panel');
     if(metrics?.cik===cik&&metrics.currency==='USD'&&year?.period&&rows?.revenue){
@@ -608,6 +644,8 @@
     const s=validCall(t);
     const text=v=>typeof v==='string'&&v.trim().length>0;
     if(!s){
+      if(candidate(t))return p('Research candidate. The full document review and valuation have yet to begin.','guard');
+      if(studyFor(t))return p('Rating and target withheld. '+(t==='NBIS'?'A verified fully diluted share count is needed to calculate value per share.':'The operating review needs more evidence on '+studyFor(t).gap+'.'),'guard');
       const reasons={closing_price:'The latest close could not be independently confirmed on a dated issuer or exchange page.',
         transaction:'The proposed stock swap ties the outcome to the buyer’s shares. A standalone target would describe only the failed-deal case.',
         financials:'The financial inputs could not be matched to the same period and share basis.',
@@ -621,7 +659,7 @@
     if(text(s.confidence))summary.append(small(s.confidence+' confidence'));
     const reviewed=latest.get(t)?.reviewed;
     const day=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'America/Toronto'});
-    const stale=!!scan||loop.pending.includes(t)||loop.gaps.includes(t)||checks[t]!=='checked'||
+    const stale=studyFor(t)?day(data.asOf)>=s.due:!!scan||loop.pending.includes(t)||loop.gaps.includes(t)||checks[t]!=='checked'||
       (reviewed&&day(reviewed)>s.as_of)||(loop.reviewed&&day(loop.reviewed)>=s.due);
     const panel=focused?box('decision-detail',summary):box('guard',label((stale?'Earlier stock decision · ':'Stock decision · ')+s.as_of),summary);
     if(Number.isFinite(s.close)&&text(s.close_date)){
@@ -649,7 +687,7 @@
       link((i+1)+' · '+new URL(u).hostname.replace(/^www[.]/,'')+' ↗',u,'small')))));
     panel.append(box('block',details));
     appendStatements(panel,t);
-    if(scan)return panel;
+    if(scan&&!studyFor(t))return panel;
     if(stale)return box('block',small('A new valuation is needed before this decision can be used again.'),
       fold('Earlier valuation · '+s.as_of,panel));
     return panel;
@@ -657,8 +695,9 @@
   function card(t,focused=false){
     const r=latest.get(t),local=desk?.ideas?.[t];
     const c=box('case');
-    if(!focused)c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(validCall(t))),small(book[t].theme)));
+    if(!focused)c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(validCall(t),t)),small(book[t].theme)));
     c.append(stockDecision(t,focused));
+    if(profile(t))c.append(studyContext(t));
     if(!focused&&scanState(t))c.append(box('block',link(scanState(t)+' →','#evidence-'+t,'small')));
     if(r){
       const when=toronto(r.reviewed);
@@ -688,41 +727,68 @@
     }
     return c;
   }
-  function caseList(names){
+  function caseList(names,layers=null){
+    let layer='',filter='all';
+    const entry=t=>validCall(t)?'rated':candidate(t)?'candidate':'unrated';
+    if(layers){
+      const filters=box('ai-filters'),context=box('layer-context');
+      filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter by layer');
+      for(const item of [null,...layers]){
+        const key=item?.layer||'';
+        const button=el('button','ai-filter',key||'All layers');
+        button.type='button';button.dataset.layer=key;
+        button.setAttribute('aria-pressed',String(!key));
+        button.append(el('span','',String(names.filter(t=>!key||profile(t).layer===key).length)));
+        button.onclick=()=>{
+          layer=key;
+          for(const b of filters.children)b.setAttribute('aria-pressed',String(b===button));
+          context.replaceChildren();
+          if(item)context.append(heading(item.question,2),p(item.insight),sourceList(item.sources));
+          draw();
+        };
+        filters.append(button);
+      }
+      main.append(filters,context);
+    }
     const byDate=(a,b)=>(validCall(a)?.due||'9999').localeCompare(validCall(b)?.due||'9999')||a.localeCompare(b);
     const dataRows=box(desk?'case-list offline':'case-list with-quotes'),tools=box('case-tools');
-    dataRows.setAttribute('aria-label','Reviewed companies');
-    const input=el('input');input.type='search';input.placeholder='Find company or ticker';
-    input.setAttribute('aria-label',input.placeholder);
+    dataRows.setAttribute('aria-label','Companies');
+    const input=el('input');input.type='search';
+    if(layers)input.id='ai-search';
+    input.placeholder='Name, ticker or theme';
+    input.setAttribute('aria-label','Find a company by name, ticker, theme or role');
     const number=el('span','total-count');
     number.setAttribute('aria-live','polite');
     let order='priority';
-    const sort=chooser('Sort companies',[['priority','Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
-    const status=t=>scanState(t)||(publisherFeeds()?'Feeds scanned':scan?'Checked':'Reviewed');
+    const sort=chooser('Sort companies',[['priority',layers?'Rated first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
+    const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Rated'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
+    const status=t=>candidate(t)?'Source lead':studyFor(t)?(validCall(t)?'Verified':'Needs evidence'):scanState(t)||(publisherFeeds()?'Feeds scanned':scan?'Checked':'Reviewed');
     const row=t=>{
       const s=validCall(t),name=book[t].name;
       const cell=(cls,label,value)=>box(cls,el('span','cell-label',label),value);
       const company=link(name,'#review-'+t,'company-name');
+      if(profile(t))company.append(el('span','company-layer','AI · '+profile(t).layer));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
-      const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):'Withheld';
+      const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':'Withheld';
       const date=s?.due||latest.get(t)?.due;
-      const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)?' issue':''));
+      const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||entry(t)==='unrated'?' issue':''));
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
-      return box('case-line',box('case-id',ticker(t),company,ratingBadge(s)),
+      return box('case-line',box('case-id',ticker(t),company,ratingBadge(s,t)),
         marketQuote(t,true)||small('Quote unavailable'),
         cell('value-range','12-month model target',el('span','',span)),
-        cell('due','Review by',el('span','',date?showDate(date):'No date')),
-        cell('status','News check',state),open);
+        cell('due','Review by',el('span','',date?showDate(date):'—')),
+        cell('status','Evidence',state),open);
     };
-    const columns=['Company & rating',desk?'TradingView':'Market quote','12-month model target','Review by','News check',''];
+    const columns=['Company & rating',desk?'TradingView':'Market quote','12-month model target','Review by','Evidence',''];
     const header=box('case-line col-head',...columns.map(k=>el('span','',k)));
-    const empty=p('No matching company. Try a different name or ticker.','empty');
+    const empty=p('No matches. Try a different name, status or layer.','empty');
     const visible=new Map();
     dataRows.append(header);
     function draw(){
       const q=input.value.toLowerCase().trim();
-      const matched=names.filter(t=>(t+' '+book[t].name+' '+book[t].theme).toLowerCase().includes(q));
-      const priority=t=>Number(!!scan?.pending.includes(t));
+      const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&
+        [t,book[t].name,book[t].theme,profile(t)?.role,validCall(t)?.rating,entry(t)].join(' ').toLowerCase().includes(q));
+      const priority=t=>layers&&validCall(t)?3:scan?.pending.includes(t)?2:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
       number.textContent=matched.length+' '+(matched.length===1?'company':'companies');
@@ -744,439 +810,23 @@
       if(!matched.length)dataRows.append(empty);
     }
     input.oninput=draw;
-    const guide=fold('What the ratings mean',p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. Withheld means the evidence was incomplete. A pending review keeps the last rating in place.'));
+    const guide=fold('What the ratings mean',p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. Unrated or withheld means evidence is incomplete. Candidates are leads awaiting research. A pending update keeps the last verified rating in place.'));
     guide.className='rating-guide';
-    tools.append(box('case-meta',number,guide),box('search-tools',input,sort));
+    tools.append(box('case-meta',number,guide),box('search-tools',input,stage,sort));
     main.append(tools,dataRows);
     draw();
   }
-  // This dated, public study is independent of the scheduled edition.
-  // A research status cannot create a stock call or a monitored company.
-  const aiResearch = /* AI_PUBLIC_START */ [
-  {
-    "layer": "Energy",
-    "question": "Can the site actually draw power?",
-    "insight": "A contract can come years before electricity flows. Separate the return on existing generation from the cost of restarting or expanding a plant.",
-    "sources": [
-      {
-        "label": "Constellation · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/1168165/000186827526000119/ceg-20260930.htm"
-      },
-      {
-        "label": "Vistra · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
-      }
-    ],
-    "companies": [
-      {
-        "ticker": "CEG",
-        "name": "Constellation Energy",
-        "role": "Nuclear restart",
-        "proof": "A 20-year Microsoft contract supports the Crane plant restart. Delivery depends on regulatory approvals.",
-        "test": "Check licensing, the grid connection and the first power delivered against restart spending.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Constellation · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/1168165/000186827526000119/ceg-20260930.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "VST",
-        "name": "Vistra",
-        "role": "Contracted power",
-        "proof": "Vistra agreed to supply Meta with 2,609 MW under 20-year agreements. Of that, 433 MW depends on increasing output at three existing plants.",
-        "test": "Track the extra 433 MW separately from existing output. Check construction costs and commercial start dates.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Vistra · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "layer": "Chips",
-    "question": "Who benefits when a customer changes chip designs?",
-    "insight": "A switch to a custom accelerator moves orders between suppliers. It can still require the same foundry, packaging and memory.",
-    "sources": [
-      {
-        "label": "Broadcom · FY26 10-K",
-        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
-      },
-      {
-        "label": "AMD · Q3 10-Q, segment note",
-        "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
-      }
-    ],
-    "companies": [
-      {
-        "ticker": "2330.TW",
-        "name": "TSMC",
-        "role": "Advanced foundry",
-        "proof": "NVIDIA, AMD and Broadcom all source chips from TSMC. A switch between chip designs can still leave demand at the same foundry.",
-        "test": "Check actual wafer deliveries and the profit on additional production. TSMC can refund or credit some deposits. Its overall margin cannot establish profitability for a single customer.",
-        "status": "Unrated · wafer margins",
-        "sources": [
-          {
-            "label": "TSMC · Q4 guidance",
-            "url": "https://pr.tsmc.com/english/news/3346"
-          },
-          {
-            "label": "TSMC · Capacity payments",
-            "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
-          },
-          {
-            "label": "AMD · Q3 10-Q, segment note",
-            "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
-          },
-          {
-            "label": "Broadcom · FY26 10-K",
-            "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
-          },
-          {
-            "label": "NVIDIA · FY26 10-K, manufacturing",
-            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
-          },
-          {
-            "label": "TSMC · Revenue recognition",
-            "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "NVDA",
-        "name": "NVIDIA",
-        "role": "Accelerated systems",
-        "proof": "Data Center supplied about 93% of third-quarter FY2027 sales. IREN reported its first Horizon phase in service for Microsoft in November and three others under construction.",
-        "test": "Look for a new equipment order beyond the original four phases. IREN can buy hardware before securing a customer, and customer acceptance alone cannot prove a fresh NVIDIA sale.",
-        "status": "Unrated · new orders",
-        "sources": [
-          {
-            "label": "NVIDIA · Q3 10-Q, commitments & revenue",
-            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
-          },
-          {
-            "label": "IREN · November customer update",
-            "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000065/irenreportsq1-fy27result.htm"
-          },
-          {
-            "label": "IREN · Purchase timing",
-            "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "AMD",
-        "name": "Advanced Micro Devices",
-        "role": "Server processors and GPUs",
-        "proof": "Data Center margin rose from 24.7% to 33.7% year over year in Q3. Both valuation models still require stronger economics to justify buying. The blind estimate was substantially lower.",
-        "test": "Review by 2 Feb 2027. Look for at least $12.82B in quarterly Data Center sales, a 34% segment margin and over $554M in cash flow after capital spending. Recheck the entry price too.",
-        "status": "Watch",
-        "sources": [
-          {
-            "label": "AMD · Q3 10-Q, segment note",
-            "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
-          },
-          {
-            "label": "AMD · FY25 10-K",
-            "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "AVGO",
-        "name": "Broadcom",
-        "role": "Custom chips and switches",
-        "proof": "Broadcom reported $22.3 billion in Q4 FY2026 AI semiconductor sales. Its $26 billion next-quarter forecast implies about 17% sequential growth.",
-        "test": "Track actual collections separately from the loan facility, swap guarantees and conditional financing for rent. No rent notes had been issued as of 1 Nov 2026.",
-        "status": "Unrated · financing",
-        "sources": [
-          {
-            "label": "Broadcom · Q4 results",
-            "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"
-          },
-          {
-            "label": "Broadcom · FY26 10-K",
-            "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "MU",
-        "name": "Micron Technology",
-        "role": "Memory and storage",
-        "proof": "DRAM sales rose 17% sequentially in Q1 FY2027. Prices rose about 10% while bit shipments grew at a mid-single-digit rate.",
-        "test": "Look for repeat HBM4E deliveries to a production customer. Purchase commitments across several products and years cannot establish the volume for one chip.",
-        "status": "Unrated · repeat orders",
-        "sources": [
-          {
-            "label": "Micron · Q1 10-Q, MD&A",
-            "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "SKHY",
-        "name": "SK hynix",
-        "role": "High-bandwidth memory",
-        "proof": "SK hynix reported contracts covering over half of total 2027–28 capacity across products. Prices can still change within agreed ranges.",
-        "test": "Check whether customers accept more HBM4 than HBM3E in Q4. Aggregate contracts do not establish the mix of orders by generation.",
-        "status": "Unrated · product mix",
-        "sources": [
-          {
-            "label": "SK hynix · Q3 results",
-            "url": "https://news.skhynix.com/en/q3-2026-business-results/"
-          },
-          {
-            "label": "SK hynix · ADS terms",
-            "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "layer": "Infrastructure",
-    "question": "When does a new cluster earn money?",
-    "insight": "Optical suppliers can book sales before a cloud operator starts billing. Avoid counting the same construction project as separate sources of final demand.",
-    "sources": [
-      {
-        "label": "Coherent · Q1 segment table",
-        "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/R44.htm"
-      },
-      {
-        "label": "Corning · Q3 10-Q, product sales",
-        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"
-      },
-      {
-        "label": "Nebius · Q3 filing, revenue & cash flow",
-        "url": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d1.htm"
-      }
-    ],
-    "companies": [
-      {
-        "ticker": "COHR",
-        "name": "Coherent",
-        "role": "Optical components",
-        "proof": "Datacenter & Communications sales rose 79% year over year. Inventory absorbed $737M in the September quarter. Operating cash flow was negative, and the shares traded above both model estimates.",
-        "test": "Review by 9 Feb 2027. Look for $2.65B in quarterly sales, including $2.20B in Datacenter & Communications, a 40% gross margin and positive operating cash flow excluding new advances. Recheck the entry price too.",
-        "status": "Watch",
-        "sources": [
-          {
-            "label": "Coherent · Q1 segment table",
-            "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/R44.htm"
-          },
-          {
-            "label": "Coherent · Q1 results",
-            "url": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
-          },
-          {
-            "label": "Coherent · Q1 cash flow",
-            "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/iivi-20260930.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "GLW",
-        "name": "Corning",
-        "role": "Fibre and connectors",
-        "proof": "Optical Communications products supplied $727 million of the $755 million increase in consolidated sales in Q3 2026. That includes carrier networks.",
-        "test": "Look for Meta to accept repeat deliveries from Hickory. Construction alone leaves the volume that will come from the new lines unknown.",
-        "status": "Unrated · shipments",
-        "sources": [
-          {
-            "label": "Corning · Q3 10-Q, product sales",
-            "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm"
-          },
-          {
-            "label": "Corning · Hickory expansion",
-            "url": "https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2026/03/corning-and-meta-celebrate-start-of-construction-on-cable-manufacturing-expansion-in-north-carolina-to-support-ai-buildout.html"
-          }
-        ]
-      },
-      {
-        "ticker": "NBIS",
-        "name": "Nebius Group",
-        "role": "AI cloud services",
-        "proof": "Of $973.8 million in Q3 2026 AI cloud revenue, $325.1 million came from nonrecurring partnerships. The remaining $648.7 million can still include one-time sales.",
-        "test": "Reconcile awards, warrants and convertible debt before valuing each share. The diluted loss per share excludes securities that would reduce the reported loss per share.",
-        "status": "Unrated · dilution",
-        "sources": [
-          {
-            "label": "Nebius · Q3 filing, revenue & cash flow",
-            "url": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d1.htm"
-          },
-          {
-            "label": "Nebius · Notes 2, 14 and 15",
-            "url": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "layer": "Models",
-    "question": "Will cheaper inference drive enough new work?",
-    "insight": "If each job needs 30% less compute, paid volume must rise about 43% to keep usage flat. This illustrative calculation assumes the same task mix. Both companies also have other businesses.",
-    "sources": [
-      {
-        "label": "Alphabet · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
-      },
-      {
-        "label": "Meta results · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm"
-      }
-    ],
-    "companies": [
-      {
-        "ticker": "GOOGL",
-        "name": "Alphabet",
-        "role": "Gemini models",
-        "proof": "Google distributes Gemini through consumer subscriptions and enterprise cloud services. The accounts combine it with other offerings.",
-        "test": "Look for paid Gemini consumption and incremental profit after inference costs, apart from infrastructure rentals.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Alphabet · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "META",
-        "name": "Meta Platforms",
-        "role": "Model development and distribution",
-        "proof": "Meta announced the launch of Muse and Muse Wonder in its Q3 2026 results. Its existing advertising business provides a way to monetize its own models.",
-        "test": "Separate the incremental benefit to advertisers from higher total ad spending. Compare that benefit with computing costs.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Meta results · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "layer": "Applications",
-    "question": "Do customers keep paying after the pilot?",
-    "insight": "Test renewal rates, spending per customer and the cost of correcting mistakes. Those figures can show whether workplace tools save enough to sustain paid demand.",
-    "sources": [
-      {
-        "label": "Microsoft · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
-      },
-      {
-        "label": "Salesforce · SEC",
-        "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
-      }
-    ],
-    "companies": [
-      {
-        "ticker": "MSFT",
-        "name": "Microsoft",
-        "role": "Workplace applications",
-        "proof": "Microsoft includes Microsoft 365 Copilot and GitHub Copilot in broader cloud measures alongside other subscriptions and services.",
-        "test": "Check paid renewals and usage per customer. A bundled subscription can grow without higher paid AI usage.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Microsoft · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
-          }
-        ]
-      },
-      {
-        "ticker": "CRM",
-        "name": "Salesforce",
-        "role": "Enterprise agents",
-        "proof": "Agentforce lets organizations deploy agents across sales, service, marketing and commerce inside existing workflows.",
-        "test": "Look for expansion after pilots and lower cost per resolved request after errors and human review.",
-        "status": "Candidate",
-        "sources": [
-          {
-            "label": "Salesforce · SEC",
-            "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
-          }
-        ]
-      }
-    ]
-  }
-] /* AI_PUBLIC_END */;
   function aiLayers(){
-    const sourceList=sources=>box('ai-sources',
-      ...sources.map(s=>link(s.label+' ↗',s.url,'small')));
-    function company(c){
-      const item=el('article','ai-company');
-      const name=heading(c.name,3);
-      name.append(el('span','ai-status',c.status));
-      if(['Watch','Buy','Skip'].includes(c.status)){
-        name.lastElementChild.classList.add('stock-rating','is-'+c.status.toLowerCase());
-        name.lastElementChild.setAttribute('aria-label',c.status+' rating as of 27 December 2026');
-      }
-      item.append(box('ai-identity',name,box('ai-role',ticker(c.ticker),el('span','',c.role))),
-        box('ai-proof',label('Evidence'),p(c.proof),sourceList(c.sources)),
-        block('Next test',c.test));
-      return item;
+    const names=Object.keys(book).filter(t=>profile(t));
+    if(!names.length){
+      main.append(heading('Five layers of AI',1),p('No approved companies in this edition.'),link('All companies →','#companies'));return;
     }
-    title('Research · 27 Dec 2026','Five layers of AI',
-      'Follow the cost of a single AI task from the power grid to the software a customer pays for. Two companies earned Watch ratings. The other seven reviews show what’s missing. Six more companies are candidates for future research.');
-    const search=el('input');
-    search.type='search';search.id='ai-search';
-    search.placeholder='Company, ticker, role or status';
-    search.setAttribute('aria-label','Search AI companies by name, ticker, role or status');
-    const filters=box('ai-filters'),total=el('span','small soft');
-    filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter by layer');
-    total.setAttribute('role','status');
-    const results=box('ai-results');
-    main.append(filters,box('ai-toolbar',box('ai-summary',total,
-      link('How stock ratings work →','#how','small')),search),results);
-    let selectedLayer='';
-    const choices=[['',aiResearch.reduce((n,r)=>n+r.companies.length,0)],
-      ...aiResearch.map(r=>[r.layer,r.companies.length])];
-    for(const [layer,count] of choices){
-      const button=el('button','ai-filter',layer||'All layers');
-      button.type='button';button.dataset.layer=layer;
-      button.append(el('span','',count));
-      button.onclick=()=>{selectedLayer=layer;draw();};
-      filters.append(button);
-    }
-    function draw(){
-      for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.layer===selectedLayer));
-      const query=search.value.trim().toLowerCase();
-      results.replaceChildren();
-      let found=0;
-      aiResearch.forEach((entry,i)=>{
-        if(selectedLayer&&entry.layer!==selectedLayer)return;
-        const matches=entry.companies.filter(c=>
-          [c.name,c.ticker,c.role,c.status].some(v=>v.toLowerCase().includes(query)));
-        if(!matches.length&&query)return;
-        found+=matches.length;
-        const section=el('section','ai-layer'),name=heading(entry.layer);
-        name.id='ai-layer-'+i;
-        section.setAttribute('aria-labelledby',name.id);
-        const overview=box('ai-overview',
-          box('ai-name',el('span','mono',String(i+1).padStart(2,'0')),name),
-          box('ai-insight',p(entry.question,'ai-question'),p(entry.insight),sourceList(entry.sources)));
-        section.append(overview,...matches.map(company));
-        results.append(section);
-      });
-      total.textContent=found+(found===1?' company':' companies')+' · '+(selectedLayer||'All layers');
-      if(!results.childElementCount){
-        const clear=el('button','','Show all companies');
-        clear.type='button';
-        clear.onclick=()=>{search.value='';selectedLayer='';draw();search.focus();};
-        results.append(box('ai-empty',p('No matching companies in this selection.'),clear));
-      }
-    }
-    search.oninput=draw;
-    draw();
+    const rated=names.filter(t=>validCall(t)).length;
+    const candidates=names.filter(t=>candidate(t)).length;
+    main.append(box('case-overview',heading('Five layers of AI',1),link('All companies →','#companies','ai-link')),
+      p('From electricity to software, follow where each company earns money. Choose a layer to see what to check next.','lead'),
+      p('Research through '+showDate(studies.asOf)+' · '+rated+' rated · '+(names.length-rated-candidates)+' awaiting evidence · '+candidates+' candidates','scan-dates'));
+    caseList(names,studies.layers);
   }
   function companies(only='',recent=false){
     const all=Object.keys(book);
@@ -1187,7 +837,11 @@
       main.append(box('case-overview',heading('Investment cases',1),
         link('Explore the five layers of AI →','#ai','ai-link')),p(desk?'Open a company for its valuation and evidence. TradingView links open online.':
         'TradingView quotes may be delayed. Ratings and model targets reflect the last review.','lead'));
-      if(scan)main.append(p('Last reviewed '+toronto(loop.reviewed)+' · Latest scan '+scanTime(data.asOf),'scan-dates'));
+      if(studies){
+        const rated=all.filter(t=>validCall(t)).length,count=all.filter(t=>candidate(t)).length;
+        main.append(p(rated+' rated · '+(all.length-rated-count)+' awaiting evidence · '+count+' candidates','scan-dates'));
+      }
+      if(scan)main.append(p('Last scheduled review '+toronto(loop.reviewed)+' · Latest scan '+scanTime(data.asOf),'scan-dates'));
       if(scan)main.append(scanSummary());
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
@@ -1238,6 +892,13 @@
     // Only checked records can open a case, even when replaying an older edition.
     const cases=new Set([...latest.keys(),...Object.keys(desk?.ideas||{})]);
     book=Object.fromEntries([...cases].filter(t=>checks[t]==='checked'&&Object.hasOwn(data.universe,t)).map(t=>[t,data.universe[t]]));
+    const panel=publicationIndex?.issuerStudies;
+    if(panel&&publicationIndex.asOf===data.asOf&&panel.resetAt===data.resetAt){
+      studies=panel;
+      for(const [t,r] of Object.entries(studies.profiles)){
+        if(!Object.hasOwn(book,t)&&r.ticker===t)book[t]={name:r.name,theme:'AI · '+r.layer+' · '+r.role};
+      }
+    }
     for(const item of qualityRows(next))(ids.has(item.id)?reports:archive).push(item);
     selected=Object.keys(book)[0];
     edition.textContent=(desk?'Mac · ':'')+(scan?'Scanned '+toronto(data.asOf):loop.reviewed?'Reviewed '+toronto(loop.reviewed):'New cycle · '+toronto(data.resetAt));

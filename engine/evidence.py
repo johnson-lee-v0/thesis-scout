@@ -689,6 +689,22 @@ def validate_stock_calls(d):
     calls, log = d["stockCalls"], d["reviewLoop"]
     require(d.get("generation")==GENERATION and type(calls) is dict and calls)
     require(calls.keys() <= d["universe"].keys() and calls.keys() <= set(log["screened"]))
+    _validate_call_fields(calls)
+    for t,call in calls.items():
+        as_of = date.fromisoformat(call["as_of"])
+        # Older cases can remain in history through a later gap or reassessment.
+        # A new case must pass this edition's operating and evidence checks.
+        require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and
+                    when(r["reviewed"]).astimezone(TZ).date()<=as_of for r in log["records"]))
+        if t in log["pending"] or t in log["gaps"] or log["materials"]["checks"].get(t)!="checked":
+            require(as_of<=when(log["reviewed"]).astimezone(TZ).date())
+            require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and r["reviewed"]<log["reviewed"]
+                        for r in log["records"]))
+
+
+def _validate_call_fields(calls):
+    """Apply the same release checks to both scheduled and individual stock calls."""
+    require(type(calls) is dict and calls)
     today = datetime.now(TZ).date()
     text_keys = STOCK_FIELDS - {"checks","low","high","stress_low","methods","sources"}
     def text(value, *, optional=False):
@@ -704,14 +720,6 @@ def validate_stock_calls(d):
         require(encode(call["checks"])==encode(STOCK_CHECKS))
         as_of, due = (date.fromisoformat(call[k]) for k in ("as_of","due"))
         require(as_of.isoformat()==call["as_of"] and due.isoformat()==call["due"] and as_of<=today and as_of<due)
-        # Older cases can remain in history through a later gap or reassessment.
-        # A new case must pass this edition's operating and evidence checks.
-        require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and
-                    when(r["reviewed"]).astimezone(TZ).date()<=as_of for r in log["records"]))
-        if t in log["pending"] or t in log["gaps"] or log["materials"]["checks"].get(t)!="checked":
-            require(as_of<=when(log["reviewed"]).astimezone(TZ).date())
-            require(any(r["ticker"]==t and r["action"]==CASE_REVIEW and r["reviewed"]<log["reviewed"]
-                        for r in log["records"]))
         methods, sources = call["methods"], call["sources"]
         require(type(methods) is list and len(methods)==2)
         for m in methods:
@@ -991,12 +999,57 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
+STUDY_DIGEST = 47887932411195047444052611244289393202697500917981373605266870132294696879100
+
+
+def validate_issuer_studies(d, studies):
+    """Bind separately approved issuer work to this reset, outside the scan receipt."""
+    require(type(studies) is dict and set(studies)=={
+        "resetAt","asOf","layers","profiles","stockCalls","financialMetrics"})
+    require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
+    day=_statement_day(studies["asOf"])
+    require(studies["resetAt"]==d["resetAt"] and
+            when(d["resetAt"]).astimezone(TZ).date()<=day<=datetime.now(TZ).date())
+    layers=studies["layers"]
+    require(type(layers) is list and len(layers)==5 and all(type(r) is dict for r in layers))
+    profiles,calls,metrics=(studies[k] for k in ("profiles","stockCalls","financialMetrics"))
+    require(all(type(x) is dict for x in (profiles,calls,metrics)))
+    for t,profile in profiles.items():
+        require(type(profile) is dict and profile.get("ticker")==t and
+                profile.get("stage") in ("candidate","pending","reviewed") and
+                type(profile.get("documents")) is dict)
+    reviewed={t for t,r in profiles.items() if r["stage"]=="reviewed"}
+    require(reviewed==calls.keys()==metrics.keys())
+    _validate_call_fields(calls)
+    for t,call in calls.items():
+        profile,row=profiles[t],metrics[t]
+        refs,cik=profile["documents"],profile.get("cik")
+        require(call["as_of"]==studies["asOf"] and call["currency"]=="USD")
+        require(type(cik) is int and 0<cik<10**10 and type(row) is dict and
+                type(row.get("cik")) is int and row["cik"]==cik)
+        for slot in ("annual","quarter_latest","quarter_previous"):
+            ref=refs.get(slot)
+            require(type(ref) is dict and set(ref)=={"date","period","url","locator","status"}
+                    and ref["status"]=="cited" and type(ref["locator"]) is str and ref["locator"].strip())
+            require(_statement_day(ref["period"])<=_statement_day(ref["date"])<=day)
+            require(type(ref["url"]) is str and link_ok(ref["url"]) and
+                    urlsplit(ref["url"]).netloc=="www.sec.gov" and
+                    re.fullmatch(rf"/Archives/edgar/data/{cik}/[0-9]{{18}}/[^/?#]+",urlsplit(ref["url"]).path))
+        require(refs["quarter_previous"]["period"]<refs["quarter_latest"]["period"])
+        _financial_rows(row,day,refs)
+        for slot,group in (("annual","annual"),("quarter_latest","quarter")):
+            fact=row[group]["metrics"].get("revenue")
+            require(fact and row[group]["period"]==refs[slot]["period"] and
+                    "/"+fact["accession"].replace("-","")+"/" in refs[slot]["url"])
+    guard.inspect("snapshot.json",encode(studies))
+
+
 def replay(snap, events, log):
     """Only an empty reset or its verified descendants can be staged."""
     from engine import publish as p
     require(snap.get("generation") == GENERATION)
     extra=snap
-    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage")}
+    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage","issuerStudies")}
     keys = SNAPSHOT_FIELDS | {"result"}
     require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}
@@ -1004,8 +1057,7 @@ def replay(snap, events, log):
     d.update(events=events, reviewLoop=log, **p.reference_data(members))
     require(freeze(d)[0] == snap)
     p.validate(d, datetime.now(timezone.utc))
-    if "financialMetrics" in extra:validate_financial_metrics(d,extra["financialMetrics"])
-    if "disclosureCoverage" in extra:validate_disclosure_coverage(extra["disclosureCoverage"])
+    p.public_panels(d,extra)
     return d
 
 

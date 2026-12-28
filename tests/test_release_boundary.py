@@ -1,6 +1,7 @@
 """Offline checks for public review receipts and private planning inputs."""
 from copy import deepcopy
 from datetime import timedelta
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -271,6 +272,49 @@ class ReleaseBoundary(unittest.TestCase):
             ev.replay(dict(frozen,financialMetrics=None),events,log)
         with self.assertRaises(ValueError):
             ev.replay(dict(frozen,financialMetrics=metrics,result="0"*24),events,log)
+
+    def test_issuer_studies_use_the_same_release_checks_without_changing_the_scan(self):
+        doc,metrics=self.financial_case()
+        frozen,events,log=ev.freeze(doc)
+        cik=metrics["INTU"]["cik"]
+        def source(n,issued,period):
+            return dict(date=issued,period=period,status="cited",locator="Financial statements",
+                        url=f"https://www.sec.gov/Archives/edgar/data/{cik}/{cik:010d}26{n:06d}/report.htm")
+        refs=dict(annual=source(1,"2026-08-31","2026-07-31"),
+                  quarter_previous=source(3,"2026-08-30","2026-07-31"),
+                  quarter_latest=source(2,"2026-11-21","2026-10-31"))
+        studies=dict(resetAt=doc["resetAt"],asOf="2026-12-27",layers=[{} for _ in range(5)],
+                     profiles={"INTU":dict(ticker="INTU",stage="reviewed",documents=refs,cik=cik)},
+                     stockCalls={"INTU":dict(stock_call("INTU"),as_of="2026-12-27")},financialMetrics=metrics)
+        def pin(row):
+            return patch.object(ev,"STUDY_DIGEST",int.from_bytes(hashlib.sha256(ev.encode(row)).digest(), "big"))
+        snap=dict(frozen,issuerStudies=studies)
+        with pin(studies):
+            self.assertEqual(ev.replay(snap,events,log),doc)
+            self.assertEqual(scout.p.public_panels(doc,snap),{"issuerStudies":studies})
+            with patch.object(scout,"read",return_value=snap):
+                self.assertEqual(scout.carry_panels(doc),{"issuerStudies":studies})
+                self.assertEqual(scout.carry_panels(dict(doc,resetAt="2026-12-28T00:00:00Z")),{})
+            edited=deepcopy(studies)
+            edited["stockCalls"]["INTU"]["rating"]="Buy"
+            with self.assertRaises(ValueError):
+                scout.p.public_panels(doc,{"issuerStudies":edited})
+        # Even a new digest cannot bypass independent case, statement or date checks.
+        for path,value in [
+                (("resetAt",),"2026-12-25T00:00:00Z"),(("asOf",),"9999-01-01"),
+                (("profiles","INTU","stage"),"pending"),(("financialMetrics",),{}),
+                (("financialMetrics","INTU","cik"),123), (("stockCalls","INTU","as_of"),"2026-12-26"),
+                (("stockCalls","INTU","checks","verified"),False), (("stockCalls","INTU","low"),1),
+                (("profiles","INTU","documents","annual","url"),"https://www.sec.gov/Archives/other"),
+                (("profiles","INTU","documents","quarter_previous"),None),
+                (("financialMetrics","INTU","ttm","metrics","revenue","amount"),"500")]:
+            bad=deepcopy(studies)
+            row=bad
+            for key in path[:-1]:
+                row=row[key]
+            row[path[-1]]=value
+            with self.subTest(path=path),pin(bad),self.assertRaises(ValueError):
+                scout.p.public_panels(doc,{"issuerStudies":bad})
 
     def test_only_matching_public_metrics_pass(self):
         doc,metrics=self.financial_case()

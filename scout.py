@@ -1098,6 +1098,8 @@ def carry_panels(d):
     panels={"financialMetrics":data} if data else {}
     if "disclosureCoverage" in old:
         panels["disclosureCoverage"]=old["disclosureCoverage"]
+    if "issuerStudies" in old and old["resetAt"]==d["resetAt"]:
+        panels["issuerStudies"]=old["issuerStudies"]
     return p.public_panels(d,panels)
 
 

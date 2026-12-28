@@ -570,7 +570,7 @@ def display_index(doc):
 
 
 def public_panels(doc, snapshot):
-    """Only validated statement facts and aggregate coverage may accompany the research."""
+    """Validate optional display data without modifying the scheduled review receipt."""
     fields = {}
     if "financialMetrics" in snapshot:
         evidence.validate_financial_metrics(doc, snapshot["financialMetrics"])
@@ -578,6 +578,9 @@ def public_panels(doc, snapshot):
     if "disclosureCoverage" in snapshot:
         evidence.validate_disclosure_coverage(snapshot["disclosureCoverage"])
         fields["disclosureCoverage"] = snapshot["disclosureCoverage"]
+    if "issuerStudies" in snapshot:
+        evidence.validate_issuer_studies(doc, snapshot["issuerStudies"])
+        fields["issuerStudies"] = snapshot["issuerStudies"]
     return fields
 
 

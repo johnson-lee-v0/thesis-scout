@@ -77,8 +77,8 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("frame.contentWindow",js)
         self.assertNotIn("frame.contentDocument",js)
         self.assertIn("12-month price target · Scout model",js)
-        self.assertIn("box('review-title',heading(book[t].name,1),ratingBadge(s))",js)
-        self.assertIn("box('case-id',ticker(t),company,ratingBadge(s))",js)
+        self.assertIn("box('review-title',heading(book[t].name,1),ratingBadge(s,t))",js)
+        self.assertIn("box('case-id',ticker(t),company,ratingBadge(s,t))",js)
         self.assertIn("'stock-rating is-'",js)
 
     def test_list_reuses_the_checked_quote_and_current_source_notes(self):
@@ -92,16 +92,20 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("Google News",js)
         self.assertNotIn("EV/EBITDA",js)
 
-    def test_ai_study_is_linked_and_separate_from_stock_decisions(self):
+    def test_ai_and_companies_share_verified_decisions_and_rows(self):
         root = Path(guard.__file__).parent / "web"
         self.assertIn('href="#ai"', (root / "index.html").read_text())
         js = (root / "app.js").read_text()
         study = js.split("function aiLayers(){", 1)[1].split("function companies(", 1)[0]
         self.assertIn("page==='ai')aiLayers()", js)
-        self.assertIn("name.append(el('span','ai-status',c.status))", study)
-        self.assertIn("sourceList(c.sources)", study)
-        self.assertIn("button.dataset.layer", study)
-        for forbidden in ("stockCalls", "ratingBadge(", "innerHTML", "fetch(", "book["):
+        self.assertIn("caseList(names,studies.layers)", study)
+        self.assertIn("else caseList(names)", js)
+        self.assertEqual(js.count("box('case-id'"),1)
+        self.assertIn("study.stage!=='reviewed'",js)
+        self.assertIn("panel.resetAt===data.resetAt",js)
+        self.assertIn("sourceList(row.sources)", js)
+        self.assertIn("button.dataset.layer", js)
+        for forbidden in ("stockCalls", "ratingBadge(", "innerHTML", "fetch(", "aiResearch"):
             self.assertNotIn(forbidden, study)
 
     def test_sensitive_content(self):

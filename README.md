@@ -4,15 +4,17 @@
 
 The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) view filters the [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) directory by energy, chips, infrastructure, models and applications. Both views open the same company page. Each profile keeps its own date, supporting sources and next test. The latest news scan has a separate date.
 
-**Verified** ratings have passed the valuation review. New **Conditional** ratings use the most likely business outcome and a dated price. The **12-month model PT** is a price target per listed share or depositary unit. The **base range** shows the two estimates behind it. The **bear case** shows a severe downside separately. **Unrated** means that neither decision is available. A **candidate** is a research lead.
+**Verified** means the full valuation review passed on the date shown. Forecasts remain uncertain. **Conditional** means an independently reviewed scenario supports a decision while a specific requirement for the full rating is still open. The most likely outcome sets the rating at the dated price. The **12-month model PT** is a price target per listed share or depositary unit. The **base range** shows the two estimates behind it. The **bear case** shows a severe downside separately. **Unrated** means the available evidence cannot support either decision. Open the company to see what is missing. **New evidence** flags new information for an existing case. The original rating keeps its date. A **candidate** is a research lead.
 
 In either type of decision, **Buy** means the case justified entry at the reference price, **Watch** means wait for a specific change and **Skip** means the risk outweighed the potential reward. Both lists count verified and conditional decisions separately. Search for `Watch` to see both or `conditional watch` for the assumption-based cases. Open a company for the reasoning, dates and outstanding checks.
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
-The [Cuba exposure filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba) brings ten December 28 studies together in Companies. Each explains who pays, what could change and how to check it. The starting case assumes no additional sales from the reported strike. Decisions apply to the company as a whole. A missing filing leaves the review open. The five AI layers and existing monitoring list stay separate.
+The [Cuba exposure filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba) brings eight December 28 studies together in Companies. Each explains who pays, what could change and how to check it. The starting case assumes no additional sales from the reported strike. Decisions apply to the company as a whole. A missing filing leaves the review open. The five AI layers and existing monitoring list stay separate.
 
 ## What Scout follows
+
+Active listings are limited to the United States, Canada and Taiwan. The exchange determines eligibility. A US-listed depositary share can use evidence from the issuer’s home market. The security, share count and currency must match the listing under review. A new listing requires its own checks. Historical reference records remain available for replay.
 
 Companies shows a TradingView quote beside each verified listing. Quotes can be delayed. The symbol link also works if the widget is blocked or you are using the offline Mac view. Scout keeps these quotes separate from the dated review price and the 12-month model target.
 

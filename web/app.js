@@ -51,7 +51,7 @@
   const retry=()=>publicationIndex&&publicationIndex.asOf===data.asOf?publicationIndex.newsRetry:null;
   const recovered=t=>retry()?.completed.includes(t);
   const publisherFeeds=()=>data.sources?.find(r=>r.id==='news')?.publisherFeeds;
-  const scanState=t=>scan?[scan.pending.includes(t)?'Review pending':'',scan.missing.includes(t)&&!recovered(t)?
+  const scanState=t=>scan?[scan.pending.includes(t)?'New evidence':'',scan.missing.includes(t)&&!recovered(t)?
     (publisherFeeds()?'No current feeds':'Search incomplete'):''].filter(Boolean).join(' · '):'';
   function searchReason(){
     if(publisherFeeds())return 'Publisher feeds did not provide enough recent items to complete the check.';
@@ -168,13 +168,13 @@
     if(missed.length)issues.push(missed.length+' missed '+(missed.length===1?'search':'searches'));
     if(gaps.length)issues.push(gaps.length+' incomplete '+(gaps.length===1?'feed':'feeds'));
     if(filing&&filing!=='ok')issues.push('SEC index '+filing);
-    const review=pending.length?list(...pending.map(t=>link(t+' · Review pending','#evidence-'+t,'alert-link'))):
-      el('span','','No pending case reviews');
+    const review=pending.length?list(...pending.map(t=>link(t+' · New evidence to review','#evidence-'+t,'alert-link'))):
+      el('span','','No updates to review');
     const n=reports.filter(relevant).length;
     const update=scan.version===1?'View cited filings':n?n+' new or revised '+(n===1?'report':'reports'):'No new qualifying reports';
     if(!onSources){
-      const first=pending.length===1?link(pending[0]+' review pending →','#evidence-'+pending[0]):
-        link(pending.length?pending.length+' reviews pending →':'No pending reviews','#sources');
+      const first=pending.length===1?link(pending[0]+' update to review →','#evidence-'+pending[0]):
+        link(pending.length?pending.length+' updates to review →':'No updates to review','#sources');
       return box('scan-strip',first,link(issues.length?'Coverage gaps →':update+' →',issues.length?'#feed-status':'#news'),
         small(feedSummary()||(missed.length||retry()?searchReason():issues.join(' · ')||'Last checked '+scanTime(data.asOf))));
     }
@@ -462,7 +462,7 @@
       if(t&&scan.missing.includes(t))main.append(p(t+' · '+searchReason()+' No rating changed.','notice'));
       main.append(scanSummary(true));
       const gaps=box('block');
-      for(const [title,tickers] of [['Cases pending review',scan.pending],['Incomplete news checks',scan.missing.filter(k=>!recovered(k))]]){
+      for(const [title,tickers] of [['New evidence to review',scan.pending],['Incomplete news checks',scan.missing.filter(k=>!recovered(k))]]){
         const names=tickers.filter(t=>Object.hasOwn(book,t));
         if(names.length)gaps.append(fold(title+' · '+names.length,list(...names.map(k=>link(k,'#evidence-'+k,'small')))));
       }
@@ -765,7 +765,7 @@
       return badge;
     }
     const badge=el('span','stock-rating is-'+(s?s.rating.toLowerCase():'withheld'));
-    badge.append(el('span','',s?'Rating':'Status'),el('strong','',s?.rating||(candidate(t)?'Candidate':studyFor(t)?'Unrated':'Withheld')));
+    badge.append(el('span','',s?'Verified':'Status'),el('strong','',s?.rating||(candidate(t)?'Candidate':studyFor(t)?'Unrated':'Withheld')));
     if(s)badge.title='Last verified rating · '+showDate(s.as_of);
     return badge;
   }
@@ -1028,10 +1028,8 @@
         box('cols',
           block('Phone credit and food','A working network lets relatives abroad pay for service. At an assumed $0.75 contribution per recharge, IDT needs about 165,300 extra purchases a month to equal 1% of quarterly group operating income. Seaboard needs paid cargo, working cold storage and enough margin to cover the return trip.'),
           block('Energy and agriculture','Cuba produces oil yet imports much of its energy. Fuel shortages can increase demand for food imports while making delivery harder. Reliable power could help sugar mills displace imports before exports grow.')),
-        box('cols',
-          block('Nickel and cobalt','Moa was already disrupted. A funded restart would add supply, potentially weighing on metal prices. Sherritt estimates a restart needs over C$500 million. How much ownership would current shareholders keep?'),
-          block('Rum and access to cash','Pernod Ricard reported €371 million of cash subject to delays, mainly in Cuba. Faster transfers could reduce borrowing needs. The company already counts that cash as an asset.')),
-        sourceList([{label:'Initial report',url:'https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1'},{label:'US restrictions',url:'https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions'},{label:'US trade data',url:'https://www.census.gov/foreign-trade/balance/c2390.html'},{label:'IDT segment results',url:'https://www.sec.gov/Archives/edgar/data/1005731/000143774926039359/idt20261031_10q.htm'},{label:'Cuba energy balance',url:'https://www.olacde.org/wp-content/uploads/2026/12/Panorama-2025-2026_final.pdf'},{label:'Sugar imports',url:'https://wits.worldbank.org/trade/comtrade/en/country/All/year/2025/tradeflow/Exports/partner/CUB/product/170199'},{label:'Moa financing',url:'https://sherritt.com/sherritt-completes-interim-financing-with-ad-hoc-group-of-sherritt-noteholders-and-provides-updates-on-operations-and-financial-position/'},{label:'Pernod Ricard statements',url:'https://www.pernod-ricard.com/system/files/2026-10/7%20-%20202526%20Consolidated%20financial%20statements.pdf'}]))):null;
+        block('Nickel and cobalt','Moa was already disrupted. A funded restart would add supply, potentially weighing on metal prices. Sherritt estimates a restart needs over C$500 million. How much ownership would current shareholders keep?'),
+        sourceList([{label:'Initial report',url:'https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1'},{label:'US restrictions',url:'https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions'},{label:'US trade data',url:'https://www.census.gov/foreign-trade/balance/c2390.html'},{label:'IDT segment results',url:'https://www.sec.gov/Archives/edgar/data/1005731/000143774926039359/idt20261031_10q.htm'},{label:'Cuba energy balance',url:'https://www.olacde.org/wp-content/uploads/2026/12/Panorama-2025-2026_final.pdf'},{label:'Sugar imports',url:'https://wits.worldbank.org/trade/comtrade/en/country/All/year/2025/tradeflow/Exports/partner/CUB/product/170199'},{label:'Moa financing',url:'https://sherritt.com/sherritt-completes-interim-financing-with-ad-hoc-group-of-sherritt-noteholders-and-provides-updates-on-operations-and-financial-position/'}]))):null;
     let order='priority';
     const sort=chooser('Sort companies',[['priority',layers?'Verified first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
     const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Verified'],['conditional','Conditional'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
@@ -1046,10 +1044,14 @@
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
-        cubaMember(t)&&!c?({documents:'Needs SEC filings',evidence:'Evidence incomplete',shares:'Check shares',valuation:'Review open'}[study.blocker]||'Review open'):'Withheld';
+        !c&&study?.holdReason?.includes('domestic trucking, rail and affiliate baking')?'Check how trucking, rail and bakery investments affect earnings':
+        !c&&study?.holdReason?.includes('lacked a complete reading record')?'Filing review incomplete. Current SEC figures unverified.':
+        study&&!c?studyHold(study)[0]:'Withheld';
       const date=due(t);
       const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||c||entry(t)==='unrated'?' issue':''));
       const evidence=cell('status','Evidence',state);
+      if(s?.reason.startsWith('The 12-month range assumes conversion into CrowdStrike shares.'))
+        evidence.append(el('span','company-layer','Assumes the CrowdStrike deal closes'));
       if((s||c?.valuation)&&date)evidence.append(el('span','company-layer compact-due','Review by '+showDate(date)));
       for(const {title,detail,showInList} of reviewNotes(t,s)){
         company.append(el('span','company-layer',title));
@@ -1059,7 +1061,7 @@
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
       const target=s?box('value-range',conditionalTarget(regularTarget(s),true)):
         c?.valuation?box('value-range',conditionalTarget(c.valuation)):
-        cell('value-range','12-month model target',el('span','',span));
+        cell('value-range',entry(t)==='unrated'?'Why unrated':'12-month model target',el('span','',span));
       return box('case-line'+(s||c?.valuation?' modeled':''),box('case-id',ticker(t),company,ratingBadge(s,t)),
         ...marketColumns(marketQuote(t,true)||small('Quote unavailable'),target),
         cell('due','Review by',el('span','',date?showDate(date):'—')),
@@ -1105,7 +1107,7 @@
       const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&matches(t,q));
       if(cubaCount&&q==='cuba')resultCounts.textContent=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
       // Surface operating links before broader read-throughs on this filter only.
-      const exposure=['IDT','SEB','RI.PA','S.TO','MAY.AX','AAL','CCL','LMT','RTX','LHX'];
+      const exposure=['IDT','SEB','S.TO','AAL','CCL','LMT','RTX','LHX'];
       const priority=t=>cubaCount&&q==='cuba'&&exposure.includes(t)?20-exposure.indexOf(t):
         layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
@@ -1136,9 +1138,9 @@
     };
     const guide=fold('What the ratings mean',
       p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price.'),
-      p('Verified ratings have passed the valuation review. Conditional ratings depend on a stated assumption at a dated price. Open the company to see what could change the decision and which check remains open.'),
+      p('Verified means the valuation passed the full review on the date shown. Forecasts still depend on assumptions. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open.'),
       p('The 12-month model PT is the price target. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case measures downside separately and receives zero weight.'),
-      p('Unrated means the assessment is incomplete. Candidates are research leads. A pending update keeps the last verified rating in place.'));
+      p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
     meta.append(guide);
     tools.append(meta,box('search-tools',input,stage,sort));
@@ -1168,7 +1170,7 @@
       main.append(box('case-overview',heading('Investment cases',1),
         link('Explore the five layers of AI →','#ai','ai-link')),p(desk?'Open a company for its valuation and evidence. TradingView links open online.':
         'Open a company to see what drives the rating and 12-month price target. TradingView quotes may be delayed.','lead'));
-      if(studies)main.append(p(ratingCounts(all),'scan-dates'));
+      if(studies)main.append(p('US, Canada and Taiwan listings · '+ratingCounts(all),'scan-dates'));
       if(scan)main.append(p('Last scheduled review '+toronto(loop.reviewed)+' · Latest scan '+scanTime(data.asOf),'scan-dates'));
       if(scan)main.append(scanSummary());
     }
@@ -1199,7 +1201,11 @@
       if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
     main.replaceChildren();
-    if(page==='how')walkthrough();
+    if(!valid&&/^(evidence|review)-/.test(hash)){
+      main.append(heading('Listing unavailable',1),
+        p('This listing is outside the current directory. Scout covers US, Canadian and Taiwanese listings.'),
+        link('View all companies →','#companies','ai-link'));
+    }else if(page==='how')walkthrough();
     else if(page==='ai')aiLayers();
     else if(page==='news')news();
     else if(page==='sources')proof(valid?t:selected);

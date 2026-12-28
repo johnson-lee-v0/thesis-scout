@@ -285,7 +285,7 @@ class ReleaseBoundary(unittest.TestCase):
         call=dict(stock_call("INTU"),as_of="2026-12-27",
                   sources=[refs[k]["url"] for k in ("annual","quarter_latest")])
         return doc,dict(resetAt=doc["resetAt"],asOf="2026-12-27",layers=[{} for _ in range(5)],
-                        profiles={"INTU":dict(ticker="INTU",stage="reviewed",documents=refs,cik=cik)},
+                        profiles={"INTU":dict(ticker="INTU",venue="NASDAQ",symbol="INTU",stage="reviewed",documents=refs,cik=cik)},
                         stockCalls={"INTU":call},financialMetrics=metrics)
 
     def pin_study(self,row):
@@ -296,7 +296,7 @@ class ReleaseBoundary(unittest.TestCase):
         row=dict(rating="Watch",basis="Conservative",asOf=studies["asOf"],priceDate="2026-12-24",
                  assumption="Hold renewal rates steady.",reason="Replacement sales only cover lost customers.",
                  trigger="Recheck when renewals rise by two points.",independent=True)
-        profile=dict(ticker="ABC",stage="pending",documents={},asOf=studies["asOf"],
+        profile=dict(ticker="ABC",venue="NYSE",symbol="ABC",stage="pending",documents={},asOf=studies["asOf"],
                      readingVerified=True,conditionalRating=row)
         studies["profiles"]["ABC"]=profile
         return doc,studies,profile,row
@@ -490,7 +490,7 @@ class ReleaseBoundary(unittest.TestCase):
                 ev.validate_issuer_studies(doc,studies)
             with patch.dict(row,priceDate=dates["referenceDate"]),self.pin_study(studies):
                 ev.validate_issuer_studies(doc,studies)
-        with patch.dict(profile,ticker="2330.TW",venue="TWSE"),patch.dict(studies["profiles"]):
+        with patch.dict(profile,ticker="2330.TW",venue="TWSE",symbol="2330"),patch.dict(studies["profiles"]):
             studies["profiles"]["2330.TW"]=studies["profiles"].pop("ABC")
             with patch.dict(row,priceDate="2026-12-17"),self.pin_study(studies):
                 ev.validate_issuer_studies(doc,studies)
@@ -501,7 +501,7 @@ class ReleaseBoundary(unittest.TestCase):
         day=ev._statement_day("2026-12-28")
         profile["asOf"]=row["asOf"]=day.isoformat()
         for ticker,latest,other in (("ABC.TO","2026-12-24","2026-12-28"),("ABC","2026-12-28","2026-12-23")):
-            profile["ticker"]=ticker
+            profile.update(ticker=ticker,venue="TSX" if ticker.endswith(".TO") else "NYSE")
             row["priceDate"]=latest
             ev._study_profile(ticker,profile,day)
             with patch.dict(row,priceDate=other),self.assertRaises(ValueError):
@@ -540,8 +540,7 @@ class ReleaseBoundary(unittest.TestCase):
                 ev._validate_call_fields({"INTU":dict(call,checks=dict(checks,**edit))})
 
     def test_company_references_are_exact_even_before_url_decoding(self):
-        for url in ("https:"+"//www.pernod-ricard.com/system/files/2026-10/7%20-%20202526%20Consolidated%20financial%20statements.pdf",
-                    "https:"+"//ers.usda.gov/media/30538/ldp-m-390.pdf?v=79654#page=17",
+        for url in ("https:"+"//ers.usda.gov/media/30538/ldp-m-390.pdf?v=79654#page=17",
                     "https:"+"//www.tsx.com/en/news/reviews-and-suspensions?id=833",
                     "https:"+"//webvids.miami-airport.com/webfids/webfids?action=showAllDepartures",
                     "https:"+"//geocables.com/outages/cu?lang=es",
@@ -623,9 +622,47 @@ class ReleaseBoundary(unittest.TestCase):
             with self.subTest(edit=edit),self.pin_study(bad),self.assertRaises(ValueError):
                 ev.validate_issuer_studies(doc,bad)
 
+    def test_active_scope_is_by_listing_even_without_a_rating(self):
+        doc,studies=self.issuer_study()
+        def check(t,v,code,stage):
+            row=dict(ticker=t,stage=stage,venue=v,symbol=code,documents={})
+            with patch.dict(studies["profiles"],{t:row}),self.pin_study(studies):
+                ev.validate_issuer_studies(doc,studies)
+        for stage in ("pending","candidate"):
+            for t,v,code in (("ASX","NYSE","ASX"),("SKHY","NASDAQ","SKHY"),
+                             ("S.TO","TSX","S"),("ABC.V","TSXV","ABC"),
+                             ("2330.TW","TWSE","2330"),("8299.TWO","TPEx","8299"),
+                             ("SEB","AMEX","SEB"),("BRK.B","NYSE","BRK.B")):
+                check(t,v,code,stage)
+            for t,v,code in (("RI.PA","EURONEXT","RI"),("MAY.AX","ASX","MAY"),
+                             ("ABC","ASX","ABC"),("ABC","OTC","ABC"),("ABC","","ABC"),
+                             ("S.TO","NYSE","S"),("S.TO","TSX","S.TO"),("S.V","TSX","S"),
+                             ("ABC.L","NYSE","ABC.L"),("ABC.TW","TWSE","ABC"),
+                             ("2330.TW","TPEX","2330"),("2330.TW","TWSE","2331"),
+                             ("ABC","NYSE","XYZ"),("RI.PA","NYSE","RI.PA")):
+                with self.subTest(t=t,stage=stage,v=v,code=code),self.assertRaises(ValueError):
+                    check(t,v,code,stage)
+        for t in ("01810.HK","AUTO.L","REA.AX","042700.KS","OVH.PA","688008.SH"):
+            with self.subTest(t=t),self.assertRaises(ValueError):
+                ev._listing_market(t)
+
+    def test_verified_study_must_match_the_listings_currency(self):
+        doc,studies=self.issuer_study()
+        base=studies["profiles"].pop("INTU")
+        call=studies["stockCalls"].pop("INTU")
+        studies["financialMetrics"]={}
+        for t,v,code,unit in (("ABC.TO","TSX","ABC","CAD"),("ABC.V","TSXV","ABC","CAD"),
+                              ("8299.TWO","TPEX","8299","TWD")):
+            studies["profiles"]={t:dict(base,ticker=t,venue=v,symbol=code)}
+            studies["stockCalls"]={t:dict(call,ticker=t,currency=unit)}
+            with self.pin_study(studies):
+                ev.validate_issuer_studies(doc,studies)
+            with patch.dict(studies["stockCalls"][t],currency="USD"),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+
     def test_unrated_profile_accepts_only_the_public_explanations(self):
         doc,studies=self.issuer_study()
-        pending=dict(ticker="ABC",stage="pending",documents={})
+        pending=dict(ticker="ABC",venue="NYSE",symbol="ABC",stage="pending",documents={})
         studies["profiles"]["ABC"]=pending
         with self.pin_study(studies):
             ev.validate_issuer_studies(doc,studies)

@@ -628,6 +628,25 @@ def validate_history(d):
 
 
 
+# Listing scope applies to active securities, never the domicile of the
+# issuer, the source of a filing, or the archived register used for replay.
+_US_VENUES = frozenset({"NASDAQ","NYSE","AMEX","NYSEARCA","BATS","IEX","TXSE","NYSETEXAS"})
+_LOCAL_VENUES = {"TO":"TSX","V":"TSXV","TW":"TWSE","TWO":"TPEX"}
+
+
+def _listing_market(t):
+    require(type(t) is str)
+    code, _, suffix = t.rpartition(".")
+    if suffix in _LOCAL_VENUES and code:
+        if suffix in ("TW","TWO"):
+            require(re.fullmatch(r"[0-9]{4}",code))
+        else:
+            require(re.fullmatch(r"[A-Z][A-Z0-9]{0,8}(?:[.-][ABC]|-UN)?",code))
+        return code, {_LOCAL_VENUES[suffix]}
+    require(re.fullmatch(r"[A-Z][A-Z0-9]{0,8}(?:[.-][ABC])?",t))
+    return t, _US_VENUES
+
+
 def issuer_release(seed, stamp, notes, materials, receipt):
     """Publish a first set of individually verified cases without claiming a daily collection."""
     from engine import publish
@@ -638,6 +657,8 @@ def issuer_release(seed, stamp, notes, materials, receipt):
     members = {r["ticker"] for r in records}
     n = len(members)
     require(0 < n == len(records) < len(seed["universe"]))
+    for t in members:
+        _listing_market(t)
     require(all(r["action"] == CASE_REVIEW for r in records))
     require(materials["version"] == 3 and materials["checks"] == {t:"checked" for t in members})
     require(all(type(v) is int for v in receipt.values()) and
@@ -1036,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 100673533564043295696140163804006875537340188529825769660304529306626182550707
+STUDY_DIGEST = 107782270452293807044024470646849465109771832760199572952314951079000309293313
 
 
 def _study_filings(refs, cik, day):
@@ -1179,6 +1200,9 @@ def _conditional_rating(t, profile, day):
 def _study_profile(t, profile, day):
     """Keep private records out of the profile, including profiles without a call."""
     require(profile.keys()<=_PROFILE_FIELDS)
+    code, venues = _listing_market(t)
+    require(profile.get("symbol")==code and type(profile.get("venue")) is str
+            and profile["venue"].upper() in venues)
     require(all(type(profile[k]) is str for k in profile.keys() & _PROFILE_TEXT))
     if "cik" in profile:
         require(type(profile["cik"]) is int and 0<profile["cik"]<10**10)
@@ -1207,7 +1231,7 @@ def _study_profile(t, profile, day):
     if "reviewPath" in profile:
         require(profile["reviewPath"]=="identified_excluded")
     if "priceReference" in profile:
-        require(profile.get("venue") not in ("TWSE","TPEx"))
+        require(not t.endswith((".TW",".TWO")))
         _price_reference(t,profile["priceReference"],day)
     if "conditionalRating" in profile:
         _conditional_rating(t,profile,day)
@@ -1246,11 +1270,8 @@ def validate_issuer_studies(d, studies):
         require(("priceReference" in profile)==("referenceDate" in call))
         if "priceReference" in profile:
             require(profile["priceReference"]=={k:call[k] for k in _PRICE_DATES})
-        if t.endswith(".TW") or profile.get("venue")=="TWSE":
-            require(profile.get("venue")=="TWSE" and re.fullmatch(r"[0-9]{4,6}[.]TW",t)
-                    and profile.get("symbol")==t[:-3] and call["currency"]=="TWD")
-        else:
-            require(call["currency"]=="USD")
+        currency="TWD" if t.endswith((".TW",".TWO")) else "CAD" if t.endswith((".TO",".V")) else "USD"
+        require(call["currency"]==currency)
         accessions=_study_filings(refs,cik,day)
         if t in metrics:
             row=metrics[t]

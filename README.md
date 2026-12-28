@@ -4,7 +4,7 @@
 
 The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) view filters the [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) directory by energy, chips, infrastructure, models and applications. Both views open the same company page. Each profile keeps its own date, supporting sources and next test. The latest news scan has a separate date.
 
-**Verified** ratings have passed the valuation review. **Conditional** ratings answer what the decision would be at a dated price under an explicit assumption. **Unrated** means that neither decision is available. A **candidate** is a research lead.
+**Verified** ratings have passed the valuation review. New **Conditional** ratings use the most likely business outcome and a dated price. The **12-month model PT** is a price target per listed share or depositary unit. The **base range** shows the two estimates behind it. The **bear case** shows a severe downside separately. **Unrated** means that neither decision is available. A **candidate** is a research lead.
 
 In either type of decision, **Buy** means the case justified entry at the reference price, **Watch** means wait for a specific change and **Skip** means the risk outweighed the potential reward. Both lists count verified and conditional decisions separately. Search for `Watch` to see both or `conditional watch` for the assumption-based cases. Open a company for the reasoning, dates and outstanding checks.
 
@@ -80,18 +80,41 @@ flowchart TD
     I -->|Yes| P{Publication authorized?}
     P -->|Yes| S[Publish the dated decision and any exceptions]
     P -->|No| K[Keep the decision private]
-    G --> Q{Reading verified and conditional scenario independently checked?}
+    G --> Q{Reading verified and conditional review possible?}
     Q -->|No| H[Unrated with a specific reason]
-    Q -->|Yes| U{Conditional publication authorized?}
+    Q -->|Yes| M[Most likely assumption and two base estimates]
+    M --> L[Weighted 12-month target and conditional rating]
+    M --> Y[Separate bear case with zero weight]
+    L --> U{Independent check passed and publication authorized?}
+    Y --> U
     U -->|No| H
-    U -->|Yes| W[Conditional decision with assumption and open check]
+    U -->|Yes| W[Conditional rating, target, range, bear case and open check]
 ```
 
 ### What does a conditional rating mean?
 
-If a full valuation is still pending, a reviewer can ask how the decision would change under a **Conservative** or **Most likely** assumption. The reviewer states the assumption, compares the case with a dated price, explains the choice of Buy, Watch or Skip and names the event that would change it. An independent check covers that scenario. The company and evidence pages retain the reason the full valuation is pending, including any recognition exception.
+When a full review is pending, the analyst identifies the most likely outcome, compares the implied value with the dated reference price and explains the conditional Buy, Watch or Skip. The company and evidence pages show the assumption, the reason, the next dated test and what remains to verify. An independent reviewer checks the scenario. Recognition of the issuer still excludes the blind estimate.
 
-An approved conditional decision belongs to the pending issuer profile. Its public fields are the rating, basis, assumption, reason, trigger, assessment date, price reference date and confirmation of the independent check. The price itself and any model target stay out of this record. A quote widget cannot update the scenario. A conditional decision cannot replace a verified rating or close an outstanding check.
+### How is the 12-month point chosen?
+
+For a verified rating, Scout uses the midpoint of the two estimates before rounding. The range preserves both estimates and the lower stress result illustrates the downside. These numbers belong to the original date of the review.
+
+### How is the conditional price target calculated?
+
+Open **How the target is calculated** to see each input. Amounts and share counts are in millions. A negative net claim adds cash or other assets. Each method values one listed unit using the same formula.
+
+```text
+Equity value = max(0, driver × multiple − net claims)
+Value per share = equity value ÷ shares
+12-month model PT = first weight × first value per share
+                  + second weight × second value per share
+```
+
+The two base methods use the same share count. The first carries 50% to 90% of the weight and the second takes the remainder. Their lower and higher estimates set the range. The model combines the unrounded values, then rounds each displayed result to the nearest cent, with half cents rounded up. The company page explains the weights.
+
+The **bear case** repeats the calculation with a separately stated severe assumption. It carries zero weight in the target, range and rating. **What would change it** identifies the evidence that could warrant a new decision.
+
+Earlier conditional assessments keep their original **Conservative** or **Most likely** assumptions. If no model was published, the target remains withheld. The reference price stays private. A quote widget cannot update the scenario, and a conditional decision cannot replace a verified rating or close an outstanding check.
 
 ### Which close was used?
 

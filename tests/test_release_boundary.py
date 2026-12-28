@@ -301,6 +301,132 @@ class ReleaseBoundary(unittest.TestCase):
         studies["profiles"]["ABC"]=profile
         return doc,studies,profile,row
 
+    def forecast(self):
+        # Unrounded base values are 10.005 and 8.004. Their 60/40 blend is 9.2046.
+        return dict(currency="USD",weight=60,target=9.20,low=8,high=10.01,bear=1.01,
+                    first=dict(label="Operating earnings",driver=10.005,multiple=2,claims=0,shares=2),
+                    second=dict(label="Net assets",driver=-1,multiple=1,claims=-17.008,shares=2),
+                    stress=dict(label="Operating earnings",driver=1.005,multiple=4,claims=0,shares=4),
+                    blend="Renewal demand gives earnings more weight than the asset sale.",
+                    downside="A severe contraction forces the company to issue more shares.")
+
+    def test_forecast_replay_keeps_pending_status_exclusion_and_reference(self):
+        doc,studies,profile,row=self.conditional_study()
+        profile.update(reviewPath="identified_excluded",
+                       priceReference=dict(referenceDate="2026-12-23",latestSession="2026-12-24"))
+        row.update(valuation=self.forecast(),basis="Most likely",priceDate="2026-12-23",due="2027-03-21")
+        frozen,events,log=ev.freeze(doc)
+        before=deepcopy(studies)
+        with self.pin_study(studies):
+            snap=dict(frozen,issuerStudies=studies)
+            self.assertEqual(ev.replay(snap,events,log),doc)
+            self.assertEqual(scout.p.public_panels(doc,snap)["issuerStudies"],before)
+        self.assertEqual(studies,before)
+        self.assertNotIn("ABC",studies["stockCalls"])
+        for edit in (dict(independent=False),dict(basis="Conservative"),dict(priceDate="2026-12-24"),
+                     dict(due=row["asOf"]),dict(due="2027-02-30"),dict(due="2026-11-12"),
+                     dict(valuation=None),dict(valuation=dict(row["valuation"],target=9.21)),
+                     dict(valuation=dict(row["valuation"],quote=1))):
+            with self.subTest(edit=edit),patch.dict(row,edit),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        with patch.dict(profile,stage="reviewed"),self.pin_study(studies),self.assertRaises(ValueError):
+            ev.validate_issuer_studies(doc,studies)
+
+    def test_blend_uses_unrounded_bases_and_rounds_half_up(self):
+        model=self.forecast()
+        for weight,target in ((50,9.00),(60,9.20),(90,9.80)):
+            ev._conditional_valuation("ABC",dict(model,weight=weight,target=target))
+        # Rounding each base before blending would incorrectly give 9.21.
+        for edit in (dict(target=9.21),dict(target=9.2046),dict(low=8.004),dict(high=10),
+                     dict(bear=1),dict(weight=49),dict(weight=91),dict(weight=60.0),dict(weight=True)):
+            with self.subTest(edit=edit),self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",dict(model,**edit))
+        # A tie at 10.005 rounds up even when the second method is higher.
+        first=dict(model["first"],driver=10)
+        second=dict(model["second"],driver=20.02,claims=0)
+        ev._conditional_valuation("ABC",dict(model,first=first,second=second,low=10,weight=50,target=10.01))
+        # Dividing by three gives two repeating fractions. Their equal blend is exactly 0.005.
+        first.update(driver=0.005,multiple=1,shares=3)
+        second.update(driver=0.025,shares=3)
+        ev._conditional_valuation("ABC",dict(model,first=first,second=second,weight=50,low=0,high=0.01,
+                                             target=0.01,stress=dict(model["stress"],driver=0),bear=0))
+
+    def test_stress_cannot_change_the_target_or_define_the_base_range(self):
+        model=self.forecast()
+        for claims,bear in ((0,1.01),(2,0.51),(5,0)):
+            revised=dict(model,stress=dict(model["stress"],claims=claims),bear=bear)
+            ev._conditional_valuation("ABC",revised)
+            with self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",dict(revised,low=bear))
+            with self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",dict(revised,target=8.75))
+        # The downside may be above the lower base method if still below the target.
+        ev._conditional_valuation("ABC",dict(model,stress=dict(model["stress"],driver=8.01),bear=8.01))
+        for driver,bear in ((9.20,9.20),(9.199,9.20),(10,10)):
+            with self.subTest(bear=bear),self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",dict(model,stress=dict(model["stress"],driver=driver),bear=bear))
+        # Claims exceed the second base method's driver. Floor it before blending.
+        zero=dict(model,second=dict(model["second"],claims=0),low=0,target=6)
+        ev._conditional_valuation("ABC",zero)
+        with self.assertRaises(ValueError):
+            ev._conditional_valuation("ABC",dict(zero,first=dict(model["first"],driver=0),
+                                       stress=dict(model["stress"],driver=0),target=0,high=0,bear=0))
+
+    def test_forecast_uses_exact_fields_finite_amounts_and_matching_base_shares(self):
+        model=self.forecast()
+        for key in model:
+            with self.subTest(missing=key),self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",{k:v for k,v in model.items() if k!=key})
+        for role in ("first","second","stress"):
+            method=model[role]
+            edits=[dict(shares=0),dict(shares=-1),dict(multiple=0),dict(multiple=-1),
+                   dict(driver=-2,multiple=1.01),dict(private=1),dict(label="X"),dict(label="X"*91)]
+            edits.extend({key:value} for key in ("driver","claims","multiple","shares")
+                         for value in ("1",None,True,float("inf"),float("nan")))
+            for edit in edits:
+                with self.subTest(role=role,edit=edit),patch.dict(method,edit),self.assertRaises(ValueError):
+                    ev._conditional_valuation("ABC",model)
+        for key in ("target","low","high","bear"):
+            for value in (str(model[key]),float("-inf"),float("nan"),True):
+                with self.subTest(key=key,value=value),patch.dict(model,{key:value}),self.assertRaises(ValueError):
+                    ev._conditional_valuation("ABC",model)
+        # An offsetting change to the claims keeps the numerical value unchanged.
+        for edit in (dict(shares=1,claims=-9.004),dict(label=" OPERATING   Earnings ")):
+            with patch.dict(model["second"],edit),self.assertRaises(ValueError):
+                ev._conditional_valuation("ABC",model)
+
+    def test_forecast_currency_matches_listing(self):
+        model=self.forecast()
+        for ticker,unit in (("ABC","USD"),("ABC.TO","CAD"),("ABC.V","CAD"),("1234.TW","TWD"),("1234.TWO","TWD")):
+            ev._conditional_valuation(ticker,dict(model,currency=unit))
+            for other in {"USD","CAD","TWD","EUR"}-{unit}:
+                with self.subTest(ticker=ticker,other=other),self.assertRaises(ValueError):
+                    ev._conditional_valuation(ticker,dict(model,currency=other))
+
+    def test_forecast_copy_excludes_market_sources_returns_and_private_reviews(self):
+        _,_,profile,row=self.conditional_study()
+        model=self.forecast()
+        row.update(valuation=model,basis="Most likely")
+        day=ev._statement_day(row["asOf"])
+        fields=[(row,k) for k in ("assumption","reason","trigger")]
+        fields.extend((model,k) for k in ("blend","downside"))
+        fields.extend((model[k],"label") for k in ("first","second","stress"))
+        for obj,key in fields:
+            for text in ("Read https://www.sec.gov/Archives/one","The last close was $100.",
+                         "The private reference was USD 45 per share.","Stock Analysis history",
+                         "ChartExchange source","Implied return of 8%","Potential 5% upside",
+                         "Shares trade at US$100.","The last trade was about 75.","Google Finance quotes",
+                         "The implied gain is 5%.","worker_receipt_id","blind_estimate",
+                         "The label\tcontains a tab.",
+                         "The excluded estimate was higher.","Worker receipt is available.",
+                         "DATED VERIFIED ABC","<b>unsafe formatting</b>"):
+                with self.subTest(field=key,text=text),patch.dict(obj,{key:text}),self.assertRaises(ValueError):
+                    ev._conditional_rating("ABC",profile,day)
+        for key in ("blend","downside"):
+            for text in (None,[],False,"  too short  ","Test. "*91+"End.."):
+                with self.subTest(key=key,text=text),patch.dict(model,{key:text}),self.assertRaises(ValueError):
+                    ev._conditional_rating("ABC",profile,day)
+
     def test_conditional_rating_is_a_separate_pending_study(self):
         doc,studies,profile,row=self.conditional_study()
         frozen,events,log=ev.freeze(doc)
@@ -374,12 +500,32 @@ class ReleaseBoundary(unittest.TestCase):
         # Canada was closed on December 28. US listings had a new session.
         day=ev._statement_day("2026-12-28")
         profile["asOf"]=row["asOf"]=day.isoformat()
-        for ticker,latest,other in (("ABC.TO","2026-12-24","2026-12-28"),("ABC","2026-12-28","2026-12-24")):
+        for ticker,latest,other in (("ABC.TO","2026-12-24","2026-12-28"),("ABC","2026-12-28","2026-12-23")):
             profile["ticker"]=ticker
             row["priceDate"]=latest
             ev._study_profile(ticker,profile,day)
             with patch.dict(row,priceDate=other),self.assertRaises(ValueError):
                 ev._study_profile(ticker,profile,day)
+
+    def test_customer_cash_is_distinct_from_worker_receipts(self):
+        ev._conditional_prose("The model assumes customer receipts will increase in 2027.",valuation=True)
+        for line in ("Customer receipt 123 in the archive.", "Read the private receipts first.",
+                     "Noncustomer receipts confirm funding.", "Customer receipts and worker receipts were filed.",
+                     "Customer receipts at a share price of 10.00"):
+            with self.subTest(line=line),self.assertRaises(ValueError):
+                ev._conditional_prose(line,valuation=True)
+
+    def test_conditional_morning_uses_the_last_completed_session(self):
+        _,_,profile,row=self.conditional_study()
+        profile["asOf"]=row["asOf"]="2026-12-28"
+        day=ev._statement_day(profile["asOf"])
+        row.update(basis="Most likely",valuation=self.forecast())
+        for selected in ("2026-12-24","2026-12-28"):
+            row["priceDate"]=selected
+            ev._conditional_rating("ABC",profile,day)
+        for invalid in ("2026-12-23","2026-12-25","2026-12-29"):
+            with patch.dict(row,priceDate=invalid),self.assertRaises(ValueError):
+                ev._conditional_rating("ABC",profile,day)
 
     def test_excluded_estimate_requires_all_remaining_checks(self):
         doc=self.operating_case()[0]

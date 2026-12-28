@@ -1,6 +1,7 @@
 """Immutable evidence snapshots and a listing-aware research queue."""
 from datetime import datetime, timedelta, timezone, date
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from zoneinfo import ZoneInfo
 import hashlib
 import json
@@ -1035,7 +1036,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 73057349932149873578609387346329971999588867382295101175526115228067874689934
+STUDY_DIGEST = 31410089518036114644506377649464750708044248495619466301477123919340719258173
 
 
 def _study_filings(refs, cik, day):
@@ -1089,12 +1090,72 @@ def _profile_prose(text, minimum=1):
             not guard.URL.search(text) and not re.search(r"(?i)//|\bmailto:|\b[a-z0-9-]+[.][a-z]{2,}\b",text))
 
 
+def _conditional_prose(text, *, valuation=False, label=False):
+    _profile_prose(text,2 if label else 10)
+    require(not label or len(text)<=90)
+    require(not re.search(r"(?im)\b(?:DATED\s+VERIFIED|NASDAQ-UTP|NYSE-CLOSE|DIRECT-UNAVAILABLE|"
+                          r"sources_checked|reported_id)\b|^\s*(?:VERIFIED|PRIVATE|CONFIDENTIAL)\b",text))
+    # Targets appear in the checked numeric fields. Keep quotes out of the commentary.
+    require(not re.search(r"(?i)\b(?:price target|target price|(?:share|stock|market|closing) price|"
+                          r"close[ds]?|quote|target|price)\b\s*(?:(?:is|was|of|at|:|=)\s*)?"
+                          r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d",text))
+    if valuation:
+        require(not re.search(r"(?i)[\x00-\x1f\x7f]|<[/!a-z][^>]*>|\b(?:stock\s*analysis|chart\s*exchange|"
+                              r"market\s*screener|trading\s*view|bloomberg|yahoo\s*finance|morningstar|"
+                              r"reuters|factset|google\s*finance|blind|anonymous|identified excluded|"
+                              r"excluded\s+estimates?|workers?|receipt|(?<!\bcustomer )receipts|"
+                              r"(?:implied|expected|potential)\s+(?:gain|loss|upside|downside)|"
+                              r"private (?:reference|quote|price)|(?:implied|price|total|expected) returns?)\b|"
+                              r"\b(?:last\s+trade|trades?|trading|closed?|quote|price)\s+"
+                              r"(?:(?:is|was|of|at|near|about|around|approximately)\s+){0,2}"
+                              r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d|"
+                              r"\b(?:upside|downside|return)\s*(?:of|is|:|=)?\s*[+-]?\d+(?:\.\d+)?\s*%|"
+                              r"\d\s*%\s*(?:potential\s+)?(?:upside|downside|returns?)\b|"
+                              r"(?:[$₩€£]|(?:USD|TWD|CAD)\s*)\d[\d.,]*\s*(?:per|/)\s*(?:ADS|share|unit)\b",
+                              text.replace("_"," ")))
+
+
+def _conditional_valuation(t, model):
+    """Check the two base methods and a separate downside against the public inputs."""
+    require(type(model) is dict and set(model)=={
+        "currency","target","low","high","bear","weight","first","second","stress","blend","downside"})
+    currency="TWD" if t.endswith((".TW",".TWO")) else "CAD" if t.endswith((".TO",".V")) else "USD"
+    weight=model["weight"]
+    require(model["currency"]==currency and type(weight) is int and 50<=weight<=90)
+    for key in ("blend","downside"):
+        _conditional_prose(model[key],valuation=True)
+
+    def number(value):
+        require(type(value) in (int,float) and abs(value)<=float_info.max)
+        # Preserve the JSON decimal through division, including repeating fractions.
+        return Fraction(str(value))
+
+    def method(row):
+        require(type(row) is dict and set(row)=={"label","driver","multiple","claims","shares"})
+        _conditional_prose(row["label"],valuation=True,label=True)
+        driver,multiple,claims,shares=(number(row[k]) for k in ("driver","multiple","claims","shares"))
+        require(multiple>0 and shares>0 and (driver>=0 or multiple==1))
+        return max(0,driver*multiple-claims)/shares
+
+    first,second,stress=(method(model[k]) for k in ("first","second","stress"))
+    require(model["first"]["shares"]==model["second"]["shares"])
+    require(len({" ".join(model[k]["label"].casefold().split()) for k in ("first","second")})==2)
+    target=(first*weight+second*(100-weight))/100
+    # All outputs are nonnegative. Round once, half up, after the base-only blend.
+    for key,value in (("low",min(first,second)),("high",max(first,second)),
+                      ("target",target),("bear",stress)):
+        require(number(model[key])*100==int(value*100+Fraction(1,2)))
+    require(0<=model["bear"]<model["target"])
+
+
 def _conditional_rating(t, profile, day):
     """Validate the public assumption separately from a released stock call."""
     row=profile["conditionalRating"]
     require(type(t) is str and t and profile["stage"]=="pending" and profile.get("readingVerified") is True)
-    require(type(row) is dict and set(row)=={
-        "rating","basis","assumption","reason","trigger","asOf","priceDate","independent"})
+    fields={"rating","basis","assumption","reason","trigger","asOf","priceDate","independent"}
+    require(type(row) is dict and set(row) in (fields,fields|{"valuation"},fields|{"valuation","due"}))
+    if "due" in row:
+        require(_statement_day(row["due"])>day)
     require(row["independent"] is True and row["rating"] in ("Buy","Watch","Skip")
             and row["basis"] in ("Conservative","Most likely"))
     require(row["asOf"]==profile.get("asOf")==day.isoformat())
@@ -1104,17 +1165,15 @@ def _conditional_rating(t, profile, day):
         require(row["priceDate"]==profile["priceReference"]["referenceDate"])
     elif not t.endswith((".TW",".TWO")):
         unit="CAD" if t.endswith((".TO",".V")) else "USD"
-        latest=close_session(day.isoformat()+"T23:59:59Z",unit)
-        require(latest is None or row["priceDate"]==latest)
+        # Before today's close the last completed regular session can be yesterday's.
+        # The private comparison is checked against the exact cutoff, including half days.
+        sessions={close_session(day.isoformat()+at,unit) for at in ("T12:00:00Z","T23:59:59Z")}
+        require(row["priceDate"] in sessions)
+    if "valuation" in row:
+        require(row["basis"]=="Most likely")
+        _conditional_valuation(t,row["valuation"])
     for key in ("assumption","reason","trigger"):
-        text=row[key]
-        _profile_prose(text,10)
-        require(not re.search(r"(?im)\b(?:DATED\s+VERIFIED|NASDAQ-UTP|NYSE-CLOSE|DIRECT-UNAVAILABLE|"
-                              r"sources_checked|reported_id)\b|^\s*(?:VERIFIED|PRIVATE|CONFIDENTIAL)\b",text))
-        # Operating amounts may explain an assumption. Market quotes and targets stay private.
-        require(not re.search(r"(?i)\b(?:price target|target price|(?:share|stock|market|closing) price|"
-                              r"close[ds]?|quote|target|price)\b\s*(?:(?:is|was|of|at|:|=)\s*)?"
-                              r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d",text))
+        _conditional_prose(row[key],valuation="valuation" in row)
 
 
 def _study_profile(t, profile, day):

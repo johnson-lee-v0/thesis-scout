@@ -749,6 +749,7 @@ def _urls(text, data, test=False, static=False):
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
+    techcrunch.com www.securityweek.com www.cnbc.com www.bloomberg.com
     ir.crowdstrike.com investors.paloaltonetworks.com investor.fortinet.com ir.rubrik.com investor.sailpoint.com
     www2.paloaltonetworks.com ir.qnityelectronics.com www.merck.com
     mopsov.twse.com.tw www.paloaltonetworks.com www.deltaww.com www.transdigm.com

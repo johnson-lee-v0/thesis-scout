@@ -89,6 +89,8 @@ def valid_event_url(source, url):
     if source == "pulse":
         return parts.netloc in PULSE_HOSTS and (
             parts.netloc != "www.sec.gov" or parts.path.startswith("/Archives/edgar/data/"))
+    if source=="news" and parts.netloc in DIRECT:
+        return bool(re.fullmatch(DIRECT[parts.netloc],parts.path,re.ASCII))
     return bool(source in PATHS and parts.netloc == urlsplit(SOURCES[source]["url"]).netloc
                 and re.fullmatch(PATHS[source], parts.path, re.ASCII))
 
@@ -272,6 +274,10 @@ FOCUS_BATCHES = dict(_news_requests(FOCUS))
 # Accept only these exact combinations. A press wire distributes a statement
 # and does not independently verify it. No publisher URL is fetched here.
 PUBLISHERS = {
+    "cnbc.com": ("business", "CNBC", "CNBC.com"),
+    "bnnbloomberg.ca": ("business", "BNN Bloomberg", "BNNBloomberg.ca"),
+    "bloomberg.com": ("business", "Bloomberg", "Bloomberg.com", "Bloomberg News"),
+    "techcrunch.com": ("business", "TechCrunch"),
     "reuters.com": ("wire", "Reuters", "Reuters News"),
     "apnews.com": ("wire", "Associated Press", "AP News", "AP", "The Associated Press"),
     "dowjones.com": ("wire", "Dow Jones", "Dow Jones Newswires"),
@@ -353,8 +359,26 @@ def _requests(focused=False):
                 yield key, url
 
 
+# The personal reader only fetches these RSS URLs. No article requests,
+# user-supplied search strings, tracking parameters or redirects.
+DIRECT = {
+    "www.cnbc.com": r"/\d{4}/\d\d/\d\d/[a-z0-9-]{5,260}\.html",
+    "www.bloomberg.com": r"/news/(?:articles|features)/\d{4}-\d\d-\d\d/[a-z0-9-]{5,260}",
+    "techcrunch.com": r"/\d{4}/\d\d/\d\d/[a-z0-9-]{5,220}/",
+    "www.securityweek.com": r"/[a-z0-9-]{8,220}/",
+}
+# Display name, exact RSS channel title and endpoint. A feed can fail independently.
+PUBLISHER_FEEDS = {
+    "CNBC Earnings": ("Earnings","https://www.cnbc.com/id/15839135/device/rss/rss.html"),
+    "CNBC Business": ("Business News","https://www.cnbc.com/id/10001147/device/rss/rss.html"),
+    "CNBC Tech": ("Tech","https://www.cnbc.com/id/19854910/device/rss/rss.html"),
+    "Bloomberg Markets": ("Bloomberg Markets","https://www.bloomberg.com/feeds/markets/news.rss"),
+    "TechCrunch": ("TechCrunch","https://techcrunch.com/feed/"),
+    "SecurityWeek": ("SecurityWeek","https://www.securityweek.com/feed/"),
+}
+RSS_SOURCE=_source("Direct publisher feeds","News",PUBLISHER_FEEDS["CNBC Business"][1])
 _ALLOWED_REQUESTS = frozenset(url for _, url in _requests()).union(
-    FOCUS_BATCHES, (SECTOR_SEARCH,), REVIEWED_SEARCHES.values())
+    FOCUS_BATCHES, (SECTOR_SEARCH,), REVIEWED_SEARCHES.values(), (v[1] for v in PUBLISHER_FEEDS.values()))
 
 
 def _rss(body, issuer=None, *, attribution=False):
@@ -630,6 +654,13 @@ def classify_event(event):
                 or not all(t in REVIEWED_SEARCHES for t in tickers)):
             return None
         kind, publisher = _ORIGINS[host][:2]
+        origin=urlsplit(event["url"]).netloc
+        if origin in DIRECT:
+            if host!=origin.removeprefix("www."):return None
+            if not tickers and headline==SECTOR_LABEL:
+                kind="industry"
+            elif not tickers or headline not in {_link_label(tickers,category) for category in TOPICS}:
+                return None
         if not tickers:
             if not _outlook(headline, kind):
                 return None
@@ -740,6 +771,76 @@ def _read(key, url, companies, now):
     return good, bool(rejects)
 
 
+SECTOR_LABEL="Cybersecurity spending outlook"
+TOPICS={
+    "Earnings":r"\b(earnings|quarterly results|profits?|revenue)\b",
+    "Guidance":r"\b(guidance|outlook|forecast)\b",
+    "Acquisition":r"\b(acquires?|acquisition|merger|takeover)\b",
+    "Security incident":r"\b(breach|incident|outage|ransomware|cyberattack)\b",
+    "Contract":r"\bcontracts?\b",
+    "Product launch":r"\b(launch|launches|launched|unveils?)\b",
+    "Company coverage":r".",
+}
+
+
+def _link_label(tickers,category):
+    return ", ".join(NEWS_TERMS[t] for t in sorted(tickers))+" · "+category
+
+
+def _reader(eligible,now,accepted,previous,*,sector=False):
+    """One RSS read per endpoint for all eligible public issuers. Never retain
+    article text, descriptions or feed headlines. Publish a topic and link only.
+    """
+    companies=[dict(ticker=t) for t in sorted(eligible)]
+    status={}
+    blocked=set()
+    observed=set()
+    for name,(channel,url) in PUBLISHER_FEEDS.items():
+        host=urlsplit(url).netloc
+        status[name]="unavailable"
+        if host in blocked:
+            status[name]="paused"
+            continue
+        try:
+            raw=_fetch(url)
+            current=False
+            rows={}
+            for i,(title,link,when) in enumerate(_rss(raw,channel)):
+                if i>=500:raise ValueError
+                if not isinstance(title,str) or not 3<=len(title)<=300 or not valid_event_url("news",link):
+                    continue
+                if urlsplit(link).netloc!=host:continue
+                try:published=_time(when)
+                except (TypeError,ValueError,OverflowError):continue
+                if not now-timedelta(days=7)<=published<=now:continue
+                current=True
+                if _reference_only(title,published) or _promotional(title,"trade"):continue
+                slug=host.removeprefix("www.")
+                publisher=PUBLISHERS[slug][1]
+                matches=_tickers("news",title+" - "+publisher,companies)
+                if not matches and not (sector and _outlook(title,"industry")):continue
+                # An identical headline can occur in multiple sections.
+                key=(tuple(matches)," ".join(title.casefold().split()),published.date())
+                if key in observed:continue
+                category=next(k for k,v in TOPICS.items() if re.search(v,title,re.I))
+                caption=(_link_label(matches,category) if matches else SECTOR_LABEL)+" - "+publisher+" ("+slug+")"
+                item=_event("news",caption,link,published,now,companies,now,general=sector)
+                if not item or not classify_event(item) or item["tickers"]!=matches:continue
+                seen=previous.get(item["id"])
+                if seen and _time(seen["firstSeen"])>=published:item["firstSeen"]=seen["firstSeen"]
+                observed.add(key)
+                rows[item["id"]]=item
+            status[name]="checked" if current else "no-current-items"
+            accepted.update(rows)
+        except HTTPError as exc:
+            if exc.code in (401,403,429):
+                blocked.add(host)
+                status[name]="rate-limit" if exc.code==429 else "access"
+        except (OSError,ValueError,TypeError,ET.ParseError,OverflowError,IncompleteRead,guard.Blocked):
+            continue
+    return status
+
+
 def _syndication(events, accepted):
     """Preserve a story's first observed URL/ID across copies and outages.
 
@@ -749,7 +850,9 @@ def _syndication(events, accepted):
     """
     retained, observed, stories = {}, set(), {}
     for row in sorted(events.values(), key=lambda r: (r["firstSeen"], r["published"], r["id"])):
-        key = (tuple(row["tickers"]), _news_title(row["title"]).casefold())
+        # Direct feed links share a generic display label. Only the URL identifies one.
+        key = (tuple(row["tickers"]), row["url"] if urlsplit(row["url"]).netloc in DIRECT
+               else _news_title(row["title"]).casefold())
         # Older copies may be indexed after a newer occurrence.
         published = _time(row["published"])
         matches = stories.setdefault(key, [])
@@ -764,7 +867,7 @@ def _syndication(events, accepted):
     return retained, observed
 
 
-def collect(companies, previous, now=None, *, discovery=False):
+def collect(companies, previous, now=None, *, discovery=False, google=False):
     """The scheduled discovery path checks signed cases and their sector only.
 
     The default retains historical batch selection for older callers. Neither
@@ -773,6 +876,7 @@ def collect(companies, previous, now=None, *, discovery=False):
     now = _time(now or datetime.now(UTC))
     companies = list(companies)
     active = {c["ticker"] for c in companies}
+    direct = discovery and not google
     focused = not discovery and active == FOCUS
     sector = False
     if discovery:
@@ -798,7 +902,7 @@ def collect(companies, previous, now=None, *, discovery=False):
                     set(record.get("checkedTickers", [])) | set(record.get("missedTickers", []))):
                 continue
             date = _time(record.get("lastSuccess"))
-            if date <= now and record.get("url") == SOURCES[record["id"]]["url"]:
+            if date <= now and record.get("url") == (RSS_SOURCE if direct and record["id"]=="news" else SOURCES[record["id"]])["url"]:
                 last[record["id"]] = _stamp(date)
         except (AttributeError, TypeError, ValueError, KeyError, OverflowError):
             continue
@@ -808,6 +912,7 @@ def collect(companies, previous, now=None, *, discovery=False):
             if key in WIRE and urlsplit(record["url"]).netloc == EARLIER_HOSTS[key]:
                 # An older source is never credited to a new publisher.
                 continue
+            if direct and key=="news" and urlsplit(record["url"]).netloc not in DIRECT:continue
             if discovery and (not classify_event(record)
                               or (record["tickers"] and not active.intersection(record["tickers"]))):
                 continue
@@ -824,14 +929,25 @@ def collect(companies, previous, now=None, *, discovery=False):
 
     accepted = {key: {} for key in SOURCES}
     failures, successes = set(), set()
+    feeds=None
+    if direct and eligible:
+        feeds=_reader(eligible,now,accepted["news"],events["news"],sector=sector)
+        if "checked" in feeds.values():
+            checked.update(eligible)
+            successes.add("news")
+        if set(feeds.values())!={"checked"}:failures.add("news")
+
     # Send one news query at a time. Respect an explicit limit for the rest of the check.
-    stopped = False
+    stopped = None
     deadline = time.monotonic() + 660
     started = False
 
     def search(url):
         nonlocal stopped, started
-        if stopped or time.monotonic() >= deadline:
+        if stopped:
+            return None
+        if time.monotonic() >= deadline:
+            stopped = "deadline"
             return None
         if started:
             time.sleep(1.5)
@@ -840,14 +956,16 @@ def collect(companies, previous, now=None, *, discovery=False):
             return _read("news", url, companies, now)
         except HTTPError as exc:
             if exc.code in (401, 403, 429):
-                stopped = True
+                stopped = "rate-limit" if exc.code == 429 else "access"
             raise
 
     with ThreadPoolExecutor(max_workers=5) as pool, ThreadPoolExecutor(max_workers=1) as news:
         jobs = {}
         missed = {ticker for source in previous.get("sources", []) if source["id"] == "news"
                   for ticker in source.get("missedTickers", [])}
-        if discovery:
+        if direct:
+            requests = ((k,row["url"]) for k,row in SOURCES.items() if k!="news" and (k not in ISSUERS or ISSUERS[k] in active))
+        elif discovery:
             requests = _discovery_requests(eligible, missed, sector)
         else:
             requests = sorted(_requests(True) if focused else _requests(), key=lambda pair:
@@ -883,6 +1001,7 @@ def collect(companies, previous, now=None, *, discovery=False):
                 current = accepted[key].get(row["id"])
                 if not current or (row["published"], row["title"]) > (current["published"], current["title"]):
                     accepted[key][row["id"]] = row
+
 
     def order(item):
         return item["published"], item["id"]
@@ -921,6 +1040,11 @@ def collect(companies, previous, now=None, *, discovery=False):
         coverage = {}
         if key == "news":
             coverage = dict(checkedTickers=sorted(active & checked), missedTickers=sorted(active - checked))
+            if discovery and stopped and coverage["missedTickers"]:
+                coverage["searchStop"] = stopped
+            if feeds:
+                coverage["publisherFeeds"]=feeds
+                source=RSS_SOURCE
             if coverage["missedTickers"] and status == "ok":
                 status = "partial"
         sources.append(dict(source, id=key, status=status, count=count, **coverage,

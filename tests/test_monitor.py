@@ -44,7 +44,7 @@ def attributed(headline, code="A", publisher="Reuters", host="www.reuters.com", 
     return row.replace("</item>", source + "</item>")
 
 
-def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cybersecurity"):
+def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cybersecurity", direct=False):
     """Inspect actual allowlisted requests with transport replaced."""
     def request(url):
         reply = feeds.get(url, rss())
@@ -57,11 +57,56 @@ def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cyber
     with patch.object(m, "_requests", side_effect=AssertionError("legacy news batches")), \
             patch.object(m, "_fetch_once", side_effect=request) as fetch, \
             patch("builtins.print"), patch.object(m.time, "sleep"):
-        snapshot = m.collect(companies, prior, now, discovery=True)
+        snapshot = m.collect(companies, prior, now, discovery=True, **({} if direct else {"google":True}))
     return snapshot, {s["id"]:s for s in snapshot["sources"]}, [c.args[0] for c in fetch.call_args_list]
 
 
 class MonitorTests(unittest.TestCase):
+    def test_publisher_reader_needs_no_google_and_keeps_only_links(self):
+        c="https://www.cnbc.com/2026/12/22/"
+        include=item("CrowdStrike announces quarterly earnings",c+"new-results.html")
+        raw=include+item("Fortinet shares to buy now",c+"stock-picks.html")
+        raw+=item("Fortinet contract","https://example.org/leak")
+        raw+=item("Cisco signs a contract",c+"other-news.html")
+        raw+=item("Fortinet launches a product",c+"old-launch.html","Tue, 01 Dec 2026 08:00:00 GMT")
+        def feed(name,body):
+            channel,url=m.PUBLISHER_FEEDS[name]
+            return url,rss("<title>"+channel+"</title>"+body)
+        inputs=dict([feed("CNBC Earnings",raw),feed("CNBC Tech",include),feed("CNBC Business",include),
+                     feed("Bloomberg Markets",item("Fortinet contract","https://www.bloomberg.com/news/articles/2026-12-22/contract-signed"))])
+        snapshot,rows,urls=discover(inputs,direct=True)
+        self.assertFalse(any("google" in u for u in urls))
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertTrue(all(v[1] in urls for v in m.PUBLISHER_FEEDS.values()))
+        self.assertEqual(rows["news"]["checkedTickers"],["CRWD","FTNT"])
+        self.assertEqual(rows["news"]["publisherFeeds"]["CNBC Tech"],"checked")
+        self.assertEqual({m.classify_event(e)["publisher"] for e in snapshot["events"]},{"CNBC","Bloomberg"})
+        self.assertEqual(len(snapshot["events"]),2)
+        self.assertNotIn("announces quarterly",json.dumps(snapshot))
+        later,_,_=discover(inputs,previous=snapshot,direct=True,now=NOW+timedelta(hours=1))
+        self.assertEqual(later["events"],snapshot["events"])
+        bad=dict(snapshot["events"][0],title="Fortinet · Contract - Reuters (reuters.com)")
+        self.assertIsNone(m.classify_event(bad))
+
+    def test_one_publisher_limit_and_stale_feeds_do_not_claim_complete_searches(self):
+        u=m.PUBLISHER_FEEDS["CNBC Earnings"][1]
+        url=m.PUBLISHER_FEEDS["SecurityWeek"][1]
+        first={u:m.HTTPError(u,429,"",{},None),url:rss("<title>SecurityWeek</title>",
+            item("CrowdStrike security incident","https://www.securityweek.com/incident-example/"))}
+        result,records,urls=discover(first,direct=True)
+        news=records["news"]
+        self.assertEqual(urls.count(u),1)
+        self.assertFalse(any("google" in x or "10001147" in x or "19854910" in x for x in urls))
+        self.assertEqual(news["publisherFeeds"]["CNBC Business"],"paused")
+        self.assertEqual(news["publisherFeeds"]["SecurityWeek"],"checked")
+        self.assertEqual(news["status"],"partial")
+        self.assertEqual(len(result["events"]),1)
+        outage,rows,_=discover(first,direct=True,now=NOW+timedelta(days=9))
+        self.assertEqual(rows["news"]["publisherFeeds"]["SecurityWeek"],"no-current-items")
+        self.assertEqual(rows["news"]["status"],"failed")
+        self.assertEqual(rows["news"]["missedTickers"],["CRWD","FTNT"])
+        self.assertFalse(outage["events"])
+
     def test_only_reviewed_names_and_their_signed_sector_can_be_queried(self):
         names = ["CRWD", "FTNT", "OKTA", "PANW", "RBRK", "SAIL", "ZS"]
         previous = dict(sources=[dict(id="news", missedTickers=["NVDA", "ZS"])])
@@ -214,6 +259,8 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(outage["events"], current["events"])
         self.assertEqual(failed["news"]["status"], "failed")
         self.assertEqual(failed["news"]["missedTickers"], ["CRWD","FTNT"])
+        self.assertEqual(failed["news"]["searchStop"], "rate-limit")
+        self.assertNotIn("searchStop", records["news"])
         self.assertEqual(failed["news"]["count"], 0)
         self.assertEqual(failed["news"]["lastSuccess"], records["news"]["lastSuccess"])
         expired, _, _ = discover(limited, previous=prior, now=NOW+timedelta(days=31))

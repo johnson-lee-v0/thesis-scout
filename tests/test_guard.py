@@ -77,6 +77,9 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("frame.contentWindow",js)
         self.assertNotIn("frame.contentDocument",js)
         self.assertIn("12-month price target · Scout model",js)
+        self.assertIn("box('review-title',heading(book[t].name,1),ratingBadge(s))",js)
+        self.assertIn("box('case-id',ticker(t),company,ratingBadge(s))",js)
+        self.assertIn("'stock-rating is-'",js)
 
     def test_sensitive_content(self):
         values = [

@@ -305,7 +305,8 @@ def validate_collection(document, stamp, symbols):
         excluded = {k for k,t in monitor.ISSUERS.items() if t not in symbols}
         check(known == set(monitor.SOURCES) - excluded)
         for s in sources:
-            check(all(s[k] == v for k,v in monitor.SOURCES[s["id"]].items()))
+            expected=monitor.RSS_SOURCE if s["id"]=="news" and "publisherFeeds" in s else monitor.SOURCES[s["id"]]
+            check(all(s[k] == v for k,v in expected.items()))
             check(s["status"] != "ok" or s["lastSuccess"] == document["asOf"])
     for s in sources:
         fields = set("id name kind url status count lastSuccess".split())
@@ -313,6 +314,20 @@ def validate_collection(document, stamp, symbols):
             check(s["id"] == "news")
             fields |= {"checkedTickers", "missedTickers"}
             check(sorted(s["checkedTickers"] + s["missedTickers"]) == sorted(symbols))
+            if "searchStop" in s:
+                check(s["missedTickers"] and s["status"] in ("partial","failed") and
+                      s["searchStop"] in ("rate-limit","access","deadline"))
+                fields.add("searchStop")
+            if "publisherFeeds" in s:
+                feeds=s["publisherFeeds"]
+                check(isinstance(feeds,dict) and set(feeds)==set(monitor.PUBLISHER_FEEDS))
+                check(all(v in ("checked","no-current-items","unavailable","paused","rate-limit","access") for v in feeds.values()))
+                check("searchStop" not in s)
+                expected=sorted(set(symbols)&monitor.REVIEWED_SEARCHES.keys()) if "checked" in feeds.values() else []
+                check(s["checkedTickers"]==expected)
+                check(s["status"]==("failed" if not expected else "partial" if s["missedTickers"] or
+                      set(feeds.values())!={"checked"} else "ok"))
+                fields.add("publisherFeeds")
         check(set(s) == fields)
         check(s["status"] in ("ok", "partial", "failed"))
         check(type(s["count"]) is int and s["count"] >= 0)
@@ -536,12 +551,22 @@ def display_index(doc):
         if not info or event["tickers"] and not active.intersection(event["tickers"]):
             continue
         kind, publisher = info["kind"], info["publisher"]
-        check(kind in ("industry","wire","press","trade","issuer","research","macro"))
+        check(kind in ("industry","wire","press","trade","business","issuer","research","macro"))
         check(re.fullmatch(r"[a-f0-9]{24}",event["id"]) and text(publisher) and len(publisher)<=120)
-        if kind in ("wire","press","trade","issuer") and not event["tickers"]:
+        if kind in ("wire","press","trade","business","issuer") and not event["tickers"]:
             continue
         labels[event["id"]] = [kind,publisher]
-    return dict(asOf=doc.get("asOf"), labels=labels)
+    index=dict(asOf=doc.get("asOf"), labels=labels)
+    # This read-only diagnostic postdates the frozen edition. Binding to the
+    # exact published bytes prevents any later search inheriting the recovery.
+    if (doc.get("asOf")=="2026-12-27T22:01:38Z" and
+            evidence.digest(doc)=="bf85a1d601a4df320394c7fb"):
+        index["newsRetry"]=dict(checked="2026-12-28T01:22:21Z",stop="rate-limit",
+                                completed=["CRWD","PANW","RBRK","SAIL","ZS"],
+                                readerTest="2026-12-28T01:26:45Z",
+                                current=["CNBC Business","CNBC Tech","Bloomberg Markets","SecurityWeek","TechCrunch"],
+                                older=["CNBC Earnings"])
+    return index
 
 
 def public_panels(doc, snapshot):

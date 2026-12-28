@@ -43,9 +43,35 @@
   const divider=()=>el('hr');
   let data,book,loop,checks,latest,desk,scan,reports=[],archive=[];
   const scanTime=v=>new Date(v).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})+' Toronto';
-  const scanState=t=>scan?[scan.pending.includes(t)?'Review pending':'',scan.missing.includes(t)?'News check missed':''].filter(Boolean).join(' · '):'';
+  const retry=()=>publicationIndex&&publicationIndex.asOf===data.asOf?publicationIndex.newsRetry:null;
+  const recovered=t=>retry()?.completed.includes(t);
+  const publisherFeeds=()=>data.sources?.find(r=>r.id==='news')?.publisherFeeds;
+  const scanState=t=>scan?[scan.pending.includes(t)?'Review pending':'',scan.missing.includes(t)&&!recovered(t)?
+    (publisherFeeds()?'No current feeds':'Search incomplete'):''].filter(Boolean).join(' · '):'';
+  function searchReason(){
+    const news=data.sources.find(row=>row.id==='news');
+    if(publisherFeeds())return 'Scout could not confirm current RSS coverage for every reviewed company.';
+    if(retry())return 'Google News limited the original scan. The five missing company searches succeeded on retry at '+scanTime(retry().checked)+'. These results are separate from the published news edition.';
+    const cause=news?.searchStop;
+    return ({'rate-limit':'Google News limited requests, so Scout paused the remaining searches.',
+      access:'Google News denied access, so Scout paused the remaining searches.',
+      deadline:'The search window ended before all Google News searches finished.'})[cause]||
+      'Scout could not verify that every company search finished.';
+  }
+  function feedSummary(){
+    const feeds=publisherFeeds();
+    if(!feeds)return '';
+    const states=Object.values(feeds);
+    return states.filter(v=>v==='checked').length+' of '+states.length+' publisher feeds had recent items.';
+  }
+  function readerNote(){
+    const r=retry();
+    return box('reader-note',label('Direct RSS check · '+scanTime(r.readerTest)),
+      p('Recent items from '+r.current.join(', ')+'. '+r.older.join(', ')+' returned older items only.'),
+      small('This checks feed availability. Reports enter the news list in a scheduled edition.'));
+  }
   const publicationIndex=/*publication-index*/null;
-  const kindNames={wire:'News wire',press:'Press release',industry:'Industry outlook',trade:'Trade press',issuer:'Company release',macro:'Central bank',research:'Research feed'};
+  const kindNames={wire:'News wire',business:'Business news',press:'Press release',industry:'Industry outlook',trade:'Trade press',issuer:'Company release',macro:'Central bank',research:'Research feed'};
   const showDate=day=>day?new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Undated';
   const caseTickers=items=>items.filter(t=>Object.hasOwn(book,t));
   const relevant=r=>!['macro','research'].includes(r.kind);
@@ -94,7 +120,7 @@
   }
   function scanSummary(onSources=false){
     const gaps=data.sources.filter(r=>r.status!=='ok');
-    const pending=caseTickers(scan.pending),missed=caseTickers(scan.missing);
+    const pending=caseTickers(scan.pending),missed=caseTickers(scan.missing).filter(t=>!recovered(t));
     const filing=data.indexScan?.filingStatus;
     const issues=[];
     if(missed.length)issues.push(missed.length+' missed '+(missed.length===1?'search':'searches'));
@@ -104,6 +130,13 @@
       el('span','','No pending case reviews');
     const n=reports.filter(relevant).length;
     const update=scan.version===1?'View cited filings':n?n+' new or revised '+(n===1?'report':'reports'):'No new qualifying reports';
+    if(!onSources){
+      const first=pending.length===1?link(pending[0]+' review pending →','#evidence-'+pending[0]):
+        link(pending.length?pending.length+' reviews pending →':'No pending reviews','#sources');
+      return box('scan-strip',first,link(issues.length?'Coverage gaps →':update+' →',issues.length?'#feed-status':'#news'),
+        small(retry()?'All five delayed searches succeeded on retry. The published edition is unchanged.':
+          feedSummary()||(missed.length?searchReason():issues.join(' · ')||'Last checked '+scanTime(data.asOf))));
+    }
     return box('briefing',
       box('',label('Latest scan'),review,small('Source check · '+scanTime(data.asOf))),
       box('',label('News and industry research'),link(update+' →','#news','brief-link'),small(scan.version===1?'Earlier headlines lack publisher checks':'Stock decisions unchanged')),
@@ -120,15 +153,16 @@
     return row;
   }
   function news(){
-    title('Evidence library','News & filings','Compare original filings with industry outlooks, wire reporting and company announcements.');
+    title('Evidence library','News & filings','Check the original filings and open the publisher’s report for context.');
     const groups=sourcesByType();
     const total=reports.filter(relevant).length;
     const old=scan?.version===1;
     if(scan){
       const partial=caseTickers(scan.missing).length||data.sources.some(r=>r.status!=='ok');
-      const msg=old?'The previous scan predates publisher checks. Its unverified headlines are hidden.':
+      const msg=old?'This edition predates publisher checks. Its unverified headlines are hidden.':
         total?total+' new or updated '+(total===1?'report':'reports')+' for this edition.':'No new reports passed the source filters.';
-      main.append(box('notice',p(msg),link((partial?'Coverage incomplete':'Source status')+' →','#feed-status','small')));
+      main.append(box('notice',p([feedSummary(),msg].filter(Boolean).join(' ')),link((partial?'Coverage incomplete':'Source status')+' →','#feed-status','small')));
+      if(retry())main.append(readerNote());
     }
     const tabs=box('tabs'),feed=box('news-feed'),rows=box('stories'),intro=box('story-intro');
     let selectedKind=groups.reports.length?'reports':'filings',filter='all',shown=8;
@@ -139,7 +173,7 @@
     const draw=()=>{
       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selectedKind));
       const pool=groups[selectedKind].filter(item=>filter==='all'||item.tickers.includes(filter));
-      const text={reports:'Wire reports and company announcements are leads. Check the underlying disclosure before relying on a claim.',
+      const text={reports:publisherFeeds()?'Scout labels the topic of each linked report. A feed covers recent items only. Verify each lead in the original disclosure.':'Wire reports and company announcements are leads. Check the underlying disclosure before relying on a claim.',
         filings:'Annual and quarterly documents cited in the last company reviews. Dates refer to the documents, not the latest scan.',
         background:'Central banks and specialist research feeds provide context. They cannot start a new company review.'};
       intro.replaceChildren(small(text[selectedKind]),select);
@@ -351,19 +385,21 @@
     main.append(setup,box('panel',heading('Investment philosophy',3),p('A good company can be a poor opportunity. Start with how a customer’s behavior could change. Ask what the strongest competing explanation predicts, how much cash reaches owners and what the price already requires. If that difference cannot justify the risk, pass.','block'),p('Conviction can come before the next report. Name the leading clue, the cost of waiting, the downside if wrong and the date to revisit the claim.','soft')));
   }
   function gapDetails(){
-    const names=caseTickers(scan.missing);
-    return box('panel',heading('Gaps for reviewed companies',3),
-      p(names.length?'News searches missed for '+names.join(', ')+'.':'No missed company searches recorded.','block'),
+    const names=caseTickers(scan.missing).filter(t=>!recovered(t));
+    return box('panel',heading('Coverage for reviewed companies',3),
+      p(retry()?searchReason():names.length?'Incomplete coverage for '+names.join(', ')+'. '+searchReason():
+        feedSummary()||'All company searches finished.','block'),
       p('SEC filing index · '+(data.indexScan?.filingStatus||'Unavailable')),
-      p('Counts above show raw feed items before publisher and relevance checks. A missing or incomplete source leaves a gap.','small soft'));
+      p('A feed check covers only the items the publisher made available. It cannot establish that nothing happened.','small soft'));
   }
   function proof(t){
     selected=t;
     title('Evidence log','Sources',scan?'Check the original documents for each reviewed case. The scan added no new assessments. Unresolved changes can carry over from earlier scans.':'Check the original document, reporting period and location used by each reviewer. A company link is a starting point. A reading receipt records what was checked.');
     if(scan){
+      if(t&&scan.missing.includes(t))main.append(p(t+' · '+searchReason()+' No rating changed.','notice'));
       main.append(scanSummary(true));
       const gaps=box('block');
-      for(const [title,tickers] of [['Cases pending review',scan.pending],['Missed news checks for reviewed cases',scan.missing]]){
+      for(const [title,tickers] of [['Cases pending review',scan.pending],['Incomplete news checks',scan.missing.filter(k=>!recovered(k))]]){
         const names=tickers.filter(t=>Object.hasOwn(book,t));
         if(names.length)gaps.append(fold(title+' · '+names.length,list(...names.map(k=>link(k,'#evidence-'+k,'small')))));
       }
@@ -380,15 +416,23 @@
     }
     const panel=box('panel',heading('Company evidence',3),inspect(null));main.append(panel);
     const feeds=box('panel',heading('Collection status',3));feeds.id='feed-status';
+    if(retry())feeds.append(readerNote());
     if(loop.scope==='issuer')feeds.append(p('Individual reviews use primary documents. News scans are recorded separately.','block soft'));
     else if(!data.sources.length)feeds.append(p('No collection has been recorded since the reset.','block soft'));
     else {
       feeds.append(small('Cutoff · '+scanTime(data.asOf)+' · Even a successful feed check can miss relevant news.'));
       for(const r of data.sources){
+        if(r.publisherFeeds){
+          const names={checked:'Recent items','no-current-items':'No recent items',unavailable:'Unavailable',paused:'Paused','rate-limit':'Rate limited',access:'Access denied'};
+          feeds.append(p(feedSummary()+' Each feed is checked for relevant reports from the last seven days.','block'));
+          for(const [name,code] of Object.entries(r.publisherFeeds))
+            feeds.append(box('row',tag(names[code],code==='checked'?'':'warn'),el('strong','',name)));
+          continue;
+        }
         feeds.append(box('row',tag(r.status,r.status==='ok'?'':'warn'),link(r.name||r.id,r.url),small((r.count??0)+' raw items'),small(r.missedTickers?.length?'Searches missed':r.status!=='ok'&&r.lastSuccess?'Last success · '+toronto(r.lastSuccess):'')));
       }
     }
-    if(location.hash==='#feed-status'){main.replaceChildren(heading('Source coverage',1),feeds);if(scan)main.append(gapDetails(),link('Inspect company evidence →','#sources','go block'));}
+    if(location.hash==='#feed-status'){main.replaceChildren(heading('Source coverage',1));if(scan)main.append(gapDetails());main.append(feeds,link('Inspect company evidence →','#sources','go block'));}
     else main.append(feeds);
   }
   function validCall(t){
@@ -470,6 +514,48 @@
     section.append(small('SEC Company Facts · Filings through '+showDate(m.cutoff)+'. Trailing EPS and average shares appear only when reported for the full period.'),source);
     panel.append(section);
   }
+  function ratingBadge(s){
+    const badge=el('span','stock-rating is-'+(s?s.rating.toLowerCase():'withheld'));
+    badge.append(el('span','','Rating'),el('strong','',s?.rating||'Withheld'));
+    if(s)badge.title='Last verified rating · '+showDate(s.as_of);
+    return badge;
+  }
+  function reviewHeader(t){
+    const s=validCall(t), state=scanState(t);
+    const trail=box('line',link('← All companies','#companies','small'));
+    if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
+    const name=box('review-title',heading(book[t].name,1),ratingBadge(s));
+    const meta=list(ticker(t),small(book[t].theme));
+    if(s){
+      meta.append(small('Last rated '+showDate(s.as_of)));
+    }
+    main.append(trail,name,meta);
+    if(scan?.missing.includes(t))main.append(p(recovered(t)?'News search recovered at '+scanTime(retry().checked)+'. The last rating stands.':searchReason(),'search-context'));
+    if(s){
+      const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
+      const target=box('model-summary',label('12-month model target'),
+        el('strong','',s.currency+' '+money(s.low)+'–'+money(s.high)),small('Review by '+showDate(s.due)));
+      main.append(box('review-intro',box('',label('Why '+s.rating),p(s.reason)),target));
+    }
+  }
+  function reviewLinks(t,c){
+    const bar=box('review-links');
+    for(const [name,css] of [['Valuation','.valuation-detail'],['SEC financials','.financial-metrics'],
+        ['Price history','.history-view']]){
+      const section=c.querySelector(css);
+      if(!section)continue;
+      const b=el('button','',name+' ↓');
+      b.type='button';
+      b.addEventListener('click',()=>{
+        for(let n=section;n&&n!==c;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+        section.querySelector('summary').focus({preventScroll:true});
+        section.scrollIntoView({block:'start'});
+      });
+      bar.append(b);
+    }
+    bar.append(link('Evidence →','#evidence-'+t));
+    main.append(bar);
+  }
   // Exchange identifiers for checked public decisions only. Never infer the
   // venue of a private idea or a new listing from its ticker.
   const listings=new Map([
@@ -529,7 +615,7 @@
     card.append(quote);
     main.append(card);
   }
-  function stockDecision(t){
+  function stockDecision(t,focused=false){
     const s=validCall(t);
     const text=v=>typeof v==='string'&&v.trim().length>0;
     if(!s){
@@ -541,20 +627,21 @@
     }
     const price=v=>v>0&&v<0.01?v.toPrecision(4):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
     const money=v=>s.currency+' '+price(v);
-    const summary=list(tag(s.rating,s.rating==='Buy'?'':s.rating==='Watch'?'warn':'muted'),
-      el('strong','','12-month price target · Scout model · '+money(s.low)+'–'+price(s.high)));
+    const summary=focused?list(heading('What could change the rating',2)):
+      list(el('strong','','12-month price target · Scout model · '+money(s.low)+'–'+price(s.high)));
     if(text(s.confidence))summary.append(small(s.confidence+' confidence'));
     const reviewed=latest.get(t)?.reviewed;
     const day=v=>new Date(v).toLocaleDateString('sv-SE',{timeZone:'America/Toronto'});
     const stale=!!scan||loop.pending.includes(t)||loop.gaps.includes(t)||checks[t]!=='checked'||
       (reviewed&&day(reviewed)>s.as_of)||(loop.reviewed&&day(loop.reviewed)>=s.due);
-    const panel=box('guard',label((stale?'Earlier stock decision · ':'Stock decision · ')+s.as_of),summary);
+    const panel=focused?box('decision-detail',summary):box('guard',label((stale?'Earlier stock decision · ':'Stock decision · ')+s.as_of),summary);
     if(Number.isFinite(s.close)&&text(s.close_date)){
       const move=Number.isFinite(s.upside_pct)?' · Midpoint vs. close '+s.upside_pct.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:1})+'%':'';
       panel.append(small('Review close · '+money(s.close)+' on '+s.close_date+move));
     }
     const risk={price:'Price',business:'Business',both:'Price and business',none:'None identified'};
-    panel.append(p(s.reason,'block'),box('cols',block('Why the price may be wrong',s.edge),block('Main risk',risk[s.risk]||s.risk)),
+    if(!focused)panel.append(p(s.reason,'block'));
+    panel.append(box('cols',block('Why the price may be wrong',s.edge),block('Main risk',risk[s.risk]||s.risk)),
       box('cols',block('Catalyst · '+s.due,s.trigger),block('What would change the decision',s.exit)));
     const methods=s.methods.map(m=>{
       const detail=block(m.label+' · '+money(m.value),m.calculation);
@@ -562,6 +649,7 @@
       return detail;
     });
     const details=fold('Valuation, opposing evidence and sources',box('cols',...methods));
+    details.className='valuation-detail';
     if(text(s.expectations))details.append(note('Market expectations',s.expectations));
     details.append(box('cols',block('Stress case · '+money(s.stress_low),s.stress),block('Evidence against the decision',s.counter)));
     for(const [name,value] of [['Comparison',s.comparison],['Cash',s.cash],['Cost of waiting',s.wait],
@@ -577,11 +665,12 @@
       fold('Earlier valuation · '+s.as_of,panel));
     return panel;
   }
-  function card(t){
+  function card(t,focused=false){
     const r=latest.get(t),local=desk?.ideas?.[t];
-    const hdr=list(ticker(t),heading(book[t].name,3));
-    const c=box('case',box('line',hdr,small(book[t].theme)),stockDecision(t));
-    if(scanState(t))c.append(box('block',link(scanState(t)+' →','#evidence-'+t,'small')));
+    const c=box('case');
+    if(!focused)c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(validCall(t))),small(book[t].theme)));
+    c.append(stockDecision(t,focused));
+    if(!focused&&scanState(t))c.append(box('block',link(scanState(t)+' →','#evidence-'+t,'small')));
     if(r){
       const when=toronto(r.reviewed);
       c.append(box('block',label(scan?'Earlier operating review':'Operating review'),list(tag(r.action),r.action==='Case review'?'':tag(r.judgment,'muted'),tag(r.confidence+' confidence','muted'),small(when+' · Toronto'))));
@@ -617,9 +706,10 @@
     const input=el('input');input.type='search';input.placeholder='Find company or ticker';
     input.setAttribute('aria-label',input.placeholder);
     const number=el('span','total-count');
+    number.setAttribute('aria-live','polite');
     let order='priority';
     const sort=chooser('Sort companies',[['priority','Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
-    const status=t=>scanState(t)||(scan?'Search complete':'Reviewed');
+    const status=t=>scanState(t)||(recovered(t)?'Retry succeeded':publisherFeeds()?'Feeds scanned':scan?'Search complete':'Reviewed');
     const row=t=>{
       const s=validCall(t),name=book[t].name;
       const cell=(cls,label,value)=>box(cls,el('span','cell-label',label),value);
@@ -629,8 +719,7 @@
       const date=s?.due||latest.get(t)?.due;
       const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)?' issue':''));
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
-      return box('case-line',box('case-id',ticker(t),company),
-        cell('decision','Last decision',tag(s?.rating||'Withheld',!s||s.rating==='Skip'?'muted':s.rating==='Watch'?'warn':'')),
+      return box('case-line',box('case-id',ticker(t),company,ratingBadge(s)),
         cell('value-range','12-month model target',el('span','',span)),
         cell('due','Review by',el('span','',date?showDate(date):'No date')),
         cell('status','News check',state),open);
@@ -642,29 +731,35 @@
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
       number.textContent=matched.length+' '+(matched.length===1?'company':'companies');
-      dataRows.replaceChildren(box('case-line col-head',...['Company','Last decision','12-month model target','Review by','News check',''].map(k=>el('span','',k))),...matched.map(row));
+      dataRows.replaceChildren(box('case-line col-head',...['Company & rating','12-month model target','Review by','News check',''].map(k=>el('span','',k))),...matched.map(row));
       if(!matched.length)dataRows.append(p('No matching company. Try a different name or ticker.','empty'));
     }
     input.oninput=draw;
-    tools.append(box('case-meta',heading('Company reviews',2),number),box('search-tools',input,sort));
+    const guide=fold('What the ratings mean',p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. Withheld means the evidence was incomplete. A pending review keeps the last rating in place.'));
+    guide.className='rating-guide';
+    tools.append(box('case-meta',number,guide),box('search-tools',input,sort));
     main.append(tools,dataRows,small('Targets are Scout’s per-share estimates. Open a company to see the original valuation date, assumptions and evidence that could change the decision.'));
     draw();
   }
   function companies(only='',recent=false){
     const all=Object.keys(book);
     if(only){
-      main.append(link('← All companies','#companies','small'));
-      title('Company review',book[only].name,scan?'This assessment retains its original date. The latest source scan did not change the valuation.':'Open the evidence and the conditions for a reassessment.');
+      reviewHeader(only);
       appendMarket(only);
     }else{
-      title('Company research','Investment cases',scan?'Decisions from '+toronto(loop.reviewed)+'. New evidence can prompt a review before the dates below.':'Each company appears after an independent review.');
+      main.append(heading('Investment cases',1),p('Open a company for the reasoning behind its rating and what could change it.','lead'));
+      if(scan)main.append(p('Last reviewed '+toronto(loop.reviewed)+' · Latest scan '+scanTime(data.asOf),'scan-dates'));
       if(scan)main.append(scanSummary());
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
     if(!all.length){
       main.append(box('panel hero',heading('No verified cases yet.'),p('Suggest a company privately on the Mac.'),box('block',list(link('How it works','#how','go')))));
     }else if(!names.length)main.append(p('No matching review in this edition.','guard'));
-    else if(names.length===1)main.append(card(names[0]));
+    else if(names.length===1){
+      const c=card(names[0],!!only);
+      if(only)reviewLinks(only,c);
+      main.append(c);
+    }
     else caseList(names);
   }
   function route(){

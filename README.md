@@ -4,7 +4,9 @@
 
 The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) view filters the [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) directory by energy, chips, infrastructure, models and applications. Both views open the same company page. Each profile keeps its own date, supporting sources and next test. The latest news scan has a separate date.
 
-**Unrated** means the review is incomplete. Open the company to see which check remains open. A **candidate** is a research lead. **Skip** means the completed valuation found an unattractive balance of risk and reward at the price reviewed.
+**Verified** ratings have passed the valuation review. **Conditional** ratings answer what the decision would be at a dated price under an explicit assumption. **Unrated** means that neither decision is available. A **candidate** is a research lead.
+
+In either type of decision, **Buy** means the case justified entry at the reference price, **Watch** means wait for a specific change and **Skip** means the risk outweighed the potential reward. Both lists count verified and conditional decisions separately. Search for `Watch` to see both or `conditional watch` for the assumption-based cases. Open a company for the reasoning, dates and outstanding checks.
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
@@ -14,7 +16,7 @@ Companies shows a TradingView quote beside each verified listing. Quotes can be 
 
 The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. Market multiples use financial inputs from SEC filings and independently verified market prices.
 
-Rated companies with comparable [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) can show a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A verified valuation can still link directly to the SEC filings when the structured feed cannot support a comparable table. A new filing does not change the date or conclusions of an earlier investment review.
+Companies with verified ratings and comparable [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) can show a statement table. Open a figure's source section to check the filing date, accession, period and component amounts. Trailing flows use a full year or the last annual figure plus year to date less the comparable period a year earlier. Missing figures remain blank. A verified valuation can still link directly to the SEC filings when the structured feed cannot support a comparable table. A new filing does not change the date or conclusions of an earlier investment review.
 
 Sources also reports the last successful [Kadoa](https://github.com/kadoa-org/congress-trading-monitor) archive check and the number of House and Senate files held for quality review. The counts describe coverage. They provide no evidence of a specific trade.
 
@@ -46,7 +48,7 @@ For `reviewLoop.scope` equal to `incremental`, `asOf` dates the scan and `review
 4. Reconcile products, territories and legal segments using the latest comparable filing. Match every name on both maps exactly once. Several products may share a single disclosed amount. Use one additive metric, common accounting basis, unit and fiscal period. Sum signed contributions and documented consolidation adjustments using decimal arithmetic. Reconcile to an independently cited consolidated amount. Reject unexplained differences, double counting and invented allocations.
 5. Model volume net of displaced business, retained contribution and further investment. Compare a dated prior promise and result on like terms. State the incremental driver, strongest rival explanation, downside and a dated observable test. Guidance, price-implied assumptions, historical experience and consensus are distinct baselines.
 6. A separate verifier reopens the sources and checks the business segments, the operating case and the proposed public conclusion. Both Pass and Pursue proceed to independent valuation. When a future event remains uncertain, an independently verified assessment of the existing business can support a valuation while the event stays open. A price move cannot settle that question. The first case review requires two distinct original sources and gets no predictive credit for earlier events.
-7. The Mac audit binds both maps and the final reconciliation to the generation and cutoff. Release only the approved assessment fields and public evidence coordinates. The next cycle preserves open work and revisits the dated original test. A new rating or target requires a recorded recognition check, a named valuation, independent review and explicit publication approval.
+7. The Mac audit binds both maps and the final reconciliation to the generation and cutoff. Release only the approved assessment fields and public evidence coordinates. The next cycle preserves open work and revisits the dated original test. A new verified rating or target requires a recorded recognition check, a named valuation, independent review and explicit publication approval.
 
 The deployed website has seven interactive stages. Inspect an issuer to distinguish available links, retrieved documents, cited evidence, review status and assessment dates. A missing receipt means no certified reading. Configured model and role settings are separate from the receipts for actual checks.
 
@@ -78,8 +80,18 @@ flowchart TD
     I -->|Yes| P{Publication authorized?}
     P -->|Yes| S[Publish the dated decision and any exceptions]
     P -->|No| K[Keep the decision private]
-    G --> H[Unrated with a specific reason]
+    G --> Q{Reading verified and conditional scenario independently checked?}
+    Q -->|No| H[Unrated with a specific reason]
+    Q -->|Yes| U{Conditional publication authorized?}
+    U -->|No| H
+    U -->|Yes| W[Conditional decision with assumption and open check]
 ```
+
+### What does a conditional rating mean?
+
+If a full valuation is still pending, a reviewer can ask how the decision would change under a **Conservative** or **Most likely** assumption. The reviewer states the assumption, compares the case with a dated price, explains the choice of Buy, Watch or Skip and names the event that would change it. An independent check covers that scenario. The company and evidence pages retain the reason the full valuation is pending, including any recognition exception.
+
+An approved conditional decision belongs to the pending issuer profile. Its public fields are the rating, basis, assumption, reason, trigger, assessment date, price reference date and confirmation of the independent check. The price itself and any model target stay out of this record. A quote widget cannot update the scenario. A conditional decision cannot replace a verified rating or close an outstanding check.
 
 ### Which close was used?
 
@@ -97,11 +109,11 @@ In that case the growth comparison uses only matching three-, six- or nine-month
 
 Start with what the company earns today. For example, a supplier can reserve capacity before a customer places a repeat order. The **base case** can value existing operations without assuming the order arrives. The **upside** case asks how much profit a new order could add after displaced sales and investment. The **downside** case considers the cost of unused capacity. The company page shows the open question and the next evidence to look for when these scenarios are available.
 
-The company page separates an **illustrative working assumption** from the evidence and shows its effect on the estimate. For example, if awards remain uncertain, a model can start with verified outstanding shares after treasury shares and any depositary conversion. The model must label projected dilution as an assumption and test how a range of outcomes affects value per share. An illustration alone cannot establish a rating. Missing required documents, unreconciled statements, an unsupported share basis or an unverified close still block a decision.
+The company page separates an **illustrative working assumption** from the evidence and shows its effect on the estimate. For example, if awards remain uncertain, a model can start with verified outstanding shares after treasury shares and any depositary conversion. The model must label projected dilution as an assumption and test how a range of outcomes affects value per share. An illustration alone cannot establish a conditional or verified rating. Missing required documents, unreconciled statements, an unsupported share basis or an unverified close still block a verified decision.
 
 ### What happens if the issuer is recognized?
 
-The anonymous reviewer receives only figures scaled to an opening equity value of one and, where relevant, the length of the interim comparison. Scout locks the estimate before a separate identity check. **Recognized · blind estimate excluded** means the company was identified and the estimate carries no weight. The case can proceed through **Named valuation + independent review**. The label remains visible even when a check is incomplete and the company stays unrated.
+The anonymous reviewer receives only figures scaled to an opening equity value of one and, where relevant, the length of the interim comparison. Scout locks the estimate before a separate identity check. **Recognized · blind estimate excluded** means the company was identified and the estimate carries no weight. The case can proceed through **Named valuation + independent review**. The label remains visible while a verified decision is pending, including on conditional cases.
 
 The named analyst receives the operating evidence and financial statements without the anonymous estimate. Two business-appropriate methods produce a 12-month range. The calculation separates normalized earnings or cash, dilution, reinvestment and any net claims from the exit multiple. An independent reviewer checks both approaches against original sources. When a blind comparison is valid, the reviewer investigates any directional conflict or valuation gap of at least 15%. A negative operating view can still lead to Buy. A strong product can still lead to Skip.
 

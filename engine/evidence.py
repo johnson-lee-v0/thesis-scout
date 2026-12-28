@@ -1035,7 +1035,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 57063652456514700335690235624791621236025036723498681438668904338716115184611
+STUDY_DIGEST = 73057349932149873578609387346329971999588867382295101175526115228067874689934
 
 
 def _study_filings(refs, cik, day):
@@ -1081,7 +1081,40 @@ def _study_statements(row, day, refs, accessions):
 _PROFILE_TEXT = frozenset("name layer venue symbol role proof gap test blocker holdReason".split())
 _PROFILE_FIELDS = _PROFILE_TEXT | {
     "ticker","stage","documents","asOf","cik","readingVerified","scenario","sources",
-    "workingCase","periodReview","reviewPath","priceReference"}
+    "workingCase","periodReview","reviewPath","priceReference","conditionalRating"}
+
+
+def _profile_prose(text, minimum=1):
+    require(type(text) is str and minimum<=len(text.strip()) and len(text)<=550 and
+            not guard.URL.search(text) and not re.search(r"(?i)//|\bmailto:|\b[a-z0-9-]+[.][a-z]{2,}\b",text))
+
+
+def _conditional_rating(t, profile, day):
+    """Validate the public assumption separately from a released stock call."""
+    row=profile["conditionalRating"]
+    require(type(t) is str and t and profile["stage"]=="pending" and profile.get("readingVerified") is True)
+    require(type(row) is dict and set(row)=={
+        "rating","basis","assumption","reason","trigger","asOf","priceDate","independent"})
+    require(row["independent"] is True and row["rating"] in ("Buy","Watch","Skip")
+            and row["basis"] in ("Conservative","Most likely"))
+    require(row["asOf"]==profile.get("asOf")==day.isoformat())
+    price_day=_statement_day(row["priceDate"])
+    require(0<=(day-price_day).days<=10 and price_day.weekday()<5)
+    if "priceReference" in profile:
+        require(row["priceDate"]==profile["priceReference"]["referenceDate"])
+    elif not t.endswith((".TW",".TWO")):
+        unit="CAD" if t.endswith((".TO",".V")) else "USD"
+        latest=close_session(day.isoformat()+"T23:59:59Z",unit)
+        require(latest is None or row["priceDate"]==latest)
+    for key in ("assumption","reason","trigger"):
+        text=row[key]
+        _profile_prose(text,10)
+        require(not re.search(r"(?im)\b(?:DATED\s+VERIFIED|NASDAQ-UTP|NYSE-CLOSE|DIRECT-UNAVAILABLE|"
+                              r"sources_checked|reported_id)\b|^\s*(?:VERIFIED|PRIVATE|CONFIDENTIAL)\b",text))
+        # Operating amounts may explain an assumption. Market quotes and targets stay private.
+        require(not re.search(r"(?i)\b(?:price target|target price|(?:share|stock|market|closing) price|"
+                              r"close[ds]?|quote|target|price)\b\s*(?:(?:is|was|of|at|:|=)\s*)?"
+                              r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d",text))
 
 
 def _study_profile(t, profile, day):
@@ -1111,13 +1144,14 @@ def _study_profile(t, profile, day):
         item=profile[key]
         require(type(item) is dict and set(item)==fields)
         for text in item.values():
-            require(type(text) is str and text.strip() and len(text)<=550 and
-                    not guard.URL.search(text) and not re.search(r"(?i)//|\bmailto:|\b[a-z0-9-]+[.][a-z]{2,}\b",text))
+            _profile_prose(text)
     if "reviewPath" in profile:
         require(profile["reviewPath"]=="identified_excluded")
     if "priceReference" in profile:
         require(profile.get("venue") not in ("TWSE","TPEx"))
         _price_reference(t,profile["priceReference"],day)
+    if "conditionalRating" in profile:
+        _conditional_rating(t,profile,day)
 
 
 def validate_issuer_studies(d, studies):
@@ -1140,6 +1174,8 @@ def validate_issuer_studies(d, studies):
         dates[t]=_statement_day(profile.get("asOf",studies["asOf"]))
         require(first<=dates[t]<=last)
         _study_profile(t,profile,dates[t])
+        if "conditionalRating" in profile:
+            require(t not in calls and t not in d.get("stockCalls",{}))
     reviewed={t for t,r in profiles.items() if r["stage"]=="reviewed"}
     require(reviewed==calls.keys() and metrics.keys()<=reviewed)
     _validate_call_fields(calls)

@@ -291,6 +291,96 @@ class ReleaseBoundary(unittest.TestCase):
     def pin_study(self,row):
         return patch.object(ev,"STUDY_DIGEST",int.from_bytes(hashlib.sha256(ev.encode(row)).digest(), "big"))
 
+    def conditional_study(self):
+        doc,studies=self.issuer_study()
+        row=dict(rating="Watch",basis="Conservative",asOf=studies["asOf"],priceDate="2026-12-24",
+                 assumption="Hold renewal rates steady.",reason="Replacement sales only cover lost customers.",
+                 trigger="Recheck when renewals rise by two points.",independent=True)
+        profile=dict(ticker="ABC",stage="pending",documents={},asOf=studies["asOf"],
+                     readingVerified=True,conditionalRating=row)
+        studies["profiles"]["ABC"]=profile
+        return doc,studies,profile,row
+
+    def test_conditional_rating_is_a_separate_pending_study(self):
+        doc,studies,profile,row=self.conditional_study()
+        frozen,events,log=ev.freeze(doc)
+        calls=deepcopy(studies["stockCalls"])
+        for rating in ("Buy","Watch","Skip"):
+            for basis in ("Conservative","Most likely"):
+                with patch.dict(row,rating=rating,basis=basis),self.pin_study(studies):
+                    ev.validate_issuer_studies(doc,studies)
+        with self.pin_study(studies):
+            snap=dict(frozen,issuerStudies=studies)
+            self.assertEqual(ev.replay(snap,events,log),doc)
+            self.assertEqual(scout.p.public_panels(doc,snap),{"issuerStudies":studies})
+            with self.assertRaises(ValueError):
+                ev.validate_issuer_studies(dict(doc,stockCalls={"ABC":stock_call("ABC")}),studies)
+        self.assertEqual(studies["stockCalls"],calls)
+        self.assertEqual(profile["stage"],"pending")
+        with patch.dict(studies["stockCalls"],ABC=stock_call("ABC")),self.pin_study(studies),self.assertRaises(ValueError):
+            ev.validate_issuer_studies(doc,studies)
+
+    def test_conditional_rating_requires_exact_fields_and_approvals(self):
+        doc,studies,profile,row=self.conditional_study()
+        for key in row:
+            reduced={k:v for k,v in row.items() if k!=key}
+            with self.subTest(missing=key),patch.dict(profile,conditionalRating=reduced),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        for changes in (dict(stage="reviewed"),dict(stage="candidate"),dict(readingVerified=False),
+                        dict(readingVerified=1),dict(conditionalRating=None),dict(conditionalRating=[])):
+            with self.subTest(change=changes),patch.dict(profile,changes),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        for key in ("asOf","readingVerified"):
+            with patch.dict(profile):
+                del profile[key]
+                with self.pin_study(studies),self.assertRaises(ValueError):
+                    ev.validate_issuer_studies(doc,studies)
+        for changes in (dict(independent=False),dict(independent=1),dict(rating="Hold"),dict(basis="Optimistic"),
+                        dict(price=10),dict(target=15),dict(raw="Hidden"),dict(asOf="2026-12-26"),
+                        dict(asOf="20261227"),dict(priceDate=None),dict(priceDate="20261224"),
+                        dict(priceDate="2026-12-28"),dict(priceDate="2026-12-25"),dict(priceDate="2026-12-23")):
+            with self.subTest(change=changes),patch.dict(row,changes),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+
+    def test_conditional_rating_excludes_quotes_targets_and_private_text(self):
+        doc,studies,_,row=self.conditional_study()
+        with patch.dict(row,assumption="Stable use",reason="Test. "*91+"End.",
+                        trigger="Recheck if investment exceeds $80 million."),self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        for field in ("assumption","reason","trigger"):
+            for text in (None,[],False,"   too short    ","Test. "*91+"End..",
+                         "See https://www.sec.gov/Archives/one", "See www.sec.gov for the filing.",
+                         "DATED VERIFIED ABC", "NYSE-CLOSE details", "PRIVATE financial packet",
+                         "Review sources_checked for the verification.", "The close was USD 34.",
+                         "The price target is $85.", "The stock price was 72."):
+                with self.subTest(field=field,text=text),patch.dict(row,{field:text}),self.pin_study(studies),self.assertRaises(ValueError):
+                    ev.validate_issuer_studies(doc,studies)
+
+    def test_conditional_rating_matches_the_reference_or_listing_calendar(self):
+        doc,studies,profile,row=self.conditional_study()
+        dates=dict(latestSession="2026-12-24",referenceDate="2026-12-23")
+        with patch.dict(profile,priceReference=dates):
+            with self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+            with patch.dict(row,priceDate=dates["referenceDate"]),self.pin_study(studies):
+                ev.validate_issuer_studies(doc,studies)
+        with patch.dict(profile,ticker="2330.TW",venue="TWSE"),patch.dict(studies["profiles"]):
+            studies["profiles"]["2330.TW"]=studies["profiles"].pop("ABC")
+            with patch.dict(row,priceDate="2026-12-17"),self.pin_study(studies):
+                ev.validate_issuer_studies(doc,studies)
+            for day in ("2026-12-16","2026-12-26","2026-12-28"):
+                with patch.dict(row,priceDate=day),self.pin_study(studies),self.assertRaises(ValueError):
+                    ev.validate_issuer_studies(doc,studies)
+        # Canada was closed on December 28. US listings had a new session.
+        day=ev._statement_day("2026-12-28")
+        profile["asOf"]=row["asOf"]=day.isoformat()
+        for ticker,latest,other in (("ABC.TO","2026-12-24","2026-12-28"),("ABC","2026-12-28","2026-12-24")):
+            profile["ticker"]=ticker
+            row["priceDate"]=latest
+            ev._study_profile(ticker,profile,day)
+            with patch.dict(row,priceDate=other),self.assertRaises(ValueError):
+                ev._study_profile(ticker,profile,day)
+
     def test_excluded_estimate_requires_all_remaining_checks(self):
         doc=self.operating_case()[0]
         checks=dict(ev.STOCK_CHECKS,anonymous=False,recognition="identified_excluded")

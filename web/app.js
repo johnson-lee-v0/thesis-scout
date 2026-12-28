@@ -105,11 +105,11 @@
         p('This example shows how one assumption affects the estimate. It cannot establish a rating on its own.','block small soft'));
     }
     if(hasProse(scenario,['base','upside','downside','question'])){
-      const forecast=conditionalRating(t)?.valuation;
-      context.append(divider(),heading(forecast?'What moves current earnings':'How the business could develop',3),
-        note(forecast?'Reported baseline':'Base case · existing business',scenario.base),
+      const forecast=conditionalRating(t)?.valuation, event=row.layer==='Cuba';
+      context.append(divider(),heading(event?'How Cuba could affect this company':forecast?'What moves current earnings':'How the business could develop',3),
+        note(event?'Likely operating case':forecast?'Reported baseline':'Base case · existing business',scenario.base),
         box('cols',block(forecast?'What could help':'Upside',scenario.upside),block(forecast?'What could hurt':'Downside',scenario.downside)),
-        note('Open question',scenario.question));
+        note(event?'What would be a surprise?':'Open question',scenario.question));
     }
     return context;
   }
@@ -975,7 +975,10 @@
     return counts.rated+' verified · '+counts.conditional+' conditional · '+counts.unrated+' unrated · '+
       counts.candidate+(counts.candidate===1?' candidate':' candidates');
   }
-  function caseList(names,layers=null){
+  const cubaHash='#companies?theme=Cuba';
+  const cubaMember=t=>profile(t)?.layer==='Cuba'&&!inAI(t);
+  let updateDirectory=null;
+  function caseList(names,layers=null,cubaCount=0){
     let layer='',filter='all';
     if(layers){
       const filters=box('ai-filters'),context=box('layer-context');
@@ -1008,8 +1011,27 @@
     if(layers)input.id='ai-search';
     input.placeholder='Name, ticker or rating';
     input.setAttribute('aria-label','Find a company by name, ticker, theme, role or rating');
-    const number=el('span','total-count');
+    const number=el('span','total-count'),meta=box('case-meta',number);
+    const shortcut=cubaCount?link('Cuba exposure · '+cubaCount,cubaHash,'theme-shortcut'):null;
+    const clear=cubaCount?el('button','clear-filters','Clear filters'):null;
     number.setAttribute('aria-live','polite');
+    const directoryIntro=cubaCount?Array.from(main.children||[]):[];
+    const resultCounts=p('','scan-dates');
+    const eventTitle=cubaCount?box('event-title',heading('Cuba exposure',1),resultCounts):null;
+    const eventBrief=cubaCount?box('event-brief',
+      label('Cuba · December 28, 2026'),
+      heading('Who could get paid first?',2),
+      p('The US announced a strike on Cuba after the last US close used here. Ratings cover the whole business and assume no new sales from the strike.'),
+      p('Relatives abroad can already pay for phone credit. Food orders need financing. A mine restart takes capital and permits. Companies with direct ties appear first.'),
+      fold('How resources and demand could change',
+        p('The review predates the first US close after the announcement. A stock’s reaction could change the case for buying. The base case assumes existing trade restrictions continue.'),
+        box('cols',
+          block('Phone credit and food','A working network lets relatives abroad pay for service. At an assumed $0.75 contribution per recharge, IDT needs about 165,300 extra purchases a month to equal 1% of quarterly group operating income. Seaboard needs paid cargo, working cold storage and enough margin to cover the return trip.'),
+          block('Energy and agriculture','Cuba produces oil yet imports much of its energy. Fuel shortages can increase demand for food imports while making delivery harder. Reliable power could help sugar mills displace imports before exports grow.')),
+        box('cols',
+          block('Nickel and cobalt','Moa was already disrupted. A funded restart would add supply, potentially weighing on metal prices. Sherritt estimates a restart needs over C$500 million. How much ownership would current shareholders keep?'),
+          block('Rum and access to cash','Pernod Ricard reported €371 million of cash subject to delays, mainly in Cuba. Faster transfers could reduce borrowing needs. The company already counts that cash as an asset.')),
+        sourceList([{label:'Initial report',url:'https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1'},{label:'US restrictions',url:'https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions'},{label:'US trade data',url:'https://www.census.gov/foreign-trade/balance/c2390.html'},{label:'IDT segment results',url:'https://www.sec.gov/Archives/edgar/data/1005731/000143774926039359/idt20261031_10q.htm'},{label:'Cuba energy balance',url:'https://www.olacde.org/wp-content/uploads/2026/12/Panorama-2025-2026_final.pdf'},{label:'Sugar imports',url:'https://wits.worldbank.org/trade/comtrade/en/country/All/year/2025/tradeflow/Exports/partner/CUB/product/170199'},{label:'Moa financing',url:'https://sherritt.com/sherritt-completes-interim-financing-with-ad-hoc-group-of-sherritt-noteholders-and-provides-updates-on-operations-and-financial-position/'},{label:'Pernod Ricard statements',url:'https://www.pernod-ricard.com/system/files/2026-10/7%20-%20202526%20Consolidated%20financial%20statements.pdf'}]))):null;
     let order='priority';
     const sort=chooser('Sort companies',[['priority',layers?'Verified first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
     const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Verified'],['conditional','Conditional'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
@@ -1020,9 +1042,11 @@
       const company=link(name,'#review-'+t,'company-name');
       const study=profile(t);
       if(study)company.append(el('span','company-layer',groupLabel(t)+' · '+showDate(studyDate(study))));
+      if(cubaMember(t))company.append(el('span','company-layer event-role',study.role));
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
-      const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':'Withheld';
+      const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
+        cubaMember(t)&&!c?({documents:'Needs SEC filings',evidence:'Evidence incomplete',shares:'Check shares',valuation:'Review open'}[study.blocker]||'Review open'):'Withheld';
       const date=due(t);
       const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||c||entry(t)==='unrated'?' issue':''));
       const evidence=cell('status','Evidence',state);
@@ -1046,8 +1070,23 @@
     const empty=p('No matches. Try a different name, status or layer.','empty');
     const visible=new Map();
     dataRows.append(header);
+    if(cubaCount){
+      clear.type='button';
+      meta.append(shortcut,clear);
+      // Only a fixed public shortcut enters history. Keep free-text searches local.
+      updateDirectory=()=>{
+        input.value=location.hash===cubaHash?'Cuba':'';
+        stage.value=filter='all';
+        draw();
+      };
+      clear.onclick=()=>{
+        if(location.hash==='#companies')updateDirectory();
+        else location.hash='#companies';
+      };
+    }
     function matches(t,q){
       if(!q)return true;
+      if(cubaCount&&q==='cuba')return cubaMember(t);
       const status=entry(t);
       if(['rated','verified','conditional','unrated','candidate'].includes(q))return status===(q==='verified'?'rated':q);
       const c=conditionalRating(t);
@@ -1056,8 +1095,19 @@
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
+      if(cubaCount){
+        for(const node of directoryIntro)node.hidden=q==='cuba';
+        eventTitle.hidden=eventBrief.hidden=q!=='cuba';
+        sort.options[0].textContent=q==='cuba'?'Direct links first':'Pending first';
+        shortcut.hidden=location.hash===cubaHash;
+        clear.hidden=!input.value&&filter==='all';
+      }
       const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&matches(t,q));
-      const priority=t=>layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
+      if(cubaCount&&q==='cuba')resultCounts.textContent=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
+      // Surface operating links before broader read-throughs on this filter only.
+      const exposure=['IDT','SEB','RI.PA','S.TO','MAY.AX','AAL','CCL','LMT','RTX','LHX'];
+      const priority=t=>cubaCount&&q==='cuba'&&exposure.includes(t)?20-exposure.indexOf(t):
+        layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
       number.textContent=matched.length+' '+(matched.length===1?'company':'companies');
@@ -1078,16 +1128,25 @@
       }
       if(!matched.length)dataRows.append(empty);
     }
-    input.oninput=draw;
+    input.oninput=()=>{
+      if(cubaCount&&location.hash===cubaHash&&input.value!=='Cuba'){
+        history.replaceState(null,'','#companies');
+      }
+      draw();
+    };
     const guide=fold('What the ratings mean',
       p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price.'),
       p('Verified ratings have passed the valuation review. Conditional ratings depend on a stated assumption at a dated price. Open the company to see what could change the decision and which check remains open.'),
       p('The 12-month model PT is the price target. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case measures downside separately and receives zero weight.'),
       p('Unrated means the assessment is incomplete. Candidates are research leads. A pending update keeps the last verified rating in place.'));
     guide.className='rating-guide';
-    tools.append(box('case-meta',number,guide),box('search-tools',input,stage,sort));
-    main.append(tools,dataRows);
-    draw();
+    meta.append(guide);
+    tools.append(meta,box('search-tools',input,stage,sort));
+    if(eventTitle)main.append(eventTitle);
+    main.append(tools);
+    if(eventBrief)main.append(eventBrief);
+    main.append(dataRows);
+    if(cubaCount)updateDirectory();else draw();
   }
   function aiLayers(){
     const names=Object.keys(book).filter(inAI);
@@ -1114,17 +1173,24 @@
       if(scan)main.append(scanSummary());
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
+    const cubaCount=only||recent?0:names.filter(cubaMember).length;
     if(!all.length){
       main.append(box('panel hero',heading('No verified cases yet.'),p('Suggest a company privately on the Mac.'),box('block',list(link('How it works','#how','go')))));
     }else if(!names.length)main.append(p('No matching review in this edition.','guard'));
-    else if(names.length===1){
+    else if(names.length===1&&!cubaCount){
       const c=card(names[0],!!only);
       if(only)reviewLinks(only,c);
       main.append(c);
     }
-    else caseList(names);
+    else caseList(names,null,cubaCount);
   }
   function route(){
+    // Reuse matching rows and their quote frames on shortcut, clear and Back.
+    if(updateDirectory&&['','#companies',cubaHash].includes(location.hash)){
+      updateDirectory();
+      return;
+    }
+    updateDirectory=null;
     const hash=location.hash.slice(1);
     const t=hash.replace(/^(evidence|review)-/,'');
     const valid=Object.hasOwn(book,t);

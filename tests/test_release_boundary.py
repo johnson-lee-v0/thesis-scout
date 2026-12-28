@@ -539,6 +539,27 @@ class ReleaseBoundary(unittest.TestCase):
             with self.subTest(edit=edit),self.assertRaises(ValueError):
                 ev._validate_call_fields({"INTU":dict(call,checks=dict(checks,**edit))})
 
+    def test_company_references_are_exact_even_before_url_decoding(self):
+        for url in ("https:"+"//www.pernod-ricard.com/system/files/2026-10/7%20-%20202526%20Consolidated%20financial%20statements.pdf",
+                    "https:"+"//ers.usda.gov/media/30538/ldp-m-390.pdf?v=79654#page=17",
+                    "https:"+"//www.tsx.com/en/news/reviews-and-suspensions?id=833",
+                    "https:"+"//webvids.miami-airport.com/webfids/webfids?action=showAllDepartures",
+                    "https:"+"//geocables.com/outages/cu?lang=es",
+                    "https:"+"//www.avionio.com/es/airport/HAV/arrivals",
+                    "https:"+"//www.etecsa.cu/promocion/servicios-desde-exterior"):
+            self.assertTrue(guard.research_link(url))
+            # TSX is already a source for ordinary listing links. A different
+            # path must never inherit the reviewed query or citation status.
+            different=url.rsplit("/",1)[0]+"/other.pdf"
+            self.assertFalse(guard.research_link(different))
+            for name in ("snapshot.json","app.js"):
+                guard.inspect(name,ev.encode([url]))
+                for other in (url+"#x",url+"1",url+"&unapproved=1",url.split("/")[0]+"//invalid.test/x",
+                              different+("?"+url.split("?",1)[1] if "?" in url else "")):
+                    self.assertFalse(guard.research_link(other))
+                    with self.subTest(url=url,other=other,name=name),self.assertRaises(guard.Blocked):
+                        guard.inspect(name,ev.encode([other]))
+
     def test_only_reviewed_dart_address_is_eligible(self):
         url="https:"+"//dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800001"
         for name in ("app.js","snapshot.json"):

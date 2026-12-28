@@ -10,6 +10,8 @@ In either type of decision, **Buy** means the case justified entry at the refere
 
 Start with the customer decision that could change the economics of a business. Explain which part of the company benefits, what could offset the gain and why the net outcome could differ from a defensible expectation. A cycle can find no opportunities.
 
+The [Cuba exposure filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba) brings ten December 28 studies together in Companies. Each explains who pays, what could change and how to check it. The starting case assumes no additional sales from the reported strike. Decisions apply to the company as a whole. A missing filing leaves the review open. The five AI layers and existing monitoring list stay separate.
+
 ## What Scout follows
 
 Companies shows a TradingView quote beside each verified listing. Quotes can be delayed. The symbol link also works if the widget is blocked or you are using the offline Mac view. Scout keeps these quotes separate from the dated review price and the 12-month model target.

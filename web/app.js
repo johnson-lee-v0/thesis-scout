@@ -74,13 +74,14 @@
       note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'}
   ];
   const companyTheme=t=>companyThemes.find(item=>profile(t)?.layer===item.layer);
-  const inAI=t=>!!profile(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
+  const individual=t=>profile(t)?.layer==='Individual';
+  const inAI=t=>!!profile(t)&&!individual(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
   const quickCategories=[
     {layer:'AI',title:'AI',hash:'#companies?theme=AI'},
     {layer:'Cybersecurity',title:'Cybersecurity',hash:'#companies?theme=Cybersecurity'},
     ...companyThemes
   ];
-  const inCybersecurity=t=>data?.universe?.[t]?.theme==='Cybersecurity';
+  const inCybersecurity=t=>!individual(t)&&data?.universe?.[t]?.theme==='Cybersecurity';
   const matchesCategory=(t,item)=>item.layer==='AI'?inAI(t):
     item.layer==='Cybersecurity'?inCybersecurity(t):profile(t)?.layer===item.layer;
   const groupLabel=t=>(inAI(t)?'AI · ':'')+profile(t).layer;
@@ -610,14 +611,15 @@
     return {currency:s.currency,target:Number(cents([a*d+b*c,2n*b*d]))/100,
       low:s.low,high:s.high,bear:s.stress_low};
   }
-  function conditionalTarget(v,verified=false){
+  const targetCaption=basis=>basis==='cash_and_stock'?'12-month cash + stock':'12-month model PT';
+  function conditionalTarget(v,verified=false,basis){
     const stat=(title,cls,value)=>box('',label(title),el('strong',cls,v.currency+' '+value));
     return box(verified?'price-target regular-target':'price-target conditional-target',
-      stat('12-month model PT','target-point',perShare.format(v.target)),
+      stat(targetCaption(basis),'target-point',perShare.format(v.target)),
       stat('Base range','target-range',perShare.format(v.low)+'–'+perShare.format(v.high)),
       stat('Bear case','target-bear',perShare.format(v.bear)));
   }
-  function conditionalMath(v){
+  function conditionalMath(v,basis){
     const method=(id,title,m)=>{
       const term=x=>x<0?'('+x+')':String(x);
       const value=cents(methodValue(m)),amount=(value/100n).toLocaleString('en-US')+'.'+String(value % 100n).padStart(2,'0');
@@ -628,7 +630,7 @@
     const math=fold('How the target is calculated',
       p('Amounts are in millions of '+v.currency+' and shares in millions. Each method multiplies its driver by a multiple, subtracts net claims and divides any positive balance by shares. Negative claims add to equity value.','small soft'),
       box('cols',method('first','First method · '+v.weight+'%',v.first),method('second','Second method · '+(100-v.weight)+'%',v.second)),
-      box('method-blend guard',label('12-month model PT'),
+      box('method-blend guard',label(targetCaption(basis)),
         p(v.weight+'% × first method + '+(100-v.weight)+'% × second method = '+v.currency+' '+perShare.format(v.target),'method-formula'),
         small('The blend uses unrounded values. The two methods set the base range. Displayed values round to the nearest cent, with half cents rounded up.')),
       method('stress','Bear case · zero weight in the target',v.stress));
@@ -641,14 +643,14 @@
     const v=c.valuation;
     const panel=box('conditional-case block',
       list(heading('Conditional '+c.rating,3),small('As of '+showDate(c.asOf)+' · Price reference · '+showDate(c.priceDate)+(c.due?' · Review by '+showDate(c.due):''))));
-    if(v&&includeTarget)panel.append(conditionalTarget(v));
+    if(v&&includeTarget)panel.append(conditionalTarget(v,false,studyFor(t).targetBasis));
     const rationale=block('Why '+c.rating,c.reason);
     rationale.className='conditional-rationale';rationale.tabIndex=-1;
     rationale.setAttribute('role','group');rationale.setAttribute('aria-label','Why '+c.rating);
     panel.append(note(c.basis+' assumption',c.assumption),
       box('cols',rationale,block('What would change it',c.trigger)));
     if(v)panel.append(box('cols',block('Why these weights',v.blend),block('Bear case · separate from the rating',v.downside)),
-      conditionalMath(v));
+      conditionalMath(v,studyFor(t).targetBasis));
     if(v&&c.reason.includes('3.75%'))panel.append(small('The 3.75% annual cash return is a comparison assumption.'));
     panel.append(box('guard',block('Verified rating pending',gap),
       small(v?'The independent check covers this scenario. The most likely case sets the rating and target.':
@@ -878,7 +880,11 @@
     main.append(trail,name,meta);
     appendReviewNotes(main,t,s);
     const v=conditionalRating(t)?.valuation;
-    if(v)main.append(conditionalTarget(v));
+    if(v){
+      const basis=studyFor(t).targetBasis;
+      main.append(conditionalTarget(v,false,basis));
+      if(basis==='cash_and_stock')main.append(p('Each amount combines estimated cash at closing with the value of the remaining stake at month 12, per current share. The cash payment depends on the deal closing.','small soft payout-note'));
+    }
     if(scan?.missing.includes(t))main.append(p(recovered(t)?'News search recovered at '+scanTime(retry().checked)+'. The last rating stands.':searchReason(),'search-context'));
     if(s){
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
@@ -1082,6 +1088,30 @@
     return quickCategories.map(theme=>({...theme,count:names.filter(t=>matchesCategory(t,theme)).length}))
       .filter(theme=>theme.count);
   }
+  function themeLinks(themes,clearFilters){
+    if(!themes.length)return [];
+    const all=link('All themes','#companies','all-themes');
+    const links=[all,...themes.map(theme=>link((theme.short||theme.title)+' · '+theme.count,theme.hash,'theme-shortcut'))];
+    // Keep the original href for sharing and modified clicks. Activating the current theme clears it.
+    for(const a of links)a.onclick=event=>{
+      if(event.defaultPrevented||event.button>0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+         (a!==all&&a.getAttribute('href')!==location.hash))return;
+      event.preventDefault();
+      clearFilters();
+    };
+    return links;
+  }
+  function directorySearch(input,draw){
+    // A keystroke can arrive after the URL changes but before hashchange fires.
+    // The older navigation must not clear a query typed for the new category.
+    let typedAt=location.hash;
+    input.oninput=()=>{typedAt=location.hash;draw();};
+    return ()=>{
+      if(typedAt!==location.hash)input.value='';
+      typedAt=location.hash;
+      draw();
+    };
+  }
   let updateDirectory=null,previousList=null,visit=0;
   function caseList(names,layers=null,themes=[]){
     // Back from a case should restore this tab's last list, including the search.
@@ -1138,7 +1168,7 @@
     input.setAttribute('aria-label','Find a company by name, ticker, theme, role or rating');
     const number=el('span','total-count'),meta=box('case-meta',number);
     const clear=el('button',themes.length?'clear-filters':'reset-rating','Clear filters');
-    const shortcuts=themes.map(theme=>link((theme.short||theme.title)+' · '+theme.count,theme.hash,'theme-shortcut'));
+    const shortcuts=themeLinks(themes,clearFilters);
     number.setAttribute('aria-live','polite');
     const directoryIntro=themes.length?Array.from(main.children||[]):[];
     const eventTitle=themes.length?box('event-title'):null;
@@ -1165,6 +1195,7 @@
       const study=profile(t);
       if(study)company.append(el('span','company-layer',groupLabel(t)+' · '+showDate(studyDate(study))));
       if(companyTheme(t))company.append(el('span','company-layer event-role',study.role));
+      if(individual(t))company.append(el('span','company-layer individual-role',study.role));
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
@@ -1184,7 +1215,7 @@
       if(!s&&studyFor(t))state.title=studyHold(study)[1];
       const open=link('View →','#review-'+t,'more-link');open.setAttribute('aria-label','Open '+name+' review');
       const target=s?box('value-range',conditionalTarget(regularTarget(s),true)):
-        c?.valuation?box('value-range',conditionalTarget(c.valuation)):
+        c?.valuation?box('value-range',conditionalTarget(c.valuation,false,study.targetBasis)):
         cell('value-range',entry(t)==='unrated'?'Why unrated':'12-month model target',el('span','',span));
       return box('case-line'+(s||c?.valuation?' modeled':''),box('case-id',ticker(t),company,ratingBadge(s,t)),
         ...marketColumns(marketQuote(t,true)||small('Quote unavailable'),target),
@@ -1205,13 +1236,15 @@
       history.replaceState({scoutList:id},'');
       previousList={id,hash:location.hash,query:input.value,layer,filter,rating,order};
     };
-    if(themes.length)updateDirectory=()=>{input.value='';draw();};
-    clear.onclick=()=>{
+    const refreshSearch=directorySearch(input,draw);
+    if(themes.length)updateDirectory=refreshSearch;
+    clear.onclick=clearFilters;
+    function clearFilters(){
       rating='all';stage.value=filter='all';sort.value=order='priority';input.value='';
       if(layer){main.querySelector('.ai-filter').click();return;}
       if(themes.length&&location.hash!=='#companies')location.hash='#companies';
       else draw();
-    };
+    }
     function matches(t,q,exact){
       if(exact)return matchesCategory(t,exact);
       if(!q)return true;
@@ -1253,10 +1286,10 @@
         }
         if(eventBrief)eventBrief.hidden=!cuba;
         sort.options[0].textContent=cuba?'Direct links first':'Pending first';
-        shortcuts.forEach((link,i)=>{
-          if(themes[i]===theme)link.setAttribute('aria-current','true');
+        for(const link of shortcuts){
+          if(link.getAttribute('href')===(theme?.hash||'#companies'))link.setAttribute('aria-current','true');
           else link.removeAttribute('aria-current');
-        });
+        }
       }
       // Surface operating links before broader read-throughs on this filter only.
       const exposure=['IDT','SEB','S.TO','AAL','CCL','LMT','RTX','LHX'];
@@ -1282,11 +1315,10 @@
       }
       if(!matched.length)dataRows.append(empty);
     }
-    input.oninput=draw;
     const guide=fold('Rating guide',
       p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. The Sell filter groups Skip decisions. These assess new purchases only.'),
       p('Verified means the valuation passed the full review on the date shown. Forecasts still depend on assumptions. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open.'),
-      p('The 12-month model PT is the price target. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case measures downside separately and receives zero weight.'),
+      p('The 12-month model PT is the price target. Cash + stock shows total value per original share, including merger cash and the estimated value of any remaining shares. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case measures downside separately and receives zero weight.'),
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
     meta.append(clear,guide,el('span','skip-hint','Sell shows Skip ratings.'));

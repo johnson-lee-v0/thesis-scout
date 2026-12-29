@@ -140,10 +140,70 @@ class PublicationTest(unittest.TestCase):
             assert.deepEqual(names.filter(t=>matches(t,'citrini',citrini)),['C','D']);
             assert.equal(groupLabel('C'),'Citrini');
             assert.equal(groupLabel('A'),'AI · Compute');
-            studies.layers.push({layer:'Citrini'},{layer:'Cuba'});
+            names.push('F');
+            studies.profiles.F={layer:'Individual',role:'Operator'};
+            studies.layers.push({layer:'Citrini'},{layer:'Cuba'},{layer:'Individual'});
+            assert.equal(groupLabel('F'),'Individual');
+            assert.equal(companyTheme('F'),undefined);
             assert.deepEqual(names.filter(inAI),['A']);
             delete studies.profiles.B;
             assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Citrini',2]]);
+        """],check=True)
+
+    def test_all_themes_and_active_shortcut_both_clear_combined_filters(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helpers=js[js.index("  function themeLinks("):js.index("  let updateDirectory=")]
+        helpers+=js[js.index("    function clearFilters("):js.index("    function matches(")]
+        subprocess.run(["node","-e",helpers+"""
+            const assert=require("node:assert/strict");
+            const link=(label,href,cls)=>({label,href,cls,getAttribute:key=>key==='href'?href:null});
+            const themes=[{hash:'#companies?theme=AI',title:'AI',count:1}];
+            const [all,ai]=themeLinks(themes,clearFilters),location={};
+            const input={},stage={},sort={},layer='';
+            let rating,filter,order,draws=0;
+            const draw=()=>draws++;
+            const click=(link,extra={})=>{
+              let prevented=false;
+              link.onclick({...extra,preventDefault(){prevented=true}});
+              return prevented;
+            };
+            assert.deepEqual([all.label,all.href,all.cls],['All themes','#companies','all-themes']);
+            assert.deepEqual(themeLinks([],clearFilters),[]);
+            for(const [target,hash] of [[all,ai.href],[ai,ai.href],[all,'#companies']]){
+              location.hash=hash;
+              rating='buy';stage.value=filter='conditional';sort.value=order='alpha';input.value='example';
+              assert.equal(click(target,{metaKey:true}),false);
+              assert.equal(rating,'buy');
+              assert.equal(click(target),true);
+              assert.equal(location.hash,'#companies');
+              assert.deepEqual([rating,filter,stage.value,order,sort.value,input.value],
+                               ['all','all','all','priority','priority','']);
+              assert.equal(ai.href,themes[0].hash);
+              assert.equal(click(ai),false);
+            }
+            assert.equal(draws,1);
+        """],check=True)
+
+    def test_search_typed_after_reset_survives_the_pending_hash_change(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helper=js[js.index("  function directorySearch("):js.index("  let updateDirectory=")]
+        subprocess.run(["node","-e",helper+"""
+            const assert=require("node:assert/strict");
+            const location={hash:'#companies?theme=AI'},input={value:'MSFT'};
+            const states=[],refresh=directorySearch(input,()=>states.push(input.value));
+            location.hash='#companies';
+            input.value='UBER';
+            input.oninput();
+            refresh();
+            assert.deepEqual(states,['UBER','UBER']);
+            location.hash='#companies?theme=Cybersecurity';
+            refresh();
+            assert.equal(input.value,'');
+            input.value='FTNT';
+            input.oninput();
+            location.hash='#companies?theme=AI';
+            refresh();
+            assert.deepEqual(states,['UBER','UBER','','FTNT','']);
         """],check=True)
 
     def test_rating_filters_keep_status_and_do_not_invent_new_calls(self):

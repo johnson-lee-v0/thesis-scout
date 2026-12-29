@@ -310,6 +310,23 @@ class ReleaseBoundary(unittest.TestCase):
                     blend="Renewal demand gives earnings more weight than the asset sale.",
                     downside="A severe contraction forces the company to issue more shares.")
 
+    def test_cash_and_stock_label_requires_a_released_scenario_model(self):
+        doc,studies,p,c=self.conditional_study()
+        p["targetBasis"]="cash_and_stock"
+        with self.pin_study(studies),self.assertRaises(ValueError):
+            ev.validate_issuer_studies(doc,studies)
+        c.update(valuation=self.forecast(),basis="Most likely")
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        for invalid in ("",True,"deal","USD","cash_and_stock "):
+            p["targetBasis"]=invalid
+            with self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        del p["targetBasis"]
+        studies["profiles"]["INTU"]["targetBasis"]="cash_and_stock"
+        with self.pin_study(studies),self.assertRaises(ValueError):
+            ev.validate_issuer_studies(doc,studies)
+
     def test_forecast_replay_keeps_pending_status_exclusion_and_reference(self):
         doc,studies,profile,row=self.conditional_study()
         profile.update(reviewPath="identified_excluded",
@@ -605,6 +622,45 @@ class ReleaseBoundary(unittest.TestCase):
         del changed["profiles"]["MANU"]
         with self.assertRaises(ValueError):
             ev.validate_issuer_studies(snapshot,changed)
+
+    def test_individual_reviews_stay_outside_themes_and_keep_their_own_evidence(self):
+        snapshot=scout.read(scout.ROOT/"snapshot.json")
+        if "issuerStudies" not in snapshot:
+            return
+        studies=snapshot["issuerStudies"]
+        profiles=studies["profiles"]
+        expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435)}
+        self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
+        self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
+        for ticker,(venue,cik) in expected.items():
+            item=profiles[ticker]
+            self.assertEqual((item["venue"],item["cik"]),(venue,cik))
+            self.assertIs(item["readingVerified"],True)
+            self.assertEqual(item["asOf"],"2026-12-29")
+            self.assertNotIn(ticker,snapshot["stockCalls"])
+            self.assertEqual(set(item["documents"]),{"annual","quarter_latest","quarter_previous"})
+            self.assertTrue(item["role"] and item["proof"] and item["test"])
+            self.assertTrue(all(item["scenario"].values()))
+            regular=studies["stockCalls"].get(ticker)
+            conditional=item.get("conditionalRating")
+            self.assertNotEqual(bool(regular),bool(conditional))
+            self.assertEqual(item["stage"],"reviewed" if regular else "pending")
+            decision=regular or conditional
+            self.assertFalse({"close","close_date","market_record","private_reference","blind_ratio"} & decision.keys())
+            note=studies["explanations"][ticker]
+            self.assertEqual(note["decisionRef"],ev.forecast_key(ticker,decision))
+            self.assertEqual(note["asOf"],item["asOf"])
+            self.assertTrue(all(src["url"].split("/")[6]==str(cik) for src in note["sources"]))
+            if conditional:
+                self.assertTrue(item["holdReason"])
+                self.assertTrue(conditional["independent"])
+                self.assertEqual(conditional["basis"],"Most likely")
+                self.assertLess(conditional["valuation"]["bear"],conditional["valuation"]["target"])
+        self.assertNotIn("targetBasis",profiles["UBER"])
+        self.assertEqual(profiles["GPRO"]["targetBasis"],"cash_and_stock")
+        proxy="a2026definitiveproxystatem.htm"
+        self.assertTrue(any(x["url"].endswith("/"+proxy) for x in studies["explanations"]["GPRO"]["sources"]))
+        self.assertTrue(any(x["url"].endswith("/uber-20260930.htm") for x in studies["explanations"]["UBER"]["sources"]))
 
     def test_explanations_bind_operating_assumptions_to_released_decisions(self):
         snapshot=scout.read(scout.ROOT/"snapshot.json")

@@ -1057,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 54338782608798106037175022046072052714158767457911682363485053155024196137730
+STUDY_DIGEST = 68449103268683414584665240165815986372684972902234379576972657150003150265119
 
 
 def _study_filings(refs, cik, day):
@@ -1103,7 +1103,7 @@ def _study_statements(row, day, refs, accessions):
 _PROFILE_TEXT = frozenset("name layer venue symbol role proof gap test blocker holdReason".split())
 _PROFILE_FIELDS = _PROFILE_TEXT | {
     "ticker","stage","documents","asOf","cik","readingVerified","scenario","sources",
-    "workingCase","periodReview","reviewPath","priceReference","conditionalRating"}
+    "workingCase","periodReview","reviewPath","priceReference","conditionalRating","targetBasis"}
 
 
 def _profile_prose(text, minimum=1):
@@ -1235,6 +1235,10 @@ def _study_profile(t, profile, day):
         _price_reference(t,profile["priceReference"],day)
     if "conditionalRating" in profile:
         _conditional_rating(t,profile,day)
+    if "targetBasis" in profile:
+        # A cash distribution and a continuing share are a combined value per original share.
+        require(profile["targetBasis"]=="cash_and_stock" and
+                "valuation" in profile.get("conditionalRating",{}))
 
 
 def forecast_key(ticker, decision):

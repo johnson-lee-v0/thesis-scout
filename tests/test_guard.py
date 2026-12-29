@@ -361,7 +361,7 @@ class PublicationTest(unittest.TestCase):
             const company=card(t,true),rationale=company.querySelector('.conditional-rationale');
             reviewLinks(t,company);
             const shortcuts=all(main).filter(n=>n.tag==='button');
-            assert.deepEqual(shortcuts.map(n=>n.textContent),['Why Watch ↓','Target math ↓']);
+            assert.deepEqual(shortcuts.map(n=>n.textContent),['Why Watch ↓','Target math ↓','Forecast ↓']);
             assert.equal(rationale.tabIndex,-1);
             assert.equal(rationale.querySelector('p').textContent,reason);
             const steps=[];

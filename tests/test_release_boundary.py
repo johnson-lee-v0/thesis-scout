@@ -745,6 +745,126 @@ class ReleaseBoundary(unittest.TestCase):
         self.assertTrue(any(x["url"].endswith("/"+proxy) for x in studies["explanations"]["GPRO"]["sources"]))
         self.assertTrue(any(x["url"].endswith("/uber-20260930.htm") for x in studies["explanations"]["UBER"]["sources"]))
 
+    def test_summaries_match_the_decisions_and_expire_with_them(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        studies=snap.get("issuerStudies",{})
+        if "briefs" not in studies:
+            return  # A reset clears the entire directory.
+        ev.validate_issuer_studies(snap,studies)
+        raw=studies["briefs"]
+        self.assertEqual(raw.keys(),studies["profiles"].keys()|studies["explanations"].keys())
+        self.assertEqual(raw.keys(),studies["fundScope"].keys())
+        shown=ev.visible_briefs(snap,studies,ev.visible_forecasts(snap,studies))
+        self.assertEqual(set(shown["MSFT"]),{"business","thesis","entry","risk"})
+        self.assertIn("Azure",shown["MSFT"]["thesis"])
+        self.assertIn("BILL",shown)
+        self.assertNotIn("BILL",studies["explanations"])
+        self.assertNotIn("target",shown["BILL"])
+        changed=deepcopy(snap)
+        for t,call in snap.get("stockCalls",{}).items():
+            if t in shown:
+                changed["stockCalls"][t]["low"]+=1
+                after=ev.visible_briefs(changed,studies,ev.visible_forecasts(changed,studies))
+                self.assertEqual(set(shown)-set(after),{t})
+                break
+        for edit in (dict(caseRef="1"),dict(notes="Do not display"),dict(entry=""),dict(risk="</div>")):
+            with self.subTest(edit=edit),patch.dict(raw["MSFT"],edit),self.assertRaises(ValueError):
+                ev._reading_guide(studies)
+        with patch.dict(studies["fundScope"]["2049.TW"],link=True),self.assertRaises(ValueError):
+            ev._reading_guide(studies)
+        with patch.dict(studies["fundScope"]["S.TO"],first="2026-03-31",gap=""),self.assertRaises(ValueError):
+            ev._reading_guide(studies)
+
+    def test_reported_positions_are_a_separate_presentation_layer(self):
+        snap,events,log=(scout.read(scout.ROOT/k) for k in scout.PUBLIC)
+        studies=snap.get("issuerStudies",{})
+        if not studies.get("fundScope"):
+            return
+        doc=ev.replay(snap,events,log)
+        activity=snap["fundActivity"]
+        self.assertNotIn("fundActivity",doc)
+        self.assertNotIn("quarterlyIdeas",doc)
+        self.assertEqual(ev.digest(doc),snap["result"])
+        self.assertEqual(scout.carry_panels(doc)["fundActivity"],activity)
+        with self.assertRaises(ValueError):
+            scout.p.public_panels(doc,{"issuerStudies":studies})
+        with self.assertRaises(ValueError):
+            scout.p.public_panels(doc,{"fundActivity":activity})
+        baseline=scout.p.bind_program("/*publication-index*/null",doc,panels=scout.carry_panels(doc))
+        for key in ("caseRef","decisionRef","panelRef","quarterlyIdeas"):
+            self.assertNotIn('"'+key+'":',baseline)
+        self.assertEqual(set(activity),{"common","strict","rows","period","through","panelRef","splits"})
+        self.assertEqual(studies["fundScope"]["2049.TW"]["gap"],"local")
+        self.assertFalse(studies["fundScope"]["2330.TW"]["link"])
+        if activity["period"]=="2026-09-30":
+            self.assertEqual(activity["through"],"2026-11-30")
+            self.assertEqual((activity["common"],activity["strict"]),(8205,8124))
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),68)
+            self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
+                             {"2330.TW","2049.TW","S.TO","SPCX","CCL","SKHY","ANT"})
+            self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
+            self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[1,7,148,23])
+
+    def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        if "fundActivity" not in snap:
+            return
+        studies,panel=snap["issuerStudies"],snap["fundActivity"]
+        row=panel["rows"]["MSFT"]
+        def invalid():
+            bad=dict(panel,panelRef=ev.fund_stamp(panel))
+            with self.assertRaises(ValueError):
+                ev.validate_fund_activity(snap,studies,bad)
+        for edit in (dict(nlarge=True),dict(nlarge=panel["strict"]+1),dict(n=[1,2]),
+                     dict(n=[0,1,2]),dict(restsh=[1,-1,0]),dict(restsh=[0.0,1,2]),
+                     dict(managers=[]),dict(shortlist="Confidential")):
+            with self.subTest(edit=edit),patch.dict(row,edit):
+                invalid()
+        for edit in (dict(strict=0),dict(through="2026-11-29"),dict(period="2026-08-31"),
+                     dict(through="2100-01-01"),dict(scores={}),dict(splits={"CRWD":[1,1,4]})):
+            with self.subTest(edit=edit),patch.dict(panel,edit):
+                invalid()
+        with patch.dict(panel["rows"],{"2330.TW":row}):
+            invalid()
+        with patch.dict(panel["rows"]):
+            panel["rows"].pop("HDSN")
+            invalid()
+        with patch.dict(panel,panelRef="0"),self.assertRaises(ValueError):
+            ev.validate_fund_activity(snap,studies,panel)
+        if panel["period"]=="2026-09-30":
+            with patch.dict(row,nlarge=149):
+                invalid()  # Well-formed but different from the independent replay.
+            with patch.dict(panel["rows"],MSFT=panel["rows"]["BKD"],BKD=row):
+                invalid()
+            with patch.dict(panel,splits={}):
+                invalid()
+        with self.assertRaises(ValueError):
+            ev.validate_fund_activity(dict(snap,asOf=panel["period"]+"T18:00:00Z"),studies,panel)
+
+    def test_new_quarter_requires_three_comparable_periods_on_the_same_line(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        if "fundActivity" not in snap or snap["fundActivity"]["period"]!="2026-09-30":
+            return
+        studies=snap["issuerStudies"]
+        d=dict(snap,asOf="2027-03-01T12:00:00Z")
+        row=dict(n=[101,110,111],nlarge=2,restsh=[3000,3100,3200])
+        rows={t:row for t in snap["fundActivity"]["rows"]}
+        nxt=dict(period="2026-12-31",through="2027-02-28",common=8500,strict=8000,
+                 rows=rows,splits={"CRWD":[4,1,1]})
+        def validate():
+            return ev.validate_fund_activity(d,studies,dict(nxt,panelRef=ev.fund_stamp(nxt)))
+        with self.assertRaises(ValueError):
+            validate()
+        rows.update(SPCX=row,CCL=row)
+        validate()
+        with patch.dict(rows,SKHY=row),self.assertRaises(ValueError):
+            validate()
+        with patch.dict(nxt,splits={"CRWD":[4,4,1]}),self.assertRaises(ValueError):
+            validate()
+        with patch.dict(d,asOf="2027-02-27T12:00:00Z"),self.assertRaises(ValueError):
+            validate()
+
+
     def test_explanations_bind_operating_assumptions_to_released_decisions(self):
         snapshot=scout.read(scout.ROOT/"snapshot.json")
         if "issuerStudies" not in snapshot:

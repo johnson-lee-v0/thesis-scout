@@ -1057,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 67511540519081660133221769917348338309592553719912474768025368171875622056898
+STUDY_DIGEST = 2921902325502704126232502714201382188091683891788626495848869575344864728775
 
 
 def _study_filings(refs, cik, day):
@@ -1353,10 +1353,103 @@ def visible_forecasts(d, studies):
     return current
 
 
+def _reading_guide(studies):
+    """One reviewed set of summaries and listing matches, separate from holdings."""
+    notes,profiles=studies["explanations"],studies["profiles"]
+    briefs,scope=studies["briefs"],studies["fundScope"]
+    require(type(briefs) is dict and type(scope) is dict and
+            briefs.keys()==scope.keys()==(profiles.keys()|notes.keys()))
+    for t,brief in briefs.items():
+        require(type(brief) is dict and set(brief)=={"caseRef","business","thesis","entry","risk"})
+        # The investor summary and the longer explanation must change together.
+        source=notes[t] if t in notes else profiles[t]
+        require(brief["caseRef"]==forecast_key(t,source))
+        for k in ("business","thesis","entry","risk"):
+            _conditional_prose(brief[k],valuation=True)
+            require(20<=len(brief[k])<=220 and not re.search(r"[:;<>]",brief[k]))
+        mapping=scope[t]
+        require(type(mapping) is dict and set(mapping)=={"first","link","gap"})
+        require(type(mapping["link"]) is bool and (not mapping["link"] or re.fullmatch("[A-Z]{1,6}",t)))
+        reason=mapping["gap"]
+        if mapping["first"] is None:
+            require(reason in ("unmatched","local","unseasoned") and not mapping["link"])
+        else:
+            _fund_quarter(mapping["first"])
+            require(reason in ("","changed","adr","new"))
+            require(not t.endswith((".TW",".TWO",".TO",".V")))
+
+
+def visible_briefs(d,studies,forecasts):
+    """A same-day revision also retires the short explanation of the old call."""
+    result={}
+    for t,brief in studies.get("briefs",{}).items():
+        open_item=(t in studies["profiles"] and t not in studies["explanations"]
+                   and t not in d.get("stockCalls",{}))
+        if t in forecasts or open_item:
+            result[t]={k:v for k,v in brief.items() if k!="caseRef"}
+    return result
+
+
+def _fund_quarter(day):
+    period=_statement_day(day)
+    require((period.month,period.day) in ((3,31),(6,30),(9,30),(12,31)))
+    return period.year*4+period.month//3
+
+
+def fund_stamp(panel):
+    return str(int(digest({k:v for k,v in panel.items() if k!="panelRef"}),16))
+
+
+def validate_fund_activity(d,studies,panel):
+    """A dated, aggregate-only SEC projection. Never enters a decision or watch."""
+    require(type(studies) is dict and type(studies.get("fundScope")) is dict)
+    require(type(panel) is dict and set(panel)=={
+        "period","through","common","strict","splits","rows","panelRef"})
+    scope=studies["fundScope"]
+    period=panel["period"]
+    current=_fund_quarter(period)
+    end=_statement_day(period)
+    cutoff=_statement_day(panel["through"])
+    require(end>=date(2026,9,30) and end+timedelta(days=45)<=cutoff<=when(d["asOf"]).date())
+    require(cutoff==date(end.year+int(end.month==12),end.month % 12+3,1)-timedelta(days=1))
+    require(all(type(panel[k]) is int for k in ("strict","common"))
+            and 7_000<=panel["strict"]<=panel["common"]<=100_000)
+    rows,splits=panel["rows"],panel["splits"]
+    require(type(rows) is dict and type(splits) is dict and splits.keys()<=rows.keys())
+    required={t for t,entry in scope.items() if entry["first"] and
+              current-_fund_quarter(entry["first"])>=2}
+    require(required and rows.keys()==required)
+    # Only confirmed share-unit changes can enter a comparison window.
+    adjustments={}
+    if period=="2026-09-30":
+        adjustments={"CRWD":[4,4,1]}
+    elif period=="2026-12-31":
+        adjustments={"CRWD":[4,1,1]}
+    require(splits=={t:v for t,v in adjustments.items() if t in required})
+    vector=lambda value,bound: (type(value) is list and len(value)==3 and
+                               all(type(n) is int and 0<=n<=bound for n in value))
+    for t,r in rows.items():
+        require(type(r) is dict and set(r)=={"n","nlarge","restsh"})
+        require(vector(r["n"],panel["strict"]) and min(r["n"])>0 and
+                vector(r["restsh"],10**14) and type(r["nlarge"]) is int and
+                0<=r["nlarge"]<=min(r["n"][1:]))
+        require(all(count>=holders-r["nlarge"] for count,holders in zip(r["restsh"],r["n"])))
+        if t in splits:
+            require(vector(splits[t],1000))
+    require(panel["panelRef"]==fund_stamp(panel))
+    if period=="2026-09-30":
+        # Independent replay of the September sample, including the July split.
+        require(panel["panelRef"]=="33326113761877451480903476622")
+    guard.inspect("snapshot.json",encode(panel))
+
+
+
+
 def validate_issuer_studies(d, studies):
     """Bind separately approved issuer work to this reset, outside the scan receipt."""
     fields={"resetAt","asOf","layers","profiles","stockCalls","financialMetrics"}
-    require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"}))
+    require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"},
+            fields|{"explanations","briefs","fundScope"}))
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
     first=when(d["resetAt"]).astimezone(TZ).date()
     last=_statement_day(studies["asOf"])
@@ -1398,6 +1491,8 @@ def validate_issuer_studies(d, studies):
             require(all(refs[k]["url"] in call["sources"] for k in ("annual","quarter_latest")))
     if "explanations" in studies:
         _forecast_explanations(d,studies)
+    if "briefs" in studies:
+        _reading_guide(studies)
     guard.inspect("snapshot.json",encode(studies))
 
 
@@ -1406,7 +1501,7 @@ def replay(snap, events, log):
     from engine import publish as p
     require(snap.get("generation") == GENERATION)
     extra=snap
-    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage","issuerStudies")}
+    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage","issuerStudies","fundActivity")}
     keys = SNAPSHOT_FIELDS | {"result"}
     require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}

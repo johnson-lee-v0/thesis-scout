@@ -2,9 +2,15 @@
 
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
 
+Open a company to see its rating, valuation range, downside and quote. The first two panels explain who pays the business, why the forecast might work, what would justify a purchase and what could break the case. The review deadline is the next evidence check. The price target has a separate 12-month horizon.
+
+- **Why conditional?** identifies the specific open question. A trading quote can move after the decision date.
+- **What would change this view** opens the test behind a rated decision. The forecast and the full decision show the original assumptions, calculations and evidence. Unrated cases show the missing evidence without assigning a price target.
+- **Fund activity** compares reported ownership separately. Holdings never set a rating or target.
+
 The [five layers of AI](https://johnson-lee-v0.github.io/thesis-scout/#ai) view filters the [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) directory by energy, chips, infrastructure, models and applications. Both views open the same company page. Each profile keeps its own date, supporting sources and next test. The latest news scan has a separate date.
 
-**Verified** means the full valuation review passed on the date shown. Forecasts remain uncertain. **Conditional** means an independently reviewed scenario supports a decision while a specific requirement for the full rating is still open. The most likely outcome sets the rating at the dated price. The **12-month model PT** is a price target per listed share or depositary unit. The **base range** shows the two estimates behind it. The **bear case** shows a severe downside separately. **Unrated** means the available evidence cannot support either decision. Open the company to see what is missing. **New evidence** flags new information for an existing case. The original rating keeps its date. A **candidate** is a research lead.
+**Verified** means the full valuation review passed on the date shown. Forecasts remain uncertain. **Conditional** means an independently reviewed scenario supports a decision while a specific requirement for the full rating is still open. The most likely outcome sets the rating at the dated price. The **12-month model target** is a price target per listed share or depositary unit. The **base range** shows the two estimates behind it. The **bear case** shows a severe downside separately. **Unrated** means the available evidence cannot support either decision. Open the company to see what is missing. **New evidence** flags new information for an existing case. The original rating keeps its date. A **candidate** is a research lead.
 
 Use the [AI](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=AI) and [Cybersecurity](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cybersecurity) shortcuts to open a category in Companies. Search within it or select a rating. **All** includes open reviews. **Buy** means the case justified entry at the reference price. **Watch** means wait for a specific change. The **Sell** filter shows **Skip** decisions. Scout assessed a new purchase at the reviewed price and made no recommendation to exit an existing position.
 
@@ -20,7 +26,17 @@ The [Robotics & drones filter](https://johnson-lee-v0.github.io/thesis-scout/#co
 
 [Uber](https://johnson-lee-v0.github.io/thesis-scout/#review-UBER) and [GoPro](https://johnson-lee-v0.github.io/thesis-scout/#review-GPRO) are individual reviews. Find them in Companies under **All themes**. The theme shortcuts show only their own members. GoPro’s **12-month cash + stock** estimate combines the proposed cash payment with the modeled value of the remaining shares. The amounts are per eligible share held before the transaction. Closing and financing are uncertain.
 
-Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or another rated company and look for **What drives the forecast**. The table connects recent results to Scout’s estimates for demand, pricing and costs. Below it, follow the calculations into earnings or cash, check how the two valuations fit together and see what would weaken the case. The filing links document the starting figures. The estimates belong to Scout. An explanation follows its dated decision and disappears when a different decision replaces it.
+Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or another rated company and choose **Forecast** to open **What drives the forecast**. The table connects recent results to Scout’s estimates for demand, pricing and costs. Below it, follow the calculations into earnings or cash, check how the two valuations fit together and see what would weaken the case. The filing links document the starting figures. The estimates belong to Scout. An explanation follows its dated decision and disappears when a different decision replaces it.
+
+## How to read fund activity
+
+Scout calculates changes from [SEC Form 13F filings](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets). Each company shows the position date and the filing cutoff. A Dataroma link opens a separate view for a confirmed symbol. Its group of managers may differ from Scout’s sample.
+
+Compare three quarter ends for the same security and reporting managers. A repeat increase means a manager opened a position or raised its share count by at least 10%, then raised it by at least 10% again. At the end, the holding must represent at least 0.5% of a reported portfolio worth at least US$100 million. The percentage for other managers measures the last quarterly change in the **number of shares**, excluding the same repeat group on both dates.
+
+The comparison removes supplemental portfolios, ambiguous amendments, options, warrants and inconsistent share values. It accounts for confirmed changes in share units, including [CrowdStrike’s July 2026 split](https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm). A different listing, new security or changed identifier can leave too little history. A gap means no reliable comparison. A zero means no manager passed both tests.
+
+[SEC reporting rules](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f) generally allow 45 days after quarter end. The reports omit shorts, may include index portfolios and cannot establish motive, current ownership or how widely a view is shared.
 
 ## What Scout follows
 
@@ -120,7 +136,7 @@ Open **How the target is calculated** to see each input. Amounts and share count
 ```text
 Equity value = max(0, driver × multiple − net claims)
 Value per share = equity value ÷ shares
-12-month model PT = first weight × first value per share
+12-month model target = first weight × first value per share
                   + second weight × second value per share
 ```
 

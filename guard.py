@@ -758,10 +758,11 @@ _TRANSCRIPTS = frozenset({
     115228313202903909143912405898474729084595643047464801871486903544273500198940,  # Datadog Q&A
 })
 
-# Market widgets are limited to the endpoint and symbol link.
+# Static display links only. Dataroma receives a checked public symbol on click.
 # No extra domains are permitted in data, filings or agent citations.
 _DISPLAY = frozenset(("https:"+"//www.tradingview-widget.com/embed-widget/single-quote/",
-                      "https:"+"//www.tradingview.com/symbols/"))
+                      "https:"+"//www.tradingview.com/symbols/",
+                      "https:"+"//www.dataroma.com/m/activity.php"))
 
 def _urls(text, data, test=False, static=False):
     if data:

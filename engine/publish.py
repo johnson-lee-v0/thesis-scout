@@ -581,6 +581,11 @@ def public_panels(doc, snapshot):
     if "issuerStudies" in snapshot:
         evidence.validate_issuer_studies(doc, snapshot["issuerStudies"])
         fields["issuerStudies"] = snapshot["issuerStudies"]
+    if "fundScope" in fields.get("issuerStudies",{}):
+        check("fundActivity" in snapshot)
+    if "fundActivity" in snapshot:
+        evidence.validate_fund_activity(doc,fields.get("issuerStudies"),snapshot["fundActivity"])
+        fields["fundActivity"]=snapshot["fundActivity"]
     return fields
 
 
@@ -593,7 +598,12 @@ def bind_program(script, doc, *, panels=None):
         index.update(panels)
         studies=panels.get("issuerStudies",{})
         if "explanations" in studies:
-            index["issuerStudies"]=dict(studies,explanations=evidence.visible_forecasts(doc,studies))
+            visible=evidence.visible_forecasts(doc,studies)
+            index["issuerStudies"]=dict(studies,explanations=visible)
+            if "briefs" in studies:
+                index["issuerStudies"]["briefs"]=evidence.visible_briefs(doc,studies,visible)
+        if "fundActivity" in panels:
+            index["fundActivity"]={k:v for k,v in panels["fundActivity"].items() if k!="panelRef"}
     payload = json.dumps(index, sort_keys=True, ensure_ascii=True, separators=(",",":"))
     return script.replace(marker, payload.replace("<",r"\u003c").replace(">",r"\u003e"))
 

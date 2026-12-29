@@ -99,14 +99,12 @@ class PublicationTest(unittest.TestCase):
         study = js.split("function aiLayers(){", 1)[1].split("function companies(", 1)[0]
         self.assertIn("page==='ai')aiLayers()", js)
         self.assertIn("caseList(names,studies.layers)", study)
-        self.assertIn("else caseList(names,null,cubaCount)", js)
+        self.assertIn("else caseList(names,null,themes)", js)
         self.assertIn("const names=Object.keys(book).filter(inAI)",study)
-        self.assertIn("names.filter(cubaMember).length",js)
-        self.assertIn("const cubaMember=t=>profile(t)?.layer==='Cuba'&&!inAI(t)",js)
-        self.assertIn("if(cubaCount&&q==='cuba')return cubaMember(t)",js)
-        self.assertIn("const cubaHash='#companies?theme=Cuba'",js)
+        self.assertIn("if(companyTheme(t))company.append(el('span','company-layer event-role',study.role))",js)
         self.assertIn("updateDirectory=null",js)
-        self.assertNotIn('href="#cuba"',(root/"index.html").read_text().lower())
+        for group in ("cuba", "citrini"):
+            self.assertNotIn('href="#'+group+'"',(root/"index.html").read_text().lower())
         self.assertEqual(js.count("box('case-id'"),1)
         self.assertIn("study.stage!=='reviewed'",js)
         self.assertIn("panel.resetAt===data.resetAt",js)
@@ -114,6 +112,34 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("button.dataset.layer", js)
         for forbidden in ("stockCalls", "ratingBadge(", "innerHTML", "fetch(", "aiResearch"):
             self.assertNotIn(forbidden, study)
+
+    def test_company_shortcuts_use_exact_membership_and_only_available_groups(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helpers=js[js.index("  let studies=null;"):js.index("  const studyFor=")]
+        helpers+=js[js.index("  function directoryThemes("):js.index("  let updateDirectory=")]
+        match=js.index("    function matches(")
+        helpers+=js[match:js.index("    function draw(){",match)]
+        subprocess.run(["node","-e",helpers+"""
+            const assert=require("node:assert/strict");
+            const names=['A','B','C','D','E'];
+            const links=()=>directoryThemes(names).map(t=>[t.hash,t.count]);
+            assert.deepEqual(links(),[]);
+            studies={layers:[{layer:'Compute'}],profiles:{
+              A:{layer:'Compute',role:'Citrini'},B:{layer:'Cuba'},
+            }};
+            assert.deepEqual(links(),[['#companies?theme=Cuba',1]]);
+            Object.assign(studies.profiles,{C:{layer:'Citrini'},D:{layer:'Citrini'}});
+            assert.deepEqual(links(),[['#companies?theme=Cuba',1],['#companies?theme=Citrini',2]]);
+            const [cuba,citrini]=directoryThemes(names);
+            assert.deepEqual(names.filter(t=>matches(t,'cuba',cuba)),['B']);
+            assert.deepEqual(names.filter(t=>matches(t,'citrini',citrini)),['C','D']);
+            assert.equal(groupLabel('C'),'Citrini');
+            assert.equal(groupLabel('A'),'AI · Compute');
+            studies.layers.push({layer:'Citrini'},{layer:'Cuba'});
+            assert.deepEqual(names.filter(inAI),['A']);
+            delete studies.profiles.B;
+            assert.deepEqual(links(),[['#companies?theme=Citrini',2]]);
+        """],check=True)
 
     def test_statement_fallback_for_unbound_previews_and_date_mismatch(self):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()

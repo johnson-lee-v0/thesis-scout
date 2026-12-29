@@ -12,6 +12,8 @@ Start with the customer decision that could change the economics of a business. 
 
 The [Cuba exposure filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba) brings eight December 28 studies together in Companies. Each explains who pays, what could change and how to check it. The starting case assumes no additional sales from the reported strike. Decisions apply to the company as a whole. A missing filing leaves the review open. The five AI layers and existing monitoring list stay separate.
 
+The [Citrini filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Citrini) shows 28 listings Scout reviewed independently on December 28. Scout made the ratings and model targets. Some companies serve as comparisons for a theme. Open a company to see its evidence, the next test and any assumptions behind its rating. Four reviews remain open. An unrated company has no investment decision.
+
 ## What Scout follows
 
 Active listings are limited to the United States, Canada and Taiwan. The exchange determines eligibility. A US-listed depositary share can use evidence from the issuer’s home market. The security, share count and currency must match the listing under review. A new listing requires its own checks. Historical reference records remain available for replay.

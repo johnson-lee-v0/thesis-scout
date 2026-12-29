@@ -559,6 +559,72 @@ class ReleaseBoundary(unittest.TestCase):
                     with self.subTest(url=url,other=other,name=name),self.assertRaises(guard.Blocked):
                         guard.inspect(name,ev.encode([other]))
 
+    def test_citrini_release_has_one_status_per_listing_and_no_extra_quotes(self):
+        # A reset clears the study panel. Ordinary scheduled exports keep it intact.
+        snapshot=scout.read(scout.ROOT/"snapshot.json")
+        studies=snapshot.get("issuerStudies")
+        if not studies:
+            self.assertNotIn("issuerStudies",snapshot)
+            return
+        profiles=studies["profiles"]
+        group={t for t,p in profiles.items() if p.get("layer")=="Citrini"}
+        reviewed=set("U HPQ V SMID CARG GME TSN VMC VRTX NVO SBGI NXST ELF YEXT".split())
+        conditional=set("APP AAOI MAA CRSP ALGN GTN SSP MTCH DTM SMWB".split())
+        unrated={"BILL","BKT","EBAY","MANU"}
+        self.assertEqual(group,reviewed|conditional|unrated)
+        self.assertFalse(group & snapshot["stockCalls"].keys())
+        self.assertNotIn("Citrini",{layer["layer"] for layer in studies["layers"]})
+        self.assertEqual(group & studies["stockCalls"].keys(),reviewed)
+        self.assertEqual(group & studies["financialMetrics"].keys(),reviewed-{"NVO","YEXT"})
+        self.assertEqual({t for t in group if "conditionalRating" in profiles[t]},conditional)
+        self.assertEqual({t for t in group if "reviewPath" in profiles[t]},{"V","NXST"})
+        self.assertEqual({t for t in group if not profiles[t]["readingVerified"]},{"MANU","BKT"})
+        for t in group:
+            row=profiles[t]
+            self.assertEqual(row["stage"],"reviewed" if t in reviewed else "pending")
+            self.assertTrue(row["sources"] and row["proof"] and row["test"])
+            if t in unrated:
+                self.assertTrue(row["holdReason"])
+                self.assertFalse({"workingCase","priceReference","conditionalRating"} & row.keys())
+                continue
+            if t in conditional:
+                rating=row["conditionalRating"]
+                self.assertIs(rating["independent"],True)
+                self.assertEqual(rating["basis"],"Most likely")
+                self.assertLess(rating["valuation"]["bear"],rating["valuation"]["target"])
+            else:
+                call=studies["stockCalls"][t]
+                self.assertFalse({"close","close_date","blind_ratio","market_record"} & call.keys())
+                self.assertNotIn("](",str(call))
+        hp=profiles["HPQ"]["documents"]
+        self.assertEqual(hp["annual"]["period"],hp["quarter_latest"]["period"])
+        self.assertNotEqual(hp["annual"]["url"],hp["quarter_latest"]["url"])
+        self.assertIn(hp["quarter_latest"]["url"],studies["stockCalls"]["HPQ"]["sources"])
+        self.assertIn("exhibit991",hp["quarter_latest"]["url"])
+        changed=deepcopy(studies)
+        del changed["profiles"]["MANU"]
+        with self.assertRaises(ValueError):
+            ev.validate_issuer_studies(snapshot,changed)
+
+    def test_citrini_evidence_does_not_authorize_other_addresses(self):
+        studies=scout.read(scout.ROOT/"snapshot.json").get("issuerStudies",{})
+        if not studies:
+            return
+        refs={s["url"] for s in studies["profiles"]["EBAY"]["sources"]}
+        for t in ("ELF","V","HPQ","VRTX","NXST"):
+            refs.update(studies["stockCalls"][t]["sources"])
+        pinned=[u for u in refs if guard.research_link(u)]
+        self.assertGreaterEqual(len(pinned),8)
+        for url in pinned:
+            for name in ("snapshot.json","app.js"):
+                guard.inspect(name,ev.encode([url]))
+                for suffix in ("?extra=1","#extra","/other"):
+                    other=url+suffix
+                    self.assertFalse(guard.research_link(other))
+                    if guard.urlsplit(url).hostname not in guard.HOSTS:
+                        with self.subTest(url=url,name=name),self.assertRaises(guard.Blocked):
+                            guard.inspect(name,ev.encode([other]))
+
     def test_only_reviewed_dart_address_is_eligible(self):
         url="https:"+"//dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800001"
         for name in ("app.js","snapshot.json"):

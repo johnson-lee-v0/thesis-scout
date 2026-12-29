@@ -68,7 +68,13 @@
   // A layer is a filter over the company directory, never a source of ratings.
   let studies=null;
   const profile=t=>studies&&Object.hasOwn(studies.profiles,t)?studies.profiles[t]:null;
-  const inAI=t=>!!profile(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
+  const companyThemes=[
+    {layer:'Cuba',title:'Cuba exposure',hash:'#companies?theme=Cuba'},
+    {layer:'Citrini',title:'Citrini themes',hash:'#companies?theme=Citrini',short:'Citrini',
+      note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'}
+  ];
+  const companyTheme=t=>companyThemes.find(item=>profile(t)?.layer===item.layer);
+  const inAI=t=>!!profile(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
   const groupLabel=t=>(inAI(t)?'AI · ':'')+profile(t).layer;
   const studyFor=t=>latest.has(t)||desk?.ideas?.[t]?null:profile(t);
   const candidate=t=>studyFor(t)?.stage==='candidate';
@@ -772,6 +778,8 @@
   function reviewHeader(t){
     const s=validCall(t), state=scanState(t);
     const trail=box('line',link('← All companies','#companies','small'));
+    const theme=companyTheme(t);
+    if(theme)trail.append(link(theme.title+' →',theme.hash,'small'));
     if(inAI(t))trail.append(link('Five layers of AI →','#ai','small'));
     if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
     const name=box('review-title',heading(book[t].name,1),ratingBadge(s,t));
@@ -975,10 +983,12 @@
     return counts.rated+' verified · '+counts.conditional+' conditional · '+counts.unrated+' unrated · '+
       counts.candidate+(counts.candidate===1?' candidate':' candidates');
   }
-  const cubaHash='#companies?theme=Cuba';
-  const cubaMember=t=>profile(t)?.layer==='Cuba'&&!inAI(t);
+  function directoryThemes(names){
+    return companyThemes.map(theme=>({...theme,count:names.filter(t=>profile(t)?.layer===theme.layer).length}))
+      .filter(theme=>theme.count);
+  }
   let updateDirectory=null;
-  function caseList(names,layers=null,cubaCount=0){
+  function caseList(names,layers=null,themes=[]){
     let layer='',filter='all';
     if(layers){
       const filters=box('ai-filters'),context=box('layer-context');
@@ -1012,13 +1022,12 @@
     input.placeholder='Name, ticker or rating';
     input.setAttribute('aria-label','Find a company by name, ticker, theme, role or rating');
     const number=el('span','total-count'),meta=box('case-meta',number);
-    const shortcut=cubaCount?link('Cuba exposure · '+cubaCount,cubaHash,'theme-shortcut'):null;
-    const clear=cubaCount?el('button','clear-filters','Clear filters'):null;
+    const clear=themes.length?el('button','clear-filters','Clear filters'):null;
+    const shortcuts=themes.map(theme=>link((theme.short||theme.title)+' · '+theme.count,theme.hash,'theme-shortcut'));
     number.setAttribute('aria-live','polite');
-    const directoryIntro=cubaCount?Array.from(main.children||[]):[];
-    const resultCounts=p('','scan-dates');
-    const eventTitle=cubaCount?box('event-title',heading('Cuba exposure',1),resultCounts):null;
-    const eventBrief=cubaCount?box('event-brief',
+    const directoryIntro=themes.length?Array.from(main.children||[]):[];
+    const eventTitle=themes.length?box('event-title'):null;
+    const eventBrief=themes.some(theme=>theme.layer==='Cuba')?box('event-brief',
       label('Cuba · December 28, 2026'),
       heading('Who could get paid first?',2),
       p('The US announced a strike on Cuba after the last US close used here. Ratings cover the whole business and assume no new sales from the strike.'),
@@ -1040,7 +1049,7 @@
       const company=link(name,'#review-'+t,'company-name');
       const study=profile(t);
       if(study)company.append(el('span','company-layer',groupLabel(t)+' · '+showDate(studyDate(study))));
-      if(cubaMember(t))company.append(el('span','company-layer event-role',study.role));
+      if(companyTheme(t))company.append(el('span','company-layer event-role',study.role));
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
@@ -1072,12 +1081,11 @@
     const empty=p('No matches. Try a different name, status or layer.','empty');
     const visible=new Map();
     dataRows.append(header);
-    if(cubaCount){
+    if(clear){
       clear.type='button';
-      meta.append(shortcut,clear);
-      // Only a fixed public shortcut enters history. Keep free-text searches local.
+      // Only fixed public shortcuts enter history. Keep free-text searches local.
       updateDirectory=()=>{
-        input.value=location.hash===cubaHash?'Cuba':'';
+        input.value=themes.find(theme=>theme.hash===location.hash)?.layer||'';
         stage.value=filter='all';
         draw();
       };
@@ -1086,9 +1094,9 @@
         else location.hash='#companies';
       };
     }
-    function matches(t,q){
+    function matches(t,q,theme){
       if(!q)return true;
-      if(cubaCount&&q==='cuba')return cubaMember(t);
+      if(theme)return profile(t)?.layer===theme.layer;
       const status=entry(t);
       if(['rated','verified','conditional','unrated','candidate'].includes(q))return status===(q==='verified'?'rated':q);
       const c=conditionalRating(t);
@@ -1097,18 +1105,25 @@
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
-      if(cubaCount){
-        for(const node of directoryIntro)node.hidden=q==='cuba';
-        eventTitle.hidden=eventBrief.hidden=q!=='cuba';
-        sort.options[0].textContent=q==='cuba'?'Direct links first':'Pending first';
-        shortcut.hidden=location.hash===cubaHash;
+      const theme=themes.find(item=>item.layer.toLowerCase()===q),cuba=theme?.layer==='Cuba';
+      const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&matches(t,q,theme));
+      if(clear){
+        document.title=(theme?.title||main.querySelector('h1').textContent)+' · Thesis Scout';
+        for(const node of directoryIntro)node.hidden=!!theme;
+        eventTitle.hidden=!theme;
+        if(theme){
+          const counts=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
+          eventTitle.replaceChildren(heading(theme.title,1),p(counts,'scan-dates'));
+          if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
+        }
+        if(eventBrief)eventBrief.hidden=!cuba;
+        sort.options[0].textContent=cuba?'Direct links first':'Pending first';
+        shortcuts.forEach((link,i)=>link.hidden=location.hash===themes[i].hash);
         clear.hidden=!input.value&&filter==='all';
       }
-      const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&matches(t,q));
-      if(cubaCount&&q==='cuba')resultCounts.textContent=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
       // Surface operating links before broader read-throughs on this filter only.
       const exposure=['IDT','SEB','S.TO','AAL','CCL','LMT','RTX','LHX'];
-      const priority=t=>cubaCount&&q==='cuba'&&exposure.includes(t)?20-exposure.indexOf(t):
+      const priority=t=>cuba&&exposure.includes(t)?20-exposure.indexOf(t):
         layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
@@ -1131,7 +1146,7 @@
       if(!matched.length)dataRows.append(empty);
     }
     input.oninput=()=>{
-      if(cubaCount&&location.hash===cubaHash&&input.value!=='Cuba'){
+      if(themes.some(theme=>location.hash===theme.hash&&input.value!==theme.layer)){
         history.replaceState(null,'','#companies');
       }
       draw();
@@ -1143,12 +1158,13 @@
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
     meta.append(guide);
+    if(clear)meta.append(box('theme-actions',...shortcuts,clear));
     tools.append(meta,box('search-tools',input,stage,sort));
     if(eventTitle)main.append(eventTitle);
     main.append(tools);
     if(eventBrief)main.append(eventBrief);
     main.append(dataRows);
-    if(cubaCount)updateDirectory();else draw();
+    if(clear)updateDirectory();else draw();
   }
   function aiLayers(){
     const names=Object.keys(book).filter(inAI);
@@ -1175,20 +1191,20 @@
       if(scan)main.append(scanSummary());
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
-    const cubaCount=only||recent?0:names.filter(cubaMember).length;
+    const themes=only||recent?[]:directoryThemes(names);
     if(!all.length){
       main.append(box('panel hero',heading('No verified cases yet.'),p('Suggest a company privately on the Mac.'),box('block',list(link('How it works','#how','go')))));
     }else if(!names.length)main.append(p('No matching review in this edition.','guard'));
-    else if(names.length===1&&!cubaCount){
+    else if(names.length===1&&!themes.length){
       const c=card(names[0],!!only);
       if(only)reviewLinks(only,c);
       main.append(c);
     }
-    else caseList(names,null,cubaCount);
+    else caseList(names,null,themes);
   }
   function route(){
     // Reuse matching rows and their quote frames on shortcut, clear and Back.
-    if(updateDirectory&&['','#companies',cubaHash].includes(location.hash)){
+    if(updateDirectory&&(['','#companies'].includes(location.hash)||companyThemes.some(theme=>theme.hash===location.hash))){
       updateDirectory();
       return;
     }
@@ -1210,7 +1226,7 @@
     else if(page==='news')news();
     else if(page==='sources')proof(valid?t:selected);
     else companies(valid?t:'',!scan&&hash==='reviewed');
-    document.title=main.querySelector('h1').textContent+' · Thesis Scout';
+    if(!updateDirectory)document.title=main.querySelector('h1').textContent+' · Thesis Scout';
     window.scrollTo(0,0);
   }
   async function start(){

@@ -75,6 +75,14 @@
   ];
   const companyTheme=t=>companyThemes.find(item=>profile(t)?.layer===item.layer);
   const inAI=t=>!!profile(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
+  const quickCategories=[
+    {layer:'AI',title:'AI',hash:'#companies?theme=AI'},
+    {layer:'Cybersecurity',title:'Cybersecurity',hash:'#companies?theme=Cybersecurity'},
+    ...companyThemes
+  ];
+  const inCybersecurity=t=>data?.universe?.[t]?.theme==='Cybersecurity';
+  const matchesCategory=(t,item)=>item.layer==='AI'?inAI(t):
+    item.layer==='Cybersecurity'?inCybersecurity(t):profile(t)?.layer===item.layer;
   const groupLabel=t=>(inAI(t)?'AI · ':'')+profile(t).layer;
   const studyFor=t=>latest.has(t)||desk?.ideas?.[t]?null:profile(t);
   const candidate=t=>studyFor(t)?.stage==='candidate';
@@ -857,6 +865,7 @@
     const trail=box('line',link('← All companies','#companies','small'));
     const theme=companyTheme(t);
     if(theme)trail.append(link(theme.title+' →',theme.hash,'small'));
+    if(inCybersecurity(t))trail.append(link('Cybersecurity →','#companies?theme=Cybersecurity','small'));
     if(inAI(t))trail.append(link('Five layers of AI →','#ai','small'));
     if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
     const name=box('review-title',heading(book[t].name,1),ratingBadge(s,t));
@@ -1058,6 +1067,11 @@
     return c;
   }
   const entry=t=>validCall(t)?'rated':conditionalRating(t)?'conditional':candidate(t)?'candidate':'unrated';
+  // Only validated decisions can enter a rating filter. Skip stays the published call.
+  function ratingKey(t){
+    const rating=(validCall(t)||conditionalRating(t))?.rating;
+    return rating==='Buy'?'buy':rating==='Watch'?'watch':rating==='Skip'?'sell':'';
+  }
   function ratingCounts(names){
     const counts={rated:0,conditional:0,unrated:0,candidate:0};
     for(const t of names)counts[entry(t)]++;
@@ -1065,12 +1079,32 @@
       counts.candidate+(counts.candidate===1?' candidate':' candidates');
   }
   function directoryThemes(names){
-    return companyThemes.map(theme=>({...theme,count:names.filter(t=>profile(t)?.layer===theme.layer).length}))
+    return quickCategories.map(theme=>({...theme,count:names.filter(t=>matchesCategory(t,theme)).length}))
       .filter(theme=>theme.count);
   }
-  let updateDirectory=null;
+  let updateDirectory=null,previousList=null,visit=0;
   function caseList(names,layers=null,themes=[]){
-    let layer='',filter='all';
+    // Back from a case should restore this tab's last list, including the search.
+    // Only an opaque visit number goes in history. Reloads and shared links start clean.
+    const saved=previousList&&history.state?.scoutList===previousList.id&&previousList.hash===location.hash?previousList:null;
+    previousList=null;
+    let layer='',filter=saved?.filter||'all',rating=saved?.rating||'all';
+    const decisions=new Map(names.map(t=>[t,ratingKey(t)]));
+    const ratings=box('rating-filters');
+    ratings.setAttribute('role','group');ratings.setAttribute('aria-label','Filter companies by rating');
+    const sellNote=p('Sell shows Scout’s Skip ratings. Skip means passing on a new purchase at the reviewed price. It gives no instruction to sell an existing holding.','sell-note');
+    sellNote.id='sell-note';
+    for(const title of ['All','Buy','Watch','Sell']){
+      const key=title.toLowerCase(),button=el('button','rating-filter',title);
+      button.type='button';button.dataset.rating=key;
+      if(key==='sell'){
+        button.title='Show Skip ratings for new purchases';
+        button.setAttribute('aria-describedby',sellNote.id);
+      }
+      button.append(el('span'));
+      button.onclick=()=>{rating=key;draw();};
+      ratings.append(button);
+    }
     if(layers){
       const filters=box('ai-filters'),context=box('layer-context');
       filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter by layer');
@@ -1103,7 +1137,7 @@
     input.placeholder='Name, ticker or rating';
     input.setAttribute('aria-label','Find a company by name, ticker, theme, role or rating');
     const number=el('span','total-count'),meta=box('case-meta',number);
-    const clear=themes.length?el('button','clear-filters','Clear filters'):null;
+    const clear=el('button',themes.length?'clear-filters':'reset-rating','Clear filters');
     const shortcuts=themes.map(theme=>link((theme.short||theme.title)+' · '+theme.count,theme.hash,'theme-shortcut'));
     number.setAttribute('aria-live','polite');
     const directoryIntro=themes.length?Array.from(main.children||[]):[];
@@ -1120,7 +1154,7 @@
           block('Energy and agriculture','Cuba produces oil yet imports much of its energy. Fuel shortages can increase demand for food imports while making delivery harder. Reliable power could help sugar mills displace imports before exports grow.')),
         block('Nickel and cobalt','Moa was already disrupted. A funded restart would add supply, potentially weighing on metal prices. Sherritt estimates a restart needs over C$500 million. How much ownership would current shareholders keep?'),
         sourceList([{label:'Initial report',url:'https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1'},{label:'US restrictions',url:'https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions'},{label:'US trade data',url:'https://www.census.gov/foreign-trade/balance/c2390.html'},{label:'IDT segment results',url:'https://www.sec.gov/Archives/edgar/data/1005731/000143774926039359/idt20261031_10q.htm'},{label:'Cuba energy balance',url:'https://www.olacde.org/wp-content/uploads/2026/12/Panorama-2025-2026_final.pdf'},{label:'Sugar imports',url:'https://wits.worldbank.org/trade/comtrade/en/country/All/year/2025/tradeflow/Exports/partner/CUB/product/170199'},{label:'Moa financing',url:'https://sherritt.com/sherritt-completes-interim-financing-with-ad-hoc-group-of-sherritt-noteholders-and-provides-updates-on-operations-and-financial-position/'}]))):null;
-    let order='priority';
+    let order=saved?.order||'priority';
     const sort=chooser('Sort companies',[['priority',layers?'Verified first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
     const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Verified'],['conditional','Conditional'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
     const status=t=>studyFor(t)?(validCall(t)?'Verified':studyHold(studyFor(t))[0]):scanState(t)||(publisherFeeds()?'Feeds scanned':scan?'Checked':'Reviewed');
@@ -1159,48 +1193,70 @@
     };
     const columns=['Company & rating',...marketColumns(desk?'TradingView':'Market quote','12-month model target'),'Review by','Evidence',''];
     const header=box('case-line col-head',...columns.map(k=>el('span','',k)));
-    const empty=p('No matches. Try a different name, status or layer.','empty');
+    const empty=p('No matches. Choose All, change the filters or clear them to start over.','empty case-empty');
     const visible=new Map();
     dataRows.append(header);
-    if(clear){
-      clear.type='button';
-      // Only fixed public shortcuts enter history. Keep free-text searches local.
-      updateDirectory=()=>{
-        input.value=themes.find(theme=>theme.hash===location.hash)?.layer||'';
-        stage.value=filter='all';
-        draw();
-      };
-      clear.onclick=()=>{
-        if(location.hash==='#companies')updateDirectory();
-        else location.hash='#companies';
-      };
-    }
-    function matches(t,q,theme){
+    clear.type='button';
+    input.value=saved?.query||'';
+    dataRows.onclick=event=>{
+      if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+        !event.target.closest('a[href^="#review-"],a[href^="#evidence-"]'))return;
+      const id=++visit;
+      history.replaceState({scoutList:id},'');
+      previousList={id,hash:location.hash,query:input.value,layer,filter,rating,order};
+    };
+    if(themes.length)updateDirectory=()=>{input.value='';draw();};
+    clear.onclick=()=>{
+      rating='all';stage.value=filter='all';sort.value=order='priority';input.value='';
+      if(layer){main.querySelector('.ai-filter').click();return;}
+      if(themes.length&&location.hash!=='#companies')location.hash='#companies';
+      else draw();
+    };
+    function matches(t,q,exact){
+      if(exact)return matchesCategory(t,exact);
       if(!q)return true;
-      if(theme)return profile(t)?.layer===theme.layer;
       const status=entry(t);
       if(['rated','verified','conditional','unrated','candidate'].includes(q))return status===(q==='verified'?'rated':q);
-      const c=conditionalRating(t);
-      return [t,book[t].name,book[t].theme,profile(t)?.layer,profile(t)?.role,status==='rated'?'verified':status,
-        c?.rating||validCall(t)?.rating,c?.basis].join(' ').toLowerCase().includes(q);
+      const c=conditionalRating(t),decision=c?.rating||validCall(t)?.rating;
+      const kind=status==='rated'?'verified':status;
+      if(/^(?:(?:conditional|verified) )?(?:buy|watch|skip|sell)$/.test(q)){
+        const requested=q.replace(/sell$/,'skip');
+        return requested===decision?.toLowerCase()||requested===(kind+' '+decision).toLowerCase();
+      }
+      return [t,book[t].name,book[t].theme,profile(t)?.layer,profile(t)?.role,kind,
+        decision,c?.basis].join(' ').toLowerCase().includes(q);
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
-      const theme=themes.find(item=>item.layer.toLowerCase()===q),cuba=theme?.layer==='Cuba';
-      const matched=names.filter(t=>(!layer||profile(t)?.layer===layer)&&(filter==='all'||entry(t)===filter)&&matches(t,q,theme));
-      if(clear){
+      const theme=themes.find(item=>item.hash===location.hash),cuba=theme?.layer==='Cuba';
+      const exact=themes.find(item=>item.layer.toLowerCase()===q);
+      const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!layer||profile(t)?.layer===layer)&&
+        (filter==='all'||entry(t)===filter)&&matches(t,q,exact));
+      const counts={all:available.length,buy:0,watch:0,sell:0};
+      for(const t of available)if(decisions.get(t))counts[decisions.get(t)]++;
+      for(const button of ratings.children){
+        const key=button.dataset.rating;
+        button.setAttribute('aria-pressed',String(key===rating));
+        button.lastElementChild.textContent=String(counts[key]);
+      }
+      const matched=rating==='all'?available:available.filter(t=>decisions.get(t)===rating);
+      sellNote.hidden=rating!=='sell';
+      clear.hidden=!theme&&!layer&&!input.value&&filter==='all'&&rating==='all'&&order==='priority';
+      if(themes.length){
         document.title=(theme?.title||main.querySelector('h1').textContent)+' · Thesis Scout';
         for(const node of directoryIntro)node.hidden=!!theme;
         eventTitle.hidden=!theme;
         if(theme){
-          const counts=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
-          eventTitle.replaceChildren(heading(theme.title,1),p(counts,'scan-dates'));
+          const summary=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
+          eventTitle.replaceChildren(heading(theme.title,1),p(summary,'scan-dates'));
           if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
         }
         if(eventBrief)eventBrief.hidden=!cuba;
         sort.options[0].textContent=cuba?'Direct links first':'Pending first';
-        shortcuts.forEach((link,i)=>link.hidden=location.hash===themes[i].hash);
-        clear.hidden=!input.value&&filter==='all';
+        shortcuts.forEach((link,i)=>{
+          if(themes[i]===theme)link.setAttribute('aria-current','true');
+          else link.removeAttribute('aria-current');
+        });
       }
       // Surface operating links before broader read-throughs on this filter only.
       const exposure=['IDT','SEB','S.TO','AAL','CCL','LMT','RTX','LHX'];
@@ -1226,26 +1282,28 @@
       }
       if(!matched.length)dataRows.append(empty);
     }
-    input.oninput=()=>{
-      if(themes.some(theme=>location.hash===theme.hash&&input.value!==theme.layer)){
-        history.replaceState(null,'','#companies');
-      }
-      draw();
-    };
-    const guide=fold('What the ratings mean',
-      p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price.'),
+    input.oninput=draw;
+    const guide=fold('Rating guide',
+      p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. The Sell filter groups Skip decisions. These assess new purchases only.'),
       p('Verified means the valuation passed the full review on the date shown. Forecasts still depend on assumptions. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open.'),
       p('The 12-month model PT is the price target. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case measures downside separately and receives zero weight.'),
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
-    meta.append(guide);
-    if(clear)meta.append(box('theme-actions',...shortcuts,clear));
-    tools.append(meta,box('search-tools',input,stage,sort));
+    meta.append(clear,guide,el('span','skip-hint','Sell shows Skip ratings.'));
+    if(themes.length){
+      const shortcutsRow=box('theme-actions',...shortcuts);
+      shortcutsRow.setAttribute('role','group');shortcutsRow.setAttribute('aria-label','Quick access by category');
+      tools.append(shortcutsRow);
+    }
+    tools.append(box('case-filters',ratings,box('search-tools',input,stage,sort)),sellNote,meta);
     if(eventTitle)main.append(eventTitle);
     main.append(tools);
     if(eventBrief)main.append(eventBrief);
     main.append(dataRows);
-    if(clear)updateDirectory();else draw();
+    const priorLayer=layers&&saved?.layer&&Array.from(main.querySelectorAll('.ai-filter'))
+      .find(button=>button.dataset.layer===saved.layer);
+    if(priorLayer)priorLayer.click();
+    else draw();
   }
   function aiLayers(){
     const names=Object.keys(book).filter(inAI);
@@ -1285,7 +1343,7 @@
   }
   function route(){
     // Reuse matching rows and their quote frames on shortcut, clear and Back.
-    if(updateDirectory&&(['','#companies'].includes(location.hash)||companyThemes.some(theme=>theme.hash===location.hash))){
+    if(updateDirectory&&(['','#companies'].includes(location.hash)||quickCategories.some(theme=>theme.hash===location.hash))){
       updateDirectory();
       return;
     }

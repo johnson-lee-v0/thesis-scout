@@ -121,16 +121,21 @@ class PublicationTest(unittest.TestCase):
         helpers+=js[match:js.index("    function draw(){",match)]
         subprocess.run(["node","-e",helpers+"""
             const assert=require("node:assert/strict");
+            const data={universe:{}};
             const names=['A','B','C','D','E'];
             const links=()=>directoryThemes(names).map(t=>[t.hash,t.count]);
             assert.deepEqual(links(),[]);
             studies={layers:[{layer:'Compute'}],profiles:{
               A:{layer:'Compute',role:'Citrini'},B:{layer:'Cuba'},
             }};
-            assert.deepEqual(links(),[['#companies?theme=Cuba',1]]);
+            const aiLink=['#companies?theme=AI',1],cyberLink=['#companies?theme=Cybersecurity',1];
+            assert.deepEqual(links(),[aiLink,['#companies?theme=Cuba',1]]);
+            data.universe={E:{theme:'Cybersecurity'},D:{theme:'Security'},F:{theme:'Cybersecurity'}};
             Object.assign(studies.profiles,{C:{layer:'Citrini'},D:{layer:'Citrini'}});
-            assert.deepEqual(links(),[['#companies?theme=Cuba',1],['#companies?theme=Citrini',2]]);
-            const [cuba,citrini]=directoryThemes(names);
+            assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Cuba',1],['#companies?theme=Citrini',2]]);
+            const [ai,cyber,cuba,citrini]=directoryThemes(names);
+            assert.deepEqual(names.filter(t=>matches(t,'ai',ai)),['A']);
+            assert.deepEqual(names.filter(t=>matches(t,'cybersecurity',cyber)),['E']);
             assert.deepEqual(names.filter(t=>matches(t,'cuba',cuba)),['B']);
             assert.deepEqual(names.filter(t=>matches(t,'citrini',citrini)),['C','D']);
             assert.equal(groupLabel('C'),'Citrini');
@@ -138,7 +143,34 @@ class PublicationTest(unittest.TestCase):
             studies.layers.push({layer:'Citrini'},{layer:'Cuba'});
             assert.deepEqual(names.filter(inAI),['A']);
             delete studies.profiles.B;
-            assert.deepEqual(links(),[['#companies?theme=Citrini',2]]);
+            assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Citrini',2]]);
+        """],check=True)
+
+    def test_rating_filters_keep_status_and_do_not_invent_new_calls(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helpers=js[js.index("  const entry=t=>"):js.index("  function ratingCounts(")]
+        match=js.index("    function matches(")
+        helpers+=js[match:js.index("    function draw(){",match)]
+        subprocess.run(["node","-e",helpers+"""
+            const assert=require("node:assert/strict");
+            const tickers=['A','B','C','D','E','F','G','H'];
+            const checked={A:{rating:'Buy'},B:{rating:'Watch'},C:{rating:'Skip'}};
+            const assumed={D:{rating:'Buy'},E:{rating:'Watch'},F:{rating:'Skip'}};
+            const validCall=t=>checked[t],conditionalRating=t=>assumed[t],candidate=t=>t==='H';
+            const book=Object.fromEntries(tickers.map(t=>[t,{name:'Watch Systems',theme:'Buy'}]));
+            const profile=t=>null;
+            assert.deepEqual(tickers.map(ratingKey),['buy','watch','sell','buy','watch','sell','','']);
+            assert.deepEqual(tickers.map(entry),['rated','rated','rated','conditional','conditional','conditional','unrated','candidate']);
+            const find=q=>tickers.filter(t=>matches(t,q));
+            assert.deepEqual(find('watch'),['B','E']);
+            assert.deepEqual(find('buy'),['A','D']);
+            assert.deepEqual(find('conditional buy'),['D']);
+            assert.deepEqual(find('sell'),['C','F']);
+            assert.deepEqual(find('verified sell'),['C']);
+            assert.deepEqual(find('conditional skip'),['F']);
+            assert.deepEqual(find('skip'),find('sell'));
+            assert.equal(checked.C.rating,'Skip');
+            assert.equal(assumed.F.rating,'Skip');
         """],check=True)
 
     def test_statement_fallback_for_unbound_previews_and_date_mismatch(self):

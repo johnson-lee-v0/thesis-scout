@@ -409,7 +409,11 @@ class PublicationTest(unittest.TestCase):
         calls = snapshot["issuerStudies"]["stockCalls"]
         expected = {"RRX":{"www.fool.com","s28.q4cdn.com"}, "TER":{"www.advantest.com"},
                     "AMBA":{"investor.ambarella.com"}}
-        links = set()
+        profile=snapshot["issuerStudies"]["profiles"]["AMPX"]
+        links={item["url"] for item in profile["sources"]
+               if urlsplit(item["url"]).netloc=="www.avinc.com"}
+        self.assertEqual(len(links),1)
+        self.assertNotIn("www.avinc.com",guard.HOSTS)
         for ticker, hosts in expected.items():
             cited = {m[0] for m in guard.URL.finditer(json.dumps(calls[ticker]))
                      if urlsplit(m[0]).netloc in hosts}

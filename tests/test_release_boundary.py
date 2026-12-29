@@ -663,8 +663,44 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(note["decisionRef"],ev.forecast_key(ticker,decision))
             self.assertEqual(note["asOf"],p["asOf"])
             self.assertTrue(note["drivers"] and note["costs"] and note["check"])
-            self.assertTrue(all(item["url"].startswith("https://www.sec.gov/Archives/edgar/data/")
-                                for item in note["sources"]))
+            if ticker=="2049.TW":
+                self.assertEqual({v["url"] for v in note["sources"]},
+                                 {url for period,url in ev._HIWIN_REPORTS.values()})
+                self.assertEqual(case["valuation"]["currency"],"TWD")
+            else:
+                self.assertTrue(all(item["url"].startswith("https://www.sec.gov/Archives/edgar/data/")
+                                    for item in note["sources"]))
+
+    def test_taiwan_forecast_uses_the_ordinary_and_exact_home_report_pair(self):
+        import copy
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        if "issuerStudies" not in snap:return
+        t="2049.TW"
+        studies=snap["issuerStudies"]
+        profile=studies["profiles"][t]
+        self.assertNotIn("cik",profile)
+        self.assertTrue(profile["readingVerified"])
+        self.assertTrue(studies["profiles"]["AMPX"]["readingVerified"])
+        self.assertIn("AMPX",studies["explanations"])
+        self.assertIn(t,studies["explanations"])
+        for field,value in [("symbol","2050"),("venue","NYSE"),("cik",2049),("readingVerified",False)]:
+            other=copy.deepcopy(studies)
+            other["profiles"][t][field]=value
+            with self.assertRaises(ValueError):ev._forecast_explanations(snap,other)
+        for field,value in [("url",profile["documents"]["quarter_previous"]["url"]),
+                            ("period","2025-09-30"),("date","2027-01-10"),("status","invalid")]:
+            other=copy.deepcopy(studies)
+            other["profiles"][t]["documents"]["quarter_latest"][field]=value
+            with self.assertRaises(ValueError):ev._forecast_explanations(snap,other)
+        for who,source in [(t,"AMPX"),("AMPX",t)]:
+            other=copy.deepcopy(studies)
+            other["explanations"][who]["sources"]=other["explanations"][source]["sources"]
+            with self.assertRaises(ValueError):ev._forecast_explanations(snap,other)
+        other=copy.deepcopy(studies)
+        other["explanations"][t]["sources"].pop()
+        with self.assertRaises(ValueError):ev._forecast_explanations(snap,other)
+        self.assertEqual(len(studies["profiles"][t]["documents"]),3)
+        self.assertEqual(studies["profiles"][t]["conditionalRating"]["priceDate"],"2026-12-29")
 
     def test_individual_reviews_stay_outside_themes_and_keep_their_own_evidence(self):
         snapshot=scout.read(scout.ROOT/"snapshot.json")

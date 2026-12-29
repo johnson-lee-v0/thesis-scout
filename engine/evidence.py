@@ -1057,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 83463719439402650343541768332300331430583560923779403071083466267129517616727
+STUDY_DIGEST = 58328747556306136061801756682041057389033927318356200773346458073138354906436
 
 
 def _study_filings(refs, cik, day):
@@ -1246,6 +1246,28 @@ def forecast_key(ticker, decision):
     return str(int(digest([ticker,decision]),16))
 
 
+# The Taiwan issuer reports in NT dollars. The public pair is scoped to the
+# reviewed security and periods. Other notes retain the SEC filing checks.
+_HIWIN_REPORTS = {
+    "annual": ("2025-12-31", "https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf"),
+    "quarter_latest": ("2026-09-30", "https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf"),
+}
+
+
+def _taiwan_forecast(t, profile, decision, cited):
+    require(t=="2049.TW" and profile.get("ticker")==t and profile.get("venue")=="TWSE"
+            and profile.get("symbol")=="2049" and "cik" not in profile
+            and profile.get("readingVerified") is True and profile.get("stage")=="pending"
+            and decision and decision==profile.get("conditionalRating")
+            and decision.get("independent") is True and decision.get("basis")=="Most likely"
+            and decision.get("valuation",{}).get("currency")=="TWD")
+    require(cited=={url for period,url in _HIWIN_REPORTS.values()})
+    for k,(period,url) in _HIWIN_REPORTS.items():
+        ref=profile["documents"].get(k,{})
+        require(ref.get("period")==period and ref.get("url")==url and ref.get("status")=="cited"
+                and period<=ref.get("date","")<=decision["priceDate"] and link_ok(url))
+
+
 def _forecast_explanations(d, studies):
     """Allow only curated, issuer-specific explanations of released decisions."""
     notes=studies["explanations"]
@@ -1278,18 +1300,27 @@ def _forecast_explanations(d, studies):
             require(type(item) is dict and set(item)=={"label","url"})
             _conditional_prose(item["label"],valuation=True,label=True)
             url=item["url"]
+            require(type(url) is str)
+            if t=="2049.TW":
+                continue  # The complete pair is checked below.
             root="https://www.sec.gov/Archives/edgar/data/"
-            require(type(url) is str and url.startswith(root) and link_ok(url) and re.fullmatch(
+            require(url.startswith(root) and link_ok(url) and re.fullmatch(
                 r"[0-9]{1,10}/[0-9]{18}/[a-zA-Z0-9_.-]+",url[len(root):]))
         cited={item["url"] for item in sources}
         require(len(cited)==len(sources))
+        if t=="2049.TW":
+            _taiwan_forecast(t,profiles.get(t,{}),pending.get(t),cited)
         if t in profiles:
             profile=profiles[t]
             decision=calls.get(t) or pending.get(t)
             require(decision and note["decisionRef"]==forecast_key(t,decision))
             approved={item["url"] for item in profile["documents"].values()}
             approved.update(item["url"] for item in profile.get("sources",[]))
-            cik=profile["cik"]
+            if t=="2049.TW":
+                cik=None
+            else:
+                require("cik" in profile)
+                cik=profile["cik"]
         else:
             # A later scheduled call can replace one original decision independently.
             # Preserve its signed history but never display stale text with a new call.

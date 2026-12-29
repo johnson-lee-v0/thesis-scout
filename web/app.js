@@ -770,8 +770,13 @@
     const driver=d=>exactFields(d,['label','start','end','why'])&&
       [d.label,d.start,d.end].every(caption)&&modelProse(d.why);
     const root='https://www.sec.gov/Archives/edgar/data/';
+    const taiwan=t==='2049.TW';
+    const reports=taiwan?['https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf',
+      'https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf']:null;
+    if(taiwan&&(s||profile(t)?.venue!=='TWSE'||profile(t)?.symbol!=='2049'||
+       row.sources?.length!==reports.length))return null;
     const source=r=>exactFields(r,['label','url'])&&caption(r.label)&&typeof r.url==='string'&&
-      r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length));
+      (taiwan?reports.includes(r.url):r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length)));
     if(!validList(row.drivers,driver,d=>d.label.trim().toLowerCase())||
        !validList(row.sources,source,r=>r.url))return null;
     return row;

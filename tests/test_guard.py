@@ -403,6 +403,29 @@ class PublicationTest(unittest.TestCase):
         with self.assertRaises(guard.Blocked):
             guard.inspect("data.json", escaped.encode())
 
+    def test_brookdale_operating_links_are_exact_documents(self):
+        host = "s26.q4cdn.com"
+        self.assertNotIn(host, guard.HOSTS)
+        root = "https" + "://" + host + "/858530099/files/"
+        documents = (("doc_news", "2026", "Dec", "08", "November-2026-Occupancy.pdf"),
+                     ("doc_presentations", "2026", "Nov", "06", "3Q2026InvestorPresentation.pdf"))
+        links = {root + "/".join(parts) for parts in documents}
+        for link in links:
+            self.assertTrue(guard.research_link(link))
+            for filename in ("app.js", "snapshot.json"):
+                guard.inspect(filename, json.dumps({"source":link}).encode())
+                for changed in (link+"?other=1", link+".other", link.replace("858530099", "858530098"),
+                                link.replace("s26.", "other.s26."), link.replace("2026", "2025")):
+                    self.assertFalse(guard.research_link(changed))
+                    with self.assertRaises(guard.Blocked):
+                        guard.inspect(filename, json.dumps({"source":changed}).encode())
+            self.assertFalse(guard.research_link(link.replace("s26.", "s27.")))
+        current=json.loads(Path(guard.__file__).with_name("snapshot.json").read_bytes())
+        studies=current.get("issuerStudies")
+        if studies and "BKD" in studies["profiles"]:
+            self.assertEqual({x["url"] for x in studies["profiles"]["BKD"]["sources"]
+                              if host in x["url"]},links)
+
     def test_robotics_citations_are_exact_addresses(self):
         from urllib.parse import urlsplit
         snapshot = json.loads(Path(guard.__file__).with_name("snapshot.json").read_bytes())

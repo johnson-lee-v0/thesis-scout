@@ -708,7 +708,8 @@ class ReleaseBoundary(unittest.TestCase):
             return
         studies=snapshot["issuerStudies"]
         profiles=studies["profiles"]
-        expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435)}
+        expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435),
+                  "HDSN":("NASDAQ",925528),"BKD":("NYSE",1332349)}
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
         for ticker,(venue,cik) in expected.items():
@@ -735,6 +736,9 @@ class ReleaseBoundary(unittest.TestCase):
                 self.assertTrue(conditional["independent"])
                 self.assertEqual(conditional["basis"],"Most likely")
                 self.assertLess(conditional["valuation"]["bear"],conditional["valuation"]["target"])
+        for issuer,filing in [("HDSN","hdsn-20260930x10q.htm"),("BKD","bkd-20260930.htm")]:
+            self.assertTrue(any(x["url"].endswith("/"+filing) for x in studies["explanations"][issuer]["sources"]))
+            self.assertNotIn(issuer,snapshot["baselines"])
         self.assertNotIn("targetBasis",profiles["UBER"])
         self.assertEqual(profiles["GPRO"]["targetBasis"],"cash_and_stock")
         proxy="a2026definitiveproxystatem.htm"

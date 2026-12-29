@@ -159,6 +159,104 @@ class PublicationTest(unittest.TestCase):
             assert.equal(statements("OTHER"),null);
         """],check=True)
 
+    def test_forecast_context_follows_the_displayed_call_in_both_views(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        # Run the real case and evidence builders against a tiny, offline DOM.
+        dom="""
+            const assert=require("node:assert/strict");
+            const document={getElementById(){return this.createElement('div')},createElement(tag){
+              return {tag,children:[],append(...nodes){this.children.push(...nodes)},setAttribute(){},
+                addEventListener(type,handler){this[type]=handler},
+                querySelector(css){return all(this).find(n=>css.startsWith('.')?
+                  n.className?.split(' ').includes(css.slice(1)):n.tag===css)}};
+            }};
+            const all=n=>[n,...(n.children||[]).flatMap(all)];
+            const byClass=(n,name)=>all(n).filter(item=>item.className===name);
+        """
+        test="""
+            const t='ABC', asOf='2026-12-21', url='https://www.sec.gov/Archives/edgar/data/1/000000000126000001/report.htm';
+            const reason='More renewals support higher earnings.';
+            const driver={label:'Renewals',start:'12',end:'14',why:'Two customers signed extensions.'};
+            const row={ticker:t,asOf,rating:'Watch',kind:'verified',focus:'Renewals drive sales.',
+              reported:'Twelve renewals were reported.',baseline:'Reported year',horizon:'Next year · Scout estimate',
+              drivers:[driver],costs:'Service costs stay flat.',valuation:reason,check:'Track cancellations.',
+              sources:[{label:'Annual report',url}]};
+            const method={label:'Example',value:5,calculation:'Five units'};
+            const call={ticker:t,rating:'Watch',as_of:asOf,due:'2027-01-21',currency:'USD',reason,edge:reason,
+              risk:'business',counter:reason,trigger:reason,exit:reason,stress:reason,stress_low:2,low:4,high:6,
+              methods:[method,method],sources:[url]};
+            data={asOf,stockCalls:{ABC:call}};
+            book={ABC:{name:'Example'}};latest=new Map();checks={ABC:'checked'};
+            loop={materials:{rows:{}},pending:[],gaps:[],screened:[]};
+            studies={asOf,profiles:{},stockCalls:{},layers:[],explanations:{ABC:row}};
+            function views(count){
+              for(const view of [card(t,true),inspectDocuments(t)]){
+                const sections=byClass(view,'forecast-context');
+                assert.equal(sections.length,count);
+                if(!count)continue;
+                const nodes=all(sections[0]);
+                for(const value of ['What drives the forecast',row.baseline,row.horizon,row.focus,row.reported,
+                                    ...Object.values(driver),row.costs,row.valuation,row.check])
+                  assert(nodes.some(item=>item.textContent===value),value);
+                assert.equal(byClass(sections[0],'forecast-driver').length,1);
+                assert.equal(nodes.find(item=>item.tag==='a').href,url);
+              }
+            }
+            views(1);
+            const detail=card(t,true);
+            assert.equal(detail.children[0].className,'forecast-context');
+            assert.equal(detail.children[1].className,'decision-detail');
+            assert.equal(byClass(card(t,false),'forecast-context').length,0);
+            const drivers=Array.from({length:6},(_,i)=>({...driver,label:'Product '+i}));
+            for(const patch of [{ticker:'XYZ'},{asOf:'2026-12-20'},{rating:'Buy'},{kind:'conditional'},
+                {drivers:[]},{drivers},{drivers:[driver,driver]},{drivers:[{...driver,why:' '}]},{costs:null},
+                {baseline:row.horizon},{focus:'<em>Not plain text</em>'},{extra:'Unexpected field'},
+                {sources:[]},{sources:row.sources.concat(row.sources)},
+                {sources:[{label:'Incorrect',url:'https://example.org/report'}]}]){
+              studies.explanations.ABC={...row,...patch};views(0);
+              assert.equal(byClass(card(t,true),'decision-detail').length,1);
+            }
+            delete studies.explanations;views(0);
+            studies.explanations={ABC:row};desk={stockCalls:{ABC:{...call,rating:'Skip'}}};views(0);
+            call.checks={anonymous:true,named:true,recognition:'unrecognized',reconciled:true,verified:true,release:true};
+            const local={...desk.stockCalls.ABC,rating:'Watch',close:8,methods:call.methods.map(m=>({...m,reverse:reason}))};
+            desk.stockCalls.ABC=local;views(1);
+            for(const patch of [{reason:'A new rationale.'},{low:3},{high:7},{stress_low:1},{stress:'Revised scenario'},
+                {sources:[url+'x']},{sources:[url,url+'x']},{reviewPath:'identified_excluded'},
+                {methods:[method,{...method,value:6}]},{methods:[{...method,calculation:'Revised'},method]}]){
+              desk.stockCalls.ABC={...local,...patch};views(0);
+              assert.equal(byClass(card(t,true),'decision-detail').length,1);
+            }
+            desk.stockCalls.ABC=local;data.stockCalls={};views(0);
+            desk=null;views(0);
+            const input={label:'Sales',driver:4,multiple:1,claims:0,shares:1};
+            const valuation={currency:'USD',target:5,low:4,high:6,bear:2,weight:50,first:input,
+              second:{...input,label:'Profit',driver:6},stress:{...input,driver:2},blend:reason,downside:reason};
+            const conditional={asOf,rating:'Watch',basis:'Most likely',priceDate:asOf,independent:true,
+              reason,assumption:reason,trigger:reason,valuation};
+            studies.profiles.ABC={ticker:t,stage:'pending',readingVerified:true,asOf,conditionalRating:conditional,
+              layer:'Software',role:'Supplier',proof:reason,test:reason,sources:row.sources,documents:{}};
+            views(0);
+            row.kind='conditional';views(1);
+            const company=card(t,true),rationale=company.querySelector('.conditional-rationale');
+            reviewLinks(t,company);
+            const shortcuts=all(main).filter(n=>n.tag==='button');
+            assert.deepEqual(shortcuts.map(n=>n.textContent),['Why Watch ↓','Target math ↓']);
+            assert.equal(rationale.tabIndex,-1);
+            assert.equal(rationale.querySelector('p').textContent,reason);
+            const steps=[];
+            rationale.focus=()=>steps.push('focus');
+            rationale.scrollIntoView=options=>steps.push(options.block);
+            shortcuts[0].click();assert.deepEqual(steps,['focus','start']);
+            main.children=[];delete studies.explanations;
+            reviewLinks(t,card(t,true));
+            assert.deepEqual(all(main).filter(n=>n.tag==='button').map(n=>n.textContent),['Target math ↓']);
+            studies.explanations={ABC:row};
+            conditional.independent=false;views(0);
+          })();
+        """
+        subprocess.run(["node"],input=dom+js[:js.index("  start().catch(")]+test,text=True,check=True)
+
     def test_sensitive_content(self):
         values = [
             "user" + "@" + "domain.invalid", "user" + "%2540" + "domain.invalid",

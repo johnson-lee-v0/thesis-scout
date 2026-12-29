@@ -606,6 +606,85 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.validate_issuer_studies(snapshot,changed)
 
+    def test_explanations_bind_operating_assumptions_to_released_decisions(self):
+        snapshot=scout.read(scout.ROOT/"snapshot.json")
+        if "issuerStudies" not in snapshot:
+            return  # A generation reset clears the dated directory.
+        studies=snapshot["issuerStudies"]
+        notes=studies["explanations"]
+        approved=set(studies["stockCalls"]) | {
+            t for t,p in studies["profiles"].items() if "conditionalRating" in p}
+        self.assertEqual(notes.keys() & studies["profiles"].keys(),approved)
+        self.assertTrue(all(p.get("holdReason") or p["stage"]=="candidate"
+                            for t,p in studies["profiles"].items() if t not in approved))
+        ev.validate_issuer_studies(snapshot,studies)
+        shown=ev.visible_forecasts(snapshot,studies)
+        self.assertTrue(approved<=shown.keys())
+        self.assertFalse(any("decisionRef" in row for row in shown.values()))
+        row=shown["MSFT"]
+        model=studies["profiles"]["MSFT"]["conditionalRating"]["valuation"]
+        # Calendar 2026 includes an estimated December quarter. Compare it with
+        # calendar 2027, then check operating costs and the two target methods.
+        start=[124690,108767,128265]
+        end=[178000,130000,131000]
+        self.assertEqual([d["label"] for d in row["drivers"]],
+                         ["Azure","Microsoft 365 cloud","Other revenue","Total revenue"])
+        for line,a,b in zip(row["drivers"],start+[sum(start)],end+[sum(end)]):
+            self.assertEqual(line["start"],f"${a/1000:.3f}B")
+            self.assertEqual(line["end"],f"${b//1000}B · +{100*(b/a-1):.1f}%")
+        profit=sum(end)-156000-82000
+        for figure in ("$156B","$82B",f"${profit//1000}B",f"{100*profit/sum(end):.1f}%"):
+            self.assertIn(figure,row["costs"])
+        for key in ("low","high","target"):
+            self.assertIn(f"${model[key]:.2f}",row["valuation"])
+        self.assertIn("December",row["reported"])
+        self.assertTrue(any("Note 16" in x["label"] for x in row["sources"]))
+
+    def test_explanation_requires_matching_proof_and_no_quote_or_extra_fields(self):
+        doc,studies=self.issuer_study()
+        call=studies["stockCalls"]["INTU"]
+        line=dict(label="Retention",start="90%",end="94%",why="Early renewals improved.")
+        link=dict(label="Annual filing",url=call["sources"][0])
+        note=dict(ticker="INTU",kind="verified",rating=call["rating"],asOf=call["as_of"],
+                  decisionRef=ev.forecast_key("INTU",call),focus="Renewals supply the growth.",
+                  reported="The company reported 90% retention.",baseline="Prior year",horizon="Model year",
+                  drivers=[line],costs="Expenses grew more slowly than sales.",
+                  valuation="The model values earnings and cash flows.",check="Track the next renewal group.",
+                  sources=[link])
+        studies["explanations"]={"INTU":note}
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        changes=[dict(ticker="AAPL"),dict(kind="conditional"),dict(asOf="2026-12-26"),
+                 dict(rating="Buy"),dict(decisionRef="1234"),dict(quote=50),dict(costs="Close was $123"),
+                 dict(focus="<b>Markup belongs outside the evidence.</b>"),
+                 dict(drivers=[]),dict(drivers=[line,line]),dict(drivers=[dict(line,draft="no")]),
+                 dict(drivers=[dict(line,why="")]),dict(check="Expected return is 14%"),
+                 dict(sources=[link,link]),dict(sources=[dict(link,url=link["url"]+"?ref=1")]),
+                 dict(sources=[dict(link,url=link["url"].replace("report.htm","unknown.htm"))])]
+        for change in changes:
+            revised=dict(studies,explanations={"INTU":dict(note,**change)})
+            with self.subTest(fields=list(change)),self.pin_study(revised),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,revised)
+        for notes in ({},{"INTU":note,"FAKE":dict(note,ticker="FAKE")}):
+            revised=dict(studies,explanations=notes)
+            with self.pin_study(revised),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,revised)
+
+    def test_same_day_reprice_drops_only_the_obsolete_explanation(self):
+        doc,studies=self.issuer_study()
+        original=studies["stockCalls"]["INTU"]
+        second=dict(original,ticker="ABC")
+        notes={t:dict(ticker=t,decisionRef=ev.forecast_key(t,call))
+               for t,call in (("ABC",second),("INTU",original))}
+        studies["explanations"]=notes
+        doc["stockCalls"]={"ABC":second}
+        self.assertEqual(set(ev.visible_forecasts(doc,studies)),{"ABC","INTU"})
+        for replacement in ({},{"ABC":dict(second,low=72)},{"ABC":dict(second,methods=[])}):
+            doc["stockCalls"]=replacement
+            self.assertEqual(ev.visible_forecasts(doc,studies),{"INTU":{"ticker":"INTU"}})
+        self.assertIn("decisionRef",notes["ABC"])
+
+
     def test_citrini_evidence_does_not_authorize_other_addresses(self):
         studies=scout.read(scout.ROOT/"snapshot.json").get("issuerStudies",{})
         if not studies:

@@ -308,9 +308,10 @@
     const status=study?(candidate(t)?'Candidate':read?'Documents checked':'Reading unconfirmed'):checks[t];
     node.append(box('line',list(ticker(t),heading(book[t].name,3)),tag(status?(!study&&scan?'Earlier reading · ':'')+status:'No reading receipt',status==='checked'?'':'muted')));
     const slots={annual:study?'Annual financials':'Annual report',quarter_latest:'Latest quarter',quarter_previous:'Previous quarter',presentation:'Investor presentation',capital_allocation:'Capital allocation',competitor:'Competitor',customer:'Customer',call_latest:'Latest live Q&A',call_previous:'Previous live Q&A',promise:'Prior guidance',result:'Reported result'};
+    const s=validCall(t);
+    if(study)appendReviewNotes(node,t,s);
+    appendForecast(node,t,s,3);
     if(study){
-      const s=validCall(t);
-      appendReviewNotes(node,t,s);
       if(!s)node.append(pendingReview(t));
       node.append(studyContext(t),link('Open company →','#review-'+t,'small'));
       if(!Object.keys(study.documents).length)return node;
@@ -633,8 +634,11 @@
     const panel=box('conditional-case block',
       list(heading('Conditional '+c.rating,3),small('As of '+showDate(c.asOf)+' · Price reference · '+showDate(c.priceDate)+(c.due?' · Review by '+showDate(c.due):''))));
     if(v&&includeTarget)panel.append(conditionalTarget(v));
+    const rationale=block('Why '+c.rating,c.reason);
+    rationale.className='conditional-rationale';rationale.tabIndex=-1;
+    rationale.setAttribute('role','group');rationale.setAttribute('aria-label','Why '+c.rating);
     panel.append(note(c.basis+' assumption',c.assumption),
-      box('cols',block('Why '+c.rating,c.reason),block('What would change it',c.trigger)));
+      box('cols',rationale,block('What would change it',c.trigger)));
     if(v)panel.append(box('cols',block('Why these weights',v.blend),block('Bear case · separate from the rating',v.downside)),
       conditionalMath(v));
     if(v&&c.reason.includes('3.75%'))panel.append(small('The 3.75% annual cash return is a comparison assumption.'));
@@ -690,6 +694,79 @@
     for(const {title,detail} of reviewNotes(t,s)){
       parent.append(box('chips block',tag(title,'warn'),small(detail)));
     }
+  }
+  // The Mac adds private fields and represents the public checks with a review path.
+  // Compare only the released decision, including both ordered methods and sources.
+  function matchesRelease(local,release){
+    if(!release||!Array.isArray(release.methods)||!Array.isArray(release.sources)||
+       (release.checks&&!checkedPath(release.checks))||
+       (release.checks?.recognition===excluded)!==((local.checks?.recognition??local.reviewPath)===excluded)||
+       local.referenceDate!==release.referenceDate||local.latestSession!==release.latestSession)return false;
+    return Object.keys(release).every(k=>['checks','methods','sources'].includes(k)||release[k]===local[k])&&
+      release.sources.length===local.sources.length&&release.sources.every((url,i)=>url===local.sources[i])&&
+      release.methods.length===local.methods.length&&release.methods.every((m,i)=>
+        ['label','value','calculation'].every(k=>m?.[k]===local.methods[i][k]));
+  }
+  function forecastFor(t,s){
+    const rows=studies?.explanations;
+    if(!rows||!Object.hasOwn(rows,t))return null;
+    const row=rows[t],copy=['focus','reported','costs','valuation','check'];
+    const caption=v=>modelProse(v,true);
+    if(!exactFields(row,['ticker','kind','rating','asOf','drivers','sources','baseline','horizon',...copy])||
+       row.ticker!==t||!isoDay(row.asOf)||!copy.every(k=>modelProse(row[k]))||
+       !caption(row.baseline)||!caption(row.horizon)||row.baseline===row.horizon)return null;
+    if(s){
+      if(row.kind!=='verified'||row.rating!==s.rating||row.asOf!==s.as_of)return null;
+      if(desk?.stockCalls?.[t]===s&&!matchesRelease(s,data.stockCalls?.[t]))return null;
+    }else{
+      const c=conditionalRating(t);
+      if(!c?.valuation||row.kind!=='conditional'||row.rating!==c.rating||row.asOf!==c.asOf)return null;
+    }
+    const validList=(items,valid,key)=>Array.isArray(items)&&items.length>0&&items.length<=5&&
+      items.every(valid)&&new Set(items.map(key)).size===items.length;
+    const driver=d=>exactFields(d,['label','start','end','why'])&&
+      [d.label,d.start,d.end].every(caption)&&modelProse(d.why);
+    const root='https://www.sec.gov/Archives/edgar/data/';
+    const source=r=>exactFields(r,['label','url'])&&caption(r.label)&&typeof r.url==='string'&&
+      r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length));
+    if(!validList(row.drivers,driver,d=>d.label.trim().toLowerCase())||
+       !validList(row.sources,source,r=>r.url))return null;
+    return row;
+  }
+  function appendForecast(parent,t,s,level=2){
+    const row=forecastFor(t,s);
+    if(!row)return;
+    const section=el('section','forecast-context'),title=heading('What drives the forecast',level);
+    title.id='forecast-title';section.setAttribute('aria-labelledby',title.id);
+    const date=el('time','small soft',(s?'Scout model':'Conditional case')+' · '+showDate(row.asOf));
+    date.dateTime=row.asOf;
+    const passage=(name,key)=>box('',label(name),p(row[key],'forecast-'+key));
+    section.append(box('line',title,date),p(row.focus,'forecast-focus'),
+      box('forecast-results',passage('Reported results','reported'),sourceList(row.sources)));
+
+    const table=el('table','forecast-drivers'),head=el('thead'),columns=el('tr'),body=el('tbody');
+    table.setAttribute('aria-label','Forecast drivers');
+    for(const name of ['Driver',row.baseline,row.horizon,'Why this estimate']){
+      const th=el('th','',name);th.scope='col';columns.append(th);
+    }
+    head.append(columns);table.append(head,body);
+    const value=(period,key,amount)=>{
+      const cell=el('td'),caption=el('span','forecast-period',period);
+      // Narrow screens repeat the period above each value. The table headers still name the cells.
+      caption.setAttribute('aria-hidden','true');
+      cell.append(caption,el('span','forecast-'+key,amount));
+      return cell;
+    };
+    for(const driver of row.drivers){
+      const tr=el('tr','forecast-driver'),name=el('th','forecast-label',driver.label);
+      name.scope='row';
+      tr.append(name,value(row.baseline,'start',driver.start),value(row.horizon,'end',driver.end),
+        el('td','forecast-why',driver.why));
+      body.append(tr);
+    }
+    section.append(table,box('cols',passage('Costs and earnings','costs'),passage('How Scout sets the target','valuation')),
+      box('note',passage('What to watch','check')));
+    parent.append(section);
   }
   function statements(t){
     if(studyFor(t))return validCall(t)?studies.financialMetrics[t]:null;
@@ -805,15 +882,18 @@
   }
   function reviewLinks(t,c){
     const bar=box('review-links');
-    for(const [name,css] of [['Target math','.conditional-math'],['Valuation','.valuation-detail'],['SEC financials','.financial-metrics'],
-        ['Price history','.history-view']]){
+    const shortcuts=[['Target math','.conditional-math'],['Valuation','.valuation-detail'],
+      ['SEC financials','.financial-metrics'],['Price history','.history-view']];
+    const conditional=c.querySelector('.forecast-context')&&conditionalRating(t);
+    if(conditional)shortcuts.unshift(['Why '+conditional.rating,'.conditional-rationale']);
+    for(const [name,css] of shortcuts){
       const section=c.querySelector(css);
       if(!section)continue;
       const b=el('button','',name+' ↓');
       b.type='button';
       b.addEventListener('click',()=>{
         for(let n=section;n&&n!==c;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
-        section.querySelector('summary').focus({preventScroll:true});
+        (section.querySelector('summary')||section).focus({preventScroll:true});
         section.scrollIntoView({block:'start'});
       });
       bar.append(b);
@@ -945,6 +1025,7 @@
     const c=box('case');
     if(!focused)c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(validCall(t),t)),small(book[t].theme)));
     if(!focused)appendReviewNotes(c,t,validCall(t));
+    if(focused)appendForecast(c,t,validCall(t));
     c.append(stockDecision(t,focused));
     if(profile(t))c.append(studyContext(t));
     if(!focused&&scanState(t))c.append(box('block',link(scanState(t)+' →','#evidence-'+t,'small')));

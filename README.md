@@ -14,6 +14,8 @@ The [Cuba exposure filter](https://johnson-lee-v0.github.io/thesis-scout/#compan
 
 The [Citrini filter](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Citrini) shows 28 listings Scout reviewed independently on December 28. Scout made the ratings and model targets. Some companies serve as comparisons for a theme. Open a company to see its evidence, the next test and any assumptions behind its rating. Four reviews remain open. An unrated company has no investment decision.
 
+Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or another rated company and look for **What drives the forecast**. The table connects recent results to Scout’s estimates for demand, pricing and costs. Below it, follow the calculations into earnings or cash, check how the two valuations fit together and see what would weaken the case. The filing links document the starting figures. The estimates belong to Scout. An explanation follows its dated decision and disappears when a different decision replaces it.
+
 ## What Scout follows
 
 Active listings are limited to the United States, Canada and Taiwan. The exchange determines eligibility. A US-listed depositary share can use evidence from the issuer’s home market. The security, share count and currency must match the listing under review. A new listing requires its own checks. Historical reference records remain available for replay.

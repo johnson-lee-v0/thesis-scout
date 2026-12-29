@@ -1057,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 31216461949152989575509649526287254099668068844532903594589487700319638593821
+STUDY_DIGEST = 54338782608798106037175022046072052714158767457911682363485053155024196137730
 
 
 def _study_filings(refs, cik, day):
@@ -1237,10 +1237,91 @@ def _study_profile(t, profile, day):
         _conditional_rating(t,profile,day)
 
 
+def forecast_key(ticker, decision):
+    """Bind the text to one exact public release, including methods and timing."""
+    return str(int(digest([ticker,decision]),16))
+
+
+def _forecast_explanations(d, studies):
+    """Allow only curated, issuer-specific explanations of released decisions."""
+    notes=studies["explanations"]
+    profiles=studies["profiles"]
+    calls=studies["stockCalls"]
+    pending={t:p["conditionalRating"] for t,p in profiles.items() if "conditionalRating" in p}
+    require(type(notes) is dict and (calls.keys() | pending.keys()) <= notes.keys())
+    for t,note in notes.items():
+        require(type(t) is str and type(note) is dict and set(note)=={
+            "ticker","asOf","kind","rating","decisionRef","focus","reported","baseline",
+            "horizon","drivers","costs","valuation","check","sources"})
+        require(note["ticker"]==t and note["kind"]==("conditional" if t in pending else "verified"))
+        require(note["rating"] in ("Buy","Watch","Skip") and type(note["decisionRef"]) is str
+                and re.fullmatch(r"[0-9]{1,29}",note["decisionRef"]))
+        _listing_market(t)
+        require(_statement_day(note["asOf"])<=_statement_day(studies["asOf"]))
+        for k in ("focus","reported","baseline","horizon","costs","valuation","check"):
+            _conditional_prose(note[k],valuation=True,label=k in ("baseline","horizon"))
+        require(note["baseline"]!=note["horizon"])
+        rows=note["drivers"]
+        require(type(rows) is list and 1<=len(rows)<=5)
+        for row in rows:
+            require(type(row) is dict and set(row)=={"label","start","end","why"})
+            for key in row:
+                _conditional_prose(row[key],valuation=True,label=key!="why")
+        require(len({row["label"].strip().casefold() for row in rows})==len(rows))
+        sources=note["sources"]
+        require(type(sources) is list and 1<=len(sources)<=5)
+        for item in sources:
+            require(type(item) is dict and set(item)=={"label","url"})
+            _conditional_prose(item["label"],valuation=True,label=True)
+            url=item["url"]
+            root="https://www.sec.gov/Archives/edgar/data/"
+            require(type(url) is str and url.startswith(root) and link_ok(url) and re.fullmatch(
+                r"[0-9]{1,10}/[0-9]{18}/[a-zA-Z0-9_.-]+",url[len(root):]))
+        cited={item["url"] for item in sources}
+        require(len(cited)==len(sources))
+        if t in profiles:
+            profile=profiles[t]
+            decision=calls.get(t) or pending.get(t)
+            require(decision and note["decisionRef"]==forecast_key(t,decision))
+            approved={item["url"] for item in profile["documents"].values()}
+            approved.update(item["url"] for item in profile.get("sources",[]))
+            cik=profile["cik"]
+        else:
+            # A later scheduled call can replace one original decision independently.
+            # Preserve its signed history but never display stale text with a new call.
+            decision=d.get("stockCalls",{}).get(t)
+            cik=(d.get("notebook",{}).get(t,{}).get("cik") or
+                 d.get("financialMetrics",{}).get(t,{}).get("cik"))
+            require(decision or t in d.get("universe",{}) or cik)
+            if not decision or note["decisionRef"]!=forecast_key(t,decision):
+                continue
+            approved=set()
+        require(note["rating"]==decision["rating"] and note["asOf"]==decision.get("as_of",decision.get("asOf")))
+        approved.update(decision.get("sources",[]))
+        require(cited<=approved)
+        if cik is not None:
+            require(all(url.split("/")[6]==str(cik) for url in cited))
+
+
+def visible_forecasts(d, studies):
+    """Never place a historical explanation on a revised decision, even on the same date."""
+    current={}
+    for t,note in studies["explanations"].items():
+        if t in studies["profiles"]:
+            if t in d.get("stockCalls",{}):
+                continue
+            decision=studies["stockCalls"].get(t) or studies["profiles"][t].get("conditionalRating")
+        else:
+            decision=d.get("stockCalls",{}).get(t)
+        if decision and note["decisionRef"]==forecast_key(t,decision):
+            current[t]={k:v for k,v in note.items() if k!="decisionRef"}
+    return current
+
+
 def validate_issuer_studies(d, studies):
     """Bind separately approved issuer work to this reset, outside the scan receipt."""
-    require(type(studies) is dict and set(studies)=={
-        "resetAt","asOf","layers","profiles","stockCalls","financialMetrics"})
+    fields={"resetAt","asOf","layers","profiles","stockCalls","financialMetrics"}
+    require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"}))
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
     first=when(d["resetAt"]).astimezone(TZ).date()
     last=_statement_day(studies["asOf"])
@@ -1280,6 +1361,8 @@ def validate_issuer_studies(d, studies):
             _study_statements(row,day,refs,accessions)
         else:
             require(all(refs[k]["url"] in call["sources"] for k in ("annual","quarter_latest")))
+    if "explanations" in studies:
+        _forecast_explanations(d,studies)
     guard.inspect("snapshot.json",encode(studies))
 
 

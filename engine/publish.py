@@ -591,6 +591,9 @@ def bind_program(script, doc, *, panels=None):
     if panels is not None:
         check(public_panels(doc,panels)==panels)
         index.update(panels)
+        studies=panels.get("issuerStudies",{})
+        if "explanations" in studies:
+            index["issuerStudies"]=dict(studies,explanations=evidence.visible_forecasts(doc,studies))
     payload = json.dumps(index, sort_keys=True, ensure_ascii=True, separators=(",",":"))
     return script.replace(marker, payload.replace("<",r"\u003c").replace(">",r"\u003e"))
 

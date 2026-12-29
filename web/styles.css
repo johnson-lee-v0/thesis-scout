@@ -364,7 +364,7 @@ main>a:first-child+.kicker{margin-top:15px}
  .case-tools{gap:9px}
  .theme-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .theme-actions a{font-size:13px;text-align:center;padding:9px 2px}
- .all-themes{grid-column:1/-1}
+ .all-themes:nth-last-child(odd){grid-column:1/-1}
  .rating-filter{font-size:14px;gap:5px;padding:7px 2px;min-height:44px}
  .rating-filter span{font-size:12px}
  .case-meta{gap:4px 12px}
@@ -516,6 +516,12 @@ main>a:first-child+.kicker{margin-top:15px}
 .event-title .scan-dates{margin-top:0}
 .event-title .theme-note{margin-top:6px}
 .event-title+.case-tools{margin-top:12px}
+.chain-guide{background:var(--mint);padding:10px 14px;border-radius:9px;margin:12px 0;border:none;font-size:14px}
+.chain-guide summary{color:var(--accent);font-size:14px;font-weight:600;cursor:pointer}
+.chain-guide .cols{margin-top:16px}
+.chain-guide p{margin:7px 0;max-width:80ch;font-size:14px}
+.chain-guide .chips{gap:8px}
+.chain-guide .chips a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-weight:600;padding:4px 5px;color:var(--accent);font-size:14px}
 .event-role,.individual-role{color:var(--ink);max-width:34ch}
 @media(max-width:600px){
  .event-brief p{font-size:14px;line-height:1.42}

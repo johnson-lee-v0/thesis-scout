@@ -150,6 +150,34 @@ class PublicationTest(unittest.TestCase):
             assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Citrini',2]]);
         """],check=True)
 
+    def test_robotics_directory_uses_explicit_membership_and_chain_order(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helpers=js[js.index("  let studies=null;"):js.index("  const studyFor=")]
+        helpers+=js[js.index("  function directoryThemes("):js.index("  let updateDirectory=")]
+        pos=js.index("    function matches(")
+        helpers+=js[pos:js.index("    function draw(){",pos)]
+        subprocess.run(["node","-e",helpers+"""
+            const assert=require('node:assert/strict');
+            const data={universe:{}},names=['C','B','D','A','E','F'];
+            studies={layers:[{layer:'Compute'}],profiles:{
+              A:{layer:'Compute',role:'Robotics'},
+              B:{layer:'Robotics',role:'Motion · Drives'},
+              C:{layer:'Robotics',role:'Sensors · Lidar'},
+              D:{layer:'Robotics',role:'Drones · Aircraft'},
+              E:{layer:'Individual',role:'Robotics'},
+              F:{layer:'Robotics',role:'Robots · Assembly'}
+            }};
+            const [ai,robots]=directoryThemes(names);
+            assert.deepEqual([robots.hash,robots.title,robots.count],['#companies?theme=Robotics','Robotics & drones',4]);
+            assert.deepEqual(names.filter(inAI),['A']);
+            const group=names.filter(t=>matches(t,'robotics',robots));
+            assert.deepEqual(group,['C','B','D','F']);
+            assert.deepEqual(group.sort((a,b)=>supplyOrder(a)-supplyOrder(b)),['D','F','B','C']);
+            assert.equal(companyTheme('A'),undefined);
+            assert.equal(companyTheme('E'),undefined);
+            assert.deepEqual(directoryThemes(['A','E']).map(a=>a.hash),[ai.hash]);
+        """],check=True)
+
     def test_all_themes_and_active_shortcut_both_clear_combined_filters(self):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
         helpers=js[js.index("  function themeLinks("):js.index("  let updateDirectory=")]
@@ -374,6 +402,29 @@ class PublicationTest(unittest.TestCase):
         escaped = '{"x":"user' + '\\u0040' + 'domain.invalid"}'
         with self.assertRaises(guard.Blocked):
             guard.inspect("data.json", escaped.encode())
+
+    def test_robotics_citations_are_exact_addresses(self):
+        from urllib.parse import urlsplit
+        snapshot = json.loads(Path(guard.__file__).with_name("snapshot.json").read_bytes())
+        calls = snapshot["issuerStudies"]["stockCalls"]
+        expected = {"RRX":{"www.fool.com","s28.q4cdn.com"}, "TER":{"www.advantest.com"},
+                    "AMBA":{"investor.ambarella.com"}}
+        links = set()
+        for ticker, hosts in expected.items():
+            cited = {m[0] for m in guard.URL.finditer(json.dumps(calls[ticker]))
+                     if urlsplit(m[0]).netloc in hosts}
+            self.assertEqual({urlsplit(url).netloc for url in cited},hosts)
+            if ticker=="AMBA":
+                self.assertEqual(len(cited),2)
+            links.update(cited)
+        for link in links:
+            self.assertTrue(guard.research_link(link))
+            for filename in ("app.js", "snapshot.json"):
+                guard.inspect(filename, json.dumps({"source":link}).encode())
+                for changed in (link + "?extra=1", link + ".other", link.replace("://", "://other."), link[:-1] + "x"):
+                    self.assertFalse(guard.research_link(changed))
+                    with self.assertRaises(guard.Blocked):
+                        guard.inspect(filename, json.dumps({"source":changed}).encode())
 
     def test_public_sources(self):
         guard.inspect("data.json", json.dumps(dict(

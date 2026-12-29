@@ -71,8 +71,41 @@
   const companyThemes=[
     {layer:'Cuba',title:'Cuba exposure',hash:'#companies?theme=Cuba'},
     {layer:'Citrini',title:'Citrini themes',hash:'#companies?theme=Citrini',short:'Citrini',
-      note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'}
+      note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'},
+    {layer:'Robotics',title:'Robotics & drones',hash:'#companies?theme=Robotics',
+      note:'Start with finished systems, then follow the components that move, power and guide them. Each rating covers the whole company.'}
   ];
+  // The first part of each Robotics role identifies its step in the chain.
+  const supplyChain=['Drones','Robots','Motion','Power','Vision','Sensors','Compute'];
+  function supplyOrder(t){
+    const n=supplyChain.indexOf(profile(t)?.role?.split(' · ')[0]);
+    return n<0?supplyChain.length:n;
+  }
+  function chainGuide(names){
+    const companies=names.filter(t=>profile(t)?.layer==='Robotics');
+    if(!companies.length)return null;
+    const steps=[
+      ['Finished systems',['Drones','Robots'],'Who actually pays? Look for funded orders, accepted installations and repeat purchases. Treat a contract ceiling as a limit on possible sales.'],
+      ['Motion and power',['Motion','Power'],'Motors and actuators move the machine. Guides and screws position the load. Battery cells power mobile equipment. Follow orders for parts, then check factory costs and warranty claims.'],
+      ['Vision and sensing',['Vision','Sensors'],'Cameras inspect work, thermal sensors detect heat and lidar measures distance. Separate repeat shipments from trials. Check whether lower unit prices absorb the volume gains.'],
+      ['Onboard computing',['Compute'],'Processors turn sensor data into decisions on the device. Engineering fees can arrive well before production. Check whether the design leads to recurring chip sales.']
+    ];
+    const guide=fold('Explore the supply chain',
+      p('These links group companies by what they sell. A shared application alone does not establish a customer relationship.'),
+      box('cols',...steps.map(([name,roles,why])=>{
+        const tickers=companies.filter(t=>roles.includes(supplyChain[supplyOrder(t)]));
+        const item=block(name,why);
+        item.append(list(...tickers.sort().map(t=>{
+          const open=link(t,'#review-'+t);
+          open.title=profile(t).name+' · '+profile(t).role;
+          open.setAttribute('aria-label',t+' · '+open.title);
+          return open;
+        })));
+        return item;
+      })));
+    guide.className='chain-guide';
+    return guide;
+  }
   const companyTheme=t=>companyThemes.find(item=>profile(t)?.layer===item.layer);
   const individual=t=>profile(t)?.layer==='Individual';
   const inAI=t=>!!profile(t)&&!individual(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
@@ -1172,6 +1205,7 @@
     number.setAttribute('aria-live','polite');
     const directoryIntro=themes.length?Array.from(main.children||[]):[];
     const eventTitle=themes.length?box('event-title'):null;
+    const chain=themes.length?chainGuide(names):null;
     const eventBrief=themes.some(theme=>theme.layer==='Cuba')?box('event-brief',
       label('Cuba · December 28, 2026'),
       heading('Who could get paid first?',2),
@@ -1261,8 +1295,8 @@
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
-      const theme=themes.find(item=>item.hash===location.hash),cuba=theme?.layer==='Cuba';
-      const exact=themes.find(item=>item.layer.toLowerCase()===q);
+      const theme=themes.find(item=>item.hash===location.hash),cuba=theme?.layer==='Cuba',robotics=theme?.layer==='Robotics';
+      const exact=themes.find(item=>item.layer.toLowerCase()===q||item.title.toLowerCase()===q);
       const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!layer||profile(t)?.layer===layer)&&
         (filter==='all'||entry(t)===filter)&&matches(t,q,exact));
       const counts={all:available.length,buy:0,watch:0,sell:0};
@@ -1285,7 +1319,11 @@
           if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
         }
         if(eventBrief)eventBrief.hidden=!cuba;
-        sort.options[0].textContent=cuba?'Direct links first':'Pending first';
+        if(chain){
+          chain.hidden=!robotics||!!q||filter!=='all'||rating!=='all';
+          if(chain.hidden)chain.open=false;
+        }
+        sort.options[0].textContent=cuba?'Direct links first':robotics?'Supply chain':'Pending first';
         for(const link of shortcuts){
           if(link.getAttribute('href')===(theme?.hash||'#companies'))link.setAttribute('aria-current','true');
           else link.removeAttribute('aria-current');
@@ -1296,7 +1334,8 @@
       const priority=t=>cuba&&exposure.includes(t)?20-exposure.indexOf(t):
         layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
-        order==='due'?byDate(a,b):priority(b)-priority(a)||byDate(a,b));
+        order==='due'?byDate(a,b):robotics?supplyOrder(a)-supplyOrder(b)||byDate(a,b):
+        priority(b)-priority(a)||byDate(a,b));
       number.textContent=matched.length+' '+(matched.length===1?'company':'companies');
       // Leave matching widgets attached while typing. Preserve their browsing
       // contexts when sorting in browsers with state-preserving moves.
@@ -1331,6 +1370,7 @@
     if(eventTitle)main.append(eventTitle);
     main.append(tools);
     if(eventBrief)main.append(eventBrief);
+    if(chain)main.append(chain);
     main.append(dataRows);
     const priorLayer=layers&&saved?.layer&&Array.from(main.querySelectorAll('.ai-filter'))
       .find(button=>button.dataset.layer===saved.layer);

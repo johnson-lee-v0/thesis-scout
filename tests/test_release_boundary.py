@@ -623,6 +623,49 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.validate_issuer_studies(snapshot,changed)
 
+    def test_robotics_covers_products_and_components_without_changing_scheduled_coverage(self):
+        snapshot=scout.read(scout.ROOT/"snapshot.json")
+        if "issuerStudies" not in snapshot:
+            return
+        studies=snapshot["issuerStudies"]
+        self.assertNotIn("Robotics",{item["layer"] for item in studies["layers"]})
+        roles={"Drones":{"AVAV","RCAT","KTOS"},"Robots":{"SYM","TER"},
+               "Motion":{"RRX","2049.TW"},"Power":{"AMPX"},"Vision":{"CGNX"},
+               "Sensors":{"TDY","OUST"},"Compute":{"AMBA"}}
+        group={t:p for t,p in studies["profiles"].items() if p["layer"]=="Robotics"}
+        self.assertEqual(group.keys(),set().union(*roles.values()))
+        self.assertFalse(set(group)&snapshot["stockCalls"].keys())
+        for role,names in roles.items():
+            self.assertEqual({t for t,p in group.items() if p["role"].startswith(role+" · ")},names)
+        for ticker,p in group.items():
+            venue=("TWSE" if ticker=="2049.TW" else
+                   "NYSE" if ticker in {"AMPX","RRX","TDY"} else "NASDAQ")
+            self.assertEqual((p["venue"],p["symbol"]),(venue,ticker.split(".")[0]))
+            self.assertTrue(p["proof"] and p["test"] and p["sources"] and all(p["scenario"].values()))
+            regular=studies["stockCalls"].get(ticker)
+            case=p.get("conditionalRating")
+            self.assertFalse(regular and case)
+            self.assertEqual(p["stage"],"reviewed" if regular else "pending")
+            if not regular:
+                self.assertTrue(p["holdReason"])
+            decision=regular or case
+            if not decision:
+                self.assertNotIn(ticker,studies["explanations"])
+                self.assertNotIn(ticker,studies["financialMetrics"])
+                continue
+            self.assertIs(p["readingVerified"],True)
+            self.assertEqual(set(p["documents"]),{"annual","quarter_latest","quarter_previous"})
+            self.assertFalse({"close","price","market_record","private_reference","blind_ratio"} & decision.keys())
+            if case:
+                self.assertIs(case["independent"],True)
+                self.assertEqual(case["basis"],"Most likely")
+            note=studies["explanations"][ticker]
+            self.assertEqual(note["decisionRef"],ev.forecast_key(ticker,decision))
+            self.assertEqual(note["asOf"],p["asOf"])
+            self.assertTrue(note["drivers"] and note["costs"] and note["check"])
+            self.assertTrue(all(item["url"].startswith("https://www.sec.gov/Archives/edgar/data/")
+                                for item in note["sources"]))
+
     def test_individual_reviews_stay_outside_themes_and_keep_their_own_evidence(self):
         snapshot=scout.read(scout.ROOT/"snapshot.json")
         if "issuerStudies" not in snapshot:

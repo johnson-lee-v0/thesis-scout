@@ -1021,13 +1021,8 @@
     const area=el('section','fund-activity');
     area.setAttribute('aria-label','Fund activity');
     const stamp=box('fund-date',dated('Positions on ',panel.period),dated('Filings through ',panel.through));
-    const refs=box('fund-references',link('SEC filings ↗','https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets'));
-    if(scope.link===true&&/^[A-Z]{1,6}$/.test(t)){
-      const url=new URL('https://www.dataroma.com/m/activity.php');
-      url.searchParams.set('sym',t);url.searchParams.set('typ','a');
-      refs.append(link('View '+t+' on Dataroma ↗',url.href,'fund-link'));
-    }
-    area.append(box('line',heading('Fund activity',2),stamp));
+    const source=link('SEC Form 13F ↗','https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets','fund-source');
+    area.append(box('line',box('fund-heading',heading('Fund activity',2),source),stamp));
     const caveats={
       local:'This page covers the Taiwan ordinary shares. US reports on a separate depositary receipt cannot establish who bought this listing.',
       unmatched:'The Toronto listing has no verified match in this US reporting sample. A fund may own it without appearing here.',
@@ -1044,10 +1039,10 @@
       const {n,nlarge:k,restsh:r}=row;
       if(!exactFields(row,['n','nlarge','restsh'])||!vector(n,panel.strict)||!vector(r,1e14)||
          !Number.isSafeInteger(k)||k<0||k>Math.min(n[1],n[2]))return null;
-      const up=r[2]>r[1],falling=n[2]<n[1];
-      const repeated=number(k)+(k===1?' manager increased':' managers increased')+' twice';
-      const title=!k?'No manager met both tests':up?repeated+'. Other managers added shares overall.':
-        falling?repeated+' as the number of holders fell':repeated+' as the holder count held up';
+      const direction=n[2]===n[1]?'unchanged from last quarter':
+        (n[2]>n[1]?'up from ':'down from ')+number(n[1])+' last quarter';
+      const title='Scout counted '+number(n[2])+(n[2]===1?' manager':' managers')+
+        ' reporting '+t+' shares in its SEC sample, '+direction+'.';
       const change=r[1]?(r[2]-r[1])/r[1]:null;
       const changeText=change==null?'No prior base':change&&Math.abs(change)<0.0005?(change>0?'+':'−')+'<0.1%':
         change.toLocaleString('en-US',{style:'percent',signDisplay:'exceptZero',minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1060,24 +1055,34 @@
         series.append(box('fund-count',el('span','',month),bar,el('b','',number(n[i]))));
       });
       const trend=box('fund-chart',label('Managers reporting shares'),series);
-      const purchases=box('fund-stat',label('Repeat increases'),el('strong','',number(k)),
-        p(k===1?'manager met both quarterly tests':'managers met both quarterly tests'));
-      const rest=box('fund-stat',label(k?'All other managers':'All reporting managers'),el('strong','',changeText),
-        p('change in shares over the last quarter'));
-      area.append(p(title,'fund-title'),box('fund-strip',trend,purchases,rest));
+      const screen=box('fund-stat',label('Passed Scout’s screen'),el('strong','',number(k)),
+        p('Requires an opening or a 10% increase, then 10% more, reaching 0.5% of a $100M+ portfolio.'));
+      const rest=box('fund-stat',label(k?'Shares held by other managers':'Shares in the sample'),el('strong','',changeText),
+        p(k?'Quarterly change excluding managers who passed the screen.':'Quarterly change across all matched managers.'));
+      area.append(p(title,'fund-title'),
+        p('One manager can report for many funds, including index funds.','fund-context'),
+        box('fund-strip',trend,screen,rest));
       if(panel.splits?.[t])area.append(link('Earlier share counts reflect the July 2026 four-for-one split ↗',
         'https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm','small split-note'));
       if(t==='NUAI')area.append(small('New share issuance can lift reported positions without a comparable rise in investor demand.'));
       const join=s=>s.map(number).join(' → ');
       const rules=fold('How Scout counted',
-        p('Scout compared '+number(panel.strict)+' managers with usable filings in all three quarters, drawn from '+number(panel.common)+' continuous filers. The comparison excludes options, warrants, ambiguous amendments and inconsistent share values.'),
-        p('A manager must have opened a position or added at least 10%, then added at least 10% again. The final stake must be at least 0.5% of a reported portfolio of $100 million or more. Scout measures increases in shares. A rising price alone cannot qualify.'),
-        p('Reporting managers in date order · '+join(n)+'. Shares reported outside the repeat group · '+join(r)+'. The percentage compares the last two counts of shares.'),
+        p('Scout starts with '+number(panel.strict)+' managers with comparable filings in all three quarters, drawn from '+number(panel.common)+' continuous filers. Each manager counts once per company. Scout excludes options, warrants, ambiguous amendments and inconsistent share values.'),
+        p('To pass, a manager must open a position or increase its share count by at least 10%, then add at least 10% again. The holding must reach 0.5% of a reported portfolio worth at least US$100 million. A manager can add shares and still fall short.'),
+        p((k?'Shares excluding the same qualifying managers in each quarter':'Shares in the sample')+' · '+join(r)+'. The percentage compares the last two quarters.'),
         link('SEC reporting rules ↗','https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f','small'));
       rules.className='fund-rules';
       area.append(rules);
     }
-    area.append(p('Managers generally have 45 days after quarter end to report. Form 13F omits shorts and can include index funds. Holdings do not change the rating.','fund-note'),refs);
+    area.append(p('Managers generally have 45 days to file. Reports omit short positions. Holdings do not change the rating.','fund-note'));
+    if(scope.link===true&&/^[A-Z]{1,6}$/.test(t)){
+      const url=new URL('https://www.dataroma.com/m/activity.php');
+      url.searchParams.set('sym',t);url.searchParams.set('typ','a');
+      area.append(box('fund-external',
+        box('',heading('Dataroma’s separate group',3),
+          p('Dataroma tracks selected Superinvestors. Its list can be empty even when other managers report shares to the SEC.')),
+        link('Check '+t+' on Dataroma ↗',url.href,'fund-link')));
+    }
     return area;
   }
   // The full released analysis stays one click away. The first view is the reading guide.

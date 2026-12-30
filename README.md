@@ -30,11 +30,13 @@ Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or 
 
 ## How to read fund activity
 
-Scout calculates changes from [SEC Form 13F filings](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets). Each company shows the position date and the filing cutoff. A Dataroma link opens a separate view for a confirmed symbol. Its group of managers may differ from Scout’s sample.
+Scout counts reporting managers in a matched sample of [SEC Form 13F filings](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets). One manager can report for multiple funds, including index funds. Each company shows the position date and the filing cutoff.
 
-Compare three quarter ends for the same security and reporting managers. A repeat increase means a manager opened a position or raised its share count by at least 10%, then raised it by at least 10% again. At the end, the holding must represent at least 0.5% of a reported portfolio worth at least US$100 million. The percentage for other managers measures the last quarterly change in the **number of shares**, excluding the same repeat group on both dates.
+Dataroma tracks selected Superinvestors. Its list can be empty while other managers report shares to the SEC. The link opens an independent comparison for a confirmed symbol. Scout uses only SEC filings for its counts and does not import Dataroma holdings.
 
-The comparison removes supplemental portfolios, ambiguous amendments, options, warrants and inconsistent share values. It accounts for confirmed changes in share units, including [CrowdStrike’s July 2026 split](https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm). A different listing, new security or changed identifier can leave too little history. A gap means no reliable comparison. A zero means no manager passed both tests.
+Compare three quarter ends for the same security and reporting managers. To pass Scout’s screen, a manager must have opened a position or raised its share count by at least 10%, then raised it by at least 10% again. At the end, the holding must represent at least 0.5% of a reported portfolio worth at least US$100 million. The percentage for other managers measures the last quarterly change in the **number of shares**, excluding the same repeat group on both dates.
+
+The comparison removes supplemental portfolios, ambiguous amendments, options, warrants and inconsistent share values. It accounts for confirmed changes in share units, including [CrowdStrike’s July 2026 split](https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm). A different listing, new security or changed identifier can leave too little history. A gap means no reliable comparison. A zero under **Passed Scout’s screen** means no manager met every threshold. Managers may still have added shares.
 
 [SEC reporting rules](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f) generally allow 45 days after quarter end. The reports omit shorts, may include index portfolios and cannot establish motive, current ownership or how widely a view is shared.
 

@@ -93,6 +93,12 @@ class MonitorTests(unittest.TestCase):
         lookup=dict(names, XNQT="Example Machines Inc.")
         for title,expected in [
             ("Example Machines wins contract",["XNQT"]),
+            ("Arista, Credo Technology and Netflix report earnings",["ANET","CRDO","NFLX"]),
+            ("Lennar and Tempus AI announce results",["LEN","TEM"]),
+            ("Universal Display extends its license",["OLED"]),
+            ("Credo shares rise while NFLX and CRDO trade",["CRDO","NFLX"]),
+            ("NASDAQ:OLED and NASDAQ:TEM",["OLED","TEM"]),
+            ("OLED televisions, a new credo for screen design and a TEM microscope",[]),
             ("TSMC and MediaTek announce shipments",["2330.TW","2454.TW"]),
             ("Microsoft and Nvidia invest in Anthropic",["ANT","MSFT","NVDA"]),
             ("Sherritt and Visa win a contract",["S.TO","V"]),

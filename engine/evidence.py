@@ -1078,7 +1078,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 18714735792979005453932653940449421571407519699729832116157915630005691009869
+STUDY_DIGEST = 81807898150067860585595403159570150265444658342812847513008299399180054154921
 
 
 def _study_filings(refs, cik, day):
@@ -1628,7 +1628,7 @@ def validate_fund_activity(d,studies,panel):
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
         # All classes independently recomputed from the SEC filing tables.
-        require(panel["panelRef"]=="59802817212822396845525024137")
+        require(panel["panelRef"]=="38393555584866920772574257443")
     _inspect_snapshot(panel)
 
 

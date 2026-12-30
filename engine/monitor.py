@@ -503,9 +503,9 @@ NAMES = {
 # Some market tickers also appear without exchange names in headline lists.
 UNAMBIGUOUS = frozenset("""
 AAOI ABBV AGLT AMAT AMZN ANET APLD ASTS AVAV AVGO BKNG CGNX CIEN COHR
-CPRT CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE
+CPRT CRDO CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE
 ISRG KLAC KTOS LHX LITE LLY LMND LMT LRCX MRVL MSFT MTSI NOC NOVT
-NTAP NTES NVDA NXPI ORCL PANW PRCT PWR QCOM RCAT RKLB SMWB SNDK SPCX
+NFLX NTAP NTES NVDA NXPI ORCL PANW PRCT PWR QCOM RCAT RKLB SMWB SNDK SPCX
 STX TRU UNH VRSK VRT WDC WMT XOM
 """.split())
 
@@ -668,6 +668,8 @@ _BRAND = {
     "2454.TW":r"MediaTek|聯發科",
     "ALGN":r"Invisalign", "AMPX":r"Amprius", "BKD":r"Brookdale Senior Living",
     "BILL":r"Bill\.com",
+    "CRDO":r"Credo (?:Technology|Semiconductor|shares|earnings|reports?|chips?|stock|raises|wins)",
+    "TEM":r"Tempus (?:shares|earnings|reports?|stock|diagnostics|raises|wins)",
     "IDT":r"(?-i:IDT) (?:shares|telecom|earnings|reports?|wins?|raises|stock)",
     "S.TO":r"Sherritt", "NUAI":r"New Era Energy (?:(?:and|&) Digital|shares|data centers?|stock)",
     "CCL":r"Carnival (?:Cruise|Corporation|Corp|shares|earnings|reports)",

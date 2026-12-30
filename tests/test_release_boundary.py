@@ -1,6 +1,7 @@
 """Offline checks for public review receipts and private planning inputs."""
 from copy import deepcopy
 from datetime import timedelta
+from urllib.parse import urlsplit
 import hashlib
 import json
 from pathlib import Path
@@ -743,6 +744,36 @@ class ReleaseBoundary(unittest.TestCase):
         self.assertEqual(len(studies["profiles"][t]["documents"]),3)
         self.assertEqual(studies["profiles"][t]["conditionalRating"]["priceDate"],"2026-12-29")
 
+    def test_individual_decisions_retain_sources_and_model_limits(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        s=snap.get("issuerStudies")
+        if not s:
+            return
+        tickers={"ANET","CRDO","LEN","NFLX","OLED","TEM"}
+        profiles=s["profiles"]
+        self.assertEqual(tickers & s["financialMetrics"].keys(),{"ANET","CRDO","NFLX","OLED"})
+        self.assertEqual(profiles["ANET"]["reviewPath"],"identified_excluded")
+        self.assertEqual(profiles["LEN"]["documents"]["quarter_latest"]["period"],"2026-11-30")
+        self.assertIn("annual filing",profiles["LEN"]["periodReview"]["detail"])
+        self.assertNotIn("TEM",s["stockCalls"])
+        self.assertTrue(profiles["TEM"]["conditionalRating"]["independent"])
+        for t in tickers:
+            with self.subTest(ticker=t):
+                review=s["ratingReviews"][t]
+                self.assertEqual(review["priceDate"],"2026-12-29")
+                self.assertTrue(s["decisionTests"][t]["expectation"].startswith("Dec 29, 2026 · "))
+                self.assertEqual(review["asOf"],profiles[t]["asOf"])
+                self.assertEqual(s["decisionTests"][t]["view"],"implied")
+                self.assertEqual(s["explanations"][t]["kind"],"conditional" if t=="TEM" else "verified")
+                url=review["observed"]["source"]
+                parsed=urlsplit(url)
+                self.assertFalse(parsed.query or parsed.fragment)
+                self.assertTrue(guard.rating_citation(url))
+                self.assertFalse(guard.rating_citation(url+"#other"))
+                for source in s["stockCalls"].get(t,{}).get("sources",[]):
+                    if guard.research_link(source):
+                        self.assertFalse(guard.research_link(source+"?other"))
+
     def test_individual_reviews_stay_outside_themes_and_keep_their_own_evidence(self):
         snapshot=scout.read(scout.ROOT/"snapshot.json")
         if "issuerStudies" not in snapshot:
@@ -751,14 +782,16 @@ class ReleaseBoundary(unittest.TestCase):
         profiles=studies["profiles"]
         expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435),
                   "HDSN":("NASDAQ",925528),"BKD":("NYSE",1332349),
-                  "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"SNDK":("NASDAQ",2023554),"2454.TW":("TWSE",None)}
+                  "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"SNDK":("NASDAQ",2023554),"2454.TW":("TWSE",None),
+                  "ANET":("NYSE",1596532),"CRDO":("NASDAQ",1807794),"LEN":("NYSE",920760),
+                  "NFLX":("NASDAQ",1065280),"OLED":("NASDAQ",1005284),"TEM":("NASDAQ",1717115)}
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
         for ticker,(venue,cik) in expected.items():
             item=profiles[ticker]
             self.assertEqual((item["venue"],item.get("cik")),(venue,cik))
             self.assertIs(item["readingVerified"],True)
-            self.assertEqual(item["asOf"],"2026-12-30" if ticker=="SNDK" else "2026-12-29")
+            self.assertEqual(item["asOf"],"2026-12-30" if ticker in ("SNDK","ANET","CRDO","LEN","NFLX","OLED","TEM") else "2026-12-29")
             self.assertNotIn(ticker,snapshot["stockCalls"])
             self.assertEqual(set(item["documents"]),{"annual","quarter_latest","quarter_previous"})
             self.assertTrue(item["role"] and item["proof"] and item["test"])
@@ -867,13 +900,17 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),71)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),77)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
                              {"2330.TW","2049.TW","2454.TW","S.TO","ANT"})
             self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),77)
+            self.assertEqual(len(rows),83)
+            self.assertEqual({t:rows[t]["n"] for t in ("ANET","CRDO","LEN","NFLX","OLED","TEM")}, {
+                "ANET":[1,2,2],"CRDO":[1,2,3],"LEN":[4,4,5],"NFLX":[8,11,11],"OLED":[0,0,0],"TEM":[2,2,2]})
+            self.assertEqual(rows["NFLX"]["shares"],[18299675,37355486,47195773])
+            self.assertEqual(rows["LEN"]["shares"],[23259823,26919197,39859131])
             self.assertEqual(rows["SNDK"],dict(sample=78,n=[2,2,1],shares=[281703,768,1900],
                              moves=dict(new=0,up=1,down=0,gone=1),nlarge=0,restsh=[281703,768,1900]))
             self.assertEqual(studies["fundScope"]["2454.TW"],dict(first=None,gap="local",link=False))
@@ -888,7 +925,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),74)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),80)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

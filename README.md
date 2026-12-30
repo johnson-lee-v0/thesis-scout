@@ -1,5 +1,20 @@
 # Thesis Scout
 
+### December 30, 2026 · Six individual reviews
+
+[Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) includes six more US listings. Each review links the business, filings, assumptions, valuation range, downside and next decision. The comparison uses December 29. The quote widget shows its own timestamp.
+
+| Company | December 30 assessment | What to check |
+| --- | --- | --- |
+| [Arista Networks (ANET)](https://johnson-lee-v0.github.io/thesis-scout/#review-ANET) | Watch | Repeat switch orders and cash after equipment purchases |
+| [Credo Technology (CRDO)](https://johnson-lee-v0.github.io/thesis-scout/#review-CRDO) | Watch | Customer concentration, margins and collections |
+| [Lennar Class A (LEN)](https://johnson-lee-v0.github.io/thesis-scout/#review-LEN) | Skip | Household orders after incentives and gross margin |
+| [Netflix (NFLX)](https://johnson-lee-v0.github.io/thesis-scout/#review-NFLX) | Watch | Viewing time, advertising revenue and programming costs |
+| [Universal Display (OLED)](https://johnson-lee-v0.github.io/thesis-scout/#review-OLED) | Watch | Revenue per unit of material and Samsung license terms |
+| [Tempus AI (TEM)](https://johnson-lee-v0.github.io/thesis-scout/#review-TEM) | Conditional Skip | Reimbursement, repeat testing and cash after the acquisition |
+
+The Arista review uses a named valuation after recognition. Tempus has a separately checked conditional scenario. Lennar’s fourth-quarter earnings release provides the latest results while the full-year statement table awaits the matching annual filing. Fund activity uses the same selected manager sample as the other companies and stays separate from each decision.
+
 ### Publisher coverage and review scope
 
 The existing publisher pass compares recent feed items with every company in the approved directory. Newly approved profiles join the next scan. Matching happens in memory with fixed publisher URLs. Each link has a topic, publisher and observation dates. Company filters distinguish an empty result, a missed check and an older scan that predates coverage. Open a company to see its matching reports. Old editions keep their original coverage.

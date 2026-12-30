@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone, date
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 import hashlib
 import json
@@ -28,6 +29,25 @@ def require(ok):
 
 def encode(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+@lru_cache(maxsize=6)
+def _checked_block(inspect, body):
+    # Only a successful scan of these exact immutable bytes can be reused.
+    inspect("snapshot.json", body)
+
+
+def _inspect_snapshot(value):
+    """Reuse expensive content checks across replay, carry and rendering.
+
+    Always repeat structural, date and release checks. The standalone source
+    and site scans still read and check each file, including its raw encoding.
+    """
+    body = encode(value)
+    if 32768 <= len(body) <= 2 * 1024 * 1024:
+        _checked_block(guard.inspect, body)
+    else:
+        guard.inspect("snapshot.json", body)
 
 
 def digest(value):
@@ -779,7 +799,7 @@ def _validate_call_fields(calls):
         require(type(sources) is list and all(text(u) and u.startswith("https://") and
                 (link_ok(u) or guard.research_link(u)) and urlsplit(u).path.strip("/") for u in sources))
         require(2<=len(set(sources))==len(sources))
-    guard.inspect("snapshot.json",encode(calls))
+    _inspect_snapshot(calls)
 
 
 def validate(d):
@@ -1054,10 +1074,10 @@ def validate_financial_metrics(d, metrics):
                 and 0<row["cik"]<10**10 and ciks=={row["cik"]})
         refs=d["reviewLoop"].get("materials",{}).get("rows",{}).get(t,{}).get("analyst",{})
         _financial_rows(row,day,refs)
-    guard.inspect("snapshot.json",encode(metrics))
+    _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 30626310016432576566861797141472930012090634822313359495308481960774540684154
+STUDY_DIGEST = 74519789502687405961640636832327325301223787234733678038621134980336620967618
 
 
 def _study_filings(refs, cik, day):
@@ -1246,23 +1266,30 @@ def forecast_key(ticker, decision):
     return str(int(digest([ticker,decision]),16))
 
 
-# The Taiwan issuer reports in NT dollars. The public pair is scoped to the
-# reviewed security and periods. Other notes retain the SEC filing checks.
+# Each Taiwan report pair is scoped to its ordinary share and fiscal period.
+# All other forecast notes retain the SEC filing checks.
 _HIWIN_REPORTS = {
     "annual": ("2025-12-31", "https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf"),
     "quarter_latest": ("2026-09-30", "https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf"),
 }
+_TAIWAN_FORECASTS = {
+    "2049.TW": _HIWIN_REPORTS,
+    "2454.TW": {
+        "annual": ("2025-12-31", "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2025/%E7%AC%AC4%E5%AD%A3%20%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"),
+        "quarter_latest": ("2026-09-30", "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Financial%20Reports/2026/%E7%AC%AC3%E5%AD%A3%20%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"),
+    },
+}
 
 
 def _taiwan_forecast(t, profile, decision, cited):
-    require(t=="2049.TW" and profile.get("ticker")==t and profile.get("venue")=="TWSE"
-            and profile.get("symbol")=="2049" and "cik" not in profile
+    require(t in _TAIWAN_FORECASTS and profile.get("ticker")==t and profile.get("venue")=="TWSE"
+            and profile.get("symbol")==t.split(".")[0] and "cik" not in profile
             and profile.get("readingVerified") is True and profile.get("stage")=="pending"
             and decision and decision==profile.get("conditionalRating")
             and decision.get("independent") is True and decision.get("basis")=="Most likely"
             and decision.get("valuation",{}).get("currency")=="TWD")
-    require(cited=={url for period,url in _HIWIN_REPORTS.values()})
-    for k,(period,url) in _HIWIN_REPORTS.items():
+    require(cited=={url for period,url in _TAIWAN_FORECASTS[t].values()})
+    for k,(period,url) in _TAIWAN_FORECASTS[t].items():
         ref=profile["documents"].get(k,{})
         require(ref.get("period")==period and ref.get("url")==url and ref.get("status")=="cited"
                 and period<=ref.get("date","")<=decision["priceDate"] and link_ok(url))
@@ -1301,14 +1328,14 @@ def _forecast_explanations(d, studies):
             _conditional_prose(item["label"],valuation=True,label=True)
             url=item["url"]
             require(type(url) is str)
-            if t=="2049.TW":
+            if t in _TAIWAN_FORECASTS:
                 continue  # The complete pair is checked below.
             root="https://www.sec.gov/Archives/edgar/data/"
             require(url.startswith(root) and link_ok(url) and re.fullmatch(
                 r"[0-9]{1,10}/[0-9]{18}/[a-zA-Z0-9_.-]+",url[len(root):]))
         cited={item["url"] for item in sources}
         require(len(cited)==len(sources))
-        if t=="2049.TW":
+        if t in _TAIWAN_FORECASTS:
             _taiwan_forecast(t,profiles.get(t,{}),pending.get(t),cited)
         if t in profiles:
             profile=profiles[t]
@@ -1316,7 +1343,7 @@ def _forecast_explanations(d, studies):
             require(decision and note["decisionRef"]==forecast_key(t,decision))
             approved={item["url"] for item in profile["documents"].values()}
             approved.update(item["url"] for item in profile.get("sources",[]))
-            if t=="2049.TW":
+            if t in _TAIWAN_FORECASTS:
                 cik=None
             else:
                 require("cik" in profile)
@@ -1470,8 +1497,8 @@ def validate_fund_activity(d,studies,panel):
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
         # All classes independently recomputed from the SEC filing tables.
-        require(panel["panelRef"]=="20698821445023563128529877156")
-    guard.inspect("snapshot.json",encode(panel))
+        require(panel["panelRef"]=="62776502757306106114339926387")
+    _inspect_snapshot(panel)
 
 
 
@@ -1524,7 +1551,7 @@ def validate_issuer_studies(d, studies):
         _forecast_explanations(d,studies)
     if "briefs" in studies:
         _reading_guide(studies)
-    guard.inspect("snapshot.json",encode(studies))
+    _inspect_snapshot(studies)
 
 
 def replay(snap, events, log):

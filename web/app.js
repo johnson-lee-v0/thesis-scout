@@ -186,6 +186,20 @@
     }
     return rows.sort((a,b)=>b.published.localeCompare(a.published));
   }
+  // The operating archive also includes the previous interim. A forecast
+  // uses the specific annual and latest interim approved for its own listing.
+  const twReports={
+    "2049.TW": {
+      "annual": "https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf",
+      "quarter_latest": "https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf",
+      "quarter_previous": "https://www.hiwin.tw/uploadfiles/file/finance_report/202602_2049_A02_cht.pdf"
+    },
+    "2454.TW": {
+      "annual": "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2025/%E7%AC%AC4%E5%AD%A3%20%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf",
+      "quarter_latest": "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Financial%20Reports/2026/%E7%AC%AC3%E5%AD%A3%20%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf",
+      "quarter_previous": "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2026/%E7%AC%AC2%E5%AD%A3%20%E5%90%88%E4%BD%B5%E8%B2%A1%E5%8B%99%E5%A0%B1%E5%91%8A.pdf"
+    }
+  };
   function originals(){
     const files=new Map();
     for(const t of Object.keys(book)){
@@ -198,7 +212,7 @@
           const host=new URL(f.url).hostname;
           const sec=host==='www.sec.gov'&&new URL(f.url).pathname.startsWith('/Archives/');
           const portal=issuerPortals[t];
-          const taiwan=t==='2049.TW'&&host==='www.hiwin.tw'&&f.url.startsWith('https://www.hiwin.tw/uploadfiles/file/finance_report/');
+          const taiwan=Object.hasOwn(twReports,t)&&twReports[t][slot]===f.url;
           if(sec&&study&&(!study.cik||!f.url.startsWith('https://www.sec.gov/Archives/edgar/data/'+study.cik+'/')))continue;
           if(!sec&&!taiwan&&!(portal&&new URL(portal).hostname===host))continue;
           const name=slot==='annual'?'Annual report':'Quarterly results';
@@ -792,10 +806,9 @@
     const driver=d=>exactFields(d,['label','start','end','why'])&&
       [d.label,d.start,d.end].every(caption)&&modelProse(d.why);
     const root='https://www.sec.gov/Archives/edgar/data/';
-    const taiwan=t==='2049.TW';
-    const reports=taiwan?['https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf',
-      'https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf']:null;
-    if(taiwan&&(s||profile(t)?.venue!=='TWSE'||profile(t)?.symbol!=='2049'||
+    const taiwan=Object.hasOwn(twReports,t);
+    const reports=taiwan?[twReports[t].annual,twReports[t].quarter_latest]:null;
+    if(taiwan&&(s||profile(t)?.venue!=='TWSE'||profile(t)?.symbol!==t.split('.')[0]||
        row.sources?.length!==reports.length))return null;
     const source=r=>exactFields(r,['label','url'])&&caption(r.label)&&typeof r.url==='string'&&
       (taiwan?reports.includes(r.url):r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length)));
@@ -1209,20 +1222,28 @@
        !latest.has(t)||checks[t]!=='checked'||!loop.screened.includes(t)||!validCall(t))return;
     const exchange=study?.venue||listing[1],code=study?.symbol||t,symbol=exchange+':'+code;
     const quote=box('market-quote');
+    // TWSE listings are available on the provider's own pages only.
+    // Keep the exact exchange and ordinary share in the destination.
+    const direct=exchange==='TWSE';
+    const caption=box('quote-caption',link(direct?'View '+t+' quote on TradingView ↗':t+' on TradingView ↗',
+      'https://www.tradingview.com/symbols/'+exchange+'-'+code+'/'));
     if(!desk&&location.protocol==='https:'){
-      const frame=el('iframe');
-      if(compact)frame.loading='lazy';
-      frame.title=t+' quote on TradingView';
-      frame.referrerPolicy='no-referrer';
-      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-      const endpoint='https://www.tradingview-widget.com/embed-widget/single-quote/';
-      frame.src=endpoint+'?locale=en#'+encodeURIComponent(JSON.stringify({
-        symbol,width:'100%',height:compact?72:101,colorTheme:'light',isTransparent:false
-      }));
-      quote.append(frame);
+      if(direct){
+        if(!compact)caption.append(el('span','soft','TWSE quotes open on the provider’s site.'));
+      }else{
+        const frame=el('iframe');
+        if(compact)frame.loading='lazy';
+        frame.title=t+' quote on TradingView';
+        frame.referrerPolicy='no-referrer';
+        frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+        const endpoint='https://www.tradingview-widget.com/embed-widget/single-quote/';
+        frame.src=endpoint+'?locale=en#'+encodeURIComponent(JSON.stringify({
+          symbol,width:'100%',height:compact?72:101,colorTheme:'light',isTransparent:false
+        }));
+        quote.append(frame);
+        if(!compact)caption.append(el('span','soft','Quote may be delayed'));
+      }
     }
-    const caption=box('quote-caption',link(t+' on TradingView ↗','https://www.tradingview.com/symbols/'+exchange+'-'+code+'/'));
-    if(!compact&&!desk)caption.append(el('span','soft','Quote may be delayed'));
     quote.append(caption);
     return quote;
   }
@@ -1524,6 +1545,10 @@
     function matches(t,q,exact){
       if(exact)return matchesCategory(t,exact);
       if(!q)return true;
+      // A full symbol wins over fragments in other company names and roles.
+      // Use the directory so filtering the symbol out cannot expose a false match.
+      const symbol=q.toUpperCase();
+      if(Object.hasOwn(book,symbol))return t===symbol;
       const status=entry(t);
       if(['rated','verified','conditional','unrated','candidate'].includes(q))return status===(q==='verified'?'rated':q);
       const c=conditionalRating(t),decision=c?.rating||validCall(t)?.rating;

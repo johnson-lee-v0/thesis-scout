@@ -26,6 +26,8 @@ The [Robotics & drones filter](https://johnson-lee-v0.github.io/thesis-scout/#co
 
 [Uber](https://johnson-lee-v0.github.io/thesis-scout/#review-UBER) and [GoPro](https://johnson-lee-v0.github.io/thesis-scout/#review-GPRO) are individual reviews. Find them in Companies under **All themes**. The theme shortcuts show only their own members. GoPro’s **12-month cash + stock** estimate combines the proposed cash payment with the modeled value of the remaining shares. The amounts are per eligible share held before the transaction. Closing and financing are uncertain.
 
+The December 29 individual reviews include [Universal Technical Institute](https://johnson-lee-v0.github.io/thesis-scout/#review-UTI), [MediaTek](https://johnson-lee-v0.github.io/thesis-scout/#review-2454.TW) and [QXO](https://johnson-lee-v0.github.io/thesis-scout/#review-QXO). Check how many students fill new labs, how much cash chip deliveries generate and what building supply branches earn after combining operations. The US reviews use SEC filings. MediaTek uses its Taiwan-listed ordinary shares, consolidated Taiwan filings and NT dollars.
+
 Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or another rated company and choose **Forecast** to open **What drives the forecast**. The table connects recent results to Scout’s estimates for demand, pricing and costs. Below it, follow the calculations into earnings or cash, check how the two valuations fit together and see what would weaken the case. The filing links document the starting figures. The estimates belong to Scout. An explanation follows its dated decision and disappears when a different decision replaces it.
 
 ## How to read fund activity
@@ -46,7 +48,7 @@ Pre-listing periods and earlier share classes are omitted. A measured zero means
 
 Active listings are limited to the United States, Canada and Taiwan. The exchange determines eligibility. A US-listed depositary share can use evidence from the issuer’s home market. The security, share count and currency must match the listing under review. A new listing requires its own checks. Historical reference records remain available for replay.
 
-Companies shows a TradingView quote beside each verified listing. Quotes can be delayed. The symbol link also works if the widget is blocked or you are using the offline Mac view. Scout keeps these quotes separate from the dated review price and the 12-month model target.
+Companies shows a TradingView widget where the listing is supported. For Taiwan Stock Exchange listings, open the instrument link to see the local ordinary share on TradingView. Quotes can be delayed. The symbol link also works if the widget is blocked or you are using the offline Mac view. Scout keeps these quotes separate from the dated review price and the 12-month model target.
 
 The operating, net and operating cash flow margins divide the corresponding trailing statement amounts by revenue from the same period. Market multiples use financial inputs from SEC filings and independently verified market prices.
 
@@ -182,6 +184,8 @@ Companies displays the decision, risk, alternative explanation, next test and ar
 - `scout.py` defines the role schemas, source checks, isolated prompts, verification batches, segment receipt checks and release replay. The production research entry point is the Mac context workflow. A standalone collector cannot replace its audit.
 - `engine/dossier.py` binds reader and verifier answers. `engine/evidence.py` validates the generation, new tests and review receipts. `engine/publish.py` builds a clean seed or validates its descendants.
 - `snapshot.json`, `reports.json` and `review_log.json` are the three derived inputs. Public data is reproduced from the frozen edition. The Pages job performs no research. The local document database, source text, worker answers, audit files, opportunity calculations and private journal stay off the website.
+
+During a build, the validator reuses a successful content scan only when the encoded block and inspector match. The in-memory cache holds at most six blocks of 32 KiB to 2 MiB each. The validator still checks dates, decision links, structure and release digests on every pass. The source and site checks scan the complete files.
 
 ## Offline release checks
 

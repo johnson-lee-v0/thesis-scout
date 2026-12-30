@@ -59,6 +59,46 @@ class ReleaseBoundary(unittest.TestCase):
                         drafts=["Unreleased analysis"], plan={"extra":"Local notes"})
         cls.log = ev.public_review(cls.work)
 
+    def test_content_scan_reuses_only_successful_identical_snapshot_bytes(self):
+        block = {"notes": ["evidence " * 4000]}
+        ev._checked_block.cache_clear()
+        self.addCleanup(ev._checked_block.cache_clear)
+        with patch.object(guard, "inspect", wraps=guard.inspect) as scan:
+            ev._inspect_snapshot(block)
+            ev._inspect_snapshot(deepcopy(block))
+            self.assertEqual(scan.call_count, 1)
+            block["notes"].append("changed")
+            ev._inspect_snapshot(block)
+            self.assertEqual(scan.call_count, 2)
+            block["notes"].append({"internal_passage": "sensitive"})
+            for _ in range(2):
+                with self.assertRaises(guard.Blocked):
+                    ev._inspect_snapshot(block)
+            self.assertEqual(scan.call_count, 4)
+        block["notes"].pop()
+        with patch.object(guard, "inspect", wraps=guard.inspect) as other:
+            ev._inspect_snapshot(block)
+            self.assertEqual(other.call_count, 1)
+            self.assertEqual(ev._checked_block.cache_info().currsize, 3)
+
+    def test_content_scan_bounds_retained_bytes_and_evicts_old_entries(self):
+        ev._checked_block.cache_clear()
+        self.addCleanup(ev._checked_block.cache_clear)
+        # No need to inspect generated text here. Check dispatch and retention.
+        with patch.object(guard,"inspect") as scan:
+            for value in ("short", "x" * (2 * 1024 * 1024)):
+                ev._inspect_snapshot(value)
+                ev._inspect_snapshot(value)
+            self.assertEqual(scan.call_count,4)
+            self.assertEqual(ev._checked_block.cache_info().currsize,0)
+            for i in range(7):
+                ev._inspect_snapshot({"id":i,"body":"x"*32768})
+            self.assertEqual(ev._checked_block.cache_info().currsize,6)
+            ev._inspect_snapshot({"body":"x"*32768,"id":6})
+            self.assertEqual(scan.call_count,11)
+            ev._inspect_snapshot({"body":"x"*32768,"id":0})
+            self.assertEqual(scan.call_count,12)
+
     def test_release_keeps_history_and_drops_the_plan(self):
         self.assertFalse({"candidates","drafts","plan"} & self.log.keys())
         self.assertNotIn(b"Private routing detail",ev.encode(self.log))
@@ -709,12 +749,13 @@ class ReleaseBoundary(unittest.TestCase):
         studies=snapshot["issuerStudies"]
         profiles=studies["profiles"]
         expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435),
-                  "HDSN":("NASDAQ",925528),"BKD":("NYSE",1332349)}
+                  "HDSN":("NASDAQ",925528),"BKD":("NYSE",1332349),
+                  "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"2454.TW":("TWSE",None)}
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
         for ticker,(venue,cik) in expected.items():
             item=profiles[ticker]
-            self.assertEqual((item["venue"],item["cik"]),(venue,cik))
+            self.assertEqual((item["venue"],item.get("cik")),(venue,cik))
             self.assertIs(item["readingVerified"],True)
             self.assertEqual(item["asOf"],"2026-12-29")
             self.assertNotIn(ticker,snapshot["stockCalls"])
@@ -730,7 +771,16 @@ class ReleaseBoundary(unittest.TestCase):
             note=studies["explanations"][ticker]
             self.assertEqual(note["decisionRef"],ev.forecast_key(ticker,decision))
             self.assertEqual(note["asOf"],item["asOf"])
-            self.assertTrue(all(src["url"].split("/")[6]==str(cik) for src in note["sources"]))
+            if ticker=="2454.TW":
+                self.assertEqual(item["symbol"],"2454")
+                self.assertNotIn("cik",item)
+                self.assertEqual(conditional["valuation"]["currency"],"TWD")
+                approved={url for _,url in ev._TAIWAN_FORECASTS[ticker].values()}
+                self.assertEqual({src["url"] for src in note["sources"]},approved)
+                with self.assertRaises(ValueError):
+                    ev._taiwan_forecast(ticker,item,conditional,{url for _,url in ev._HIWIN_REPORTS.values()})
+            else:
+                self.assertTrue(all(src["url"].split("/")[6]==str(cik) for src in note["sources"]))
             if conditional:
                 self.assertTrue(item["holdReason"])
                 self.assertTrue(conditional["independent"])
@@ -799,13 +849,18 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),68)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),70)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {"2330.TW","2049.TW","S.TO","ANT"})
+                             {"2330.TW","2049.TW","2454.TW","S.TO","ANT"})
             self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),74)
+            self.assertEqual(len(rows),76)
+            self.assertEqual(studies["fundScope"]["2454.TW"],dict(first=None,gap="local",link=False))
+            self.assertEqual(rows["UTI"],dict(sample=78,n=[0,0,0],shares=[0,0,0],
+                             moves=dict(new=0,up=0,down=0,gone=0),nlarge=0,restsh=[0,0,0]))
+            self.assertEqual(rows["QXO"],dict(sample=78,n=[3,2,2],shares=[10718891,12335070,18414107],
+                             moves=dict(new=0,up=2,down=0,gone=0),nlarge=1,restsh=[6789081,7136669,10932468]))
             self.assertEqual(rows["GPRO"],dict(sample=78,n=[1,1,0],shares=[1693860,1693860,0],
                              moves=dict(new=0,up=0,down=0,gone=1),nlarge=0,restsh=[1693860,1693860,0]))
             self.assertEqual(rows["SPCX"],dict(sample=78,n=[5,7],shares=[1987120,5460927],
@@ -813,7 +868,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),71)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),73)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

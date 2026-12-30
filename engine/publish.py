@@ -599,9 +599,12 @@ def bind_program(script, doc, *, panels=None):
         studies=panels.get("issuerStudies",{})
         if "explanations" in studies:
             visible=evidence.visible_forecasts(doc,studies)
-            index["issuerStudies"]=dict(studies,explanations=visible)
+            projected=dict(studies,explanations=visible)
             if "briefs" in studies:
-                index["issuerStudies"]["briefs"]=evidence.visible_briefs(doc,studies,visible)
+                projected["briefs"]=evidence.visible_briefs(doc,studies,visible)
+            if "decisionTests" in studies:
+                projected["decisionTests"]=evidence.visible_decision_tests(doc,studies,visible,projected["briefs"])
+            index["issuerStudies"]=projected
         if "fundActivity" in panels:
             index["fundActivity"]={k:v for k,v in panels["fundActivity"].items() if k!="panelRef"}
     payload = json.dumps(index, sort_keys=True, ensure_ascii=True, separators=(",",":"))

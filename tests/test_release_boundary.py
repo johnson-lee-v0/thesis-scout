@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import timedelta
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -841,8 +842,17 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             scout.p.public_panels(doc,{"fundActivity":activity})
         baseline=scout.p.bind_program("/*publication-index*/null",doc,panels=scout.carry_panels(doc))
-        for key in ("caseRef","decisionRef","panelRef","quarterlyIdeas"):
+        for key in ("basisRef","caseRef","decisionRef","panelRef","quarterlyIdeas"):
             self.assertNotIn('"'+key+'":',baseline)
+        displayed=json.loads(baseline)["issuerStudies"]
+        if "decisionTests" in studies:
+            self.assertEqual(studies["decisionTests"].keys(),studies["briefs"].keys())
+            self.assertEqual(displayed["decisionTests"].keys(),displayed["briefs"].keys())
+            for t,row in displayed["decisionTests"].items():
+                self.assertEqual(row,{k:v for k,v in studies["decisionTests"][t].items() if k!="basisRef"})
+                self.assertEqual(row["view"]=="gap",t not in displayed["explanations"])
+        else:
+            self.assertNotIn("decisionTests",displayed)
         self.assertEqual(set(activity),{"selected","rosterDate","rows","period","through","panelRef","splits"})
         self.assertEqual(studies["fundScope"]["2049.TW"]["gap"],"local")
         self.assertFalse(studies["fundScope"]["2330.TW"]["link"])
@@ -988,7 +998,7 @@ class ReleaseBoundary(unittest.TestCase):
         self.assertIn("December",row["reported"])
         self.assertTrue(any("Note 16" in x["label"] for x in row["sources"]))
 
-    def test_explanation_requires_matching_proof_and_no_quote_or_extra_fields(self):
+    def explained_study(self):
         doc,studies=self.issuer_study()
         call=studies["stockCalls"]["INTU"]
         line=dict(label="Retention",start="90%",end="94%",why="Early renewals improved.")
@@ -1000,6 +1010,12 @@ class ReleaseBoundary(unittest.TestCase):
                   valuation="The model values earnings and cash flows.",check="Track the next renewal group.",
                   sources=[link])
         studies["explanations"]={"INTU":note}
+        return doc,studies
+
+    def test_explanation_requires_matching_proof_and_no_quote_or_extra_fields(self):
+        doc,studies=self.explained_study()
+        note=studies["explanations"]["INTU"]
+        line,link=note["drivers"][0],note["sources"][0]
         with self.pin_study(studies):
             ev.validate_issuer_studies(doc,studies)
         changes=[dict(ticker="AAPL"),dict(kind="conditional"),dict(asOf="2026-12-26"),
@@ -1017,6 +1033,138 @@ class ReleaseBoundary(unittest.TestCase):
             revised=dict(studies,explanations=notes)
             with self.pin_study(revised),self.assertRaises(ValueError):
                 ev.validate_issuer_studies(doc,revised)
+
+    def decision_study(self):
+        doc,studies=self.explained_study()
+        doc["stockCalls"]={}
+        studies["profiles"]["ABC"]=dict(ticker="ABC",venue="NYSE",symbol="ABC",stage="pending",
+            asOf=studies["asOf"],documents={},holdReason="No renewal disclosure.",test="Check the next filing.")
+        studies.update(briefs={},fundScope={},decisionTests={})
+        for t,profile in studies["profiles"].items():
+            source=studies["explanations"].get(t) or profile
+            brief=dict(caseRef=ev.forecast_key(t,source),business="Customers pay for subscriptions.",
+                       thesis="Longer contracts reduce churn.",entry="Wait for paid renewals.",
+                       risk="Lost customers reduce profits.")
+            studies["briefs"][t]=brief
+            studies["fundScope"][t]=dict(first="2026-12-31",link=False,gap="new")
+            studies["decisionTests"][t]=dict(basisRef=ev.forecast_key(t,[source,brief]))
+        studies["decisionTests"]["INTU"].update(view="implied",driver=0,
+            expectation="Customers must renew at higher rates.",evidence="Retention reached 90% last year.",
+            signal="Watch the number of paid renewals.",limit="Below 90%, growth would slow.",
+            payoff="Waiting could miss a recovery in profit.")
+        studies["decisionTests"]["ABC"].update(view="gap",driver=None,
+            expectation="Renewal expectations remain unclear.",evidence="Only total sales were reported.",
+            signal="Look for disclosed renewals.",limit="One year cannot show a trend.",
+            payoff="Repeat sales are too uncertain to assess.")
+        return doc,studies
+
+    def test_decision_tests_require_complete_sets_exact_fields_and_real_drivers(self):
+        doc,studies=self.decision_study()
+        rows=studies["decisionTests"]
+        rated,gap=rows["INTU"],rows["ABC"]
+        for view in ("implied","model"):
+            with patch.dict(rated,view=view),self.pin_study(studies):
+                ev.validate_issuer_studies(doc,studies)
+        prior={k:v for k,v in studies.items() if k!="decisionTests"}
+        with self.pin_study(prior):
+            ev.validate_issuer_studies(doc,prior)
+        for bad in (None,[],{},{"INTU":rated},dict(rows,NEW=gap),dict(rows,INTU=None)):
+            with self.subTest(keys=type(bad)),patch.dict(studies,decisionTests=bad),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        for field in list(rated):
+            with self.subTest(missing=field),patch.dict(rated),self.assertRaises(ValueError):
+                del rated[field]
+                ev._decision_tests(studies)
+        note=studies["explanations"]["INTU"]
+        brief=studies["briefs"]["INTU"]
+        wrong=ev.forecast_key("ABC",[note,brief])
+        for edit in (dict(rating="Buy"),dict(price=10),dict(basisRef=wrong),dict(basisRef=gap["basisRef"]),
+                     dict(view="gap",driver=None),dict(view="other"),dict(view=[]),dict(driver=-1),dict(driver=1),
+                     dict(driver=False),dict(driver=0.0),dict(driver="0"),dict(driver=None)):
+            with self.subTest(change=edit),patch.dict(rated,edit),self.assertRaises(ValueError):
+                ev._decision_tests(studies)
+        for edit in (dict(driver=0),dict(view="implied"),dict(view="model",driver=0),
+                     dict(payoff="The unverified outcome is worth 42.")):
+            with self.subTest(change=edit),patch.dict(gap,edit),self.assertRaises(ValueError):
+                ev._decision_tests(studies)
+        profile=studies["profiles"]["ABC"]
+        for edit in (dict(stage="candidate"),dict(stage="reviewed"),dict(conditionalRating={}),dict(ticker="NEW")):
+            with self.subTest(change=edit),patch.dict(profile,edit):
+                ref=ev.forecast_key("ABC",[profile,studies["briefs"]["ABC"]])
+                with patch.dict(gap,basisRef=ref),self.assertRaises(ValueError):
+                    ev._decision_tests(studies)
+
+    def test_decision_answers_are_distinct_public_prose_without_calls_or_quotes(self):
+        doc,studies=self.decision_study()
+        rated=studies["decisionTests"]["INTU"]
+        for text in ("Watch orders","Customers buy 30% more when volume discounts apply.",
+                     "The comparison quote implies $2 billion in profit.",
+                     "A higher multiple requires faster growth.","A full year "*19+"New evidence"):
+            with self.subTest(valid=text),patch.dict(rated,signal=text):
+                ev._decision_tests(studies)
+        for field in ("expectation","evidence","signal","limit","payoff"):
+            for value in (None,[],True,"","x"*11,"x"*241," A padded sentence.","Bold <text> here.",
+                          "One thing; another.", "Unsafe: hidden.", "See www.sec.gov for details.", "**Bold** emphasis.",
+                          "This is a Buy.", "Conditional Skip remains.", "We recommend Sell now.",
+                          "Sell this stock.", "Scout rates INTU Buy.", "The recommendation is Watch.",
+                          "The close was $34.", "Shares were at $75.", "The quote came in at $15.",
+                          "Shares now cost $90.", "Expected return is 8%.", "A 12% annual return.",
+                          "The upside is about 8 percent.", "Worker estimate appears here.",
+                          "Read the private research.", "Data from Yahoo Finance.", "Line one\nLine two."):
+                with self.subTest(field=field,value=value),patch.dict(rated,{field:value}),self.assertRaises(ValueError):
+                    ev._decision_tests(studies)
+        for copy in (rated["signal"].upper().replace(" ","  "),studies["decisionTests"]["ABC"]["limit"]):
+            with patch.dict(rated,payoff=copy),self.assertRaises(ValueError):
+                ev._decision_tests(studies)
+        with patch.dict(rated,signal="Read the file /"+"tmp/"+"record."),self.pin_study(studies),self.assertRaises(guard.Blocked):
+            ev.validate_issuer_studies(doc,studies)
+
+    def test_decision_tests_expire_on_changed_proof_new_calls_and_same_day_revisions(self):
+        doc,studies=self.decision_study()
+        def shown():
+            forecasts=ev.visible_forecasts(doc,studies)
+            briefs=ev.visible_briefs(doc,studies,forecasts)
+            return ev.visible_decision_tests(doc,studies,forecasts,briefs)
+        self.assertEqual(set(shown()),{"ABC","INTU"})
+        self.assertEqual(set(shown()["INTU"]),{"view","driver","expectation","evidence","signal","limit","payoff"})
+        self.assertIsNone(shown()["ABC"]["driver"])
+        for t,row,edit in (("INTU",studies["briefs"]["INTU"],dict(risk="A recent increase in churn.")),
+                           ("INTU",studies["explanations"]["INTU"],dict(asOf="2026-12-26")),
+                           ("INTU",studies["explanations"]["INTU"]["drivers"][0],dict(end="95%")),
+                           ("ABC",studies["profiles"]["ABC"],dict(asOf="2026-12-26"))):
+            with self.subTest(ticker=t,edit=edit),patch.dict(row,edit):
+                with self.assertRaises(ValueError):
+                    ev._decision_tests(studies)
+                self.assertEqual(set(shown()),{"ABC","INTU"}-{t})
+        call=studies["stockCalls"]["INTU"]
+        for edit in (dict(rating="Skip"),dict(low=74),dict(methods=[])):
+            with patch.dict(call,edit):
+                self.assertEqual(set(shown()),{"ABC"})
+        with patch.dict(doc["stockCalls"],ABC=stock_call("ABC")):
+            self.assertEqual(set(shown()),{"INTU"})
+        self.assertIn("basisRef",studies["decisionTests"]["INTU"])
+
+    def test_program_projects_only_current_decision_answers_and_keeps_the_original_panel(self):
+        doc,studies=self.decision_study()
+        doc["asOf"]="2027-03-01T12:00:00Z"
+        activity=dict(period="2026-12-31",through="2027-02-28",selected=83,rosterDate="2026-12-29",
+                      splits={},rows={t:dict(sample=83,n=[1],shares=[50]) for t in studies["briefs"]})
+        panels=dict(issuerStudies=studies,fundActivity=dict(activity,panelRef=ev.fund_stamp(activity)))
+        original=deepcopy(panels)
+        def display():
+            payload=scout.p.bind_program("/*publication-index*/null",doc,panels=panels)
+            self.assertNotIn("basisRef",payload)
+            result=json.loads(payload)["issuerStudies"]
+            self.assertEqual(result["decisionTests"].keys(),result["briefs"].keys())
+            return result["decisionTests"]
+        with self.pin_study(studies):
+            current=display()
+            self.assertEqual(set(current),{"INTU","ABC"})
+            doc["stockCalls"]["INTU"]=dict(studies["stockCalls"]["INTU"],rating="Skip")
+            self.assertEqual(display(),{"ABC":current["ABC"]})
+            doc["stockCalls"]["ABC"]=stock_call("ABC")
+            self.assertEqual(display(),{})
+            self.assertEqual(panels,original)
 
     def test_same_day_reprice_drops_only_the_obsolete_explanation(self):
         doc,studies=self.issuer_study()

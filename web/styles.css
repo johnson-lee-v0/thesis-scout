@@ -305,6 +305,7 @@ main>a:first-child+.kicker{margin-top:15px}
 .forecast-drivers thead th:nth-child(2){width:18%}
 .forecast-drivers thead th:nth-child(3){width:20%}
 .forecast-label{font-weight:600}
+span.forecast-why{display:block}
 .forecast-end{color:var(--accent);font-weight:650}
 .forecast-period{display:none}
 .forecast-check{max-width:90ch}
@@ -317,8 +318,8 @@ main>a:first-child+.kicker{margin-top:15px}
  .forecast-drivers thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .forecast-driver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
  .forecast-driver th,.forecast-driver td{border:none;padding:0}
- .forecast-label,.forecast-why{grid-column:1/-1}
- .forecast-driver td:not(.forecast-why){display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:3px}
+ .forecast-label,.forecast-driver td:last-child{grid-column:1/-1}
+ .forecast-driver td:not(:last-child){display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:3px}
  .forecast-period{display:block;align-self:end;color:var(--sub);font-size:13px;line-height:1.35;text-wrap:balance}
  .forecast-label{font-size:17px}
  .forecast-why{font-size:15px}
@@ -570,6 +571,48 @@ main[data-page="review"]>.chips.block .small{margin:0}
 .reader-business p{font-size:18px;line-height:1.5}
 .reader-entry h2{color:#005a47}
 .reader-risk h2{color:#8a3a21}
+.decision-line{margin-top:9px;max-width:72ch;font-size:15px;line-height:1.45;color:#364f48;overflow-wrap:anywhere;text-wrap:pretty}
+.decision-line strong{font-weight:620;color:var(--pine)}
+.reader-risk .decision-line strong{color:#84391f}
+.decision-basis{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.forecast-focus+.decision-line{margin-block:-7px 15px}
+.entry-calculator{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;padding:0 clamp(20px,2.25vw,30px) 15px}
+.entry-calculator>summary{font-size:14px;font-weight:600;padding:9px 0}
+.entry-calculator[open]>summary{margin-bottom:4px}
+.entry-body{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(40px,4.5vw,60px)}
+.entry-body .small{font-size:14px;line-height:1.45}
+.entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;margin:11px 0}
+.entry-fields label{font-size:14px;line-height:1.4;font-weight:560}
+.entry-fields input{display:block;width:100%;margin-top:5px;font-size:16px;line-height:1.4;font-weight:450;font-variant-numeric:tabular-nums;padding:8px 10px}
+.entry-fields input[aria-invalid="true"]{border-color:#8a3a21}
+.entry-result:not(:empty){display:block;padding:12px 14px;background:#f1f5f0;border-radius:9px;margin-bottom:11px;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.entry-outcome{display:grid;grid-template-columns:1fr 1.1fr .8fr;gap:3px 8px;align-items:baseline;font-size:14px}
+.entry-outcome+.entry-outcome{margin-top:5px}
+.entry-outcome strong,.entry-outcome span+span{text-align:right}
+.entry-chance{display:block;border-top:1px solid #ccdcd1;margin-top:10px;padding-top:10px;font-weight:620}
+.entry-margin{display:block;margin-top:3px}
+.entry-error{color:#823619}
+@media(min-width:901px){
+ .reader-guide:has(.entry-calculator) .reader-overview{padding-bottom:3px}
+ .reader-guide:has(.entry-calculator:not([open])) .reader-action{grid-column:2;grid-row:1/3}
+ .entry-calculator:not([open]){grid-column:1}
+}
+@media(max-width:900px){
+ .entry-calculator{background:#edf5ef;padding:2px 21px 12px}
+ .reader-guide:has(.entry-calculator) .reader-action{padding-bottom:0}
+ .entry-body{grid-template-columns:1fr;gap:10px}
+ .entry-result:not(:empty){background:white}
+}
+@media(max-width:730px){
+ .entry-calculator{padding-inline:17px}
+}
+@media(max-width:415px){
+ .entry-fields{gap:10px}
+ .entry-fields label{font-size:13px}
+ .entry-outcome{grid-template-columns:1fr 1.2fr}
+ .entry-outcome strong{grid-column:2}
+ .entry-result:not(:empty){padding-inline:10px}
+}
 .reader-test,.conditional-gap{margin:0;background:none;padding:0;border:0;color:var(--ink)}
 .reader-test summary,.conditional-gap summary{cursor:pointer;color:var(--accent);font-weight:580;line-height:1.45;padding:6px 0}
 .reader-test summary{font-size:14px;padding-top:10px}

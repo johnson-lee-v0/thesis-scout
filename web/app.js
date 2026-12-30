@@ -139,11 +139,16 @@
   }
   const sourceList=sources=>box('ai-sources',...sources.map(s=>link(s.label+' ↗',s.url,'small')));
   const hasProse=(row,keys)=>keys.every(k=>typeof row?.[k]==='string'&&row[k].trim());
-  function studyContext(t){
+  function studyContext(t,openTest=null){
     const row=profile(t),{scenario,periodReview,workingCase}=row;
+    const proof=block(row.readingVerified===true?'Evidence':'What the sources say',row.proof);
+    const next=block('Next test',row.test);
+    if(openTest){
+      proof.append(testLine(openTest,'evidence'),testLine(openTest,'expectation'));
+      next.append(testLine(openTest,'signal'),testLine(openTest,'limit'),testLine(openTest,'payoff'));
+    }
     const context=box('block',list(label(groupLabel(t)),small(row.role+' · As of '+showDate(studyDate(row)))),
-      box('cols',block(row.readingVerified===true?'Evidence':'What the sources say',row.proof),block('Next test',row.test)),
-      sourceList(row.sources));
+      box('cols',proof,next),sourceList(row.sources));
     if(hasProse(periodReview,['heading','detail'])){
       context.append(note(periodReview.heading,periodReview.detail));
     }
@@ -380,7 +385,7 @@
     node.append(link('Open company →','#review-'+t,'small return-study'));
     if(study){
       if(!s)deep.append(pendingReview(t));
-      deep.append(studyContext(t));
+      deep.append(studyContext(t,!s&&!study.conditionalRating?decisionFor(t,s):null));
       if(!Object.keys(study.documents).length){node.append(deep);return node;}
       node.append(p(read?'Selected public documents from the independent reading check.':
         'These links are available for review. Independent reading has yet to be confirmed.','block soft'));
@@ -636,10 +641,10 @@
       [m.driver,m.multiple,m.claims,m.shares].every(Number.isFinite)&&
       m.shares>0&&m.multiple>0&&(m.driver>=0||m.multiple===1);
   }
+  const listingCurrency=t=>/\.(TW|TWO)$/.test(t)?'TWD':/\.(TO|V)$/.test(t)?'CAD':'USD';
   function validValuation(t,v){
-    const currency=/\.(TW|TWO)$/.test(t)?'TWD':/\.(TO|V)$/.test(t)?'CAD':'USD';
     if(!exactFields(v,['currency','target','low','high','bear','weight','first','second','stress','blend','downside'])||
-       v.currency!==currency||!Number.isInteger(v.weight)||v.weight<50||v.weight>90||
+       v.currency!==listingCurrency(t)||!Number.isInteger(v.weight)||v.weight<50||v.weight>90||
        ![v.first,v.second,v.stress].every(validMethod)||v.first.shares!==v.second.shares||
        !modelProse(v.blend)||!modelProse(v.downside)||
        ![v.target,v.low,v.high,v.bear].every(Number.isFinite)||v.target<=0||v.bear<0||v.bear>=v.target)return false;
@@ -674,6 +679,7 @@
     return c;
   }
   const perShare=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const displayedAmount=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?4:2});
   function regularTarget(s){
     // The verified stock model already uses the midpoint of its two unrounded methods.
     const [a,b]=fraction(s.low),[c,d]=fraction(s.high);
@@ -819,13 +825,15 @@
   function appendForecast(parent,t,s,level=2){
     const row=forecastFor(t,s);
     if(!row)return;
+    const test=decisionFor(t,s,row),receipt=level===3&&test;
     const section=el('section','forecast-context'),title=heading('What drives the forecast',level);
     title.id='forecast-title';section.setAttribute('aria-labelledby',title.id);
     const date=el('time','small soft',(s?'Scout model':'Conditional case')+' · '+showDate(row.asOf));
     date.dateTime=row.asOf;
     const passage=(name,key)=>box('',label(name),p(row[key],'forecast-'+key));
-    section.append(box('line',title,date),p(row.focus,'forecast-focus'),
-      box('forecast-results',passage('Reported results','reported'),sourceList(row.sources)));
+    section.append(box('line',title,date),p(row.focus,'forecast-focus'));
+    if(receipt)section.append(testLine(test,'expectation'));
+    section.append(box('forecast-results',passage('Reported results','reported'),sourceList(row.sources)));
 
     const table=el('table','forecast-drivers'),head=el('thead'),columns=el('tr'),body=el('tbody');
     table.setAttribute('aria-label','Forecast drivers');
@@ -840,15 +848,20 @@
       cell.append(caption,el('span','forecast-'+key,amount));
       return cell;
     };
-    for(const driver of row.drivers){
+    for(const [i,driver] of row.drivers.entries()){
       const tr=el('tr','forecast-driver'),name=el('th','forecast-label',driver.label);
       name.scope='row';
-      tr.append(name,value(row.baseline,'start',driver.start),value(row.horizon,'end',driver.end),
-        el('td','forecast-why',driver.why));
+      const reason=i===test?.driver?el('td'):el('td','forecast-why',driver.why);
+      if(i===test?.driver)reason.append(el('span','forecast-why',driver.why),testLine(test,'evidence'));
+      tr.append(name,value(row.baseline,'start',driver.start),value(row.horizon,'end',driver.end),reason);
       body.append(tr);
     }
-    section.append(table,box('cols',passage('Costs and earnings','costs'),passage('How Scout sets the target','valuation')),
-      box('note',passage('What to watch','check')));
+    const valuation=passage('How Scout sets the target','valuation'),watch=passage('What to watch','check');
+    if(receipt){
+      valuation.append(testLine(test,'payoff'));
+      watch.append(testLine(test,'signal'),testLine(test,'limit'));
+    }
+    section.append(table,box('cols',passage('Costs and earnings','costs'),valuation),box('note',watch));
     parent.append(section);
   }
   function statements(t){
@@ -936,12 +949,136 @@
     return badge;
   }
   // Keep short copy tied to the same checked release as the detailed forecast.
-  function briefFor(t,s){
+  function briefFor(t,s,forecast){
     const b=studies?.briefs?.[t],keys=['business','thesis','entry','risk'];
     if(!exactFields(b,keys)||!keys.every(k=>modelProse(b[k])&&b[k].length<=220))return null;
-    if(s||conditionalRating(t))return forecastFor(t,s)?b:null;
+    if(s||conditionalRating(t))return (forecast||forecastFor(t,s))?b:null;
     const row=studyFor(t);
     return row&&row.stage==='pending'&&!row.conditionalRating&&!studies.explanations?.[t]?b:null;
+  }
+  // The publisher omits any row whose decision, forecast or brief changed.
+  // Recheck the displayed case here too, including the Mac's local override.
+  function decisionFor(t,s,forecast){
+    const tests=studies?.decisionTests;
+    if(!tests||Array.isArray(tests)||!Object.hasOwn(tests,t))return null;
+    const test=tests[t],keys=['expectation','evidence','signal','limit','payoff'];
+    if(!exactFields(test,['view','driver',...keys])||!briefFor(t,s,forecast))return null;
+    const copy=keys.map(k=>test[k]);
+    if(!copy.every(v=>typeof v==='string'&&v.trim()===v&&v.length>=12&&[...v].length<=240&&
+        modelProse(v.normalize('NFKC'))&&!/[:;<>\\]|\]\(|%[\da-f]{2}|\p{C}/iu.test(v))||
+        new Set(copy.map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' '))).size!==keys.length)return null;
+    const study=studyFor(t);
+    if(study&&(study.ticker!==t||study.symbol!==t.split('.')[0]||!isoDay(studyDate(study))||
+       studyDate(study)>studies.asOf||Object.hasOwn(data.stockCalls||{},t)||desk?.stockCalls?.[t]))return null;
+    if(test.view==='gap')return !s&&study?.stage==='pending'&&!study.conditionalRating&&
+      !Object.hasOwn(studies.stockCalls,t)&&hasProse(study,['proof','test','holdReason'])&&
+      test.driver===null&&!/\p{N}/u.test(test.payoff)?test:null;
+    const model=forecast||forecastFor(t,s);
+    if(!model||!['implied','model'].includes(test.view)||!Number.isInteger(test.driver)||
+       test.driver<0||test.driver>=model.drivers.length)return null;
+    const v=s?regularTarget(s):conditionalRating(t)?.valuation;
+    return v?.currency===listingCurrency(t)&&v.target>0&&v.bear>=0&&v.bear<=v.target?test:null;
+  }
+  function testLine(test,key){
+    const open=test.view==='gap';
+    const titles={
+      expectation:open?'Open question':test.view==='implied'?'At the reviewed price':'Scout’s model only',
+      evidence:open?'What to verify':'What supports it',
+      signal:'Early sign to check',limit:open?'When to reassess':'Room for error',payoff:open?'Why wait':'Risk and reward'
+    };
+    const item=box('decision-line',el('strong','',titles[key]+' · '),el('span','decision-'+key,test[key]));
+    if(key==='expectation'&&test.view==='implied')item.append(el('span','decision-basis',
+      'Scout works back from the dated price with other inputs fixed. Live quotes and analyst forecasts are separate.'));
+    return item;
+  }
+  // Keep all comparisons exact, including equality at either displayed amount.
+  // One year at 100% is 1,000,000 four-decimal percentage units.
+  function entryUnits(value){
+    if(!/^[+-]?(?:(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{0,4})?|\.\d{1,4})$/.test(value))return null;
+    const [n,d]=fraction(value.replaceAll(',',''));
+    return n*10000n/d;
+  }
+  function entryComparison(price,rate,point,bear){
+    const scale=1000000n,goal=price*(scale+rate),base=point*scale,stress=bear*scale;
+    const decimal=(n,places)=>{
+      const value=String(n).padStart(places+1,'0');
+      return BigInt(value.slice(0,-places)).toLocaleString('en-US')+'.'+value.slice(-places).replace(/(\d\d.*?)0+$/,'$1');
+    };
+    const percent=(n,d,sign='')=>{
+      if(n===0n)return '0%';
+      if(n===d)return sign+'100%';
+      const p=cents([n*100n,d]);
+      const direction=sign==='+'?' gain':sign?' loss':'';
+      if(p===0n)return '<0.01%'+direction;
+      if(p===10000n)return (n<d?'>99.99%':'<100.01%')+direction;
+      return sign+decimal(p,2)+'%';
+    };
+    const move=n=>n>=price?percent(n-price,price,'+'):percent(price-n,price,'−');
+    let chance;
+    if(goal>base)chance='Even the model point falls short of your alternative.';
+    else if(base===stress)chance=goal===base?'Both outcomes match your alternative.':'Both outcomes beat your alternative.';
+    else if(goal<=stress)chance='0% needed. The bear case alone '+(goal===stress?'matches':'beats')+' your alternative.';
+    else if(goal===base)chance='100% needed. Only the model point matches your alternative.';
+    else chance='Minimum chance of the model point needed to match your alternative · '+percent(goal-stress,base-stress);
+    const margin=goal===base?'Any drop in the point would fall short.':
+      goal<base?'The point could fall '+percent(base-goal,base)+' before falling short.':
+        'The point would need to rise '+percent(goal-base,base)+' to match.';
+    const alternative=(rate<0n?'−':rate>0n?'+':'')+decimal(rate<0n?-rate:rate,4)+'%';
+    return {goal:decimal(goal,10),alternative,point:move(point),bear:move(bear),chance,margin};
+  }
+  function entryCalculator(t,v,verified){
+    const deal=profile(t)?.targetBasis==='cash_and_stock';
+    const unit=deal?'current share':v.currency==='TWD'?'Taiwan ordinary share':
+      ['SKHY','NVO'].includes(t)?'US depositary share (ADS)':t==='SNDK'?'post-split share':'listed share';
+    const point=perShare.format(v.target),bear=verified?displayedAmount(v.bear):perShare.format(v.bear);
+    const field=(key,caption,value)=>{
+      const input=el('input','entry-'+key);
+      input.type='text';
+      input.value=value;
+      input.autocomplete='off';
+      input.spellcheck=false;
+      input.setAttribute('autocorrect','off');
+      input.setAttribute('aria-describedby','entry-basis');
+      if(key==='price')input.inputMode='decimal';
+      const label=el('label');
+      label.append(el('span','',caption),input);
+      return {input,label};
+    };
+    const price=field('price','Entry price · '+v.currency,''),alternative=field('alternative','Alternative (%)','0');
+    const basis=small('Enter '+v.currency+' per '+t+' '+unit+'. '+(deal?'Cash plus stock assumes no reinvestment. ':'')+
+      'Compare it with a one-year return elsewhere. At 0%, cash earns no interest.');
+    basis.id='entry-basis';
+    const output=el('output','entry-result');
+    output.setAttribute('aria-live','polite');
+    output.setAttribute('aria-atomic','true');
+    const show=()=>{
+      const value=price.input.value.trim(),paid=entryUnits(value);
+      const rate=entryUnits(alternative.input.value.trim().replace(/^−/,'-').replace(/\s*%$/,''));
+      const invalid=value!==''&&(paid===null||paid<=0n),badRate=rate===null||rate< -1000000n;
+      price.input.setAttribute('aria-invalid',String(invalid));
+      alternative.input.setAttribute('aria-invalid',String(badRate));
+      if(invalid||badRate){
+        const message=invalid?'Enter a price above zero.':'Enter an alternative return of −100% or more.';
+        output.replaceChildren(el('span','entry-error',message+' Use up to nine whole digits and four decimal places.'));
+        return;
+      }
+      if(paid===null){output.replaceChildren();return;}
+      const result=entryComparison(paid,rate,entryUnits(point),entryUnits(bear));
+      const outcome=(name,value,change)=>{
+        const line=el('span','entry-outcome');
+        line.append(el('span','',name),el('span','',v.currency+' '+value),el('strong','',change));
+        return line;
+      };
+      output.replaceChildren(outcome('Model point',point,result.point),outcome('Bear case',bear,result.bear),
+        outcome('Alternative',result.goal,result.alternative),el('strong','entry-chance',result.chance),el('span','entry-margin',result.margin));
+    };
+    price.input.addEventListener('input',show);
+    alternative.input.addEventListener('input',show);
+    const inputs=box('',basis,box('entry-fields',price.label,alternative.label),small('Inputs stay on this page.'));
+    const results=box('',output,small('This hypothetical one-year test uses only the two displayed outcomes. Scout assigns no probabilities. The test excludes dividends, fees and taxes.'));
+    const panel=fold('Test an entry price',box('entry-body',inputs,results));
+    panel.className='entry-calculator';
+    return panel;
   }
   const dated=(text,value,cls='')=>{
     const n=el('time',cls,text+showDate(value));n.dateTime=value;return n;
@@ -955,19 +1092,29 @@
   }
   function readerGuide(t,s,b){
     const call=s||conditionalRating(t),role=call?.rating;
+    const test=decisionFor(t,s);
     const lead=el('section','reader-guide');
     lead.setAttribute('aria-label','Investment case in brief');
     const before=role==='Buy'?'What the Buy depends on':role==='Watch'?'Before considering entry':
       role==='Skip'?'What could reopen the case':'Evidence still needed';
-    const piece=(title,copy,key)=>box('reader-part reader-'+key,heading(title,2),p(copy));
+    const piece=(title,copy,key)=>{
+      const part=box('reader-part reader-'+key,heading(title,2),p(copy));
+      if(!test)return part;
+      if(key==='business'&&!call)part.append(testLine(test,'evidence'));
+      if(key==='thesis')part.append(testLine(test,'expectation'),testLine(test,'payoff'));
+      if(key==='entry')part.append(testLine(test,'signal'));
+      if(key==='risk')part.append(testLine(test,'limit'));
+      return part;
+    };
     lead.append(box('reader-overview',
       piece('How it makes money',b.business,'business'),piece('Why this case matters',b.thesis,'thesis')),
       box('reader-action',piece(before,b.entry,'entry'),
         piece('What could go wrong',b.risk,'risk'),nextCheck(call?.due)));
     if(call){
-      const test=s?.exit||forecastFor(t,s)?.check;
-      if(test){
-        const rule=fold('What would change this view',p(test));
+      if(test)lead.append(entryCalculator(t,s?regularTarget(s):call.valuation,!!s));
+      const trigger=s?.exit||forecastFor(t,s)?.check;
+      if(trigger){
+        const rule=fold('What would change this view',p(trigger));
         rule.className='reader-test';
         lead.querySelector('.reader-risk').append(rule);
       }
@@ -981,10 +1128,9 @@
       const target=conditionalTarget(s?regularTarget(s):v,!!s,profile(t)?.targetBasis);
       if(s){
         target.classList.add('model-summary');
-        const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?4:2});
         for(const k of ['range','bear']){
           const n=target.querySelector('.target-'+k);
-          const amount=k==='range'?money(s.low)+'–'+money(s.high):money(s.stress_low);
+          const amount=k==='range'?displayedAmount(s.low)+'–'+displayedAmount(s.high):displayedAmount(s.stress_low);
           n.replaceWith(el('span',n.className,s.currency+' '+amount));
         }
       }

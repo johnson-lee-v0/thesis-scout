@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 from sys import float_info
+from unicodedata import normalize
 from urllib.parse import urlsplit
 
 import guard
@@ -1077,7 +1078,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 75240986955244146519389507823390510402879290376062958020023745436981565493545
+STUDY_DIGEST = 7887299409252485787418736761504904291951208019036501068288640862277881734998
 
 
 def _study_filings(refs, cik, day):
@@ -1417,6 +1418,78 @@ def visible_briefs(d,studies,forecasts):
     return result
 
 
+_DECISION_TEXT = ("expectation","evidence","signal","limit","payoff")
+_DECISION_FIELDS = {"basisRef","view","driver",*_DECISION_TEXT}
+# Keep operating figures and business verbs such as "customers buy" or "watch
+# renewals". Only the released decision itself can carry a recommendation.
+_DECISION_DISCLOSURE = re.compile(
+    r"\b(?:verified|conditional|strong|a)\s+(?:buy|watch|skip|sell|hold)\b|"
+    r"\b(?:recommend(?:s|ed|ation)?|(?:up|down)graded?|rated?|rating|call|scout)"
+    r"(?:\s+[\w-]+){0,4}\s+(?:buy|watch|skip|sell|hold)\b|"
+    r"\b(?:buy|watch|skip|sell|hold)\s+(?:now|rating|recommendation|(?:this|these|the)\s+(?:stock|shares?))\b|"
+    r"\b(?:buy|sell)\s+(?:up to|at|under|below|above|over|near)\s*[$₩€£]?\s*\d|"
+    r"\b(?:quotes?|quoted|shares?|stock|traded|trades?|close[ds]?|price)\s+"
+    r"(?:(?:at|is|was|were|are|around|near|about|for|of|last|worth|stood|now|costs?|came|in|hit)\s+){1,4}"
+    r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d|"
+    r"\b(?:returns?|upside|downside)\s+(?:(?:is|of|about|around|near|roughly)\s+){0,3}"
+    r"[+-]?\d+(?:\.\d+)?\s*(?:%|percent)|"
+    r"\d\s*(?:%|percent)\s*(?:(?:annual(?:ized)?|potential|projected)\s+)?(?:upside|downside|returns?)\b|"
+    r"\b(?:confidential|packets?|(?:private|internal|unpublished) (?:reviews?|notes?|records?|research|holdings?|drafts?))\b",
+    re.I)
+
+
+def _decision_test_matches(t, row, studies):
+    """A driver belongs to one dated explanation and its exact reading guide."""
+    if type(row) is not dict or set(row)!=_DECISION_FIELDS:
+        return False
+    note=studies["explanations"].get(t)
+    source=note or studies["profiles"].get(t)
+    brief=studies["briefs"].get(t)
+    if not source or source.get("ticker")!=t or not brief or row["basisRef"]!=forecast_key(t,[source,brief]):
+        return False
+    if note:
+        return (row["view"] in ("implied","model") and type(row["driver"]) is int
+                and 0<=row["driver"]<len(note["drivers"]))
+    return (row["view"]=="gap" and row["driver"] is None and source.get("stage")=="pending"
+            and "conditionalRating" not in source and t not in studies["stockCalls"])
+
+
+def _decision_tests(studies):
+    """These answers explain an existing decision. They cannot issue a new call."""
+    rows=studies["decisionTests"]
+    require(type(rows) is dict and rows.keys()==studies["briefs"].keys())
+    seen=set()
+    for t,row in rows.items():
+        require(_decision_test_matches(t,row,studies))
+        for k in _DECISION_TEXT:
+            text=row[k]
+            require(type(text) is str and 12<=len(text)<=240 and text.strip()==text and text.isprintable())
+            line=normalize("NFKC",text)
+            _conditional_prose(line,valuation=True)
+            require(not re.search(r"[:;<>\\]|\]\s*\(|\*\*|__|%[0-9a-fA-F]{2}",line)
+                    and not _DECISION_DISCLOSURE.search(line.replace("_"," ")))
+            key=" ".join(line.casefold().split())
+            require(key not in seen)
+            seen.add(key)
+        if row["view"]=="gap":
+            require(not any(c.isdigit() for c in row["payoff"]))
+
+
+def visible_decision_tests(d,studies,forecasts,briefs):
+    """Drop superseded tests with their summaries, including newly rated gaps."""
+    current={}
+    for t,row in studies.get("decisionTests",{}).items():
+        if t not in briefs or not _decision_test_matches(t,row,studies):
+            continue
+        if row["view"]=="gap":
+            if t in forecasts or t in d.get("stockCalls",{}):
+                continue
+        elif t not in forecasts:
+            continue
+        current[t]={k:row[k] for k in ("view","driver",*_DECISION_TEXT)}
+    return current
+
+
 def _fund_quarter(day):
     period=_statement_day(day)
     require((period.month,period.day) in ((3,31),(6,30),(9,30),(12,31)))
@@ -1510,8 +1583,9 @@ def validate_fund_activity(d,studies,panel):
 def validate_issuer_studies(d, studies):
     """Bind separately approved issuer work to this reset, outside the scan receipt."""
     fields={"resetAt","asOf","layers","profiles","stockCalls","financialMetrics"}
+    guide=fields|{"explanations","briefs","fundScope"}
     require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"},
-            fields|{"explanations","briefs","fundScope"}))
+            guide,guide|{"decisionTests"}))
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
     first=when(d["resetAt"]).astimezone(TZ).date()
     last=_statement_day(studies["asOf"])
@@ -1555,6 +1629,8 @@ def validate_issuer_studies(d, studies):
         _forecast_explanations(d,studies)
     if "briefs" in studies:
         _reading_guide(studies)
+    if "decisionTests" in studies:
+        _decision_tests(studies)
     _inspect_snapshot(studies)
 
 

@@ -131,6 +131,58 @@ class MonitorTests(unittest.TestCase):
         fake=dict(next(iter(good.values())),tickers=["XNQT"])
         self.assertIsNone(m.classify_event(fake))
 
+    def test_retired_feed_is_neither_requested_nor_carried_through_an_outage(self):
+        from engine import publish
+        expected={"CNBC Earnings","CNBC Business","CNBC Tech","Bloomberg Markets","SecurityWeek"}
+        self.assertEqual(set(m.PUBLISHER_FEEDS),expected)
+        self.assertNotIn("techcrunch.com",m.DIRECT)
+        self.assertNotIn("techcrunch.com",m.PUBLISHERS)
+        retired="https://techcrunch.com/"
+        self.assertFalse(any("techcrunch.com" in url for url in m._ALLOWED_REQUESTS))
+        with patch.object(m,"_fetch_once",side_effect=AssertionError),self.assertRaises(ValueError):
+            m._fetch(retired+"feed/")
+        old=retired+"2026/12/22/old-story/"
+        import hashlib
+        row=dict(id=hashlib.sha256(("news|"+old).encode()).hexdigest()[:24],
+                 title="Fortinet · Company coverage - TechCrunch (techcrunch.com)",
+                 tickers=["FTNT"],source="news",url=old,published="2026-12-22T12:00:00Z",
+                 firstSeen="2026-12-22T12:00:00Z")
+        self.assertIsNone(m.classify_event(row))
+        result,status,requests=discover({},previous=dict(events=[row]),direct=True)
+        self.assertEqual(set(status["news"]["publisherFeeds"]),expected)
+        self.assertFalse(any(x.startswith(retired) for x in requests))
+        self.assertFalse(result["events"])
+        sample=dict(asOf=m._stamp(NOW),indexScan=dict(mode="discovery"),
+                    reviewLoop=dict(screened=["FTNT"]),events=[row])
+        self.assertFalse(publish.display_index(sample)["labels"])
+
+    def test_topics_preserve_unchanged_reports_and_never_export_feed_prose(self):
+        from engine import publish
+        channel,url=m.PUBLISHER_FEEDS["CNBC Tech"]
+        article="https://www.cnbc.com/2026/12/22/customer-data-privacy.html"
+        body=rss("<title>"+channel+"</title>",item("Fortinet answers a customer data privacy question",article))
+        result,_,_=discover({url:body},direct=True)
+        row,=result["events"]
+        self.assertNotIn("answers a customer",str(result))
+        self.assertIn("Data privacy",row["title"])
+        old=dict(row,title="Fortinet · Company coverage - CNBC (cnbc.com)")
+        later,_,_=discover({url:body},previous={"events":[old]},now=NOW+timedelta(hours=1),direct=True)
+        self.assertEqual(later["events"],[old])
+        display=publish.display_index(dict(later,indexScan=dict(mode="discovery"),
+                                           reviewLoop=dict(screened=["FTNT"])))
+        self.assertEqual(display["subjects"],{old["id"]:"Data privacy"})
+        legacy=dict(row,title="Fortinet · Security incident - CNBC (cnbc.com)")
+        migrated,_,_=discover({url:body},previous={"events":[legacy]},now=NOW+timedelta(hours=1),direct=True)
+        self.assertEqual(migrated["events"],[legacy])
+        updated=body.replace(b"08:00:00",b"09:00:00")
+        revised,_,_=discover({url:updated},previous={"events":[legacy]},now=NOW+timedelta(hours=1),direct=True)
+        self.assertNotEqual(revised["events"][0]["published"],row["published"])
+        self.assertIn("Data privacy",revised["events"][0]["title"])
+        self.assertEqual(len(display["publisherFeeds"]),5)
+        self.assertIsNone(m.classify_event(dict(old,title="Fortinet · copied words - CNBC (cnbc.com)")))
+        self.assertEqual(m.report_topic(article.replace("customer-data-privacy","joint-factory-investment")),
+                         "Manufacturing capacity")
+
     def test_publisher_reader_needs_no_google_and_keeps_only_links(self):
         c="https://www.cnbc.com/2026/12/22/"
         include=item("CrowdStrike announces quarterly earnings",c+"new-results.html")

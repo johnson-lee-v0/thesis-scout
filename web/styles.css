@@ -959,3 +959,69 @@ button.reader-test:hover{text-decoration:underline;text-underline-offset:3px}
   .method-times time{grid-row:span 2;font-size:17px}
   .method-times h3{margin:1px 0}
 }
+
+/* A counted report always shows the company, the subject and a direct source. */
+.report-story{grid-template-columns:minmax(145px,1fr) minmax(0,2.4fr) minmax(148px,.82fr);gap:18px;padding:15px 21px}
+.report-story .report-company,.follow-id{min-width:0}
+.report-company .ticker,.follow-id .ticker{text-decoration:none}
+.report-company .ticker:hover,.follow-id .ticker:hover{text-decoration:underline}
+.report-company .small,.follow-id .small{margin:4px 0 0;font-size:13px;line-height:1.35}
+.report-company .small+.ticker{margin-top:7px}
+.report-origin{display:grid;align-content:center;justify-items:end;gap:3px;text-align:right}
+.publisher-link,.source-links a{font-weight:600;font-size:14px;text-decoration:none}
+.publisher-link:hover,.source-links a:hover{text-decoration:underline}
+.report-origin time{font-size:13px;line-height:1.4;color:var(--sub);font-variant-numeric:tabular-nums}
+.report-story .story-link{font-size:17px;letter-spacing:-.015em;color:var(--ink)}
+.report-story .story-link:hover{color:var(--accent)}
+.report-story .story-text .small{font-size:13px}
+#receipt .company-reports{margin-bottom:18px}
+.news-feed .tab-count{display:inline;white-space:nowrap;font-size:12px}
+.company-reports{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white)}
+.company-reports>.line,.company-reports>details{padding:13px 17px}
+.company-reports>.line h3{font-size:17px}
+.company-reports>.line+.report-story,.company-reports>details:not(:first-child){border-top:1px solid var(--line)}
+.company-reports>.line{background:var(--mint)}
+.company-reports>details[open]>summary{margin-bottom:7px}
+.company-reports details .story{padding-inline:0}
+.company-reports .report-story{grid-template-columns:minmax(0,1fr) minmax(105px,auto);padding:12px 17px}
+.company-reports .report-company{display:none}
+.company-reports .report-story .story-link{font-size:16px}
+.follow-list{margin:34px 0 22px}
+.follow-list h2{font-size:clamp(22px,2vw,27px);scroll-margin-top:22px;margin-bottom:6px}
+.follow-rows{margin-top:15px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.follow-item{display:grid;grid-template-columns:minmax(145px,1fr) minmax(0,3fr) minmax(83px,.5fr);align-items:start;gap:18px;padding:19px 21px;overflow-wrap:anywhere}
+.follow-item+.follow-item{border-top:1px solid var(--line)}
+.follow-item>a{justify-self:end;font-weight:600;text-decoration:none}
+.follow-item>a:hover{text-decoration:underline}
+.follow-body h3{font-size:17px;letter-spacing:-.015em;line-height:1.35}
+.follow-body p{margin:5px 0;color:var(--sub);font-size:15px}
+.source-links{display:flex;align-items:center;flex-wrap:wrap;gap:3px 20px}
+.source-links a{padding:4px 0}
+.company-reports .follow-item{display:block;padding:16px 18px}
+.company-reports .follow-item .label{color:var(--accent)}
+main[data-page=news]>.scan-dates{margin-top:4px}
+main[data-page=news]>.small{margin-top:4px}
+@media(max-width:920px){
+ .news-feed .tabs{gap:0 15px;padding:0 14px}
+ .news-feed .tab{font-size:14px}
+ .report-story{grid-template-columns:minmax(105px,.85fr) minmax(0,2fr) minmax(114px,.8fr);gap:12px}
+}
+@media(max-width:760px){
+ .news-feed .tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0}
+ .news-feed .tab{min-height:48px;line-height:1.3;padding:12px 5px 9px;border-radius:0;font-size:14px}
+ .news-feed .tab[aria-pressed=true]{background:var(--mint)}
+ .news-feed .tab:nth-child(odd){border-right:1px solid var(--line)}
+ .news-feed .tab:nth-child(n+3){border-top:1px solid var(--line)}
+ .report-story{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:15px 16px}
+ .report-story .story-text{grid-column:1/-1;grid-row:2}
+ .report-origin{grid-column:2;grid-row:1}
+ .report-story .story-text .small{margin-top:5px}
+ .company-reports .report-story{display:flex;align-items:stretch;flex-direction:column;gap:5px}
+ .company-reports .report-origin{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:4px 10px;flex-wrap:wrap}
+ .company-reports .publisher-link{padding:5px 0}
+ .follow-item{grid-template-columns:minmax(0,1fr) auto;gap:10px 15px;padding:16px}
+ .follow-body{grid-column:1/-1;grid-row:2}
+ .follow-item>a{grid-column:2;grid-row:1;padding-block:3px}
+ .source-links a{padding-block:7px}
+ .story-intro select{width:100%}
+}

@@ -50,12 +50,27 @@
   const scanTime=v=>new Date(v).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})+' Toronto';
   const retry=()=>publicationIndex&&publicationIndex.asOf===data.asOf?publicationIndex.newsRetry:null;
   const recovered=t=>retry()?.completed.includes(t);
-  const publisherFeeds=()=>data.sources?.find(r=>r.id==='news')?.publisherFeeds;
-  // New reports can reach additional studies without modifying earlier analyst receipts.
-  const newReportsFor=t=>reports.some(r=>relevant(r)&&r.tickers.includes(t));
-  const updates=()=>[...new Set([...caseTickers(scan.pending),...reports.filter(relevant).flatMap(r=>r.tickers)])].sort();
-  const scanState=t=>scan?[scan.pending.includes(t)?'New evidence':newReportsFor(t)?'New report':'',scan.missing.includes(t)&&!recovered(t)?
-    (publisherFeeds()?'No current feeds':'Search incomplete'):''].filter(Boolean).join(' · '):'';
+  const publisherFeeds=()=>publicationIndex?.asOf===data.asOf&&publicationIndex?.publisherFeeds
+    ?publicationIndex.publisherFeeds:data.sources?.find(r=>r.id==='news')?.publisherFeeds;
+  // Count an article once even when several companies share it. An open check
+  // can outlive the article and must never create a fresh-news badge.
+  const recentReports=()=>reports.filter(relevant);
+  const reportsFor=(rows,t)=>rows.filter(r=>relevant(r)&&r.tickers.includes(t));
+  const newReportsFor=t=>reportsFor(reports,t);
+  const openChecks=()=>scan?caseTickers(scan.pending).filter(t=>!newReportsFor(t).length):[];
+  const companyCount=n=>n+' '+(n===1?'company':'companies');
+  const checkCount=n=>n+' open '+(n===1?'check':'checks');
+  function updateCount(items){
+    const count=new Set(items.flatMap(r=>r.tickers)).size;
+    return (items.length?items.length+' new or revised '+(items.length===1?'report':'reports'):'No new reports')+
+      (count?' · '+companyCount(count):'');
+  }
+  function scanState(t){
+    if(!scan)return '';
+    const n=newReportsFor(t).length;
+    return [n?n+' new or revised '+(n===1?'report':'reports'):scan.pending.includes(t)?'Open check':'',
+      scan.missing.includes(t)&&!recovered(t)?(publisherFeeds()?'No current feeds':'Search incomplete'):''].filter(Boolean).join(' · ');
+  }
   function searchReason(){
     if(publisherFeeds())return 'Publisher feeds did not provide enough recent items to complete the check.';
     if(retry())return 'Follow-up check completed '+scanTime(retry().checked)+'.';
@@ -78,11 +93,17 @@
       'No report matched '+t+' in the available feeds. Some feeds had no current items.';
   }
   function companyReports(t){
-    const items=[...reports,...archive].filter(r=>relevant(r)&&r.tickers.includes(t));
-    if(!items.length)return null;
-    return box('block company-reports',fold('Publisher reports · '+items.length,
-      small('Open the source to check the development. Ratings retain their own dates.'),
-      ...items.map(reportRow)));
+    const fresh=newReportsFor(t),earlier=reportsFor(archive,t);
+    const open=scan?.pending.includes(t)&&!fresh.length;
+    if(!fresh.length&&!earlier.length&&!open)return null;
+    const area=box('block company-reports');
+    if(fresh.length){
+      area.append(box('line',heading('Latest reports · '+fresh.length,3),link('All updates →','#updates','small')),
+        ...fresh.map(reportRow));
+    }
+    if(open)area.append(openCheckRow(t,true));
+    if(earlier.length)area.append(fold('Earlier publisher reports · '+earlier.length,...earlier.map(reportRow)));
+    return area;
   }
   const publicationIndex=/*publication-index*/null;
   // A layer is a filter over the company directory, never a source of ratings.
@@ -207,7 +228,8 @@
       const names=caseTickers(item.tickers);
       if(item.tickers.length&&!names.length)continue;
       const title=item.source==='news'?item.title.slice(0,item.title.lastIndexOf(' - ')):item.title;
-      rows.push({...item,title,kind,publisher,tickers:names});
+      const subject=publicationIndex.subjects?.[item.id];
+      rows.push({...item,title,kind,publisher,subject,tickers:names});
     }
     return rows.sort((a,b)=>b.published.localeCompare(a.published));
   }
@@ -252,31 +274,73 @@
   }
   function scanSummary(onSources=false){
     const gaps=data.sources.filter(r=>r.status!=='ok');
-    const pending=updates(),missed=caseTickers(scan.missing).filter(t=>!recovered(t));
-    const filing=data.indexScan?.filingStatus;
-    const issues=[];
+    const missed=caseTickers(scan.missing).filter(t=>!recovered(t));
+    const filing=data.indexScan?.filingStatus,issues=[];
     if(missed.length)issues.push(missed.length+' missed '+(missed.length===1?'search':'searches'));
     if(gaps.length)issues.push(gaps.length+' incomplete '+(gaps.length===1?'feed':'feeds'));
     if(filing&&filing!=='ok')issues.push('SEC index '+filing);
-    const review=pending.length?list(...pending.map(t=>link(t+(scan.pending.includes(t)?' · New evidence to review':' · New report'),'#evidence-'+t,'alert-link'))):
-      el('span','','No updates to review');
-    const n=reports.filter(relevant).length;
-    const update=scan.version===1?'View cited filings':n?n+' new or revised '+(n===1?'report':'reports'):'No new qualifying reports';
+    const fresh=recentReports(),open=openChecks();
+    const latest=link(updateCount(fresh)+' →','#updates','alert-link');
+    const follow=link(checkCount(open.length)+' →','#open-checks','brief-link');
+    const coverage=link((issues.length?'Coverage gaps':'Source coverage')+' →','#feed-status','brief-link');
     if(!onSources){
-      const first=pending.length===1?link(pending[0]+' update to review →','#evidence-'+pending[0]):
-        link(pending.length?pending.length+' updates to review →':'No updates to review','#sources');
-      const line=box('scan-strip',first,
-        link(issues.length?'Coverage gaps →':update+' →',issues.length?'#feed-status':'#news'));
+      const line=box('scan-strip',latest);
+      if(open.length)line.append(follow);
+      line.append(coverage);
       line.title='Latest scan · '+scanTime(data.asOf)+' · '+(feedSummary()||'Open Sources for collection details.');
       return line;
     }
     return box('briefing',
-      box('',label('Latest scan'),review,small('Source check · '+scanTime(data.asOf))),
-      box('',label('News and industry research'),link(update+' →','#news','brief-link'),small(scan.version===1?'Earlier headlines lack publisher checks':'Scans leave ratings in place')),
-      box('',label('Source coverage'),link((issues.length?'Check gaps':'See sources')+' →',onSources?'#feed-status':'#sources','brief-link'),
-        small(issues.join(' · ')||'All configured checks completed')));
+      box('',label('Latest scan'),latest,small(scanTime(data.asOf))),
+      box('',label('Follow-up'),open.length?follow:p('No outstanding checks'),small('Shown separately from new reports')),
+      box('',label('Source coverage'),coverage,small(issues.join(' · ')||'All configured checks completed')));
+  }
+  function openCheckRow(t,inline=false){
+    const note=publicationIndex?.asOf===data.asOf&&publicationIndex?.priorChecks?.[t];
+    const row=box('follow-item'),body=box('follow-body');
+    const identity=inline?label('Open check · '+t):box('follow-id',link(t,'#review-'+t,'ticker'),small(book[t].name));
+    row.append(identity,body);
+    if(note){
+      body.append(heading(note.topic,3),p(note.detail));
+      const links=box('source-links',link(note.publisher+' · '+showDate(note.date)+' ↗',note.url));
+      for(const item of reportsFor(archive,t)){
+        if(item.subject===note.topic&&item.url!==note.url)
+          links.append(link(item.publisher+' · '+toronto(item.published)+' ↗',item.url));
+      }
+      body.append(links);
+    }else{
+      // A public pending flag alone does not identify the report that caused it.
+      const filings=data.indexScan?.rows?.find(r=>r.tickers.includes(t))?.filings||[];
+      body.append(heading('Source review still open',3),
+        p('No new publisher report matched this check. The scan does not identify a specific article as its cause.'));
+      if(filings.length)body.append(box('source-links',...filings.map(f=>link('SEC · '+f.form+' · '+f.date+' ↗',f.url))));
+    }
+    if(!inline)row.append(link('Evidence →','#evidence-'+t,'small'));
+    return row;
+  }
+  function openCheckList(tickers){
+    const area=el('section','follow-list');
+    const title=heading('Open checks · '+tickers.length);title.id='open-checks';
+    area.append(title,p('These companies still have a source to check. They have no new report in this scan.','soft'),
+      box('follow-rows',...tickers.map(t=>openCheckRow(t))));
+    return area;
+  }
+  function publisherRow(item){
+    const recent=reports.includes(item);
+    const names=box('report-company');
+    for(const t of item.tickers)names.append(link(t,'#review-'+t,'ticker'),small(book[t].name));
+    const subject=item.subject==='Company coverage'?'Company news':item.subject;
+    const topic=box('story-text',link(subject+'\u00a0↗',item.url,'story-link'));
+    const status=recent?(item.firstSeen<=scan?.previous?'Revised':'New to Scout'):'Earlier report';
+    topic.append(small(status+' · First seen '+toronto(item.firstSeen)+(item.tickers.some(t=>scan?.pending.includes(t))?' · Review open':'')));
+    const source=link(item.publisher+' ↗',item.url,'publisher-link');
+    source.setAttribute('aria-label','Read '+subject+' at '+item.publisher);
+    const when=el('time','','Published '+toronto(item.published));
+    when.dateTime=item.published;when.title='Published · '+scanTime(item.published);
+    return box('story report-story',names,topic,box('report-origin',source,when));
   }
   function reportRow(item){
+    if(item.subject)return publisherRow(item);
     const names=item.tickers.map(t=>link(t,'#evidence-'+t,'stock-link'));
     const row=box('story',box('byline',el('strong','',item.publisher),small(item.day?showDate(item.day):toronto(item.published))),
       box('story-text',link(item.title+' ↗',item.url,'story-link'),small(item.day?item.kind:
@@ -286,49 +350,68 @@
     return row;
   }
   function news(){
-    title('Evidence library','News & filings','Choose a company to see publisher reports and the filings behind its review.');
-    const groups=sourcesByType();
-    const total=reports.filter(relevant).length;
-    const old=scan?.version===1;
+    const groups=sourcesByType(),open=openChecks();
+    const hasScan=scan?.version===2;
+    const fresh=recentReports();
+    if(hasScan)groups.latest=fresh;
+    const requested=['#updates','#open-checks'].includes(location.hash);
+    let selectedKind=hasScan&&requested?'latest':groups.reports.length?'reports':'filings',filter='all',shown=8;
+    const head=box('case-overview',heading('News & filings',1));
+    if(scan)head.append(scanSummary());
+    main.append(head);
     if(scan){
-      const partial=caseTickers(scan.missing).length||data.sources.some(r=>r.status!=='ok');
-      const msg=old?'This edition predates publisher checks. Its unverified headlines are hidden.':
-        total?total+' new or updated '+(total===1?'report':'reports')+' for this edition.':'No new reports passed the filters this scan. Earlier items retain their original dates.';
-      main.append(box('notice',p([feedSummary(),msg].filter(Boolean).join(' ')),link((partial?'Coverage incomplete':'Source status')+' →','#feed-status','small')));
-    }
+      const at=el('time','',scanTime(data.asOf));at.dateTime=data.asOf;
+      const stamp=p('Checked ','scan-dates');stamp.append(at);
+      main.append(stamp,small(hasScan?feedSummary()||'See Sources for publisher coverage.':'This edition predates publisher checks. Unverified headlines are hidden.'));
+    }else main.append(p('Choose a company to see publisher reports and the filings behind its review.','lead'));
     const tabs=box('tabs'),feed=box('news-feed'),rows=box('stories'),intro=box('story-intro');
-    let selectedKind=groups.reports.length?'reports':'filings',filter='all',shown=8;
-    const buttons=new Map();
-    const toggle=el('button','load');
+    const buttons=new Map(),toggle=el('button','load');
     const choices=[['all','All companies'],...Object.keys(book).sort().map(t=>[t,t+' · '+book[t].name])];
     const select=chooser('Filter reports by company',choices,'all',v=>{filter=v;shown=8;draw();});
+    const follow=open.length?openCheckList(open):null;
     const draw=()=>{
       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selectedKind));
       const pool=groups[selectedKind].filter(item=>filter==='all'||item.tickers.includes(filter));
-      const text={reports:'Open a report for the publisher’s account. Confirm material claims in company filings.',
+      const text={latest:'Added or changed since '+(scan?.previous?scanTime(scan.previous):'the last scan')+'. Open a Scout topic or publisher for the original.',
+        reports:'All recent reports, including earlier matches. Topics are Scout labels. Each link opens the publisher.',
         filings:'Annual and quarterly documents from checked reviews. Dates show when each document was issued.',
         background:'Central banks and specialist research feeds provide context. They cannot start a new company review.'};
-      const menu=select.options;
       const members=new Set(groups[selectedKind].flatMap(row=>row.tickers));
-      for(const option of menu)option.hidden=selectedKind!=='reports'&&option.value!=='all'&&!members.has(option.value);
+      for(const option of select.options)option.hidden=selectedKind!=='reports'&&option.value!=='all'&&!members.has(option.value);
       intro.replaceChildren(small(text[selectedKind]),select);
       select.hidden=selectedKind!=='reports'&&!members.size;
-      rows.replaceChildren(...pool.slice(0,shown).map(reportRow));
-      if(!pool.length)rows.append(box('empty',heading('No matching '+(selectedKind==='filings'?'documents':'reports'),3),
-        p(filter!=='all'?(selectedKind==='reports'&&companyFeedStatus(filter)||'Try another company or select all companies.'):selectedKind==='reports'?'No qualifying wire, company release, trade report or industry outlook is available. See filings for the underlying evidence.':'No sources in this category for this edition.','soft')));
-      toggle.hidden=pool.length<=shown;
+      const latest=selectedKind==='latest';
+      if(follow)follow.hidden=!latest||filter!=='all';
+      rows.replaceChildren(...(latest?pool:pool.slice(0,shown)).map(reportRow));
+      if(!pool.length)rows.append(box('empty',heading(latest?'No new reports':'No matching '+(selectedKind==='filings'?'documents':'reports'),3),
+        p(latest?'News & outlooks includes earlier matches. The scan does not change a rating.':
+          filter!=='all'?(selectedKind==='reports'&&companyFeedStatus(filter)||'Try another company or select all companies.'):
+          selectedKind==='reports'?'No qualifying publisher report was available. Check the company filings.':'No sources in this category for this edition.','soft')));
+      toggle.hidden=latest||pool.length<=shown;
       toggle.textContent='Show more · '+Math.max(0,pool.length-shown)+' remaining';
     };
-    for(const [key,name] of [['reports','News & outlooks'],['filings','Company filings'],['background','Background']]){
-      const b=el('button','tab',name);b.append(el('span','tab-count',' · '+groups[key].length));
+    const kinds=[['reports','News & outlooks'],['filings','Company filings'],['background','Background']];
+    if(hasScan)kinds.unshift(['latest','Latest reports']);
+    for(const [key,name] of kinds){
+      const b=el('button','tab',name);b.append(el('span','tab-count',' ('+groups[key].length+')'));
       b.onclick=()=>{selectedKind=key;filter='all';select.value='all';shown=8;draw();};
       buttons.set(key,b);tabs.append(b);
     }
+    // A second click on the same fragment does not fire hashchange. Restore
+    // the requested view after a reader switches categories or sets a filter.
+    for(const a of head.querySelectorAll('a[href="#updates"],a[href="#open-checks"]')){
+      a.addEventListener('click',e=>{
+        if(!hasScan||a.hash!==location.hash||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();buttons.get('latest').click();
+        if(a.hash==='#open-checks'&&follow)openAt(follow.querySelector('h2'));
+      });
+    }
     toggle.onclick=()=>{shown+=8;draw();};
     feed.append(tabs,intro,rows,toggle);main.append(feed);
+    if(follow)main.append(follow);
     main.append(box('block',fold('How reports are selected',
       p('Scout checks the last seven days of publisher feeds for reports on reviewed companies and relevant industry outlooks. It excludes stock picks, price predictions and promotions.'),
-      small('Scout supplies the topic labels. Press releases reflect the issuer’s view.'))));
+      small('Scout supplies the topic labels. The publisher date and the date Scout first saw a report can differ. A source match does not change a rating. Press releases reflect the issuer’s view.'))));
     draw();
   }
   let selected,step=0;
@@ -399,6 +482,8 @@
     node.append(box('line',list(ticker(t),heading(book[t].name,3)),tag(status?(!study&&scan?'Earlier reading · ':'')+status:'No reading receipt',status==='checked'?'':'muted')));
     const slots={annual:study?'Annual financials':'Annual report',quarter_latest:'Latest quarter',quarter_previous:'Previous quarter',presentation:'Investor presentation',capital_allocation:'Capital allocation',competitor:'Competitor',customer:'Customer',call_latest:'Latest live Q&A',call_previous:'Previous live Q&A',promise:'Prior guidance',result:'Reported result'};
     const s=validCall(t),review=ratingReviewFor(t,s);
+    const related=companyReports(t);
+    if(related)node.append(related);
     if(review){
       const dates=list(ratingBadge(s,t,review),reviewStamp(review),modelDate(t));
       const priceDate=review.priceDate;
@@ -411,8 +496,6 @@
     const deep=box('source-context');
     appendForecast(deep,t,s,3);
     node.append(link('Open company →','#review-'+t,'small return-study'));
-    const related=companyReports(t);
-    if(related)node.append(related);
     if(study){
       if(!s)deep.append(pendingReview(t));
       deep.append(studyContext(t,!s&&!study.conditionalRating?decisionFor(t,s):null));
@@ -420,9 +503,6 @@
       node.append(p(read?'Selected public documents from the independent reading check.':
         'These links are available for review. Independent reading has yet to be confirmed.','block soft'));
     }else if(scan){
-      if(scanState(t))node.append(p(scanState(t),'guard small'));
-      const leads=reports.filter(r=>r.tickers.includes(t));
-      if(scan.pending.includes(t)&&!leads.length)node.append(small('A previous source change still needs review. No qualifying new headline is available to support it.'));
       const filings=data.indexScan?.rows?.find(row=>row.tickers.includes(t))?.filings||[];
       if(filings.length)node.append(box('block',fold('Filing index · '+filings.length,
         list(...filings.map(f=>link(f.date+' · '+f.form+' ↗',f.url,'small'))))));
@@ -584,7 +664,7 @@
         block('When a review is due','New evidence can bring a check forward. Rated cases return by the stated deadline or 90 calendar days after the model date, whichever comes first. Unrated studies return within 30 days. Scout checks the originals on the due date and again the next Toronto calendar day, even on weekends and holidays.'),
         block('When a price moves','Scout screens each listing once per completed session. A move of at least 5% in a day or 10% over five sessions prompts a review. Crossing below the low estimate or newly reaching 20% upside to the target also prompts a check. Scout examines splits, company news, entry conditions and downside before judging the move.')),
       methodFold('What news is checked for each company?',
-        p('CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek supply the six direct feeds. Scout groups duplicates, filters promotions and matches the last seven days of items to every approved company. A new listing joins the next scan.'),
+        p('CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets and SecurityWeek supply the five direct feeds. Scout groups duplicates, filters promotions and matches the last seven days of items to every approved company. A new listing joins the next scan.'),
         p('Filings, industry outlooks and economic releases give context. Scout checks claims against original sources. A feed can have no match, be unavailable or predate a listing’s inclusion. A missing item proves little on its own.'),
         box('actions',link('See the news →','#news'),link('Check coverage →','#feed-status'))),
       methodFold('What happens if a check fails?',
@@ -695,10 +775,8 @@
       if(t&&scan.missing.includes(t))main.append(p(t+' · '+searchReason()+' This scan did not change the rating.','notice'));
       main.append(scanSummary(true));
       const gaps=box('block');
-      for(const [title,tickers] of [['New evidence to review',updates()],['Incomplete news checks',scan.missing.filter(k=>!recovered(k))]]){
-        const names=tickers.filter(t=>Object.hasOwn(book,t));
-        if(names.length)gaps.append(fold(title+' · '+names.length,list(...names.map(k=>link(k,'#evidence-'+k,'small')))));
-      }
+      const missing=caseTickers(scan.missing.filter(k=>!recovered(k)));
+      if(missing.length)gaps.append(fold('Incomplete news checks · '+missing.length,list(...missing.map(k=>link(k,'#evidence-'+k,'small')))));
       if(scan.version===1&&scan.missing.some(t=>!Object.hasOwn(book,t)))gaps.append(small('The earlier scan also missed news searches outside the published cases.'));
       main.append(gaps);
     }
@@ -720,7 +798,7 @@
         if(r.publisherFeeds){
           const names={checked:'Recent items','no-current-items':'No recent items',unavailable:'Unavailable',paused:'Paused','rate-limit':'Rate limited',access:'Access denied'};
           feeds.append(p('Publisher feeds · Last seven days','block'),small(feedSummary()));
-          for(const [name,code] of Object.entries(r.publisherFeeds))
+          for(const [name,code] of Object.entries(publisherFeeds()))
             feeds.append(box('row',tag(names[code],code==='checked'?'':'warn'),el('strong','',name)));
           continue;
         }
@@ -2165,7 +2243,7 @@
       else{main.focus({preventScroll:true});window.scrollTo(0,0);}
       return;
     }
-    const page=hash==='ai'?'ai':hash==='news'?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
+    const page=hash==='ai'?'ai':['news','updates','open-checks'].includes(hash)?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
     for(const a of document.querySelectorAll('nav a')){
       if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
@@ -2181,7 +2259,8 @@
     else if(page==='sources')proof(valid?t:selected);
     else companies(valid?t:'',!scan&&hash==='reviewed');
     if(!updateDirectory)document.title=main.querySelector('h1').textContent+' · Thesis Scout';
-    if(section)openAt(document.getElementById(hash));
+    const target=section||hash==='open-checks'?document.getElementById(hash):null;
+    if(target)openAt(target);
     else window.scrollTo(0,0);
   }
   async function start(){

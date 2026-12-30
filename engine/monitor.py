@@ -278,7 +278,6 @@ PUBLISHERS = {
     "cnbc.com": ("business", "CNBC", "CNBC.com"),
     "bnnbloomberg.ca": ("business", "BNN Bloomberg", "BNNBloomberg.ca"),
     "bloomberg.com": ("business", "Bloomberg", "Bloomberg.com", "Bloomberg News"),
-    "techcrunch.com": ("business", "TechCrunch"),
     "reuters.com": ("wire", "Reuters", "Reuters News"),
     "apnews.com": ("wire", "Associated Press", "AP News", "AP", "The Associated Press"),
     "dowjones.com": ("wire", "Dow Jones", "Dow Jones Newswires"),
@@ -365,7 +364,6 @@ def _requests(focused=False):
 DIRECT = {
     "www.cnbc.com": r"/\d{4}/\d\d/\d\d/[a-z0-9-]{5,260}\.html",
     "www.bloomberg.com": r"/news/(?:articles|features)/\d{4}-\d\d-\d\d/[a-z0-9-]{5,260}",
-    "techcrunch.com": r"/\d{4}/\d\d/\d\d/[a-z0-9-]{5,220}/",
     "www.securityweek.com": r"/[a-z0-9-]{8,220}/",
 }
 # Display name, exact RSS channel title and endpoint. A feed can fail independently.
@@ -374,7 +372,6 @@ PUBLISHER_FEEDS = {
     "CNBC Business": ("Business News","https://www.cnbc.com/id/10001147/device/rss/rss.html"),
     "CNBC Tech": ("Tech","https://www.cnbc.com/id/19854910/device/rss/rss.html"),
     "Bloomberg Markets": ("Bloomberg Markets","https://www.bloomberg.com/feeds/markets/news.rss"),
-    "TechCrunch": ("TechCrunch","https://techcrunch.com/feed/"),
     "SecurityWeek": ("SecurityWeek","https://www.securityweek.com/feed/"),
 }
 RSS_SOURCE=_source("Direct publisher feeds","News",PUBLISHER_FEEDS["CNBC Business"][1])
@@ -870,15 +867,51 @@ def _read(key, url, companies, now):
 
 
 SECTOR_LABEL="Cybersecurity spending outlook"
-TOPICS={
-    "Earnings":r"\b(earnings|quarterly results|profits?|revenue)\b",
-    "Guidance":r"\b(guidance|outlook|forecast)\b",
-    "Acquisition":r"\b(acquires?|acquisition|merger|takeover)\b",
-    "Security incident":r"\b(breach|incident|outage|ransomware|cyberattack)\b",
-    "Contract":r"\bcontracts?\b",
-    "Product launch":r"\b(launch|launches|launched|unveils?)\b",
-    "Company coverage":r".",
+# Output only a controlled subject. Use the transient title and the validated
+# article path for matching, never copy a headline, path fragment or description.
+TOPICS = {
+    "Gemini breach disclosure": r"^(?=.*\bgemini\b)(?=.*\bmaterial\b).*\b(?:hack|breach|incident)\b",
+    "Reported theft of Gemini model code": r"^(?=.*\bgemini\b)(?=.*\bcode\b).*\b(?:stole|stolen|theft)\b",
+    "Financing for OpenAI chips": r"^(?=.*\bopenai\b)(?=.*\bchips?\b).*\b(?:financing|funding)\b",
+    "Claude Desktop fraud checks and privacy": r"^(?=.*\bclaude desktop\b)(?=.*\bfraud\b).*\bprivacy\b",
+    "Privacy concerns about Claude": r"^(?=.*\bclaude\b)(?=.*\bprivacy\b).*\b(?:backlash|concerns?|criticism)\b",
+    "Suspension of flights to Cuba": r"^(?=.*\bcuba\b)(?=.*\bflights?\b).*\b(?:suspend\w*|halts?|halted|pauses?|paused)\b",
+    "Singapore charges involving Nvidia servers": r"^(?=.*\bsingapore\b)(?=.*\bnvidia\b)(?=.*\bservers?\b).*\bcharges\b",
+    "Proposed acquisition of Terra Security": r"^(?=.*\bterra security\b).*\b(?:to acquire|proposed acquisition)\b",
+    "Earnings and guidance": r"^(?=.*\b(?:earnings|results|revenue)\b).*\b(?:guidance|outlook|forecasts?)\b",
+    "Earnings": r"\b(?:earnings|quarterly results|profits?|revenue)\b",
+    "Guidance": r"\b(?:guidance|outlook|forecasts?)\b",
+    "Acquisition": r"\b(?:acquires?|acquisition|merger|takeover|buyout)\b",
+    "Security incident": r"\b(?:breach|incident|outage|ransomware|cyberattack|hack|hacked)\b",
+    "Contract": r"\bcontracts?\b",
+    "Product launch": r"\b(?:launch|launches|launched|unveils?|rolls out)\b",
+    "Regulatory investigation": r"\b(?:antitrust|regulatory probe|regulator.{0,30}investigat\w*)\b",
+    "Legal proceedings": r"\b(?:lawsuit|sues?|sued|ruling|settlement|charged|indictment)\b",
+    "Management changes": r"\b(?:resigns?|steps down|succession|appoints?|new ceo|new cfo)\b",
+    "Data privacy": r"\bprivacy\b",
+    "Manufacturing capacity": r"\b(?:factory|factories|capacity|production line)\b",
+    "Supply disruptions": r"\b(?:shortages?|supply disruption|production halt|recalls?)\b",
+    "Export restrictions and tariffs": r"\b(?:tariffs?|export (?:controls?|restrictions?|ban))\b",
+    "Funding and debt": r"\b(?:financing|funding|borrowing|bonds?|debt|refinanc\w+)\b",
+    "Dividends and buybacks": r"\b(?:buybacks?|dividends?|repurchase\w*)\b",
+    "Workforce changes": r"\b(?:layoffs?|job cuts?|headcount|staff cuts?)\b",
+    "Pricing": r"\b(?:pricing|price (?:hikes?|cuts?|increases?|changes?))\b",
+    "Partnership": r"\b(?:partner(?:s|ship)?|joint venture|collaboration)\b",
+    "Data center investment": r"^(?=.*\bdata cent(?:er|re)s?\b).*\b(?:invest\w*|spending|funding|construction)\b",
+    "Orders and demand": r"\b(?:orders?|backlog|demand|shipments?|bookings?)\b",
+    "Company coverage": r".",
 }
+_SUBJECTS = tuple((label,re.compile(pattern,re.I)) for label,pattern in TOPICS.items())
+
+
+def report_topic(link, title=""):
+    """The same classifier can improve an earlier generic label at display time."""
+    path=urlsplit(link).path.rstrip("/").rsplit("/",1)[-1].removesuffix(".html")
+    words=re.sub(r"[\W_]+"," ",title+" "+path)
+    for label,pattern in _SUBJECTS:
+        if pattern.search(words):
+            return label
+    return "Company coverage"
 
 
 def _link_label(tickers,category):
@@ -924,7 +957,7 @@ def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
                 slug=host.removeprefix("www.")
                 publisher=PUBLISHERS[slug][1]
                 matches=feed_matches(title,names)
-                category=next(k for k,v in TOPICS.items() if re.search(v,title,re.I))
+                category=report_topic(link,title)
                 if observe is not None:
                     observations.append((title, link, _stamp(published), publisher, category))
                 if not matches and not (sector and _outlook(title,"industry")):continue
@@ -938,7 +971,15 @@ def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
                     continue
                 if not item or not classify_event(item) or item["tickers"]!=matches:continue
                 seen=previous.get(item["id"])
-                if seen and _time(seen["firstSeen"])>=published:item["firstSeen"]=seen["firstSeen"]
+                if seen and _time(seen["firstSeen"])>=published:
+                    item["firstSeen"]=seen["firstSeen"]
+                    # A label upgrade alone must not wake the research queue.
+                    if (seen["published"]==item["published"] and seen["tickers"]==matches and
+                            (seen["title"].startswith(_link_label(matches,"Company coverage")+" - ") or
+                             (category==report_topic(link) and any(
+                                 seen["title"].startswith(_link_label(matches,old)+" - ")
+                                 for old in ("Security incident","Acquisition"))))):
+                        item["title"]=seen["title"]
                 channel_keys.add(key)
                 rows[item["id"]]=item
             status[name]="checked" if current else "no-current-items"

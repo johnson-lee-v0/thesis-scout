@@ -321,6 +321,40 @@ class PublicationTest(unittest.TestCase):
         script=dom+js[:js.index("  start().catch(")]+fixture+test+"})();"
         subprocess.run(["node"],input=script,text=True,check=True,timeout=10)
 
+    def test_updates_link_to_the_counted_reports_and_split_open_checks(self):
+        self._run_company_ui("""
+            book.XYZ={name:"Another company"};book.DEF={name:"Prior case"};
+            scan={version:2,previous:'2026-12-20T09:00:00Z',pending:['DEF','ABC','REMOVED'],missing:[]};
+            data.sources=[];data.indexScan={rows:[]};
+            const makeReport=(id,tickers)=>({id,tickers,source:'news',publisher:'Newsroom',
+              url:'https://www.cnbc.com/2026/12/21/news-'+id+'.html',subject:'Guidance',
+              kind:'business',published:'2026-12-21T13:00:00Z',firstSeen:'2026-12-21T18:00:00Z'});
+            reports=[makeReport('one',['ABC','XYZ']),makeReport('two',['ABC']),
+              {...makeReport('macro',[]),kind:'macro'}];
+            archive=[makeReport('previous',['XYZ'])];
+            const strip=scanSummary();
+            const links=all(strip).filter(n=>n.tag==='a');
+            assert.deepEqual(links.map(n=>n.href),['#updates','#open-checks','#feed-status']);
+            assert.equal(links[0].textContent,'2 new or revised reports · 2 companies →');
+            assert.deepEqual(openChecks(),['DEF']);
+            assert.equal(scanState('DEF'),'Open check');
+            assert.equal(scanState('XYZ'),'1 new or revised report');
+            const section=companyReports('ABC');
+            assert.equal(byClass(section,'story report-story').length,2);
+            assert.ok(!section.querySelector('details'));
+            for(const cls of ['story-link','publisher-link']){
+              const originals=byClass(section,cls);
+              assert.deepEqual(originals.map(n=>n.href),reports.slice(0,2).map(r=>r.url));
+              assert.ok(originals.every(n=>n.target==='_blank'&&n.rel.includes('noreferrer')));
+            }
+            assert.equal(byClass(companyReports('XYZ'),'story report-story').length,2);
+            assert.equal(byClass(companyReports('DEF'),'follow-item').length,1);
+            reports=[];scan.pending=[];
+            assert.equal(updateCount(recentReports()),'No new reports');
+            assert.equal(companyReports('ABC'),null);
+            assert.equal(byClass(scanSummary(),'brief-link').length,1);
+        """)
+
     def test_method_links_schedule_and_coverage_follow_the_public_edition(self):
         from engine.monitor import PUBLISHER_FEEDS
         root = Path(guard.__file__).parent
@@ -485,7 +519,7 @@ class PublicationTest(unittest.TestCase):
             checkDates();
             data.asOf='2027-02-01T12:00:00Z';
             scan={pending:[t],missing:[]};
-            assert.equal(checkDates().querySelector('.status-link').textContent,'New evidence');
+            assert.equal(checkDates().querySelector('.status-link').textContent,'Open check');
             const policy=guide(t).querySelector('.review-policy').textContent;
             assert.match(policy,/material.*evidence/i);
             assert.match(policy,/independent review/i);

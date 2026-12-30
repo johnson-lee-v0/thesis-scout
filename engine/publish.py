@@ -300,7 +300,17 @@ def validate(document, now):
     validate_collection(document, stamp, symbols)
 
 
+# Exact approved editions from before the publisher change can be replayed.
+# A new collection cannot claim the old feed roster or carry one of its links.
+_SIX_FEED_HISTORY = frozenset({
+    "667ef912824a1625428e237c", "9cb3a1fdc82613f91a29c838", "060a864a288d52207118d7b9",
+    "bed8253830aeb4b2e3014c5e", "388a51fc1879d008cc04173a", "7f30da151dedf0addcd38ce2",
+    "746bc317d2e033d00187edfa",
+})
+
+
 def validate_collection(document, stamp, symbols):
+    historical=False
     for key in ("events", "sources", "runs"):
         check(isinstance(document[key], list))
     sources = document["sources"]
@@ -334,7 +344,10 @@ def validate_collection(document, stamp, symbols):
                 fields.add("searchStop")
             if "publisherFeeds" in s:
                 feeds=s["publisherFeeds"]
-                check(isinstance(feeds,dict) and set(feeds)==set(monitor.PUBLISHER_FEEDS))
+                check(isinstance(feeds,dict))
+                if "TechCrunch" in feeds:
+                    historical=evidence.digest(document) in _SIX_FEED_HISTORY
+                check(set(feeds)==set(monitor.PUBLISHER_FEEDS) | ({"TechCrunch"} if historical else set()))
                 check(all(v in ("checked","no-current-items","unavailable","paused","rate-limit","access") for v in feeds.values()))
                 check("searchStop" not in s)
                 authorized = monitor.REVIEWED_SEARCHES.keys()
@@ -365,6 +378,10 @@ def validate_collection(document, stamp, symbols):
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
         check(isinstance(e["tickers"], list) and set(e["tickers"]) <= (
             news_symbols if e["source"]=="news" else symbols))
+        if historical and e["source"]=="news" and e["url"].startswith("https://techcrunch.com/"):
+            # The entire immutable document, including this record, matched above.
+            check(e["firstSeen"]>document["resetAt"])
+            continue
         check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
         if document.get("indexScan",{}).get("mode") == "discovery" and e["source"] == "news":
             info = monitor.classify_event(e)
@@ -563,7 +580,7 @@ def display_index(doc):
         if source["id"]=="news" and source.get("scope")=="companies":
             active.update(set(source["checkedTickers"]+source["missedTickers"]) &
                           monitor.directory(doc.get("resetAt")).keys())
-    labels = {}
+    labels,subjects = {},{}
     for event in doc.get("events", []):
         # An old Google result lacks validated publisher provenance. The original
         # signed edition remains available for evidence replay without promotion.
@@ -578,7 +595,36 @@ def display_index(doc):
         if kind in ("wire","press","trade","business","issuer") and not event["tickers"]:
             continue
         labels[event["id"]] = [kind,publisher]
+        if event["source"]=="news" and event["tickers"] and monitor.urlsplit(event["url"]).netloc in monitor.DIRECT:
+            # Derive the topic from a verified link, including on existing editions.
+            # A more specific title-derived category from intake takes precedence.
+            category=info["headline"].rsplit(" · ",1)[-1]
+            subject=monitor.report_topic(event["url"])
+            if category in {"Company coverage","Security incident","Acquisition"} and subject!="Company coverage":
+                category=subject
+            if category in monitor.TOPICS:
+                subjects[event["id"]]=category
     index=dict(asOf=doc.get("asOf"), labels=labels)
+    if subjects:
+        index["subjects"]=subjects
+    for source in doc.get("sources",[]):
+        if source["id"]=="news" and "publisherFeeds" in source:
+            index["publisherFeeds"]={k:v for k,v in source["publisherFeeds"].items()
+                                     if k in monitor.PUBLISHER_FEEDS}
+    # Link the two outstanding checks from the original reading group to public
+    # evidence. Never call them fresh matches or apply them to a new cycle.
+    scan=log.get("scan",{})
+    if scan.get("basis")=="9ee5d8d3b9ab06afe1a77fa2":
+        context={
+            "FTNT":dict(topic="Next DLP acquisition",detail="A December 2026 report revisited an older deal. Fortinet’s filing dates the purchase to August 5, 2024.",
+                        publisher="SEC · Fortinet 10-Q",date="2024-08-08",
+                        url="https://www.sec.gov/Archives/edgar/data/1262039/000126203924000037/ftnt-20240630.htm"),
+            "PANW":dict(topic="Proposed acquisition of Terra Security",detail="Palo Alto Networks announced its intention to buy Terra Security. The announcement alone does not establish that the deal closed.",
+                        publisher="Palo Alto Networks",date="2026-12-23",
+                        url="https://www2.paloaltonetworks.com/company/press/2026/palo-alto-networks-to-acquire-terra-security--bringing-agentic-offensive-security-to-defenders"),
+        }
+        index["priorChecks"]={t:context[t] for t in context if t in scan.get("pending",[])}
+
     # This read-only diagnostic postdates the frozen edition. Binding to the
     # exact published bytes prevents any later search inheriting the recovery.
     if (doc.get("asOf")=="2026-12-27T22:01:38Z" and

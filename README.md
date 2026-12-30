@@ -43,9 +43,13 @@ One coordinator on the Mac mini runs [four checks a day](https://johnson-lee-v0.
 
 The user selects names and themes. A listing is eligible on an exchange in the US, Canada or Taiwan. Every approved company joins publisher matching on the next edition. The original seven-company reading history describes earlier research. It does not limit news coverage. A headline cannot open a new position or add a company.
 
-The reader checks **CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek** directly. It matches recent items from the last seven days against the directory, groups duplicates and rejects promotions and stock tips. Industry outlooks and economic releases provide context. A press release gives the issuer’s view. Check the dated original before relying on a claim. Congressional collection through Kadoa is paused. Archive counts describe past coverage only.
+The reader checks **CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets and SecurityWeek** directly. It matches recent items from the last seven days against the directory, groups duplicates and rejects promotions and stock tips. Industry outlooks and economic releases provide context. A press release gives the issuer’s view. Check the dated original before relying on a claim. Congressional collection through Kadoa is paused. Archive counts describe past coverage only.
 
 ### Source scans and earlier decisions
+
+Open [Latest reports](https://johnson-lee-v0.github.io/thesis-scout/#updates) from the count in Companies. Each article counts once even if it names several companies. A company can have more than one report. The topic and publisher both open the original link. Scout labels topics and shows the publisher date alongside the date it first saw the item. Neither date establishes when the underlying event happened.
+
+[Open checks](https://johnson-lee-v0.github.io/thesis-scout/#open-checks) lists outstanding questions without a fresh report. An old transaction can resurface in a recent article. Check the dated filing or announcement before treating it as new evidence. Retired feeds are excluded from current results and future requests. Earlier signed editions keep their original records for replay.
 
 [Feed status](https://johnson-lee-v0.github.io/thesis-scout/#feed-status) distinguishes a checked feed with no match, an unavailable source and a company added after the scan. A successful check can still miss news. A host refusing access is left alone while other sources continue.
 

@@ -1012,80 +1012,114 @@
     anchor.focus({preventScroll:true});
     anchor.scrollIntoView({block:'start'});
   }
-  // A link out is the only Dataroma interaction. Totals come from the matched SEC panel.
+  // The roster was checked separately. Only aggregate SEC disclosures reach the page.
   function fundActivity(t){
     const scope=studies?.fundScope?.[t],panel=publicationIndex?.fundActivity;
     if(!scope||!panel||!data.asOf||publicationIndex.asOf!==data.asOf||
-       !isoDay(panel.period)||!isoDay(panel.through)||panel.through>data.asOf.slice(0,10))return null;
-    const row=panel.rows?.[t],period=new Date(panel.period+'T12:00:00Z');
+       !isoDay(panel.period)||!isoDay(panel.through)||panel.through>data.asOf.slice(0,10)||
+       !isoDay(panel.rosterDate)||panel.rosterDate>data.asOf.slice(0,10)||
+       !Number.isSafeInteger(panel.selected)||panel.selected<=0)return null;
+    const row=panel.rows?.[t],end=new Date(panel.period+'T12:00:00Z');
     const area=el('section','fund-activity');
     area.setAttribute('aria-label','Fund activity');
     const stamp=box('fund-date',dated('Positions on ',panel.period),dated('Filings through ',panel.through));
     const source=link('SEC Form 13F ↗','https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets','fund-source');
     area.append(box('line',box('fund-heading',heading('Fund activity',2),source),stamp));
-    const caveats={
-      local:'This page covers the Taiwan ordinary shares. US reports on a separate depositary receipt cannot establish who bought this listing.',
-      unmatched:'The Toronto listing has no verified match in this US reporting sample. A fund may own it without appearing here.',
-      unseasoned:'Scout has not confirmed three quarter ends for this new listing under the same share identifier.',
-      new:'The company listed during the comparison window. The first appearance in filings may simply reflect the listing.',
-      adr:'The US depositary receipt has too little comparable history. Moving to the Korean ordinary shares would change the security.',
-      changed:'The share identifier changed. Scout has two comparable observations and needs three before attributing repeated increases.'
-    };
-    const number=x=>x.toLocaleString('en-US');
+    const num=x=>x.toLocaleString('en-US');
+    const roster='Scout matched '+num(panel.selected)+' managers to Dataroma’s Superinvestors on '+showDate(panel.rosterDate)+'.';
+    const quarters=[-6,-3,0].map(offset=>new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+offset+1,0,12)));
+    const dates=quarters.filter(q=>scope.first&&q.toISOString().slice(0,10)>=scope.first);
+    const length=dates.length;
     if(!row){
-      area.append(p('No comparable three-quarter history','fund-title'),p(caveats[scope.gap]||'The reporting history for this security is incomplete.'));
+      if(length)return null;
+      const before=scope.first&&scope.first>panel.period;
+      const reason=before?'This listing began after the latest reporting date. Its first possible quarter ends '+showDate(scope.first)+'.':
+        scope.gap==='local'?'This page covers the Taiwan ordinary shares. A US depositary receipt would be a different security.':
+        scope.gap==='unmatched'?'The Toronto shares have no verified match in the selected US filings.':
+        'A matching security has yet to be confirmed in these filings.';
+      area.append(p(before?'First filing period pending':'No matching 13F history','fund-title'),
+        p(reason,'fund-context'),p(roster+' Missing coverage cannot establish zero ownership.','fund-note'));
     }else{
-      const vector=(v,max)=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=max);
-      const {n,nlarge:k,restsh:r}=row;
-      if(!exactFields(row,['n','nlarge','restsh'])||!vector(n,panel.strict)||!vector(r,1e14)||
-         !Number.isSafeInteger(k)||k<0||k>Math.min(n[1],n[2]))return null;
-      const direction=n[2]===n[1]?'unchanged from last quarter':
-        (n[2]>n[1]?'up from ':'down from ')+number(n[1])+' last quarter';
-      const title='Scout counted '+number(n[2])+(n[2]===1?' manager':' managers')+
-        ' reporting '+t+' shares in its SEC sample, '+direction+'.';
-      const change=r[1]?(r[2]-r[1])/r[1]:null;
-      const changeText=change==null?'No prior base':change&&Math.abs(change)<0.0005?(change>0?'+':'−')+'<0.1%':
-        change.toLocaleString('en-US',{style:'percent',signDisplay:'exceptZero',minimumFractionDigits:1,maximumFractionDigits:1});
+      const fields=['sample','n','shares'];
+      if(length>1)fields.push('moves');
+      if(length===3)fields.push('nlarge','restsh');
+      const {sample,n,shares,moves,nlarge:k,restsh}=row;
+      const valid=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+      const vector=(v,max)=>Array.isArray(v)&&v.length===length&&v.every(x=>valid(x,max));
+      if(!length||!exactFields(row,fields)||!valid(sample,panel.selected)||10*sample<9*panel.selected||
+         !vector(n,sample)||!vector(shares,1e14)||shares.some((s,i)=>s<n[i]||!!s!==!!n[i]))return null;
+      const last=length-1,now=n[last],prior=n[last-1],base=shares[last-1],total=shares[last];
+      if(length>1&&(!exactFields(moves,['new','up','down','gone'])||!Object.values(moves).every(x=>valid(x,sample))||
+         prior+moves.new!==now+moves.gone||prior+moves.new>sample||moves.up+moves.down>now-moves.new))return null;
+      if(length===3&&(!valid(k,Math.min(n[1],moves.up))||!vector(restsh,1e14)||
+         restsh.some((r,i)=>r>shares[i]||(!k&&r!==shares[i]))))return null;
+      const headline=now?num(now)+' of '+num(sample)+' managers reported '+t+' shares':
+        'None of the '+num(sample)+' managers reported '+t+' shares';
+      const detail=length===1?'First available quarter':now===prior?'Holder count unchanged':
+        (now>prior?'Up from ':'Down from ')+num(prior)+' last quarter';
+      area.append(p(headline+'. '+detail+'.','fund-title'),
+        p(roster+(sample<panel.selected?' Scout excluded '+num(panel.selected-sample)+
+          ' with incomplete or inconsistent filings.':' All have comparable filings.'),'fund-context'));
+      const month=date=>date.toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
       const series=box('fund-series');
-      const periods=[-6,-3,0].map(offset=>new Date(Date.UTC(period.getUTCFullYear(),period.getUTCMonth()+offset+1,0,12)));
-      periods.forEach((date,i)=>{
-        const month=date.toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+      series.append(box('fund-cols',label('Quarter'),label('Managers'),label('Shares')));
+      dates.forEach((date,i)=>{
         const bar=el('meter');bar.min=0;bar.max=Math.max(...n,1);bar.value=n[i];
-        bar.setAttribute('aria-label',month+' · '+number(n[i])+' reporting managers');
-        series.append(box('fund-count',el('span','',month),bar,el('b','',number(n[i]))));
+        bar.setAttribute('aria-label',month(date)+' · '+num(n[i])+' reporting managers');
+        const time=el('time','',month(date));time.dateTime=date.toISOString().slice(0,10);
+        series.append(box('fund-count',time,box('fund-meter',bar,el('b','',num(n[i]))),el('span','fund-shares',num(shares[i]))));
       });
-      const trend=box('fund-chart',label('Managers reporting shares'),series);
-      const screen=box('fund-stat',label('Passed Scout’s screen'),el('strong','',number(k)),
-        p('Requires an opening or a 10% increase, then 10% more, reaching 0.5% of a $100M+ portfolio.'));
-      const rest=box('fund-stat',label(k?'Shares held by other managers':'Shares in the sample'),el('strong','',changeText),
-        p(k?'Quarterly change excluding managers who passed the screen.':'Quarterly change across all matched managers.'));
-      area.append(p(title,'fund-title'),
-        p('One manager can report for many funds, including index funds.','fund-context'),
-        box('fund-strip',trend,screen,rest));
+      const stat=(text,value,note,kind)=>box('fund-stat '+kind,label(text),el('strong','',value),p(note));
+      const trend=box('fund-chart',series);
+      const percent=v=>v&&Math.abs(v)<.0005?(v>0?'+':'−')+'<0.1%':
+        v.toLocaleString('en-US',{style:'percent',signDisplay:'exceptZero',minimumFractionDigits:1,maximumFractionDigits:1});
+      const history=length===1?num(total):base?percent((total-base)/base):total?'New holdings':'No holdings';
+      const change=stat(length===1?'Shares reported':'Change in shares',history,
+        length===1?'A second report will allow a comparison.':base?
+          (total===base?'Same share count as last quarter.':num(Math.abs(total-base))+(total>base?' more':' fewer')+' than in '+month(dates[last-1])+'.'):
+          total?'The prior quarter had no reported shares.':'No shares reported in either quarter.',
+        'fund-change'+(base?'':' fund-short'));
+      const screen=length===3?stat('Passed Scout’s screen',num(k),
+        'Opened or added at least 10%, then added at least 10% again to reach 0.5% of a $100M+ portfolio.','fund-screen'):
+        stat('Repeat increases',length+' of 3 quarters',length===2?'One more quarter needed for the screen.':'Two more quarters needed for the screen.','fund-screen fund-short');
+      area.append(box('fund-strip',trend,change,screen));
+      if(moves){
+        const unchanged=now-moves.new-moves.up-moves.down;
+        const compares=box('fund-moves',label('Since '+month(dates[last-1])));
+        for(const [text,value] of [['Newly reported',moves.new],['Increased',moves.up],['Unchanged',unchanged],
+                                 ['Reduced',moves.down],['No longer reported',moves.gone]]){
+          compares.append(box('fund-move',el('b','',num(value)),el('span','',text)));
+        }
+        area.append(compares);
+      }
+      if(length<3){
+        const text={new:'The first observation follows the listing. Earlier quarters have no comparable public shares.',
+          adr:'Only the US depositary receipt is shown. Its history starts after the US listing.',
+          changed:'The share identifier changed. Only quarters using the current identifier are shown.'};
+        area.append(p(text[scope.gap]||'Only available quarters are shown.','fund-history'));
+      }
       if(panel.splits?.[t])area.append(link('Earlier share counts reflect the July 2026 four-for-one split ↗',
         'https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm','small split-note'));
       if(t==='NUAI')area.append(small('New share issuance can lift reported positions without a comparable rise in investor demand.'));
-      const join=s=>s.map(number).join(' → ');
       const rules=fold('How Scout counted',
-        p('Scout starts with '+number(panel.strict)+' managers with comparable filings in all three quarters, drawn from '+number(panel.common)+' continuous filers. Each manager counts once per company. Scout excludes options, warrants, ambiguous amendments and inconsistent share values.'),
-        p('To pass, a manager must open a position or increase its share count by at least 10%, then add at least 10% again. The holding must reach 0.5% of a reported portfolio worth at least US$100 million. A manager can add shares and still fall short.'),
-        p((k?'Shares excluding the same qualifying managers in each quarter':'Shares in the sample')+' · '+join(r)+'. The percentage compares the last two quarters.'),
+        p('Scout counts each selected reporting manager once, using the same managers across the quarters shown. The comparison excludes outside managers, options, warrants, incomplete filings, overlapping amendments and unresolved unit differences.'),
+        p('A filing can combine multiple strategies, including passive holdings. A single large position can drive the total. A change in disclosed shares cannot prove a trade, an active decision or a current position.'),
+        p('To pass the three-quarter screen, a manager must open a position or add at least 10%, then add at least 10% again. The holding must reach 0.5% of a reported portfolio worth at least US$100 million.'),
         link('SEC reporting rules ↗','https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f','small'));
+      if(k)rules.append(p('Shares held by the remaining managers in date order · '+restsh.map(num).join(' → ')+'.'));
       rules.className='fund-rules';
       area.append(rules);
     }
-    area.append(p('Managers generally have 45 days to file. Reports omit short positions. Holdings do not change the rating.','fund-note'));
+    const footer=box('fund-footer',p('Filings can lag by 45 days and omit short positions. Holdings do not change the rating.','fund-note'));
     if(scope.link===true&&/^[A-Z]{1,6}$/.test(t)){
       const url=new URL('https://www.dataroma.com/m/activity.php');
       url.searchParams.set('sym',t);url.searchParams.set('typ','a');
-      area.append(box('fund-external',
-        box('',heading('Dataroma’s separate group',3),
-          p('Dataroma tracks selected Superinvestors. Its list can be empty even when other managers report shares to the SEC.')),
-        link('Check '+t+' on Dataroma ↗',url.href,'fund-link')));
+      footer.append(link('Compare '+t+' on Dataroma ↗',url.href,'fund-link'));
     }
+    area.append(footer);
     return area;
   }
-  // The full released analysis stays one click away. The first view is the reading guide.
+
   function organizeReview(t,c){
     const s=validCall(t),b=briefFor(t,s),funds=fundActivity(t);
     const metrics=marginSummary(t);

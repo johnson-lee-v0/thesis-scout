@@ -1057,7 +1057,7 @@ def validate_financial_metrics(d, metrics):
     guard.inspect("snapshot.json",encode(metrics))
 
 
-STUDY_DIGEST = 2921902325502704126232502714201382188091683891788626495848869575344864728775
+STUDY_DIGEST = 30626310016432576566861797141472930012090634822313359495308481960774540684154
 
 
 def _study_filings(refs, cik, day):
@@ -1400,46 +1400,77 @@ def fund_stamp(panel):
     return str(int(digest({k:v for k,v in panel.items() if k!="panelRef"}),16))
 
 
+def _holding_row(row, depth, total):
+    """Observed periods only. Missing time is never a synthetic zero holding."""
+    fields = {"sample", "n", "shares"}
+    if depth > 1:
+        fields.add("moves")
+    if depth == 3:
+        fields.update(("nlarge", "restsh"))
+    require(type(row) is dict and set(row) == fields)
+    sample = row["sample"]
+    require(type(sample) is int and 10*sample >= 9*total and sample <= total)
+
+    def vector(values, maximum):
+        return (type(values) is list and len(values) == depth and
+                all(type(n) is int and 0 <= n <= maximum for n in values))
+
+    n, shares = row["n"], row["shares"]
+    require(vector(n, sample) and vector(shares, 10**14))
+    require(all(x >= count and bool(x) == bool(count) for count, x in zip(n, shares)))
+    if depth > 1:
+        moves = row["moves"]
+        require(type(moves) is dict and set(moves) == {"new", "up", "down", "gone"})
+        require(all(type(v) is int and 0 <= v <= sample for v in moves.values()))
+        prior, now = n[-2:]
+        new, gone, up, down = (moves[k] for k in ("new", "gone", "up", "down"))
+        require(prior+new == now+gone and prior+new <= sample and up+down <= now-new)
+        require(gone <= prior and new <= now)
+        change = shares[-1]-shares[-2]
+        if not up+new:
+            require(change <= -down-gone)
+        if not down+gone:
+            require(change >= up+new)
+    if depth == 3:
+        large, other = row["nlarge"], row["restsh"]
+        require(type(large) is int and 0 <= large <= min(n[1], row["moves"]["up"]))
+        require(vector(other, 10**14))
+        require(all(max(0, holders-large) <= rest <= x for holders, rest, x in zip(n, other, shares)))
+        a, b, c = [x-rest for x, rest in zip(shares, other)]
+        if large:
+            require(b >= a+large and c >= b+large and 10*b >= 11*a and 10*c >= 11*b)
+            require(all(bool(oi) == (ni > large) for oi, ni in zip(other[1:], n[1:])))
+        else:
+            require(other == shares)
+
+
 def validate_fund_activity(d,studies,panel):
-    """A dated, aggregate-only SEC projection. Never enters a decision or watch."""
+    """SEC reporting managers only. No personal records, portfolio lists or vendor holdings."""
     require(type(studies) is dict and type(studies.get("fundScope")) is dict)
     require(type(panel) is dict and set(panel)=={
-        "period","through","common","strict","splits","rows","panelRef"})
-    scope=studies["fundScope"]
+        "period","through","selected","rosterDate","splits","rows","panelRef"})
     period=panel["period"]
     current=_fund_quarter(period)
     end=_statement_day(period)
     cutoff=_statement_day(panel["through"])
     require(end>=date(2026,9,30) and end+timedelta(days=45)<=cutoff<=when(d["asOf"]).date())
     require(cutoff==date(end.year+int(end.month==12),end.month % 12+3,1)-timedelta(days=1))
-    require(all(type(panel[k]) is int for k in ("strict","common"))
-            and 7_000<=panel["strict"]<=panel["common"]<=100_000)
+    # A changed membership requires a separately reviewed release.
+    require(type(panel["selected"]) is int and panel["selected"]==83 and
+            panel["rosterDate"]=="2026-12-29" and _statement_day(panel["rosterDate"])<=when(d["asOf"]).date())
     rows,splits=panel["rows"],panel["splits"]
     require(type(rows) is dict and type(splits) is dict and splits.keys()<=rows.keys())
-    required={t for t,entry in scope.items() if entry["first"] and
-              current-_fund_quarter(entry["first"])>=2}
-    require(required and rows.keys()==required)
-    # Only confirmed share-unit changes can enter a comparison window.
-    adjustments={}
-    if period=="2026-09-30":
-        adjustments={"CRWD":[4,4,1]}
-    elif period=="2026-12-31":
-        adjustments={"CRWD":[4,1,1]}
-    require(splits=={t:v for t,v in adjustments.items() if t in required})
-    vector=lambda value,bound: (type(value) is list and len(value)==3 and
-                               all(type(n) is int and 0<=n<=bound for n in value))
-    for t,r in rows.items():
-        require(type(r) is dict and set(r)=={"n","nlarge","restsh"})
-        require(vector(r["n"],panel["strict"]) and min(r["n"])>0 and
-                vector(r["restsh"],10**14) and type(r["nlarge"]) is int and
-                0<=r["nlarge"]<=min(r["n"][1:]))
-        require(all(count>=holders-r["nlarge"] for count,holders in zip(r["restsh"],r["n"])))
-        if t in splits:
-            require(vector(splits[t],1000))
+    depth={t:min(3,1+current-_fund_quarter(entry["first"])) for t,entry in studies["fundScope"].items()
+           if entry["first"] and entry["first"]<=period}
+    require(depth and rows.keys()==depth.keys())
+    adjustments={"2026-09-30":{"CRWD":[4,4,1]}, "2026-12-31":{"CRWD":[4,1,1]}}.get(period,{})
+    require(encode(splits)==encode({t:v for t,v in adjustments.items() if t in rows}))
+    for t,row in rows.items():
+        _holding_row(row,depth[t],panel["selected"])
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
-        # Independent replay of the September sample, including the July split.
-        require(panel["panelRef"]=="33326113761877451480903476622")
+        # All classes independently recomputed from the SEC filing tables.
+        require(panel["panelRef"]=="20698821445023563128529877156")
     guard.inspect("snapshot.json",encode(panel))
 
 

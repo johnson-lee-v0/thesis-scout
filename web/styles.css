@@ -606,28 +606,48 @@ main[data-page="review"]>.chips.block .small{margin:0}
 .fund-heading{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px}
 .fund-source{font-size:13px;font-weight:600;background:#ebf2ee;border-radius:6px;padding:5px 8px}
 .fund-date{display:flex;flex-wrap:wrap;gap:5px 17px;color:var(--sub);font-size:13px}
-.fund-title{margin:12px 0;font-size:17px;font-weight:560}
-.fund-strip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px;padding:18px 0;margin:14px 0 8px;border-block:1px solid var(--line)}
-.fund-strip .label{font:560 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}
-.fund-stat{border-left:1px solid var(--line);padding-left:21px}
-.fund-stat strong{font:normal 30px/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
-.fund-stat p,.fund-rules,.fund-note,.fund-context,.fund-external p{font-size:14px;line-height:1.5;color:var(--sub)}
-.fund-count{display:grid;grid-template-columns:67px 1fr 43px;gap:9px;align-items:center;font-size:13px;line-height:1.8;font-variant-numeric:tabular-nums}
-.fund-count b{text-align:right}
-.fund-count meter{appearance:none;border:0;display:block;width:100%;height:8px;background:none}
+.fund-title{margin:14px 0 7px;font-size:18px;font-weight:600;line-height:1.35}
+.fund-strip{display:grid;grid-template-columns:minmax(310px,1.48fr) 1fr 1fr;gap:22px;padding:18px 0;margin:16px 0 0;border-block:1px solid var(--line)}
+.fund-strip .label,.fund-moves .label{font:580 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}
+.fund-stat{border-left:1px solid var(--line);padding-left:20px}
+.fund-stat strong{display:block;min-height:37px;font:normal 29px/1.23 Georgia,serif;font-variant-numeric:tabular-nums}
+.fund-stat p,.fund-rules,.fund-note,.fund-context,.fund-history{font-size:14px;line-height:1.5;color:var(--sub)}
+.fund-short strong{font:600 18px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:4px 0}
+.fund-stat p,.fund-context,.fund-note{margin:0}
+.fund-count,.fund-cols{display:grid;grid-template-columns:68px minmax(72px,1fr) minmax(94px,auto);gap:9px;align-items:center;font-size:14px;line-height:2;font-variant-numeric:tabular-nums}
+.fund-shares,.fund-cols .label:last-child{text-align:right}
+.fund-meter{display:flex;align-items:center;gap:9px}
+.fund-meter b{min-width:2ch;text-align:right}
+.fund-count meter{appearance:none;border:0;display:block;width:100%;min-width:0;height:8px;background:none}
 .fund-count meter::-webkit-meter-bar{background:#e9f1ec;height:8px;border:0;border-radius:2px}
 .fund-count meter::-webkit-meter-optimum-value{background:#559887;border-radius:2px}
 .fund-count:last-child meter::-webkit-meter-optimum-value{background:#006854}
 .fund-count meter::-moz-meter-bar{background:#267c68}
-.fund-rules summary{padding:9px 0}
+.fund-moves{display:flex;gap:10px 20px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin:15px 0 5px;border-radius:9px;background:#f3f7f5;padding:12px 15px}
+.fund-moves .label{margin:0}
+.fund-move{font-size:14px;color:var(--sub);display:flex;align-items:baseline;gap:6px}
+.fund-move b{font-size:16px;color:#173c33;font-variant-numeric:tabular-nums}
+.fund-rules summary{padding:10px 0}
 .fund-rules p{max-width:87ch}
-.fund-context{margin:-6px 0 0}
-.fund-external{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:15px 17px;margin-top:18px;background:#f4f6f6;border-radius:9px}
-.fund-external>div{flex:1 1 43ch}
-.fund-external h3{font-size:15px;margin:0 0 4px}
-.fund-external p{margin:0;max-width:76ch}
-.fund-link{font-weight:600;font-size:14px;line-height:1.5;padding:5px 0}
-.fund-note{margin-top:8px;max-width:98ch}
+.fund-history{margin:13px 0 2px}
+.fund-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 14px;margin-top:10px}
+.fund-link{font-size:14px;font-weight:600;line-height:1.55;padding:5px 0}
+@media(max-width:1050px){
+ .fund-moves{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+ .fund-moves .label{grid-column:1/-1}
+ .fund-move{display:block}
+ .fund-move b{display:block}
+}
+@media(max-width:640px){
+ .fund-moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+ .fund-move{display:flex;align-items:baseline;font-size:13px;line-height:1.35}
+ .fund-move:last-child{grid-column:1/-1}
+ .fund-move b{font-size:15px}
+ .fund-count,.fund-cols{grid-template-columns:62px minmax(66px,1fr) 88px;gap:5px;font-size:13px}
+ .fund-short strong{font-size:16px;min-height:34px;padding:3px 0 6px}
+ .fund-stat{padding-left:14px}
+ .fund-context,.fund-note,.fund-history{font-size:13px}
+}
 .split-note,.return-study{display:inline-block;margin:10px 0}
 
 /* Keep the first result in reach, including when the theme and rating controls wrap. */
@@ -745,7 +765,6 @@ main[data-page="review"]>.chips.block .small{margin:0}
  .fund-date{gap:2px 14px}
  .fund-date,.fund-strip .label,.fund-stat p{font-size:13px}
  .fund-title{font-size:16px}
- .fund-external{padding:13px 14px}
  .fund-stat .label{min-height:2.8em}
  .directory-status .small{font-size:12px}
  .rating-guide{order:0}

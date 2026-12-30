@@ -793,17 +793,28 @@ class ReleaseBoundary(unittest.TestCase):
         baseline=scout.p.bind_program("/*publication-index*/null",doc,panels=scout.carry_panels(doc))
         for key in ("caseRef","decisionRef","panelRef","quarterlyIdeas"):
             self.assertNotIn('"'+key+'":',baseline)
-        self.assertEqual(set(activity),{"common","strict","rows","period","through","panelRef","splits"})
+        self.assertEqual(set(activity),{"selected","rosterDate","rows","period","through","panelRef","splits"})
         self.assertEqual(studies["fundScope"]["2049.TW"]["gap"],"local")
         self.assertFalse(studies["fundScope"]["2330.TW"]["link"])
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
-            self.assertEqual((activity["common"],activity["strict"]),(8205,8124))
+            self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
             self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),68)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {"2330.TW","2049.TW","S.TO","SPCX","CCL","SKHY","ANT"})
+                             {"2330.TW","2049.TW","S.TO","ANT"})
             self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
-            self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[1,7,148,23])
+            self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
+            rows=activity["rows"]
+            self.assertEqual(len(rows),74)
+            self.assertEqual(rows["GPRO"],dict(sample=78,n=[1,1,0],shares=[1693860,1693860,0],
+                             moves=dict(new=0,up=0,down=0,gone=1),nlarge=0,restsh=[1693860,1693860,0]))
+            self.assertEqual(rows["SPCX"],dict(sample=78,n=[5,7],shares=[1987120,5460927],
+                             moves=dict(new=3,up=3,down=0,gone=1)))
+            self.assertEqual(rows["CCL"]["n"],[2,2])
+            self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
+            self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),71)
+            self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):
         snap=scout.read(scout.ROOT/"snapshot.json")
@@ -815,12 +826,13 @@ class ReleaseBoundary(unittest.TestCase):
             bad=dict(panel,panelRef=ev.fund_stamp(panel))
             with self.assertRaises(ValueError):
                 ev.validate_fund_activity(snap,studies,bad)
-        for edit in (dict(nlarge=True),dict(nlarge=panel["strict"]+1),dict(n=[1,2]),
+        for edit in (dict(nlarge=True),dict(nlarge=panel["selected"]+1),dict(sample=74),dict(sample=True),dict(n=[1,2]),
                      dict(n=[0,1,2]),dict(restsh=[1,-1,0]),dict(restsh=[0.0,1,2]),
                      dict(managers=[]),dict(shortlist="Confidential")):
             with self.subTest(edit=edit),patch.dict(row,edit):
                 invalid()
-        for edit in (dict(strict=0),dict(through="2026-11-29"),dict(period="2026-08-31"),
+        for edit in (dict(strict=0),dict(common=8205),dict(selected=8205),dict(rosterDate="2027-01-01"),
+                     dict(through="2026-11-29"),dict(period="2026-08-31"),
                      dict(through="2100-01-01"),dict(scores={}),dict(splits={"CRWD":[1,1,4]})):
             with self.subTest(edit=edit),patch.dict(panel,edit):
                 invalid()
@@ -832,7 +844,7 @@ class ReleaseBoundary(unittest.TestCase):
         with patch.dict(panel,panelRef="0"),self.assertRaises(ValueError):
             ev.validate_fund_activity(snap,studies,panel)
         if panel["period"]=="2026-09-30":
-            with patch.dict(row,nlarge=149):
+            with patch.dict(row,nlarge=3):
                 invalid()  # Well-formed but different from the independent replay.
             with patch.dict(panel["rows"],MSFT=panel["rows"]["BKD"],BKD=row):
                 invalid()
@@ -847,18 +859,34 @@ class ReleaseBoundary(unittest.TestCase):
             return
         studies=snap["issuerStudies"]
         d=dict(snap,asOf="2027-03-01T12:00:00Z")
-        row=dict(n=[101,110,111],nlarge=2,restsh=[3000,3100,3200])
+        row=dict(sample=78,n=[10,11,12],shares=[2300,2540,3050],nlarge=2,
+                 restsh=[2000,2140,2550],moves=dict(new=2,gone=1,up=3,down=2))
+        second=dict(sample=78,n=[11,12],shares=[2540,3050],moves=row["moves"])
+        first=dict(sample=80,n=[2],shares=[3050])
         rows={t:row for t in snap["fundActivity"]["rows"]}
-        nxt=dict(period="2026-12-31",through="2027-02-28",common=8500,strict=8000,
+        nxt=dict(period="2026-12-31",through="2027-02-28",selected=83,rosterDate="2026-12-29",
                  rows=rows,splits={"CRWD":[4,1,1]})
         def validate():
             return ev.validate_fund_activity(d,studies,dict(nxt,panelRef=ev.fund_stamp(nxt)))
         with self.assertRaises(ValueError):
             validate()
-        rows.update(SPCX=row,CCL=row)
+        rows["SKHY"]=second
+        with self.assertRaises(ValueError):
+            validate()  # New listing missing
+        rows.update(ANT=first)
         validate()
-        with patch.dict(rows,SKHY=row),self.assertRaises(ValueError):
-            validate()
+        for ticker,bad in (("ANT",row),("ANT",dict(first,moves=row["moves"])),
+                           ("ANT",dict(first,n=[0])),("ANT",dict(first,shares=[True])),
+                           ("SKHY",row),("SKHY",first),("SKHY",dict(second,nlarge=0)),
+                           ("SKHY",dict(second,moves=dict(row["moves"],gone=0))),
+                           ("SPCX",second),("CCL",second),("MSFT",dict(row,sample=74)),
+                           ("MSFT",dict(row,moves=dict(row["moves"],up=11))),
+                           ("MSFT",dict(row,nlarge=4)),("MSFT",dict(row,restsh=row["shares"])),
+                           ("MSFT",dict(row,shares=[0,2540,3050])),("MSFT",dict(row,managers=[]))):
+            with self.subTest(ticker=ticker,bad=bad),patch.dict(rows,{ticker:bad}),self.assertRaises(ValueError):
+                validate()
+        with patch.dict(rows,ANT=dict(first,n=[0],shares=[0])):
+            validate()  # A checked zero is valid even for a new listing.
         with patch.dict(nxt,splits={"CRWD":[4,4,1]}),self.assertRaises(ValueError):
             validate()
         with patch.dict(d,asOf="2027-02-27T12:00:00Z"),self.assertRaises(ValueError):

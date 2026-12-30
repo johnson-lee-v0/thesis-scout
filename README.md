@@ -30,15 +30,17 @@ Open [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT) or 
 
 ## How to read fund activity
 
-Scout counts reporting managers in a matched sample of [SEC Form 13F filings](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets). One manager can report for multiple funds, including index funds. Each company shows the position date and the filing cutoff.
+Scout matches the managers in Dataroma’s Superinvestors directory to reporting entities using SEC identifiers. The current match covers 83 managers as of December 29, 2026. Holdings and changes come from [SEC Form 13F data](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets). Dataroma is an independent comparison for recognized symbols. Scout never imports its holdings. The site publishes aggregate counts and shares only.
 
-Dataroma tracks selected Superinvestors. Its list can be empty while other managers report shares to the SEC. The link opens an independent comparison for a confirmed symbol. Scout uses only SEC filings for its counts and does not import Dataroma holdings.
+Each row uses the same selected managers throughout the quarters shown. The sample size may vary by security or time window. Incomplete disclosures, unresolved units and overlapping amendments can remove a manager. Each manager counts once even when reporting several funds. Large index managers outside this selection never contribute to the totals. A manager may run more than one strategy, so the filing alone cannot prove an active decision.
 
-Compare three quarter ends for the same security and reporting managers. To pass Scout’s screen, a manager must have opened a position or raised its share count by at least 10%, then raised it by at least 10% again. At the end, the holding must represent at least 0.5% of a reported portfolio worth at least US$100 million. The percentage for other managers measures the last quarterly change in the **number of shares**, excluding the same repeat group on both dates.
+- **One quarter** shows the managers reporting that security and their combined shares.
+- **Two quarters** add the share change and a breakdown of newly reported, increased, unchanged, reduced and missing positions. If the earlier count was zero there is no percentage comparison.
+- **Three quarters** also show how many managers opened or added at least 10%, then added at least 10% again. The latest position must reach 0.5% of a reported portfolio worth at least US$100 million. A zero under this screen can coexist with holders.
 
-The comparison removes supplemental portfolios, ambiguous amendments, options, warrants and inconsistent share values. It accounts for confirmed changes in share units, including [CrowdStrike’s July 2026 split](https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm). A different listing, new security or changed identifier can leave too little history. A gap means no reliable comparison. A zero under **Passed Scout’s screen** means no manager met every threshold. Managers may still have added shares.
+Pre-listing periods and earlier share classes are omitted. A measured zero means no manager in this sample reported shares. A missing history means no matched report is available. Scout accounts for verified changes in share units including [CrowdStrike’s split](https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm). [SpaceX’s split](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) preceded its first two public quarter ends.
 
-[SEC reporting rules](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f) generally allow 45 days after quarter end. The reports omit shorts, may include index portfolios and cannot establish motive, current ownership or how widely a view is shared.
+[SEC reporting rules](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f) generally allow 45 days after quarter end. The reports omit shorts. Changes in reported positions cannot establish current ownership or trade dates. Fund activity never enters the rating, valuation or investment thesis.
 
 ## What Scout follows
 

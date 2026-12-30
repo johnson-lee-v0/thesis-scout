@@ -1,5 +1,11 @@
 # Thesis Scout
 
+### Publisher coverage and review scope
+
+The existing publisher pass compares recent feed items with every company in the approved directory. Newly approved profiles join the next scan. Matching happens in memory with fixed publisher URLs. Each link has a topic, publisher and observation dates. Company filters distinguish an empty result, a missed check and an older scan that predates coverage. Open a company to see its matching reports. Old editions keep their original coverage.
+
+Publisher matches can prompt a review. They never sign off research, add a listing, change a stock call or establish a price. The historical reading roster stays separate. The congressional disclosure panel is an archived observation. Collection is paused.
+
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#sources) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
 
 Open a company to see its rating, valuation range, downside and quote. The first two panels explain who pays the business, why the forecast might work, what would justify a purchase and what could break the case. The review deadline is the next evidence check. The price target has a separate 12-month horizon.
@@ -94,7 +100,7 @@ The user selects companies and private research topics. Published cases retain t
 
 Open a case for its operating test and the evidence that could change the decision. Sources lists feed availability, the filing index status and any gaps in the check.
 
-The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve the scheduled coverage list. A company can appear in the directory without being added to scheduled coverage. An access denial or rate limit pauses that host for the rest of the run. Other publishers continue. Transient transport failures get one retry.
+The scheduled news reader checks six RSS feeds directly. CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek each serve the scheduled coverage list. Each newly approved company enters publisher matching on the next scheduled edition. This leaves the original document roster intact. An access denial or rate limit pauses that host for the rest of the run. Other publishers continue. Transient transport failures get one retry.
 
 News & filings shows publisher links with Scout topic labels. The reader checks the channel, article host, date and name match and excludes stock picks, promotions and investor solicitations. A checked feed supplied usable items within seven days. A check cannot establish that every company was covered. Sector outlooks can provide context for existing cybersecurity reviews. Headlines are leads. Reviewers must confirm claims in original documents.
 

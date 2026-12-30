@@ -4,6 +4,7 @@ repeats. Retained items from previous runs never inflate that count.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 import hashlib
 import html
 from http.client import IncompleteRead
@@ -637,6 +638,94 @@ def _attributed_title(title, source):
     return f"{headline} - {publisher} ({host})"
 
 
+
+# Public company names may match a fixed feed in memory. They must never
+# become URL parameters or expand the historical document and decision roster.
+
+
+@lru_cache(maxsize=1)
+def _directory():
+    from engine import evidence
+    data = json.loads((Path(__file__).resolve().parents[1]/"snapshot.json").read_bytes())
+    studies = data.get("issuerStudies")
+    if not studies:
+        return None, {}
+    if (studies["resetAt"] != data["resetAt"] or
+            int.from_bytes(hashlib.sha256(evidence.encode(studies)).digest(), "big") != evidence.STUDY_DIGEST):
+        raise ValueError("Unsigned company directory")
+    return data["resetAt"], {t:profile["name"] for t,profile in studies["profiles"].items()}
+
+
+def directory(reset):
+    when, names = _directory()
+    return dict(names) if reset and reset == when else {}
+
+
+# Exact security tags are always allowed. Require business context for
+# ambiguous words such as a travel visa, a coherent argument or a cargo bill.
+_BRAND = {
+    "2330.TW":r"TSMC|Taiwan Semiconductor Manufacturing|台積電",
+    "2454.TW":r"MediaTek|聯發科",
+    "ALGN":r"Invisalign", "AMPX":r"Amprius", "BKD":r"Brookdale Senior Living",
+    "BILL":r"Bill\.com",
+    "IDT":r"(?-i:IDT) (?:shares|telecom|earnings|reports?|wins?|raises|stock)",
+    "S.TO":r"Sherritt", "NUAI":r"New Era Energy (?:(?:and|&) Digital|shares|data centers?|stock)",
+    "CCL":r"Carnival (?:Cruise|Corporation|Corp|shares|earnings|reports)",
+    "COHR":r"Coherent (?:Corp|Inc|stock|shares|earnings|reports|optics|lasers|wins|raises)",
+    "GLW":r"Corning (?:Inc|glass|optical|stock|shares|earnings|reports|wins|raises)|Gorilla Glass",
+    "HPQ":r"HP (?:Inc|PCs?|printers?|stock|shares|earnings|reports|wins|raises)",
+    "KTOS":r"Kratos Defense", "MAA":r"Mid[- ]America Apartment",
+    "META":r"Meta(?![- ](?:analysis|data|study|tag))", "MTCH":r"Match Group|Tinder|Hinge dating",
+    "NBIS":r"Nebius", "NXST":r"Nexstar", "OUST":r"Ouster(?:,? Inc| shares| lidar| sensors| reports| launches| wins| raises)",
+    "RTX":r"RTX (?:Corp|shares|earnings|reports|wins|defense|aerospace)|Raytheon|Pratt & Whitney",
+    "SBGI":r"Sinclair (?:Broadcast|Inc|Media|shares|earnings|reports)",
+    "SEB":r"Seaboard (?:Corp|shares|foods|earnings|reports)",
+    "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
+    "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
+}
+_CONTEXTUAL = frozenset(("COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+
+
+@lru_cache(maxsize=1024)
+def feed_patterns(t, name):
+    # Reuse the checked symbols and brand aliases without constructing a query.
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,13}", t) or not name.strip():
+        raise ValueError("Missing news identity")
+    simple = re.sub(r"(?:,?\s+(?:Inc|Corporation|Corp|Ltd|plc|Limited)\.?)+$", "", name, flags=re.I).strip()
+    exact = t.replace(".", r"\.").replace("-", r"\-")
+    venue = {"TW": "TWSE", "TWO": "TPEX", "TO": "TSX", "V": "TSXV"}.get(t.partition(".")[2])
+    tag = r"(?:\$|\(|\b(?:NASDAQ|NYSE|AMEX|TSX|TSXV|TWSE|TPEX):\s*)" + exact
+    if venue:
+        tag += r"|\b"+venue+r":\s*"+re.escape(t.split(".")[0])
+    if t in UNAMBIGUOUS or venue in ("TWSE", "TPEX"):
+        tag += r"|\b"+exact
+    tags = re.compile("(?:"+tag+r")\b")
+    phrases = []
+    if t not in _CONTEXTUAL:
+        phrases.append(re.escape(name))
+        if len(simple)>=5 and simple.casefold()!=name.casefold():
+            phrases.append(re.escape(simple))
+        if t in NAMES:
+            phrases.append(NAMES[t])
+    if t in _BRAND:
+        phrases.append(_BRAND[t])
+    # A single word that is also a short ticker must keep its case.
+    if len(name)<=3 and name.upper()==t and re.escape(name) in phrases:
+        phrases.remove(re.escape(name))
+        phrases.append("(?-i:"+re.escape(name)+")")
+    company = re.compile(r"(?<!\w)(?:"+"|".join(phrases)+r")(?!\w)", re.I)
+    return company, tags
+
+
+def feed_matches(title, names):
+    text = _UNRELATED.sub(" ", title.translate(str.maketrans("’‘“”–—‑", "''\"\"---")))
+    return sorted(t for t,name in names.items() if any(p.search(text) for p in feed_patterns(t, name)))
+
+
+def _direct_label(t):
+    return NEWS_TERMS[t] if t in REVIEWED_SEARCHES else _directory()[1][t]
+
+
 def classify_event(event):
     """Shared display and triage policy. Old article links can replay without
     earning attribution or being carried into a publisher-filtered edition.
@@ -650,11 +739,12 @@ def classify_event(event):
         headline, _, tag = headline.rpartition(" - ")
         host = _TAGS.get(tag)
         tickers = event.get("tickers")
-        if (not host or not isinstance(tickers, list)
-                or not all(t in REVIEWED_SEARCHES for t in tickers)):
+        origin=urlsplit(event["url"]).netloc
+        if (not host or not isinstance(tickers, list) or not all(isinstance(t,str) for t in tickers)
+                or tickers != sorted(set(tickers)) or not all(t in REVIEWED_SEARCHES or
+                    (origin in DIRECT and t in _directory()[1]) for t in tickers)):
             return None
         kind, publisher = _ORIGINS[host][:2]
-        origin=urlsplit(event["url"]).netloc
         if origin in DIRECT:
             if host!=origin.removeprefix("www."):return None
             if not tickers and headline==SECTOR_LABEL:
@@ -664,8 +754,9 @@ def classify_event(event):
         if not tickers:
             if not _outlook(headline, kind):
                 return None
-        elif (_tickers("news", event["title"], [{"ticker":t} for t in tickers]) != sorted(tickers)
-              or (kind == "issuer" and _ISSUER_HOST[host] not in tickers)):
+        elif origin not in DIRECT and (
+                _tickers("news", event["title"], [{"ticker":t} for t in tickers]) != sorted(tickers)
+                or (kind == "issuer" and _ISSUER_HOST[host] not in tickers)):
             return None
     else:
         kind = SOURCES[source]["kind"].lower()
@@ -675,7 +766,7 @@ def classify_event(event):
     return dict(kind=kind, publisher=publisher, headline=headline)
 
 
-def _event(key, title, url, published, seen, companies, now, reading=None, *, general=False):
+def _event(key, title, url, published, seen, companies, now, reading=None, *, general=False, matched=None):
     date = _time(published)
     if date < now - WINDOW:
         return None
@@ -700,7 +791,12 @@ def _event(key, title, url, published, seen, companies, now, reading=None, *, ge
     if key in WIRE and urlsplit(url).netloc == "www.newsfilecorp.com":
         # TMX release IDs are stable across headline and URL slug edits.
         url = "/".join(url.split("/")[:5])
-    tickers = _tickers(key, title, companies)
+    if matched is not None:
+        if key != "news" or urlsplit(url).netloc not in DIRECT:
+            raise ValueError("Only a validated direct feed can supply symbol tags")
+        tickers = sorted(set(matched))
+    else:
+        tickers = _tickers(key, title, companies)
     if key == "news" and not tickers and not general:
         return None
     digest = hashlib.sha256((key + "|" + url).encode()).hexdigest()[:24]
@@ -784,14 +880,18 @@ TOPICS={
 
 
 def _link_label(tickers,category):
-    return ", ".join(NEWS_TERMS[t] for t in sorted(tickers))+" · "+category
+    names = ", ".join(_direct_label(t) for t in sorted(tickers))
+    if len(names)>175:
+        names = ", ".join(sorted(tickers))
+    return names+" · "+category
 
 
-def _reader(eligible,now,accepted,previous,*,sector=False):
+def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
     """One RSS read per endpoint for all eligible public issuers. Never retain
     article text, descriptions or feed headlines. Publish a topic and link only.
     """
-    companies=[dict(ticker=t) for t in sorted(eligible)]
+    names={t:_direct_label(t) for t in sorted(eligible)}
+    companies=[dict(ticker=t) for t in names]
     status={}
     blocked=set()
     observed=set()
@@ -805,6 +905,10 @@ def _reader(eligible,now,accepted,previous,*,sector=False):
             raw=_fetch(url)
             current=False
             rows={}
+            # Commit observer matches only after the entire channel parses.
+            # A broken feed cannot contribute a private link via another feed.
+            observations=[]
+            channel_keys=set()
             for i,(title,link,when) in enumerate(_rss(raw,channel)):
                 if i>=500:raise ValueError
                 if not isinstance(title,str) or not 3<=len(title)<=300 or not valid_event_url("news",link):
@@ -817,27 +921,37 @@ def _reader(eligible,now,accepted,previous,*,sector=False):
                 if _reference_only(title,published) or _promotional(title,"trade"):continue
                 slug=host.removeprefix("www.")
                 publisher=PUBLISHERS[slug][1]
-                matches=_tickers("news",title+" - "+publisher,companies)
+                matches=feed_matches(title,names)
+                category=next(k for k,v in TOPICS.items() if re.search(v,title,re.I))
+                if observe is not None:
+                    observations.append((title, link, _stamp(published), publisher, category))
                 if not matches and not (sector and _outlook(title,"industry")):continue
                 # An identical headline can occur in multiple sections.
                 key=(tuple(matches)," ".join(title.casefold().split()),published.date())
-                if key in observed:continue
-                category=next(k for k,v in TOPICS.items() if re.search(v,title,re.I))
+                if key in observed or key in channel_keys:continue
                 caption=(_link_label(matches,category) if matches else SECTOR_LABEL)+" - "+publisher+" ("+slug+")"
-                item=_event("news",caption,link,published,now,companies,now,general=sector)
+                try:
+                    item=_event("news",caption,link,published,now,companies,now,general=sector,matched=matches)
+                except (ValueError,guard.Blocked):
+                    continue
                 if not item or not classify_event(item) or item["tickers"]!=matches:continue
                 seen=previous.get(item["id"])
                 if seen and _time(seen["firstSeen"])>=published:item["firstSeen"]=seen["firstSeen"]
-                observed.add(key)
+                channel_keys.add(key)
                 rows[item["id"]]=item
             status[name]="checked" if current else "no-current-items"
             accepted.update(rows)
+            observed.update(channel_keys)
         except HTTPError as exc:
             if exc.code in (401,403,429):
                 blocked.add(host)
                 status[name]="rate-limit" if exc.code==429 else "access"
         except (OSError,ValueError,TypeError,ET.ParseError,OverflowError,IncompleteRead,guard.Blocked):
             continue
+        else:
+            # Fail closed if local routing breaks. Do not mark a working feed down.
+            for entry in observations:
+                observe(*entry)
     return status
 
 
@@ -867,8 +981,8 @@ def _syndication(events, accepted):
     return retained, observed
 
 
-def collect(companies, previous, now=None, *, discovery=False, google=False):
-    """The scheduled discovery path checks signed cases and their sector only.
+def collect(companies, previous, now=None, *, discovery=False, google=False, observe=None):
+    """One feed pass for every approved public listing. Keep research scope separate.
 
     The default retains historical batch selection for older callers. Neither
     mode constructs queries from company descriptions or report content.
@@ -892,13 +1006,19 @@ def collect(companies, previous, now=None, *, discovery=False, google=False):
         batches = FOCUS_BATCHES if focused else NEWS_BATCHES
         if active - NEWS_TERMS.keys():
             raise ValueError("A reviewed issuer needs an approved news phrase.")
+    news_scope = active
+    expanded = direct and previous.get("reviewLoop",{}).get("scope") in ("issuer","incremental") and (
+        active == set(reviewed) and bool(directory(previous.get("resetAt"))))
+    if expanded:
+        eligible = eligible | directory(previous["resetAt"]).keys()
+        news_scope = active | eligible
     checked = set()
     last = {}
     events = {key: {} for key in SOURCES}
     first_seen = {}
     for record in previous.get("sources", []):
         try:
-            if discovery and record["id"] == "news" and active != (
+            if discovery and record["id"] == "news" and news_scope != (
                     set(record.get("checkedTickers", [])) | set(record.get("missedTickers", []))):
                 continue
             date = _time(record.get("lastSuccess"))
@@ -914,11 +1034,14 @@ def collect(companies, previous, now=None, *, discovery=False, google=False):
                 continue
             if direct and key=="news" and urlsplit(record["url"]).netloc not in DIRECT:continue
             if discovery and (not classify_event(record)
-                              or (record["tickers"] and not active.intersection(record["tickers"]))):
+                              or (record["tickers"] and not (news_scope if key=="news" else active).intersection(record["tickers"]))):
                 continue
             seen = _time(record["firstSeen"])
             row = _event(key, record["title"], record["url"], record["published"],
-                         seen, companies, now, record.get("pulseReview"), general=sector)
+                         seen, companies, now, record.get("pulseReview"), general=sector,
+                         matched=record["tickers"] if key=="news" and direct else None)
+            if direct and key=="news" and not set(record["tickers"])<=news_scope:
+                continue
             if row:
                 if discovery and not classify_event(row):
                     continue
@@ -931,7 +1054,7 @@ def collect(companies, previous, now=None, *, discovery=False, google=False):
     failures, successes = set(), set()
     feeds=None
     if direct and eligible:
-        feeds=_reader(eligible,now,accepted["news"],events["news"],sector=sector)
+        feeds=_reader(eligible,now,accepted["news"],events["news"],sector=sector,observe=observe)
         if "checked" in feeds.values():
             checked.update(eligible)
             successes.add("news")
@@ -1020,7 +1143,7 @@ def collect(companies, previous, now=None, *, discovery=False, google=False):
         selected = []
         by_ticker = {}
         general_slots = SECTOR_LIMIT if sector else 0
-        limit = len(active) * NEWS_PER_COMPANY + general_slots if key == "news" else MAX_PER_SOURCE
+        limit = len(news_scope) * NEWS_PER_COMPANY + general_slots if key == "news" else MAX_PER_SOURCE
         for item in sorted(events[key].values(), key=order, reverse=True):
             if key == "news":
                 if not item["tickers"]:
@@ -1039,7 +1162,9 @@ def collect(companies, previous, now=None, *, discovery=False, google=False):
         status = "failed" if key not in successes else "partial" if key in failures else "ok"
         coverage = {}
         if key == "news":
-            coverage = dict(checkedTickers=sorted(active & checked), missedTickers=sorted(active - checked))
+            coverage = dict(checkedTickers=sorted(news_scope & checked), missedTickers=sorted(news_scope - checked))
+            if expanded:
+                coverage["scope"]="companies"
             if discovery and stopped and coverage["missedTickers"]:
                 coverage["searchStop"] = stopped
             if feeds:

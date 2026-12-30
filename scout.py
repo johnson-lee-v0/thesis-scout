@@ -737,12 +737,12 @@ def batches(role, cases, cutoff, size):
         return out
 
 
-def collect(work, prior):
+def collect(work, prior, *, observe=None):
     guard.scan(ROOT,"source")
     p.validate(prior,datetime.now(UTC))
     if "reviewLoop" in prior:
         require(read(ROOT/"snapshot.json")["result"]==ev.digest(prior))
-    p.build(work/"collected",prior)
+    p.build(work/"collected",prior, **({"observe": observe} if observe is not None else {}))
     return read(work/"collected"/"data.json")
 
 
@@ -1190,6 +1190,16 @@ def ship(work):
     raise RuntimeError("Deployment not confirmed. Check the Pages job before retrying.")
 
 
+def prepare_edition(w, prior, *, observe=None):
+    """Run the same guarded collection in an isolated process with an optional in-memory reader."""
+    require(w.resolve()==w and ROOT not in w.parents and ROOT!=w)
+    require(ev.digest(prior)==read(ROOT/"snapshot.json")["result"])
+    w.mkdir(mode=0o700)
+    d=collect(w,prior,**({"observe": observe} if observe is not None else {}))
+    prepare(w,d,prior)
+    return d
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command",choices=("stage","prepare","read-packets","verify-packets","close-packets","finish","check-release","run"))
@@ -1234,9 +1244,7 @@ def main():
         if args.due and not p.scheduled_due(datetime.now(UTC),prior["asOf"]) and (prior.get("reviewLoop",{}).get("scope")=="incremental" or set(prior.get("reviewLoop",{}).get("screened",[]))==p.monitor.FOCUS):
             print("Current edition already live")
             return
-        w.mkdir(mode=0o700)
-        d=collect(w,prior)
-        prepare(w,d,prior)
+        d=prepare_edition(w,prior)
         if args.command=="prepare":
             if prior.get('reviewLoop',{}).get('scope') in ('issuer','incremental'):
                 print('Keep the frozen collection for the Mac change check. No research credit for retrieval.')

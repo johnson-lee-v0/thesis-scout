@@ -62,6 +62,69 @@ def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cyber
 
 
 class MonitorTests(unittest.TestCase):
+    def test_company_directory_reaches_the_feeds_without_widening_search_terms(self):
+        from engine import publish
+        reset,names=m._directory()
+        previous=dict(reviewLoop=dict(scope="incremental",screened=sorted(m.REVIEWED_SEARCHES)),resetAt=reset)
+        complete=set(previous["reviewLoop"]["screened"]) | names.keys()
+        raw=""
+        for i,t in enumerate(sorted(complete)):
+            link=f"https://www.cnbc.com/2026/12/22/coverage-{i:03d}.html"
+            raw+=item("(%s) releases an operating update"%t,link)
+        inputs={url:rss("<title>"+title+"</title>",raw) for title,url in m.PUBLISHER_FEEDS.values() if title=="Tech"}
+        result,rows,urls=discover(inputs,names=sorted(m.REVIEWED_SEARCHES),previous=previous,direct=True)
+        self.assertTrue(names)
+        self.assertEqual(rows["news"]["scope"],"companies")
+        self.assertEqual(rows["news"]["checkedTickers"],sorted(complete))
+        self.assertEqual({t for row in result["events"] for t in row["tickers"]},complete)
+        self.assertTrue(all(m.classify_event(row) for row in result["events"]))
+        self.assertNotIn("operating update",json.dumps(result))
+        self.assertTrue(all(urls.count(url)==1 for _,url in m.PUBLISHER_FEEDS.values()))
+        self.assertFalse(any("google" in u for u in urls))
+        d=dict(previous,**result,indexScan=dict(mode="discovery"))
+        self.assertEqual(len(publish.display_index(d)["labels"]),len(complete))
+        later,late,_=discover({},names=sorted(m.REVIEWED_SEARCHES),previous=d,direct=True,now=NOW+timedelta(hours=1))
+        self.assertEqual(late["news"]["missedTickers"],sorted(complete))
+        self.assertEqual(result["events"],later["events"])
+        self.assertFalse(late["news"]["checkedTickers"])
+
+    def test_feed_matches_new_public_name_and_rejects_collisions(self):
+        names=m._directory()[1]
+        lookup=dict(names, XNQT="Example Machines Inc.")
+        for title,expected in [
+            ("Example Machines wins contract",["XNQT"]),
+            ("TSMC and MediaTek announce shipments",["2330.TW","2454.TW"]),
+            ("Microsoft and Nvidia invest in Anthropic",["ANT","MSFT","NVDA"]),
+            ("Sherritt and Visa win a contract",["S.TO","V"]),
+            ("Visa wins a payments contract",["V"]),
+            ("GoPro and IDT report earnings",["GPRO","IDT"]),
+            ("Bill.com and Invisalign announce earnings",["ALGN","BILL"]),
+            ("GoPro launches camera",["GPRO"]), ("Sherritt International releases guidance",["S.TO"]),
+            ("Brookdale Senior Living reports occupancy",["BKD"]),
+            ("A coherent bill to simplify travel visa processing after an ouster",[]),
+            ("the RTX 5090 and HP Enterprise data centers",[]),
+            ("An app for ant sightings",[])]:
+            with self.subTest(title=title):
+                self.assertEqual(m.feed_matches(title,lookup),expected)
+        self.assertNotIn("XNQT",m.REVIEWED_SEARCHES)
+        self.assertFalse(m.directory("another-cycle"))
+
+    def test_observer_only_sees_eligible_originals_and_cannot_expand_public_tags(self):
+        seen=[]
+        channel,url=m.PUBLISHER_FEEDS["CNBC Tech"]
+        link="https://www.cnbc.com/2026/12/22/"
+        body=rss("<title>Tech</title>",item("New Example ships machines",link+"other-news.html"),
+             item("Fortinet to buy now stock picks",link+"promotion.html"), item("Report on Example","https://example.org/bad"),
+             item("Fortinet contract",link+"contract.html"))
+        with patch.object(m,"_fetch",side_effect=lambda x:body if x==url else rss()):
+            good={}
+            m._reader({"FTNT"},NOW,good,{},observe=lambda *args:seen.append(args))
+        self.assertEqual([r[0] for r in seen],["New Example ships machines","Fortinet contract"])
+        self.assertEqual([r["tickers"] for r in good.values()],[["FTNT"]])
+        self.assertNotIn("Example",json.dumps(good))
+        fake=dict(next(iter(good.values())),tickers=["XNQT"])
+        self.assertIsNone(m.classify_event(fake))
+
     def test_publisher_reader_needs_no_google_and_keeps_only_links(self):
         c="https://www.cnbc.com/2026/12/22/"
         include=item("CrowdStrike announces quarterly earnings",c+"new-results.html")

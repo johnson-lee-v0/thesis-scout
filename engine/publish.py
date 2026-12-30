@@ -146,7 +146,7 @@ def reset_seed(stamp):
                 indexScan=indexscan.build(now), **reference_data())
 
 
-def collect_generation(prior, now, run_url=None, *, online=False):
+def collect_generation(prior, now, run_url=None, *, online=False, observe=None):
     """Collect against exactly one approved parent, never a historical call sheet."""
     check(prior.get("generation") == evidence.GENERATION and "reviewLoop" in prior)
     now = monitor._time(now)
@@ -161,9 +161,14 @@ def collect_generation(prior, now, run_url=None, *, online=False):
     active = set(prior["reviewLoop"]["screened"]) if discovery else monitor.FOCUS
     refs = reference_data(active if discovery else None)
     rows = [dict(ticker=t) for t in sorted(active)]
-    result = (monitor.collect(rows, prior, now, discovery=True) if discovery
+    options = {"observe": observe} if observe is not None else {}
+    result = (monitor.collect(rows, prior, now, discovery=True, **options) if discovery
               else monitor.collect(rows, prior, now))
     events, sources = result["events"], result["sources"]
+    if online and scoped and monitor.directory(prior["resetAt"]):
+        news = next(row for row in sources if row["id"]=="news")
+        check(news.get("scope")=="companies" and set(news["checkedTickers"]+news["missedTickers"]) ==
+              active | monitor.directory(prior["resetAt"]).keys())
     old = {e["id"] for e in prior["events"]}
     run = dict(asOf=stamp, runUrl=run_url, newCount=sum(e["id"] not in old for e in events),
                ok=sum(s["status"] == "ok" for s in sources), total=len(sources))
@@ -308,12 +313,21 @@ def validate_collection(document, stamp, symbols):
             expected=monitor.RSS_SOURCE if s["id"]=="news" and "publisherFeeds" in s else monitor.SOURCES[s["id"]]
             check(all(s[k] == v for k,v in expected.items()))
             check(s["status"] != "ok" or s["lastSuccess"] == document["asOf"])
+    news_symbols = symbols
     for s in sources:
         fields = set("id name kind url status count lastSuccess".split())
         if "checkedTickers" in s:
             check(s["id"] == "news")
             fields |= {"checkedTickers", "missedTickers"}
-            check(sorted(s["checkedTickers"] + s["missedTickers"]) == sorted(symbols))
+            if "scope" in s:
+                check(s["scope"]=="companies" and "publisherFeeds" in s and
+                      document.get("indexScan",{}).get("mode")=="discovery")
+                fields.add("scope")
+                news_symbols=set(s["checkedTickers"] + s["missedTickers"])
+                # Existing dated editions may predate a new company approval.
+                approved=symbols | monitor.directory(document.get("resetAt")).keys()
+                check(symbols<=news_symbols<=approved and ("reviewLoop" in document or news_symbols==approved))
+            check(sorted(s["checkedTickers"] + s["missedTickers"]) == sorted(news_symbols))
             if "searchStop" in s:
                 check(s["missedTickers"] and s["status"] in ("partial","failed") and
                       s["searchStop"] in ("rate-limit","access","deadline"))
@@ -323,7 +337,10 @@ def validate_collection(document, stamp, symbols):
                 check(isinstance(feeds,dict) and set(feeds)==set(monitor.PUBLISHER_FEEDS))
                 check(all(v in ("checked","no-current-items","unavailable","paused","rate-limit","access") for v in feeds.values()))
                 check("searchStop" not in s)
-                expected=sorted(set(symbols)&monitor.REVIEWED_SEARCHES.keys()) if "checked" in feeds.values() else []
+                authorized = monitor.REVIEWED_SEARCHES.keys()
+                if "scope" in s:
+                    authorized = authorized | monitor.directory(document.get("resetAt")).keys()
+                expected=sorted(set(news_symbols)&authorized) if "checked" in feeds.values() else []
                 check(s["checkedTickers"]==expected)
                 check(s["status"]==("failed" if not expected else "partial" if s["missedTickers"] or
                       set(feeds.values())!={"checked"} else "ok"))
@@ -346,7 +363,8 @@ def validate_collection(document, stamp, symbols):
         check(e["id"] not in ids and re.fullmatch("[0-9a-f]{24}", e["id"]))
         ids.add(e["id"])
         check(text(e["title"]) and iso(e["published"]) <= iso(e["firstSeen"]) <= stamp)
-        check(isinstance(e["tickers"], list) and set(e["tickers"]) <= symbols)
+        check(isinstance(e["tickers"], list) and set(e["tickers"]) <= (
+            news_symbols if e["source"]=="news" else symbols))
         check(e["source"] in known and monitor.valid_event_url(e["source"], e["url"]))
         if document.get("indexScan",{}).get("mode") == "discovery" and e["source"] == "news":
             info = monitor.classify_event(e)
@@ -541,6 +559,10 @@ def display_index(doc):
     """Give the browser only approved publisher categories bound to this edition."""
     log = doc.get("reviewLoop", {})
     active = set(log.get("screened", doc.get("universe", {})))
+    for source in doc.get("sources",[]):
+        if source["id"]=="news" and source.get("scope")=="companies":
+            active.update(set(source["checkedTickers"]+source["missedTickers"]) &
+                          monitor.directory(doc.get("resetAt")).keys())
     labels = {}
     for event in doc.get("events", []):
         # An old Google result lacks validated publisher provenance. The original
@@ -631,11 +653,11 @@ def stage_web(stage, doc=None, *, panels=None):
     (stage / "index.html").write_text(html, encoding="utf-8")
 
 
-def build(out, prior, run_url=None):
+def build(out, prior, run_url=None, *, observe=None):
     out = out.resolve()
     check(not out.exists() and ROOT not in out.parents and ROOT != out)
     guard.scan(ROOT, "source")
-    doc = collect_generation(prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, online=True)
+    doc = collect_generation(prior, datetime.now(timezone.utc).replace(microsecond=0), run_url, online=True, observe=observe)
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True).encode()
     guard.inspect("data.json", payload)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:

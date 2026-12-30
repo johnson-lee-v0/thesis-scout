@@ -542,6 +542,11 @@ main[data-page="review"]{max-width:1136px;padding-top:20px}
 .review-byline{gap:7px 13px}
 .review-byline .small{margin:0;line-height:1.35}
 .review-byline .ticker{padding:3px 8px}
+.rating-review{color:var(--sub);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.rating-review strong,.company-layer.rating-date{color:var(--accent);font-weight:650}
+.rating-review strong{white-space:nowrap}
+.rating-review time,.review-byline time{font-variant-numeric:tabular-nums}
+#receipt .rating-review{margin-block:10px}
 .review-prices{display:grid;grid-template-columns:minmax(0,1fr) clamp(297px,30vw,353px);margin-top:16px;background:white;border:1px solid var(--line);border-radius:16px;align-items:stretch}
 .review-prices>div:only-child{grid-column:1/-1}
 .review-prices .price-target,.review-prices .no-valuation{background:var(--pine);color:white;border-radius:15px 0 0 15px;padding:22px 25px 15px;margin:0}
@@ -559,6 +564,9 @@ main[data-page="review"]{max-width:1136px;padding-top:20px}
 .read-status{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:1px 12px;color:var(--sub);font-size:13px;margin:10px 0 0}
 .read-status p{margin:0;max-width:none}
 .read-status p+p{color:var(--ink);font-weight:550}
+.read-status :is(.conditional-rationale,.signed-reason){width:100%;margin-top:9px;color:var(--ink);font-size:16px;line-height:1.55;text-wrap:pretty}
+.read-status :is(.conditional-rationale,.signed-reason) .label{display:inline;font:650 1em/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:var(--accent);margin-right:8px}
+.read-status :is(.conditional-rationale,.signed-reason) p{display:inline}
 .payout-note{margin-top:9px}
 main[data-page="review"]>.chips.block{gap:5px 12px;margin-top:9px}
 main[data-page="review"]>.chips.block .small{margin:0}
@@ -573,6 +581,9 @@ main[data-page="review"]>.chips.block .small{margin:0}
 .reader-risk h2{color:#8a3a21}
 .decision-line{margin-top:9px;max-width:72ch;font-size:15px;line-height:1.45;color:#364f48;overflow-wrap:anywhere;text-wrap:pretty}
 .decision-line strong{font-weight:620;color:var(--pine)}
+.observed-signal{margin-bottom:9px}
+.outside-source{font-size:14px;color:var(--accent);text-decoration:underline;text-underline-offset:.15em;overflow-wrap:anywhere}
+.outside-source:hover{text-decoration-thickness:2px}
 .reader-risk .decision-line strong{color:#84391f}
 .decision-basis{display:block;font-size:13px;color:var(--sub);margin-top:3px}
 .forecast-focus+.decision-line{margin-block:-7px 15px}
@@ -615,7 +626,10 @@ main[data-page="review"]>.chips.block .small{margin:0}
 }
 .reader-test,.conditional-gap{margin:0;background:none;padding:0;border:0;color:var(--ink)}
 .reader-test summary,.conditional-gap summary{cursor:pointer;color:var(--accent);font-weight:580;line-height:1.45;padding:6px 0}
-.reader-test summary{font-size:14px;padding-top:10px}
+.reader-test summary,button.reader-test{font-size:14px;padding-top:10px}
+button.reader-test{display:block;line-height:1.45;text-align:left;color:var(--accent);font-weight:580;padding-bottom:6px}
+button.reader-test:hover{text-decoration:underline;text-underline-offset:3px}
+.forecast-check{scroll-margin-top:45px}
 .reader-test p,.conditional-gap p{font-size:15px;line-height:1.55;margin:4px 0 8px;max-width:77ch}
 .conditional-gap[open]{width:100%;border-top:1px solid var(--line);margin:6px 0}
 .conditional-gap[open] summary{padding-top:12px}
@@ -782,7 +796,7 @@ main[data-page="review"]>.chips.block .small{margin:0}
  .review-back{gap:3px 17px}
  .review-back a{font-size:13px}
  .review-byline{gap:4px 8px}
- .review-byline .small{font-size:13px}
+ .review-byline .small,.rating-review{font-size:13px}
  .review-prices{margin-top:12px;grid-template-columns:1fr}
  .review-prices .price-target,.review-prices .no-valuation{border-radius:15px 15px 0 0;padding:14px 16px 11px}
  .review-prices .market-quote{padding:6px 10px 8px;justify-self:center}

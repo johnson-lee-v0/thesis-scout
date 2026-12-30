@@ -1078,7 +1078,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 7887299409252485787418736761504904291951208019036501068288640862277881734998
+STUDY_DIGEST = 18714735792979005453932653940449421571407519699729832116157915630005691009869
 
 
 def _study_filings(refs, cik, day):
@@ -1428,12 +1428,14 @@ _DECISION_DISCLOSURE = re.compile(
     r"(?:\s+[\w-]+){0,4}\s+(?:buy|watch|skip|sell|hold)\b|"
     r"\b(?:buy|watch|skip|sell|hold)\s+(?:now|rating|recommendation|(?:this|these|the)\s+(?:stock|shares?))\b|"
     r"\b(?:buy|sell)\s+(?:up to|at|under|below|above|over|near)\s*[$₩€£]?\s*\d|"
-    r"\b(?:quotes?|quoted|shares?|stock|traded|trades?|close[ds]?|price)\s+"
+    r"\b(?:quotes?|quoted|reference|shares?|stock|traded|trades?|changed hands|close[ds]?|price)\s+"
     r"(?:(?:at|is|was|were|are|around|near|about|for|of|last|worth|stood|now|costs?|came|in|hit)\s+){1,4}"
     r"(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d|"
-    r"\b(?:returns?|upside|downside)\s+(?:(?:is|of|about|around|near|roughly)\s+){0,3}"
+    r"\b(?:quoted|reference)\s*(?:(?:USD|CAD|TWD|NT|US|C)\s*)?[$₩€£]?\s*\d|"
+    r"\b(?:returns?|returned|upside|downside)\s+(?:(?:is|was|were|of|about|around|near|roughly)\s+){0,3}"
     r"[+-]?\d+(?:\.\d+)?\s*(?:%|percent)|"
-    r"\d\s*(?:%|percent)\s*(?:(?:annual(?:ized)?|potential|projected)\s+)?(?:upside|downside|returns?)\b|"
+    r"\d\s*(?:%|percent)\s*(?:(?:annual(?:ized)?|potential|projected)\s+)?"
+    r"(?:upside|downside|returns?|(?:gain|loss) on (?:shares?|stock))\b|"
     r"\b(?:confidential|packets?|(?:private|internal|unpublished) (?:reviews?|notes?|records?|research|holdings?|drafts?))\b",
     re.I)
 
@@ -1454,6 +1456,18 @@ def _decision_test_matches(t, row, studies):
             and "conditionalRating" not in source and t not in studies["stockCalls"])
 
 
+def _decision_prose(text,limit):
+    """Apply the same plain-text and disclosure checks to all decision commentary."""
+    require(type(text) is str and 12<=len(text)<=limit and text.strip()==text and text.isprintable())
+    line=normalize("NFKC",text).replace("−","-")
+    # Some filler characters and variation selectors are printable to Python.
+    require(not re.search(r"[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\ufe00-\ufe0f\U000e0100-\U000e01ef]",line))
+    _conditional_prose(line,valuation=True)
+    require(not re.search(r"[:;<>\\`]|^#{1,6}\s|\]\s*[(\[]|\*.*\*|_.*_|~~|%[0-9a-fA-F]{2}",line)
+            and not _DECISION_DISCLOSURE.search(line.replace("_"," ")))
+    return line
+
+
 def _decision_tests(studies):
     """These answers explain an existing decision. They cannot issue a new call."""
     rows=studies["decisionTests"]
@@ -1462,12 +1476,7 @@ def _decision_tests(studies):
     for t,row in rows.items():
         require(_decision_test_matches(t,row,studies))
         for k in _DECISION_TEXT:
-            text=row[k]
-            require(type(text) is str and 12<=len(text)<=240 and text.strip()==text and text.isprintable())
-            line=normalize("NFKC",text)
-            _conditional_prose(line,valuation=True)
-            require(not re.search(r"[:;<>\\]|\]\s*\(|\*\*|__|%[0-9a-fA-F]{2}",line)
-                    and not _DECISION_DISCLOSURE.search(line.replace("_"," ")))
+            line=_decision_prose(row[k],240)
             key=" ".join(line.casefold().split())
             require(key not in seen)
             seen.add(key)
@@ -1488,6 +1497,51 @@ def visible_decision_tests(d,studies,forecasts,briefs):
             continue
         current[t]={k:row[k] for k in ("view","driver",*_DECISION_TEXT)}
     return current
+
+
+_REVIEW_TEXT=("reason","entry","risk")
+_REVIEW_FIELDS={"reviewRef","asOf","priceDate","previous","rating",*_REVIEW_TEXT}
+
+
+def _rating_review_matches(t,row,studies):
+    note=studies["explanations"].get(t)
+    brief=studies["briefs"].get(t)
+    tests=studies["decisionTests"].get(t)
+    return (type(row) is dict and set(row) in (_REVIEW_FIELDS,_REVIEW_FIELDS|{"observed"}) and note and brief and tests
+            and note["ticker"]==t and row["previous"]==note["rating"]
+            and row["rating"] in ("Buy","Watch","Skip")
+            and row["reviewRef"]==forecast_key(t,[note,brief,tests]))
+
+
+def _rating_reviews(studies):
+    """Validate every original case, including any later superseded by the scan."""
+    reviews=studies["ratingReviews"]
+    require(type(reviews) is dict and reviews.keys()==studies["explanations"].keys())
+    last=_statement_day(studies["asOf"])
+    for t,row in reviews.items():
+        require(_rating_review_matches(t,row,studies))
+        model_day=_statement_day(studies["explanations"][t]["asOf"])
+        require(_statement_day(row["priceDate"])<=model_day<=_statement_day(row["asOf"])<=last)
+        profile=studies["profiles"].get(t,{})
+        original=studies["stockCalls"].get(t) or profile.get("conditionalRating") or {}
+        require(original.get("priceDate",original.get("referenceDate",row["priceDate"]))==row["priceDate"])
+        for k in _REVIEW_TEXT:
+            _decision_prose(row[k],220)
+        if "observed" in row:
+            item=row["observed"]
+            require(type(item) is dict and set(item)=={"asOf","text","source","publisher"})
+            require(_statement_day(item["asOf"])<=_statement_day(studies["explanations"][t]["asOf"]))
+            require(type(item["publisher"]) is str and
+                    re.fullmatch(r"[A-Za-z0-9][A-Za-z .&'’0-9-]{1,39}",item["publisher"]))
+            require(guard.rating_citation(item["source"]))
+            _decision_prose(item["text"],180)
+
+
+def visible_rating_reviews(studies,forecasts,briefs,tests):
+    """Show a review only alongside all three parts of its approved basis."""
+    return {t:{k:v for k,v in row.items() if k!="reviewRef"}
+            for t,row in studies.get("ratingReviews",{}).items()
+            if t in forecasts and t in briefs and t in tests and _rating_review_matches(t,row,studies)}
 
 
 def _fund_quarter(day):
@@ -1585,7 +1639,7 @@ def validate_issuer_studies(d, studies):
     fields={"resetAt","asOf","layers","profiles","stockCalls","financialMetrics"}
     guide=fields|{"explanations","briefs","fundScope"}
     require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"},
-            guide,guide|{"decisionTests"}))
+            guide,guide|{"decisionTests"},guide|{"decisionTests","ratingReviews"}))
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
     first=when(d["resetAt"]).astimezone(TZ).date()
     last=_statement_day(studies["asOf"])
@@ -1631,6 +1685,8 @@ def validate_issuer_studies(d, studies):
         _reading_guide(studies)
     if "decisionTests" in studies:
         _decision_tests(studies)
+    if "ratingReviews" in studies:
+        _rating_reviews(studies)
     _inspect_snapshot(studies)
 
 

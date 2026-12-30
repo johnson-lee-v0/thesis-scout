@@ -765,7 +765,94 @@ _DISPLAY = frozenset(("https:"+"//www.tradingview-widget.com/embed-widget/single
                       "https:"+"//www.tradingview.com/symbols/",
                       "https:"+"//www.dataroma.com/m/activity.php"))
 
-def _urls(text, data, test=False, static=False):
+# Additional dated citations belong only to a reviewed snapshot or its app.
+# No feed, research input or domain permissions are added.
+_RATING_LINKS = frozenset({
+    68977849254886442129352258761683889729390053395317451789215427856485282440886,  # abc.xyz
+    109915550681047772406034333433520669117120363750111813641178803261763625547731,  # engineering.fb.com
+    9264281273503418366195744459072917433335176623769444759886900789185435353313,  # esmis.nal.usda.gov
+    11266840075868079874337758592544069746556279841378166677875579383937906934473,  # insidelines.pjm.com
+    23121703596827082888506983709432237515224568447244970260021127970027823803386,  # insidelines.pjm.com
+    81014322475625571032119874666245098327764240200736649986461588298249096224045,  # investor.lilly.com
+    36417868707811768966773716001004601387353330070343494033362266575994968267628,  # investors.broadcom.com
+    67183117464583411363116677541150951377797100725134688881778159934152854064302,  # investors.chemours.com
+    99211628439182498089906791970925988262184272275785404828959868128263007491718,  # investors.expandenergy.com
+    13672421523111216188808548305293833348817377366266949023803669678049345056626,  # investors.nielseniq.com
+    99885906486163396070014956735832596137099734857492624997315237763009267922843,  # investors.paloaltonetworks.com
+    68863894333154576312231545262389406284812879600944163445117266458607066559494,  # investors.unity.com
+    53189714982712766701929326580458065849906843509870232203244937226754400908081,  # investors.vertiv.com
+    48339933758203076044624004038358085204718576331466647700813635292739614362061,  # ir.charter.com
+    30923106870033642678018724236769591906253292380663893745125595282057562703379,  # ir.commvault.com
+    79289481898361265812403279002573439400566886899837783917254826254432893632777,  # ir.crowdstrike.com
+    19352252708599839880614454682713094696675032680308055470204515134088467466472,  # ir.doordash.com
+    53261116822483702627314404943230644847664353327504001839171847002459653162188,  # ir.remitly.com
+    33648576931598946633556722015018903989462313097571434375743464764759116523594,  # it.hms.harvard.edu
+    22056668265733051311258222333558945853685086583013041004548132023337556255900,  # mft.nhs.uk
+    51062746297580229508635676497441173872707735406645946165603141322269359173126,  # news.lockheedmartin.com
+    112875526870481691619529804561265028887595594890753523857858846007956217973485,  # ramp.com
+    71964700735848056099110519606339412598881105999763850667910272163232016856280,  # tech.utexas.edu
+    91218780980431524775953138324210970535984978889787346601591187308515368332966,  # tinuiti.com
+    30667278823100041674813705629462366201542311889325888531724548452700928482352,  # www.aboutamazon.com
+    81405981404620437657929816132185481666202050830864940378733689326498975880671,  # www.army.mil
+    30614845370794523448199363749644204727198872920096029649362868023379594134854,  # www.army.mil
+    89301038239588424690149106912973809713182765136231808550095711280160531506684,  # www.automate.org
+    77863409722614340303303440305943130373336097841269564577244963176295788276761,  # www.avinc.com
+    52854802761528239147453120849553217254650657142172599011498162418757687316885,  # www.boeing.com
+    6845140383121526962083383120229436327318850268238671397017930981881643053772,  # www.census.gov
+    36162355059497975162913846339032610069005605090668570367029202356851431078730,  # www.cmcsa.com
+    8895297482135862539000350448983572580599337702497674196613806584146580065104,  # www.delloro.com
+    113416707375416162532690622431758557222432868718991563529693505867304482579248,  # www.eia.gov
+    30597810651696635605954121273318635721658633525774650372181507337610689298062,  # www.exosens.com
+    97898311636474684281147411470149836573033321381640701118019245746189795365559,  # www.lvmh.com
+    31367327878065494660672790000041564794238528494934085373599694075488808046468,  # www.mastercard.com
+    75792143833788940587937846745065249179723582042609691955657531968185053321270,  # www.microsoft.com
+    85534552456645800301880816034068740265472607785575120695350738811006440531300,  # www.mtu.de
+    24244871500593861830015131136972567858434075736494503626701779625010776255873,  # www.nic.org
+    46383282139672182137413844732362300515037872115129305327971232944105957895280,  # www.ofcom.org.uk
+    93072318404487661307324380998259684217828974262059958967616437329427766160082,  # www.realpage.com
+    113846806924051157811471367418570248582717485532834749777316836478600306889876,  # www.sec.gov
+    112933182291014337284435745088157661194039175838777475983997667309112317325579,  # www.sec.gov
+    76253238166606103319320118584415587441429267750122964085264996055746437471519,  # www.sec.gov
+    50687049075529760986974673975783297249337681586217795625357206274280368975191,  # www.sec.gov
+    111140930551406856614413567215302539741606056765861180133235516431160615965267,  # www.sec.gov
+    72861813456155886542492691458130818808809921199249548469627253961406020422173,  # www.sec.gov
+    636194523097648510040870042514606237732124478114620146790010216598782178317,  # www.sec.gov
+    49383720979111499793551023281256095112939061314359365177530751548046872668462,  # www.sec.gov
+    26879164984365531358076771351226542698476080849784403516435982612800854905902,  # www.sec.gov
+    98123349939412642010514507547853182710864885212568795592122408827454439587922,  # www.sec.gov
+    88682789019274364904910254749110761407532755024778218622713065754679304504022,  # www.sec.gov
+    15229427434557302201043725426384784436654681947575053046895797537841455700851,  # www.sec.gov
+    98417344498862709798914729465785819293232450664395701258566895889381913714337,  # www.sec.gov
+    100947400103850377219456807651287398213230661820621314176351163529102867706289,  # www.sec.gov
+    13895988569100616168368399151778800241393514959345805530303108051551156906342,  # www.sec.gov
+    93494363048522742468955835221675992694271579748067231974699907580713634576092,  # www.sec.gov
+    13353018843210865569740217940561108083018123396474773753379270516703470391905,  # www.secnav.navy.mil
+    82238777545632871046895167153224015368006174403363594212131146477078629216358,  # www.semi.org
+    105397188692781542658991110574663771984863233863119955847882313925054585162861,  # www.soci.ai
+    80286884655140978150771023630822074428189079248924467723348093591931115788176,  # www.straumann.com
+    93197101886246465967238838020919014576219888659654974000547748374321710516048,  # www.tmba.org.tw
+    70891654150887339396895982890257127024229330641659009082857895259462811115612,  # www.trendforce.com
+    27121678781457903637694247942922909348533632995449000598118949281515720958221,  # www.trendforce.com
+    19152308290331126482317784888331937349237301827140196275562612401794851071860,  # www.trendforce.com
+})
+
+
+def rating_citation(raw):
+    return (isinstance(raw, str) and raw.startswith("https://") and
+            int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in _RATING_LINKS)
+
+
+def _rating_pages(obj):
+    studies = obj.get("issuerStudies", obj) if isinstance(obj, dict) else None
+    rows = studies.get("ratingReviews") if isinstance(studies, dict) else None
+    if not isinstance(rows, dict):
+        return frozenset()
+    return frozenset(row["observed"]["source"] for row in rows.values()
+                     if isinstance(row, dict) and isinstance(row.get("observed"), dict)
+                     and rating_citation(row["observed"].get("source")))
+
+
+def _urls(text, data, test=False, static=False, pages=()):
     if data:
         require(not re.search(r"(?<!:)//[a-z0-9.-]+\.[a-z]{2,}", text, re.I),
                 "protocol-relative URL")
@@ -799,7 +886,8 @@ def _urls(text, data, test=False, static=False):
             continue
         display = static and (raw in _DISPLAY or
                               int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS))
-        require(host in HOSTS or fixture or display or raw == WINBOND_REPLAY or
+        require(host in HOSTS or fixture or display or raw in pages or
+                raw == WINBOND_REPLAY or
                 (not data and not static and raw == WINBOND_AUDIO), "unapproved source")
         if data:
             require(not url.query or issuer_notice(raw), "unapproved source")
@@ -883,7 +971,7 @@ HOSTS = frozenset("""
 """.split())
 
 
-def _content(raw, data, static=False, test=False):
+def _content(raw, data, static=False, test=False, pages=()):
     # Re-check escaping layers, including HTML, JSON, percent and JS escapes.
     # Unbounded nesting, invisible overrides, binary payloads and unknown codecs fail.
     text = unicodedata.normalize("NFKC", raw)
@@ -900,10 +988,13 @@ def _content(raw, data, static=False, test=False):
         require(not PROVIDER_PATTERN.search(text), "credential pattern")
         require(not SENSITIVE.search(text), "sensitive parameter")
         require(not PRIVATE.search(text), "private information")
-        _urls(text, data or static, test, static)
+        _urls(text, data or static, test, static, pages)
         cleaned = NEWS_ID.sub("", PIN.sub("", text))
         # Split readable press-release slugs without exempting whole URLs.
-        cleaned = URL.sub(lambda m: HEADLINE.sub(" ", m[0]).replace("/", " "), cleaned)
+        # Exact public document paths may include a long mixed-case filing ID.
+        # The full address already passed the safety and sensitive-field checks.
+        cleaned = URL.sub(lambda m: " " if m[0] in pages
+                          else HEADLINE.sub(" ", m[0]).replace("/", " "), cleaned)
         for value in OPAQUE.findall(cleaned):
             if re.fullmatch(r"\d+", value):
                 continue
@@ -980,14 +1071,17 @@ def inspect(name, body):
             text = re.sub(r"(?m)^ *persist-credentials[:] *false *$", "", text)
             text = re.sub(r"(?m)^([ ]*[a-z-]*token): *\$\{\{ *github\.token *\}\} *$", r"\1", text)
             text = re.sub(r"(?m)(^ *|[{,] *)id-token[:] *write(?= *(?:$|[,}#]))", r"\1", text)
-        _content(text, data, name.removeprefix("web/") in WEB, name.startswith("tests/test_"))
+        obj = json.loads(text, object_pairs_hook=_pairs) if data else None
+        pages = _rating_pages(obj) if name == "snapshot.json" else ()
+        if name == "app.js":
+            pages = frozenset(m[0] for m in URL.finditer(text) if rating_citation(m[0]))
+        _content(text, data, name.removeprefix("web/") in WEB, name.startswith("tests/test_"), pages)
         if data:
-            obj = json.loads(text, object_pairs_hook=_pairs)
             require(isinstance(obj, (list, dict)), "invalid document")
             if name in ("data.json", "review_log.json", "snapshot.json", "reports.json"):
                 review_boundary(name, obj)
             # Scan canonical decoded values, even when a source used escapes.
-            _content(json.dumps(obj, ensure_ascii=False, allow_nan=False), True)
+            _content(json.dumps(obj, ensure_ascii=False, allow_nan=False), True, pages=pages)
     except Blocked:
         raise
     except (ValueError, UnicodeError, RecursionError, OverflowError):

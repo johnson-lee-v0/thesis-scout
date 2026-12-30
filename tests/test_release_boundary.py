@@ -842,7 +842,7 @@ class ReleaseBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):
             scout.p.public_panels(doc,{"fundActivity":activity})
         baseline=scout.p.bind_program("/*publication-index*/null",doc,panels=scout.carry_panels(doc))
-        for key in ("basisRef","caseRef","decisionRef","panelRef","quarterlyIdeas"):
+        for key in ("basisRef","caseRef","decisionRef","reviewRef","panelRef","quarterlyIdeas"):
             self.assertNotIn('"'+key+'":',baseline)
         displayed=json.loads(baseline)["issuerStudies"]
         if "decisionTests" in studies:
@@ -853,6 +853,14 @@ class ReleaseBoundary(unittest.TestCase):
                 self.assertEqual(row["view"]=="gap",t not in displayed["explanations"])
         else:
             self.assertNotIn("decisionTests",displayed)
+        if "ratingReviews" in studies:
+            self.assertEqual(studies["ratingReviews"].keys(),studies["explanations"].keys())
+            self.assertEqual(displayed["ratingReviews"].keys(),displayed["explanations"].keys())
+            for t,row in displayed["ratingReviews"].items():
+                self.assertEqual(row,{k:v for k,v in studies["ratingReviews"][t].items() if k!="reviewRef"})
+                self.assertEqual(row["previous"],displayed["explanations"][t]["rating"])
+        else:
+            self.assertNotIn("ratingReviews",displayed)
         self.assertEqual(set(activity),{"selected","rosterDate","rows","period","through","panelRef","splits"})
         self.assertEqual(studies["fundScope"]["2049.TW"]["gap"],"local")
         self.assertFalse(studies["fundScope"]["2330.TW"]["link"])
@@ -1144,12 +1152,15 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(set(shown()),{"INTU"})
         self.assertIn("basisRef",studies["decisionTests"]["INTU"])
 
-    def test_program_projects_only_current_decision_answers_and_keeps_the_original_panel(self):
-        doc,studies=self.decision_study()
+    def decision_panels(self,doc,studies):
         doc["asOf"]="2027-03-01T12:00:00Z"
         activity=dict(period="2026-12-31",through="2027-02-28",selected=83,rosterDate="2026-12-29",
                       splits={},rows={t:dict(sample=83,n=[1],shares=[50]) for t in studies["briefs"]})
-        panels=dict(issuerStudies=studies,fundActivity=dict(activity,panelRef=ev.fund_stamp(activity)))
+        return dict(issuerStudies=studies,fundActivity=dict(activity,panelRef=ev.fund_stamp(activity)))
+
+    def test_program_projects_only_current_decision_answers_and_keeps_the_original_panel(self):
+        doc,studies=self.decision_study()
+        panels=self.decision_panels(doc,studies)
         original=deepcopy(panels)
         def display():
             payload=scout.p.bind_program("/*publication-index*/null",doc,panels=panels)
@@ -1164,6 +1175,167 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(display(),{"ABC":current["ABC"]})
             doc["stockCalls"]["ABC"]=stock_call("ABC")
             self.assertEqual(display(),{})
+            self.assertEqual(panels,original)
+
+    def rating_study(self):
+        # One individual case, one scheduled case and one unresolved profile.
+        doc,studies=self.decision_study()
+        studies["profiles"]["INTU"]["asOf"]=studies["asOf"]
+        studies["asOf"]="2026-12-28"
+        call=dict(studies["stockCalls"]["INTU"],ticker="XYZ")
+        doc["stockCalls"]["XYZ"]=call
+        doc["universe"]=dict(doc["universe"],XYZ={})
+        note=dict(studies["explanations"]["INTU"],ticker="XYZ",decisionRef=ev.forecast_key("XYZ",call))
+        brief=dict(studies["briefs"]["INTU"],caseRef=ev.forecast_key("XYZ",note))
+        studies["explanations"]["XYZ"]=note
+        studies["briefs"]["XYZ"]=brief
+        studies["fundScope"]["XYZ"]=dict(studies["fundScope"]["INTU"])
+        studies["decisionTests"]["XYZ"]=dict(basisRef=ev.forecast_key("XYZ",[note,brief]),view="model",driver=0,
+            expectation="The model assumes stable renewal rates.",evidence="Most contracts were renewed.",
+            signal="Look for longer terms.",limit="Shorter contracts reduce visibility.",
+            payoff="A renewal cycle can take a year.")
+        studies["ratingReviews"]={}
+        for t,note in studies["explanations"].items():
+            brief=studies["briefs"][t]
+            ref=ev.forecast_key(t,[note,brief,studies["decisionTests"][t]])
+            original=studies["stockCalls"].get(t) or studies["profiles"].get(t,{}).get("conditionalRating") or {}
+            day=original.get("priceDate",original.get("referenceDate",note["asOf"]))
+            studies["ratingReviews"][t]=dict(reviewRef=ref,asOf=studies["asOf"],priceDate=day,previous=note["rating"],
+                rating=note["rating"],reason="Retention has yet to improve.",entry=brief["entry"],risk=brief["risk"])
+        studies["ratingReviews"]["XYZ"].update(asOf=call["as_of"],rating="Skip",reason="Contracts are too short.")
+        return doc,studies
+
+    def test_rating_reviews_cover_only_rated_cases_and_require_exact_signed_fields(self):
+        doc,studies=self.rating_study()
+        reviews=studies["ratingReviews"]
+        row=reviews["INTU"]
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+            with patch.dict(row,rating="Buy"),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        # Recomputing the digest cannot authorize missing tests, gaps or invalid rows.
+        prior={k:v for k,v in studies.items() if k!="decisionTests"}
+        with self.pin_study(prior),self.assertRaises(ValueError):
+            ev.validate_issuer_studies(doc,prior)
+        for bad in (None,[],{},{"INTU":row},dict(reviews,ABC=row),dict(reviews,INTU=None)):
+            with self.subTest(bad=bad),patch.dict(studies,ratingReviews=bad),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+        for field in list(row):
+            with self.subTest(missing=field),patch.dict(row):
+                del row[field]
+                with self.pin_study(studies),self.assertRaises(ValueError):
+                    ev.validate_issuer_studies(doc,studies)
+        basis=[studies[key]["INTU"] for key in ("explanations","briefs","decisionTests")]
+        for edit in (dict(previous="Buy"),dict(rating="Sell"),dict(rating=[]),dict(price=75),
+                     dict(priceDate="2027-01-01"),dict(priceDate=None),
+                     dict(asOf="2026-12-26"),dict(asOf="2026-12-29"),dict(asOf="20261228"),dict(asOf=None),
+                     dict(reviewRef=ev.forecast_key("XYZ",basis)),dict(reviewRef=ev.forecast_key("INTU",basis[:2])),
+                     dict(reviewRef=reviews["XYZ"]["reviewRef"])):
+            with self.subTest(edit=edit),patch.dict(row,edit),self.pin_study(studies),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,studies)
+
+    def test_dated_observation_requires_exact_reviewed_source_and_earlier_evidence(self):
+        d,study=self.rating_study()
+        row=study["ratingReviews"]["XYZ"]
+        url="https://outside.example/economics"
+        approved=int.from_bytes(hashlib.sha256(url.encode()).digest(),"big")
+        text="A competing supplier reported shorter delivery times."
+        observed=dict(asOf=study["explanations"]["XYZ"]["asOf"],source=url,text=text,publisher="A supplier")
+        with patch.object(guard,"_RATING_LINKS",{approved}),patch.dict(row,observed=observed):
+            ev._rating_reviews(study)
+            self.assertIn(url,guard._rating_pages(study))
+            for value in (study,dict(issuerStudies=study)):
+                guard.inspect("snapshot.json",ev.encode(value))
+            guard.inspect("app.js",ev.encode(dict(source=url)))
+            # No permission to collect other links or reuse the exception as a news feed.
+            self.assertFalse(guard.research_link(url))
+            self.assertFalse(ev.link_ok(url))
+            for file,payload in (("snapshot.json",dict(source=url)),("reports.json",study),
+                                 ("index.html",dict(source=url)),("styles.css",dict(source=url)),
+                                 ("app.js",dict(source=url+"-elsewhere"))):
+                with self.subTest(file=file),self.assertRaises(guard.Blocked):
+                    guard.inspect(file,ev.encode(payload))
+            for edit in (dict(asOf="2026-12-31"),dict(source=url+"/other"),dict(source=""),
+                         dict(source=None),dict(publisher="Source <test>"),dict(publisher=""),
+                         dict(publisher=None),dict(text="Buy now"),dict(odds=0.8)):
+                with self.subTest(edit=edit),patch.dict(observed,edit),self.assertRaises(ValueError):
+                    ev._rating_reviews(study)
+
+    def test_rating_review_prose_keeps_operating_evidence_and_excludes_private_material(self):
+        doc,studies=self.rating_study()
+        row=studies["ratingReviews"]["INTU"]
+        with patch.dict(row,rating="Buy",reason="Watch orders",entry="Revenue rose 12% to $2 billion.",risk="x"*220):
+            ev._rating_reviews(studies)
+        for field in ("reason","entry","risk"):
+            for text in (None,[],False,"x"*11,"x"*221," Padded sentence.","Two\nshort lines.","A hidden\u200b space.",
+                         "A hidden\u034f mark.","A hidden\u202e command.","A hidden\ufe0f symbol.","<b>Trades now.</b>",
+                         "A [link](hidden) here.","**Strong** emphasis.","Plain *emphasis*.","# Heading text",
+                         "The close was $42.","The reference was $55.",
+                         "Shares changed hands at $83.","The upside is −8%.","Our upside was 10%.","Returns were 8%.","The stock returned 12%.",
+                         "A 15% gain on shares.","Buy up to $88.","The expected return is 7%.",
+                         "See www.sec.gov for details.","The private research shows more.","Worker estimate included."):
+                with self.subTest(field=field,text=text),patch.dict(row,{field:text}),self.assertRaises(ValueError):
+                    ev._rating_reviews(studies)
+        with patch.dict(row,reason="Read /"+"tmp/"+"record here."),self.pin_study(studies),self.assertRaises(guard.Blocked):
+            ev.validate_issuer_studies(doc,studies)
+
+    def test_rating_reviews_require_the_original_basis_even_after_supersession(self):
+        doc,studies=self.rating_study()
+        doc["stockCalls"]["XYZ"]["rating"]="Buy"
+        with self.pin_study(studies):
+            ev.validate_issuer_studies(doc,studies)
+        for key,edit in (("explanations",dict(check="Check more contract terms.")),
+                         ("briefs",dict(entry="Check renewal volume first.")),
+                         ("decisionTests",dict(signal="Check the next renewal cycle.")),
+                         ("ratingReviews",dict(previous="Buy")),("ratingReviews",dict(extra=True))):
+            changed=deepcopy(studies)
+            changed[key]["XYZ"].update(edit)
+            note,brief,tests=(changed[k]["XYZ"] for k in ("explanations","briefs","decisionTests"))
+            brief["caseRef"]=ev.forecast_key("XYZ",note)
+            tests["basisRef"]=ev.forecast_key("XYZ",[note,brief])
+            # All earlier links are valid. Only the reassessment is stale.
+            with self.subTest(edit=edit),self.pin_study(changed),self.assertRaises(ValueError):
+                ev.validate_issuer_studies(doc,changed)
+            with self.subTest(edit=edit),self.assertRaises(ValueError):
+                ev._rating_reviews(changed)
+
+    def test_rating_review_carry_retains_history_but_projects_only_current_cases(self):
+        doc,studies=self.rating_study()
+        panels=self.decision_panels(doc,studies)
+        original=deepcopy(panels)
+        def display():
+            carried=scout.carry_panels(doc)
+            self.assertEqual(carried,original)
+            payload=scout.p.bind_program("/*publication-index*/null",doc,panels=carried)
+            self.assertNotIn("reviewRef",payload)
+            shown=json.loads(payload)["issuerStudies"]
+            self.assertEqual(shown["ratingReviews"].keys(),shown["explanations"].keys())
+            self.assertEqual(shown["stockCalls"],studies["stockCalls"])
+            self.assertEqual(shown["decisionTests"]["ABC"]["view"],"gap")
+            self.assertNotIn("ABC",shown["ratingReviews"])
+            return shown
+        with self.pin_study(studies),patch.object(scout,"read",return_value=dict(panels,resetAt=doc["resetAt"])):
+            shown=display()
+            current=shown["ratingReviews"]
+            self.assertEqual(current,{t:{k:v for k,v in row.items() if k!="reviewRef"}
+                                     for t,row in studies["ratingReviews"].items()})
+            self.assertEqual(shown["explanations"]["XYZ"]["rating"],"Watch")
+            self.assertEqual(current["XYZ"]["rating"],"Skip")
+            for field in ("explanations","briefs","decisionTests"):
+                with self.subTest(hidden=field),patch.dict(shown[field]):
+                    del shown[field]["XYZ"]
+                    visible=ev.visible_rating_reviews(studies,shown["explanations"],shown["briefs"],shown["decisionTests"])
+                    self.assertEqual(visible,{"INTU":current["INTU"]})
+            call=doc["stockCalls"]["XYZ"]
+            for edit in (dict(rating="Skip"),dict(low=72),dict(methods=list(reversed(call["methods"])))):
+                with self.subTest(edit=edit),patch.dict(call,edit):
+                    self.assertEqual(display()["ratingReviews"],{"INTU":current["INTU"]})
+            with patch.dict(doc["stockCalls"]):
+                del doc["stockCalls"]["XYZ"]
+                self.assertEqual(display()["ratingReviews"],{"INTU":current["INTU"]})
+            with patch.dict(doc["stockCalls"],INTU=dict(studies["stockCalls"]["INTU"],rating="Buy")):
+                self.assertEqual(display()["ratingReviews"],{"XYZ":current["XYZ"]})
+            self.assertEqual(scout.carry_panels(dict(doc,resetAt="2026-12-29T00:00:00Z")),{})
             self.assertEqual(panels,original)
 
     def test_same_day_reprice_drops_only_the_obsolete_explanation(self):

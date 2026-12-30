@@ -385,6 +385,8 @@
       if(priceDate)dates.append(dated('Price comparison · ',priceDate,'small soft'));
       node.append(dates,reviewReason(review,!s),reviewConditions(review));
     }
+    const schedule=reviewSchedule(t,s);
+    if(schedule)node.append(reviewDates(schedule));
     if(study)appendReviewNotes(node,t,s);
     const deep=box('source-context');
     appendForecast(deep,t,s,3);
@@ -745,7 +747,7 @@
     if(!c)return box('guard',block(candidate(t)?'Research status':'Why it is unrated',gap));
     const v=c.valuation,review=ratingReviewFor(t,null),call=review||c;
     const panel=box('conditional-case block',
-      list(heading('Conditional '+call.rating,3),small((review?'Model · ':'As of ')+showDate(c.asOf)+' · Price reference · '+showDate(c.priceDate)+(c.due?' · Review by '+showDate(c.due):''))));
+      list(heading('Conditional '+call.rating,3),small((review?'Model · ':'As of ')+showDate(c.asOf)+' · Price reference · '+showDate(c.priceDate))));
     if(v&&includeTarget)panel.append(conditionalTarget(v,false,studyFor(t).targetBasis));
     panel.append(note(c.basis+' assumption',c.assumption));
     if(!review)panel.append(box('cols',reviewReason(c,true),block('What would change it',c.trigger)));
@@ -1189,12 +1191,66 @@
   const dated=(text,value,cls='')=>{
     const n=el('time',cls,text+showDate(value));n.dateTime=value;return n;
   };
-  function nextCheck(due){
-    if(!due)return el('span','next-trigger','Next check · On new evidence');
-    const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Toronto'});
-    const n=dated(today>due?'Review overdue · ':today===due?'Review due today · ':'Review by ',due,'next-trigger');
-    if(today>=due)n.classList.add('attention');
-    return n;
+  // Count calendar days from the model or unresolved study. Neither a news
+  // scan nor a later decision on the same model restarts the clock.
+  const torontoDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Toronto'});
+  function daysAfter(day,count){
+    const date=new Date(day+'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate()+count);
+    return date.toISOString().slice(0,10);
+  }
+  function reviewSchedule(t,s=validCall(t)){
+    const study=studyFor(t),c=s?null:conditionalRating(t);
+    if(!s&&!c&&(study?.stage!=='pending'||study.conditionalRating||studies.stockCalls[t]))return null;
+    const start=s?s.as_of:c?c.asOf:study.asOf,original=(s||c)?.due;
+    if(!isoDay(start)||(original!==undefined&&!isoDay(original)))return null;
+    const limit=daysAfter(start,s||c?90:30);
+    return {due:original&&original<limit?original:limit,milestone:original>limit?original:null};
+  }
+  function nextCheck(due,cls='review-deadline',today=torontoDay()){
+    const recheck=cls.includes('followup');
+    const title=recheck?(today===due?'Publication recheck due today · ':'Publication recheck due '):
+      today>due?'Review overdue · ':today===due?'Review due today · ':'Review by ';
+    return dated(title,due,cls+(today===due||!recheck&&today>due?' attention':''));
+  }
+  // A tab can remain open across Toronto midnight. Refresh only date labels,
+  // leaving the edition, open sections, user inputs and quote frames in place.
+  function keepReviewDatesCurrent(){
+    let day=torontoDay();
+    function refresh(){
+      const today=torontoDay();
+      if(day===today)return;
+      day=today;
+      for(const node of main.querySelectorAll('time.review-deadline,time.review-followup,time.milestone-followup')){
+        node.classList.remove('attention');
+        node.replaceWith(nextCheck(node.dateTime,node.className,today));
+      }
+    }
+    function onHour(){
+      refresh();
+      window.setTimeout?.(onHour,3600000-Date.now()%3600000);
+    }
+    window.addEventListener('focus',refresh);
+    window.addEventListener('pageshow',refresh);
+    onHour();
+  }
+  function reviewDates({due,milestone},compact=false){
+    const today=torontoDay();
+    const deadline=nextCheck(due,compact?'review-deadline':'review-deadline next-trigger',today);
+    if(compact){
+      const cell=box('due',deadline);
+      if(milestone)cell.append(dated('Milestone · ',milestone,'review-milestone'));
+      return cell;
+    }
+    const dates=box('review-dates',box('',deadline,nextCheck(daysAfter(due,1),'review-followup',today)));
+    if(milestone)dates.append(box('',dated('Original milestone · ',milestone,'review-milestone'),
+      nextCheck(daysAfter(milestone,1),'milestone-followup',today)));
+    return dates;
+  }
+  function appendReviewPlan(parent,t,s){
+    const schedule=reviewSchedule(t,s);
+    if(schedule)parent.append(reviewDates(schedule),
+      p('Late evidence keeps the case open until it is checked. Material new evidence prompts an earlier independent review. A price move or a deadline never changes a rating automatically.','review-policy'));
   }
   function readerGuide(t,s,b,review=ratingReviewFor(t,s)){
     const call=s||conditionalRating(t),role=review?.rating||call?.rating;
@@ -1211,10 +1267,11 @@
       if(key==='risk')part.append(testLine(test,'limit'));
       return part;
     };
+    const action=box('reader-action',piece(entryHeading(role),guidance.entry,'entry'),
+      piece('What could go wrong',guidance.risk,'risk'));
+    appendReviewPlan(action,t,s);
     lead.append(box('reader-overview',
-      piece('How it makes money',b.business,'business'),piece('Why this case matters',b.thesis,'thesis')),
-      box('reader-action',piece(entryHeading(role),guidance.entry,'entry'),
-        piece('What could go wrong',guidance.risk,'risk'),nextCheck(call?.due)));
+      piece('How it makes money',b.business,'business'),piece('Why this case matters',b.thesis,'thesis')),action);
     if(call){
       if(test)lead.append(entryCalculator(t,s?regularTarget(s):call.valuation,!!s));
       const trigger=review?null:s?.exit||forecastFor(t,s)?.check;
@@ -1232,6 +1289,7 @@
   }
   function marketHeader(t,s,quote,review){
     const c=conditionalRating(t),v=c?.valuation;
+    const schedule=reviewSchedule(t,s);
     const strip=box('review-prices');
     if(s||v){
       const target=conditionalTarget(s?regularTarget(s):v,!!s,profile(t)?.targetBasis);
@@ -1247,13 +1305,15 @@
       const priceDate=review?.priceDate||c?.priceDate||s?.referenceDate;
       if(priceDate)note.append(dated('Price comparison · ',priceDate));
       if(!note.childElementCount)note.append(el('span','','Two valuation methods · Equal weights'));
-      if((c||s).due)note.append(dated('Review by ',(c||s).due));
+      if(schedule)note.append(nextCheck(schedule.due));
       target.append(note);
       strip.append(target);
     }else{
       const row=studyFor(t);
       const reason=row?studyHold(row)[1]:'A checked valuation is unavailable.';
-      strip.append(box('no-valuation',label(row?'Why it is unrated':'No published target'),p(reason)));
+      const gap=box('no-valuation',label(row?'Why it is unrated':'No published target'),p(reason));
+      if(schedule)gap.append(box('model-caption',nextCheck(schedule.due)));
+      strip.append(gap);
     }
     if(quote)strip.append(quote);
     main.append(strip);
@@ -1445,6 +1505,7 @@
     if(scan?.missing.includes(t))main.append(p(recovered(t)?'News search recovered at '+scanTime(retry().checked)+'. The last rating stands.':searchReason(),'search-context'));
     const b=briefFor(t,s);
     if(b)main.append(readerGuide(t,s,b,review));
+    else appendReviewPlan(main,t,s);
   }
   function reviewLinks(t,c){
     const bar=box('review-links');
@@ -1602,6 +1663,7 @@
       c.append(box('line',list(ticker(t),heading(book[t].name,3),ratingBadge(s,t,review)),small(book[t].theme)));
       if(review)c.append(reviewStamp(review),reviewReason(review,!s),reviewConditions(review));
       appendReviewNotes(c,t,s);
+      appendReviewPlan(c,t,s);
     }
     if(focused)appendForecast(c,t,validCall(t));
     c.append(stockDecision(t,focused));
@@ -1718,7 +1780,8 @@
       }
       main.append(filters,context);
     }
-    const due=t=>validCall(t)?.due||conditionalRating(t)?.due||latest.get(t)?.due;
+    const schedules=new Map(names.map(t=>[t,reviewSchedule(t)]));
+    const due=t=>schedules.get(t)?.due||latest.get(t)?.due;
     const byDate=(a,b)=>(due(a)||'9999').localeCompare(due(b)||'9999')||a.localeCompare(b);
     const dataRows=box(desk?'case-list offline':'case-list with-quotes'),tools=box('case-tools');
     const models=names.some(t=>validCall(t)||conditionalRating(t)?.valuation);
@@ -1768,12 +1831,13 @@
         !c&&study?.holdReason?.includes('domestic trucking, rail and affiliate baking')?'Check how trucking, rail and bakery investments affect earnings':
         !c&&study?.holdReason?.includes('lacked a complete reading record')?'Filing review incomplete. Current SEC figures unverified.':
         study&&!c?studyHold(study)[0]:'Withheld';
-      const date=due(t);
+      const schedule=schedules.get(t),date=due(t);
+      const deadline=schedule?reviewDates(schedule,true):
+        box('due',date?dated('Operating test · ',date):el('span','','—'));
       const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||c||entry(t)==='unrated'?' issue':''));
       const evidence=cell('status','Evidence',state);
       if(s?.reason.startsWith('The 12-month range assumes conversion into CrowdStrike shares.'))
         evidence.append(el('span','company-layer','Assumes the CrowdStrike deal closes'));
-      if((s||c?.valuation)&&date)evidence.append(el('span','company-layer compact-due','Review by '+showDate(date)));
       for(const {title,detail,showInList} of reviewNotes(t,s)){
         company.append(el('span','company-layer',title));
         if(showInList)evidence.append(el('span','company-layer',detail));
@@ -1785,10 +1849,9 @@
         cell('value-range',entry(t)==='unrated'?'Why unrated':'12-month model target',el('span','',span));
       return box('case-line'+(s||c?.valuation?' modeled':''),box('case-id',ticker(t),company,ratingBadge(s,t)),
         ...marketColumns(marketQuote(t,true)||small('Quote unavailable'),target),
-        cell('due','Review by',el('span','',date?showDate(date):'—')),
-        evidence,open);
+        deadline,evidence,open);
     };
-    const columns=['Company & rating',...marketColumns(desk?'TradingView':'Market quote','12-month model target'),'Review by','Evidence',''];
+    const columns=['Company & rating',...marketColumns(desk?'TradingView':'Market quote','12-month model target'),'Next review','Evidence',''];
     const header=box('case-line col-head',...columns.map(k=>el('span','',k)));
     const empty=p('No matches. Choose All, change the filters or clear them to start over.','empty case-empty');
     const visible=new Map();
@@ -1906,6 +1969,7 @@
     const guide=fold('Rating guide',
       p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. The Sell filter groups Skip decisions. These assess new purchases only.'),
       p('Verified means the valuation passed the full review. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open. A later rating review can change the entry decision using the same dated model and price comparison.'),
+      p('A review is required by the original deadline or 90 calendar days after the model date, whichever comes first. Unrated studies require review within 30 days of the study date. A later milestone remains a separate test. Check for new publications the day after each deadline. Dates use Toronto time.'),
       p('The model target is the estimated price per share in 12 months. Cash + stock shows total value per original share, including merger cash and the estimated value of any remaining shares. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case has zero weight in the target. Its downside helps judge whether the potential gain is worth the risk.'),
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
@@ -2025,6 +2089,7 @@
       event.preventDefault();main.focus();main.scrollIntoView({block:'start'});
     });
     window.addEventListener('hashchange',route);route();
+    keepReviewDatesCurrent();
   }
   start().catch(()=>{
     edition.textContent='Edition unavailable';

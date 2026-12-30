@@ -4,6 +4,12 @@
 
 Open a company to see its rating, valuation range, downside and quote. The first two panels explain who pays the business, why the forecast might work, what would justify a purchase and what could break the case. The review deadline is the next evidence check. The price target has a separate 12-month horizon.
 
+## When Scout revisits a company
+
+Every company has a review date. Scout checks material evidence as it arrives. A rated case comes up again by its stated deadline or 90 calendar days after the model date, whichever comes first. A company waiting for evidence gets a check within 30 days of the study. A later business milestone stays on the page.
+
+Scout checks for newly published evidence again on the next Toronto calendar day, including weekends and holidays. A missing disclosure leaves the question open. The dates show when checks are required. A source scan cannot move them or change a recommendation. Any new decision requires independent review.
+
 ## December 30, 2026 · 76 ratings reassessed
 
 Scout changed **14 decisions** and confirmed 62. The result was **0 Buy, 25 Watch and 51 Skip**. The 40 verified and 36 conditional reviews retain their original status. Six companies still lack an approved valuation.

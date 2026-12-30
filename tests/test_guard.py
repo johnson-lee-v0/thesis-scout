@@ -279,13 +279,15 @@ class PublicationTest(unittest.TestCase):
             assert.equal(statements("OTHER"),null);
         """],check=True)
 
-    def test_forecast_context_follows_the_displayed_call_in_both_views(self):
+    def _run_company_ui(self, test):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
-        # Run the real case and evidence builders against a tiny, offline DOM.
+        # Run the browser code against a tiny, offline DOM without starting a fetch.
         dom="""
             const assert=require("node:assert/strict");
             const document={getElementById(){return this.createElement('div')},createElement(tag){
-              return {tag,children:[],append(...nodes){this.children.push(...nodes)},setAttribute(){},
+              return {tag,children:[],dataset:{},append(...nodes){this.children.push(...nodes)},setAttribute(){},
+                get lastElementChild(){return this.children.at(-1)},remove(){},
+                insertBefore(node,before){this.children.splice(before?this.children.indexOf(before):this.children.length,0,node)},
                 addEventListener(type,handler){this[type]=handler},
                 querySelector(css){return all(this).find(n=>css.startsWith('.')?
                   n.className?.split(' ').includes(css.slice(1)):n.tag===css)}};
@@ -293,7 +295,7 @@ class PublicationTest(unittest.TestCase):
             const all=n=>[n,...(n.children||[]).flatMap(all)];
             const byClass=(n,name)=>all(n).filter(item=>item.className===name);
         """
-        test="""
+        fixture="""
             const t='ABC', asOf='2026-12-21', url='https://www.sec.gov/Archives/edgar/data/1/000000000126000001/report.htm';
             const reason='More renewals support higher earnings.';
             const driver={label:'Renewals',start:'12',end:'14',why:'Two customers signed extensions.'};
@@ -309,6 +311,17 @@ class PublicationTest(unittest.TestCase):
             book={ABC:{name:'Example'}};latest=new Map();checks={ABC:'checked'};
             loop={materials:{rows:{}},pending:[],gaps:[],screened:[]};
             studies={asOf,profiles:{},stockCalls:{},layers:[],explanations:{ABC:row}};
+            const input={label:'Sales',driver:4,multiple:1,claims:0,shares:1};
+            const valuation={currency:'USD',target:5,low:4,high:6,bear:2,weight:50,first:input,
+              second:{...input,label:'Profit',driver:6},stress:{...input,driver:2},blend:reason,downside:reason};
+            const conditional={asOf,rating:'Watch',basis:'Most likely',priceDate:asOf,independent:true,
+              reason,assumption:reason,trigger:reason,valuation};
+        """
+        script=dom+js[:js.index("  start().catch(")]+fixture+test+"})();"
+        subprocess.run(["node"],input=script,text=True,check=True,timeout=10)
+
+    def test_forecast_context_follows_the_displayed_call_in_both_views(self):
+        self._run_company_ui("""
             function views(count){
               for(const view of [card(t,true),inspectDocuments(t)]){
                 const sections=byClass(view,'forecast-context');
@@ -349,11 +362,6 @@ class PublicationTest(unittest.TestCase):
             }
             desk.stockCalls.ABC=local;data.stockCalls={};views(0);
             desk=null;views(0);
-            const input={label:'Sales',driver:4,multiple:1,claims:0,shares:1};
-            const valuation={currency:'USD',target:5,low:4,high:6,bear:2,weight:50,first:input,
-              second:{...input,label:'Profit',driver:6},stress:{...input,driver:2},blend:reason,downside:reason};
-            const conditional={asOf,rating:'Watch',basis:'Most likely',priceDate:asOf,independent:true,
-              reason,assumption:reason,trigger:reason,valuation};
             studies.profiles.ABC={ticker:t,stage:'pending',readingVerified:true,asOf,conditionalRating:conditional,
               layer:'Software',role:'Supplier',proof:reason,test:reason,sources:row.sources,documents:{}};
             views(0);
@@ -373,9 +381,91 @@ class PublicationTest(unittest.TestCase):
             assert.deepEqual(all(main).filter(n=>n.tag==='button').map(n=>n.textContent),['Target math ↓']);
             studies.explanations={ABC:row};
             conditional.independent=false;views(0);
-          })();
-        """
-        subprocess.run(["node"],input=dom+js[:js.index("  start().catch(")]+test,text=True,check=True)
+        """)
+
+    def test_company_review_deadlines_survive_scans_and_keep_signed_milestones(self):
+        self._run_company_ui("""
+            const location={hash:'#companies'},history={state:{scoutList:1}};
+            const RealDate=Date;
+            let now='2027-03-21T03:59:59Z';
+            globalThis.Date=class extends RealDate {
+              constructor(...args){super(...(args.length?args:[now]))}
+              static now(){return RealDate.parse(now)}
+            };
+            // A monitored stock and its separate operating test keep their own dates.
+            latest.set(t,{due:'2027-01-02'});
+            call.due='2027-07-01';
+            call.checks={anonymous:true,named:true,recognition:'unrecognized',reconciled:true,verified:true,release:true};
+            data.asOf='2026-12-28T12:00:00Z';
+            studies.asOf='2026-12-28';
+            const brief={business:reason,thesis:row.focus,entry:row.reported,risk:row.check};
+            studies.briefs={ABC:brief};
+            studies.decisionTests={ABC:{view:'model',driver:0,expectation:row.focus,evidence:row.reported,
+              signal:driver.why,limit:row.check,payoff:reason}};
+            // Later entry guidance changes the filter, without re-dating the underlying model.
+            studies.ratingReviews={ABC:{asOf:'2026-12-27',priceDate:asOf,previous:'Watch',rating:'Skip',
+              reason:row.costs,entry:brief.entry,risk:brief.risk}};
+            const pending={stage:'pending',layer:'Individual',readingVerified:true,asOf,documents:{},sources:row.sources};
+            studies.profiles={
+              CON:{...pending,ticker:'CON',conditionalRating:{...conditional,due:'2027-01-15'}},
+              GAP:{...pending,ticker:'GAP',asOf:'2026-12-22',readingVerified:false,blocker:'documents'},
+              REV:{...pending,ticker:'REV',stage:'reviewed'}
+            };
+            studies.stockCalls.REV={...call,ticker:'REV',due:'2027-01-05'};
+            for(const ticker in studies.profiles)book[ticker]={name:ticker};
+            const signed=()=>JSON.stringify([data.stockCalls,studies,latest.get(t)]),before=signed();
+            const dates=[['REV','2027-01-05'],['CON','2027-01-15'],['GAP','2027-01-21'],['ABC','2027-03-21']];
+            const guide=ticker=>readerGuide(ticker,validCall(ticker),brief);
+            const deadline=node=>node.querySelector('.review-deadline');
+            function checkDates(){
+              main.children=[];
+              previousList={id:1,hash:location.hash,order:'due'};
+              caseList(Object.keys(book));
+              const rows=main.querySelector('.case-list').children.filter(n=>n.querySelector('.ticker'));
+              assert.deepEqual(rows.map(n=>[n.querySelector('.ticker').textContent,deadline(n.querySelector('.due'))?.dateTime]),dates);
+              for(const [ticker,day] of dates){
+                const detail=guide(ticker);
+                assert.equal(deadline(detail)?.dateTime,day,ticker);
+                assert.equal(deadline(inspectDocuments(ticker))?.dateTime,day,ticker);
+                assert.equal(detail.querySelector('.review-milestone')?.dateTime,ticker===t?call.due:undefined);
+              }
+              assert.equal(rows.at(-1).querySelector('.review-milestone').dateTime,call.due);
+              assert.deepEqual(dates.map(([ticker])=>ratingKey(ticker)),['watch','watch','','sell']);
+              assert.equal(signed(),before);
+              return rows.at(-1);
+            }
+            checkDates();
+            data.asOf='2027-02-01T12:00:00Z';
+            scan={pending:[t],missing:[]};
+            assert.equal(checkDates().querySelector('.status-link').textContent,'New evidence');
+            const policy=guide(t).querySelector('.review-policy').textContent;
+            assert.match(policy,/material.*evidence/i);
+            assert.match(policy,/independent review/i);
+            // Toronto is still on the previous day for the first four hours of this UTC day.
+            assert.match(deadline(guide(t)).textContent,/Review by/);
+            now='2027-03-21T04:00:00Z';
+            assert.match(deadline(guide(t)).textContent,/due today/i);
+            now='2027-03-22T04:00:00Z';
+            assert.match(deadline(guide(t)).textContent,/overdue/i);
+            assert.equal(guide(t).querySelector('.review-followup').dateTime,'2027-03-22');
+            assert.match(guide(t).querySelector('.review-followup').textContent,/due today/i);
+            assert.equal(guide(t).querySelector('.milestone-followup').dateTime,'2027-07-02');
+            assert.equal(guide('GAP').querySelector('.review-followup').dateTime,'2027-01-22');
+            checkDates();
+            // A newly approved model starts a new interval, including leap day.
+            data.asOf='2028-01-05T12:00:00Z';
+            studies.asOf='2028-01-05';
+            studies.profiles.CON.asOf='2028-01-03';
+            studies.profiles.CON.conditionalRating={...conditional,asOf:'2028-01-03',priceDate:'2027-12-31'};
+            assert.equal(deadline(guide('CON')).dateTime,'2028-04-02');
+            studies.profiles.CON.conditionalRating.due='2028-07-01';
+            assert.equal(deadline(guide('CON')).dateTime,'2028-04-02');
+            assert.equal(guide('CON').querySelector('.review-milestone').dateTime,'2028-07-01');
+            assert.equal(guide('CON').querySelector('.review-followup').dateTime,'2028-04-03');
+            assert.equal(guide('CON').querySelector('.milestone-followup').dateTime,'2028-07-02');
+            studies.profiles.CON.conditionalRating.due='2028-02-28';
+            assert.equal(guide('CON').querySelector('.review-followup').dateTime,'2028-02-29');
+        """)
 
     def test_sensitive_content(self):
         values = [

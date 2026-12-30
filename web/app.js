@@ -352,7 +352,7 @@
      'No price, financial model or previous opinion enters the initial forecast. Duplicate explanations, unsupported sources and invented divisions fail the check.',
      'materials.rows → analyst'],
     ['Challenger','Find the offset','What could reverse the conclusion?',
-     'A fresh challenger gets the identity, reading status and isolated direction of the claim. It builds its own business map. It can flag a missing division, a cheaper substitute or a gain in one product that takes demand from another.',
+     'A fresh challenger sees the company, the reading status and a narrow operating claim. It builds its own business map. It can flag a missing division, a cheaper substitute or a gain in one product that takes demand from another.',
      ['Isolated claim','Rival explanation','Falsifier'],
      'Both maps are retained separately. A disagreement triggers a check of the original source. The analyst can revise the operating view on credible evidence before the financial comparison.',
      'Every operating review includes an independent challenge. A weak objection earns no automatic veto. Unsupported comparisons stay marked as gaps.',
@@ -365,15 +365,15 @@
      'materials.rows → reconcile'],
     ['Independent review','Test the opportunity','What would have to surprise investors?',
      'Compare a dated forecast with the outcome for the same metric and period. Then identify a customer decision that could beat or miss a credible reference point. Separate management guidance, market expectations, base rates and what a verified price implies.',
-     ['Benchmark','Variant & stress','Decision'],
+     ['Expectation','Stress test','Decision'],
      'Stress the strongest assumption, quantify the cash consequence and name the next dated test. Independent reviewers check the evidence behind the assessment. Quote checks are separate. A move in price cannot settle an operating question.',
-     'A company can earn a rating while a growth hypothesis remains open. Value the verified business first and test the uncertain outcome separately. A verified rating needs an identity check, a named valuation and independent review. If the issuer is recognized, Scout excludes the blind estimate and labels the exception.',
+     'A verified rating needs checked financials, share counts and a dated price. When an assumption remains open, only a separately checked scenario can support a conditional rating. If neither case is defensible, the company stays unrated.',
      'reviewLoop.receipt · records · pending'],
     ['Publisher','Release and revisit','Which claims reach the reader?',
      'Only accepted assessments and permitted citation details reach the company view. The Mac checks its release against the previous edition. The site reproduces the output from three public files without collecting again.',
      ['Verified rows','Offline replay','Next test'],
      'Snapshot, reports and review log travel together. A public record preserves the operating prediction, contrary evidence, source dates, next test and due date. A later review checks the original prediction. Only a complete intake earns a completed-run receipt.',
-     'Drafts, private calculations and the local document library stay on the Mac. A mismatch in the parent, approved fields, source files or reproduced bytes blocks release. The reset itself earns no review credit.',
+     'Drafts, private calculations and the local document library stay on the Mac. A mismatch in the parent, approved fields, source files or reproduced bytes blocks release. A source refresh alone earns no review credit.',
      'generation · resetAt · reviewLoop.records · runs']
   ];
   const issuerPortals={"CRWD":"https://ir.crowdstrike.com/","PANW":"https://investors.paloaltonetworks.com/","FTNT":"https://investor.fortinet.com/","RBRK":"https://ir.rubrik.com/","SAIL":"https://investor.sailpoint.com/","ZS":"https://ir.zscaler.com/","OKTA":"https://investor.okta.com/","01810.HK":"https://ir.mi.com/","2344.TW":"https://www.winbond.com/hq/about-winbond/investor/investor-conference/","2360.TW":"https://www.chromaate.com/en/investors/financial_reports","ADI":"https://investor.analog.com/","ALAB":"https://ir.asteralabs.com/","AMAT":"https://ir.appliedmaterials.com/","ANT":"https://investor.anthropic.com/","ARM":"https://investors.arm.com/","ASML":"https://investor.asml.com/","CARG":"https://investors.cargurus.com/","CDNS":"https://investor.cadence.com/","CECO":"https://investors.cecoenviro.com/","CEG":"https://investors.constellationenergy.com/","CMCSA":"https://www.cmcsa.com/","INTU":"https://investors.intuit.com/","ISRG":"https://isrg.intuitive.com/","KLAC":"https://ir.kla.com/","LITE":"https://investor.lumentum.com/","MANU":"https://ir.manutd.com/","MDLN":"https://ir.medline.com/","META":"https://investor.atmeta.com/","MRVL":"https://investor.marvell.com/","MU":"https://investors.micron.com/","NVDA":"https://investor.nvidia.com/","NXPI":"https://investors.nxp.com/","OSPN":"https://investors.onespan.com/","RKLB":"https://investors.rocketlabcorp.com/","RMBS":"https://investor.rambus.com/","SMWB":"https://ir.similarweb.com/","SNDK":"https://investor.sandisk.com/","SSP":"https://ir.scripps.com/","TER":"https://investors.teradyne.com/","TXN":"https://investor.ti.com/","U":"https://investors.unity.com/","YEXT":"https://investors.yext.com/","YOU":"https://ir.clearme.com/"};
@@ -515,16 +515,123 @@
     };
     root.append(chooser('Inspect reviewed case',Object.keys(book).sort().map(t=>[t,t+' · '+book[t].name]),selected,update),panel);update(selected);return root;
   }
+  // Keep section links stable when the reader opens a tab or expands an example.
+  const methodSections={
+    'how-valuation':'Ratings and valuation',
+    'how-daily':'Daily checks',
+    'how-research':'Research steps',
+    'how-engineering':'Engineering setup'
+  };
+  function methodSection(id,description,...content){
+    const section=el('section','method-section'),h=heading(methodSections[id]);
+    h.id=id;
+    section.setAttribute('aria-labelledby',id);
+    section.append(h,p(description,'method-intro'),...content);
+    return section;
+  }
+  function methodFold(name,...nodes){
+    const guide=fold(name,...nodes);
+    guide.className='method-more';
+    return guide;
+  }
+  function ratingGuide(){
+    const questions=el('ol','method-questions');
+    for(const text of [
+      'How much growth or profit would justify the reviewed price?',
+      'Where do Scout’s estimates of volume, pricing and costs differ from that expectation?',
+      'What does a buyer, rival or supplier tell us beyond the orders already signed?',
+      'How far can the key assumption slip before the investment stops working?',
+      'Does the likely gain justify the downside and the cost of waiting for better evidence?'
+    ])questions.append(el('li','',text));
+    const comparison=methodFold('How to read the target, downside and quote');
+    const example=Object.hasOwn(book,'MSFT')&&ratingReviewFor('MSFT');
+    if(example){
+      const exampleLine=p('For its '+showDate(example.asOf)+' review of ');
+      exampleLine.append(link(book.MSFT.name,'#review-MSFT'),', Scout used the '+showDate(example.priceDate)+' close. The quote has its own timestamp.');
+      comparison.append(exampleLine);
+    }
+    comparison.append(
+      box('cols',
+        block('12-month target','Two estimates per listed share set the range. A verified target uses their midpoint. A new conditional target weights the two estimates under the most likely scenario. Earlier models keep their original assumptions.'),
+        block('Downside','The bear case asks what a severe setback could cost. It has zero weight in the target. Check what would invalidate the case and the date of the next test before comparing potential gain with loss.')),
+      box('cols',
+        block('Dated comparison','Scout checks the latest completed regular session, including early closes. After two failed checks, it can use a close from the prior five sessions if two independent histories agree and the filings were public then. Both dates appear on the case.'),
+        block('Current quote','TradingView has its own timestamp and may be delayed. Taiwan listings link to the local share. A price move can prompt a new review. Only a checked decision can change the rating.')));
+    return methodSection('how-valuation','Start with the decision at the reviewed price. Then look at who pays the company, what could change and how much cash would reach each shareholder.',
+      box('method-ratings',
+        block('Buy','The potential gain justified the risk at that price.'),
+        block('Watch','Wait for a stated piece of evidence or a better price.'),
+        block('Skip','The case fell short for a new purchase. The Sell filter groups these decisions.')),
+      p('A verified rating passed the full checks. A conditional rating uses an independently checked assumption and names the open issue. Unrated means there is no approved decision.','method-status'),
+      comparison,
+      methodFold('Five questions behind the decision',questions,
+        note('Example · Repeat orders','A supplier can sell out this year and still face falling prices next year. Check what customers will pay when contracts renew, how much capacity rivals are adding and what happens to profit if the next order is smaller.')));
+  }
+  function dailyGuide(){
+    const times=el('ol','method-times');
+    for(const [time,name,detail] of [
+      ['04:05','Morning edition','Collect news and check filings. Normally the first check after Taiwan closes.'],
+      ['12:05','Midday review','Check new evidence, due reviews and unresolved questions.'],
+      ['17:05','Evening edition','Collect news and check filings again. Normally the first check after US and Canadian markets close.'],
+      ['20:05','Late review','Check late disclosures and follow up on gaps from earlier runs.']
+    ]){
+      const item=el('li'),clock=el('time','',time);
+      clock.dateTime=time;
+      item.append(clock,heading(name,3),p(detail));times.append(item);
+    }
+    return methodSection('how-daily','Four scheduled checks in Toronto time. All four revisit open questions. Two collect a new source edition. A scan can update the news while a company keeps its earlier rating.',times,
+      box('cols method-triggers',
+        block('When a review is due','New evidence can bring a check forward. Rated cases return by the stated deadline or 90 calendar days after the model date, whichever comes first. Unrated studies return within 30 days. Scout checks the originals on the due date and again the next Toronto calendar day, even on weekends and holidays.'),
+        block('When a price moves','Scout screens each listing once per completed session. A move of at least 5% in a day or 10% over five sessions prompts a review. Crossing below the low estimate or newly reaching 20% upside to the target also prompts a check. Scout examines splits, company news, entry conditions and downside before judging the move.')),
+      methodFold('What news is checked for each company?',
+        p('CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets, TechCrunch and SecurityWeek supply the six direct feeds. Scout groups duplicates, filters promotions and matches the last seven days of items to every approved company. A new listing joins the next scan.'),
+        p('Filings, industry outlooks and economic releases give context. Scout checks claims against original sources. A feed can have no match, be unavailable or predate a listing’s inclusion. A missing item proves little on its own.'),
+        box('actions',link('See the news →','#news'),link('Check coverage →','#feed-status'))),
+      methodFold('What happens if a check fails?',
+        p('The Mac logs each attempt and its evidence. The next inspection flags missing starts after 30 minutes and unfinished work after 45 minutes. Missing prices get up to two automatic attempts in separate windows. A blocked item keeps its next action and original deadline.'),
+        p('Scout reuses unchanged records and checks affected questions again. A missed disclosure stays open until it can be verified. The public scan time describes the published sources. Private run logs track the remaining work.')));
+  }
+  function engineeringGuide(){
+    const steps=el('ol','method-build');
+    for(const [name,detail] of [
+      ['Research on the Mac mini','One coordinator runs the schedule. Python and SQLite keep documents, versions, checks and progress. Separate GPT-6.3 Astra workers examine only their assignments. Persistent handles independent verification.'],
+      ['Approve the release','Scout checks the previous edition and releases only approved fields. Routine updates change snapshot.json, reports.json and review_log.json. Private documents, worker drafts, watchlists and restricted prices stay off GitHub.'],
+      ['Reproduce on GitHub','GitHub Actions runs offline tests and rebuilds the checked edition. GitHub Pages serves HTML, CSS, JavaScript and data.json. Opening the site reads that edition without running research or collecting news.']
+    ]){
+      const item=el('li');
+      item.append(heading(name,3),p(detail));steps.append(item);
+    }
+    const guide=methodSection('how-engineering','Follow a company from the private research library to the public website. You can reproduce the site with Python and Node.js without a model account.',steps,
+      methodFold('How does Scout avoid repeating work?',
+        p('Scout checks each document’s identity and contents. It reuses unchanged evidence and assigns each open request once. Independent workers can run in parallel within memory and storage limits. If a run stops, the next pass can resume the unfinished work.'),
+        p('Each verification belongs to the exact inputs that were checked. A changed filing can reopen the affected question. An independent reviewer still checks the original evidence before a decision is published.')));
+    if(scan?.receipt||loop.receipt){
+      const history=methodFold('Inspect published review counts',
+        p('A source scan records what was checked for changes. Earlier role counts apply to the original research group. Individual studies have their own evidence and review dates.'));
+      const roles={analyst:'Analyst',challenger:'Challenger',reconcile:'Reconciliation',verify:'Verification'};
+      const counts=receipt=>Object.entries(receipt).map(([k,v])=>(roles[k]||k)+' '+v).join(' · ');
+      if(scan?.receipt)history.append(block('Source scan · '+toronto(data.asOf),counts(scan.receipt)));
+      if(loop.receipt)history.append(block('Research'+(loop.reviewed?' · '+toronto(loop.reviewed):''),counts(loop.receipt)));
+      guide.append(history);
+    }
+    guide.append(box('method-end',link('Setup guide on GitHub ↗','https://github.com/johnson-lee-v0/thesis-scout#engineering-setup','go'),link('Back to top ↑','#how')));
+    return guide;
+  }
   function walkthrough(){
-    title('Research method','How it works','A rating answers whether a new purchase made sense at the reviewed price. Start with the business and the risk, then check the evidence and assumptions.');
-    const help=fold('How to read a company page',
-      box('cols',block('Buy, Watch or Skip','Buy met the entry test at the reviewed price. Watch needs more evidence or a better price. Skip fell short. Sell groups these Skip decisions for new purchases.'),
-        block('Why a rating is conditional','An independent reviewer checked a specific scenario. A full review still has an open question. An unrated case has no released decision.')),
-      box('cols',block('Reading the numbers','Two estimates form the base range. The 12-month target combines them. The bear case shows a separate downside scenario. The quote can change after the review.'),
-        block('Using the check date','Read the condition for entry and the main threat to the case together. The review date is a deadline to check the evidence. It is separate from the target horizon.')),
-      box('cols',block('Fund activity','Quarterly SEC filings show changes in reported positions. They can point to ideas for a separate review. They never set the forecast, valuation or rating.'),
-        block('Fresh evidence','News and filings can reopen an existing question. A new scan leaves earlier ratings in place until a new review clears the checks.')));
-    help.className='chain-guide method-guide';main.append(help);
+    const when=el('time','',scanTime(data.asOf));when.dateTime=data.asOf;
+    const jumps=box('method-jumps');
+    for(const [id,name] of Object.entries(methodSections))jumps.append(link(name,'#'+id));
+    main.append(box('method-head',
+      box('',p('Research method','kicker'),heading('How it works',1),
+        p('Would a new purchase make sense at the price Scout reviewed? Each company shows what would justify buying, what could go wrong and when to check again.','lead'),
+        link('Explore companies →','#companies')),
+      box('method-scan',label('Latest published scan'),when,
+        p(feedSummary()||'Open Sources to see which checks are available for this edition.'),link('See feed status →','#feed-status'))),
+      jumps,ratingGuide(),dailyGuide());
+    const research=methodSection('how-research','The user chooses a company or theme. Scout checks the listing in the US, Canada or Taiwan and follows the same seven steps. Select a step to inspect the evidence.',
+      methodFold('How fund activity can suggest an idea',
+        p('Scout calculates positions from SEC filings for a selected group of managers matched to Dataroma’s Superinvestors. Reports can lag by 45 days. The company shows the comparable quarters available. A measured zero is different from a missing filing.'),
+        p('After each new quarter a private shortlist can identify a reason to investigate, a risk and a deadline. The user chooses which ideas advance. Fund activity stays separate from the forecast and rating. Congressional tracking through Kadoa is paused.')));
     const rail=box('rail'),panel=box('panel');
     rail.setAttribute('role','tablist');rail.setAttribute('aria-label','Research stages');
     panel.id='stage';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
@@ -548,7 +655,7 @@
       panel.setAttribute('aria-labelledby','step-'+i);
       const path=box('pipe');
       flow.forEach((name,j)=>{if(j)path.append(el('span','','→'));path.append(el('b','',name));});
-      panel.replaceChildren(p('Step '+(i+1)+' of '+stages.length+' · '+role,'kicker'),heading(question),p(why),path);
+      panel.replaceChildren(p('Step '+(i+1)+' of '+stages.length+' · '+role,'kicker'),heading(question,3),p(why),path);
       if(i===4){
         panel.append(box('math',p('Sum of reported segments + signed adjustments = consolidated result')));
         const explain=box('block');
@@ -560,26 +667,17 @@
         explain.append(chooser('Explore adjustments',rules.map(([name],j)=>[String(j),name]),'0',v=>{explain.lastChild.textContent=rules[Number(v)][1];}),p(rules[0][1],'block small soft'));
         panel.append(explain);
       }
-      if(i===5)panel.append(box('block',heading('From an operating test to a stock decision',3),
-        p('Pass means the operating idea lacks a demonstrated edge. Both Pass and Pursue go to valuation. An ordinary business outcome can still be attractive at a low enough price.','block'),
-        p('If a future order is uncertain, the base case can value the existing business without credit for the order. The upside and downside cases show what could change. Missing financial evidence, share counts or a verified close still block a verified rating.'),
-        p('For new conditional ratings, Scout weighs two estimates under the most likely assumption. Their values set the range. The weighted value gives the 12-month price target. The bear case has zero weight in that target. It shows what a severe setback could cost and helps judge whether the potential gain is worth the risk. Earlier conditional reviews retain their original assumptions.'),
-        p('A worker sees only normalized figures and cannot search. Its estimate is locked before a separate identity check. If the issuer is recognized, the estimate is excluded. A named analyst uses the filings to build two valuations. An independent reviewer reopens the evidence and investigates mismatched decisions or a gap of 15% or more.'),
-        p('After two failed checks of the latest close, Scout may use the most recent verified close from the previous five trading sessions. Two independently checked price histories must agree. The company page shows both session dates.'),
-        p('The 12-month target spans two named estimates of the price per share and excludes dividends. The anonymous result tests the assumptions and never sets the range. Work backward from the close to the assumptions it requires, then stress the strongest assumption. Check the opposing evidence and name the event that could change the decision.'),
-        p('A fresh review can change a rating while the model stays the same. Scout checks what the dated price requires, what supports the forecast, whether other businesses see similar trends and how much error the case can absorb. It then weighs the potential gain and loss against waiting.'),
-        p('Buy means the case justifies entry. Watch means wait for a specific change. Skip means the case fell short at the reviewed price. Unrated means the assessment remains incomplete.','soft')));
+      if(i===5)panel.append(box('block',heading('From a forecast to a stock decision',4),
+        p('Both Pass and Pursue can go to valuation. An ordinary business can be attractive at the right price. Scout can value existing operations while a future order remains uncertain.','block'),
+        p('Financial inputs come from filings, including SEC data where comparable. Scout checks share counts, currency and home-market terms. For a recent listing it compares matching periods and leaves missing history blank.'),
+        p('A tool-free reviewer sees only normalized figures. Scout locks the estimate before checking whether the reviewer identified the company. Recognition excludes that estimate and is disclosed. The anonymous check carries no weight in the target.'),
+        p('A named analyst values the shares two ways. An independent reviewer reconstructs the case and investigates conflicting decisions or a gap of 15% or more. A new assessment can change a rating even when the model stays the same.'),
+        link('See how to read a valuation ↑','#how-valuation')));
       panel.append(box('block',block('How the check works',how)),box('guard',block('Decision rule',stop)),divider(),fold('Inspect public fields',inspect(i)));
     }
-    main.append(box('flow',rail,panel));show(step);
-    const setup=box('panel',heading('How the agents stay independent',3),box('cols',
-      block('Research','Separate contexts for the reader, analyst, challenger and reconciler. The Mac retrieves issuer-specific material for each role. The challenger builds its own map before seeing the analyst’s reasoning.'),
-      block('Verification','Configured for GPT-6.3 Astra with high reasoning for research and persistent reasoning for independent checks. Packet identifiers bind verdicts to the exact inputs. A configuration alone proves no work.')));
-    if(loop.scope==='issuer')setup.append(p('This batch began with individual issuer requests. Each published case received three checks covering source documents, business economics and the final assessment. The daily news screen has its own record.','block soft'));
-    if(scan)setup.append(p('The latest scan updated public sources only. It added no assessments, ratings or targets.','block soft'),
-      small('Latest scan · '+Object.entries(scan.receipt).map(([k,v])=>k+' '+v).join(' · ')));
-    setup.append(divider(),small(loop.receipt?(scan?'Earlier review · '+toronto(loop.reviewed):'Published role counts')+' · '+Object.entries(loop.receipt).map(([k,v])=>k+' '+v).join(' · '):'No completed research receipts have been published since the reset.'));
-    main.append(setup,box('panel',heading('Investment philosophy',3),p('A good company can be a poor opportunity. Start with how a customer’s behavior could change. Ask what the strongest competing explanation predicts, how much cash reaches owners and what the price already requires. If that difference cannot justify the risk, pass.','block'),p('Conviction can come before the next report. Name the leading clue, the cost of waiting, the downside if wrong and the date to revisit the claim.','soft')));
+    research.append(box('flow',rail,panel));
+    main.append(research,engineeringGuide());
+    show(step);
   }
   function gapDetails(){
     const names=caseTickers(scan.missing).filter(t=>!recovered(t));
@@ -2060,7 +2158,14 @@
     const hash=location.hash.slice(1);
     const t=hash.replace(/^(evidence|review)-/,'');
     const valid=Object.hasOwn(book,t);
-    const page=hash==='ai'?'ai':hash==='news'?'news':['how','how-it-works','workflow'].includes(hash)?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
+    const section=Object.hasOwn(methodSections,hash);
+    const method=section||['how','how-it-works','workflow'].includes(hash);
+    if(method&&main.dataset.page==='how'){
+      if(section)openAt(document.getElementById(hash));
+      else{main.focus({preventScroll:true});window.scrollTo(0,0);}
+      return;
+    }
+    const page=hash==='ai'?'ai':hash==='news'?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
     for(const a of document.querySelectorAll('nav a')){
       if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
@@ -2076,7 +2181,8 @@
     else if(page==='sources')proof(valid?t:selected);
     else companies(valid?t:'',!scan&&hash==='reviewed');
     if(!updateDirectory)document.title=main.querySelector('h1').textContent+' · Thesis Scout';
-    window.scrollTo(0,0);
+    if(section)openAt(document.getElementById(hash));
+    else window.scrollTo(0,0);
   }
   async function start(){
     const response=await fetch('./data.json',{cache:'no-store'});

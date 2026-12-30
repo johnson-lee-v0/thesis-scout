@@ -286,6 +286,7 @@ class PublicationTest(unittest.TestCase):
             const assert=require("node:assert/strict");
             const document={getElementById(){return this.createElement('div')},createElement(tag){
               return {tag,children:[],dataset:{},append(...nodes){this.children.push(...nodes)},setAttribute(){},
+                replaceChildren(...nodes){this.children=nodes},
                 get lastElementChild(){return this.children.at(-1)},remove(){},
                 insertBefore(node,before){this.children.splice(before?this.children.indexOf(before):this.children.length,0,node)},
                 addEventListener(type,handler){this[type]=handler},
@@ -319,6 +320,53 @@ class PublicationTest(unittest.TestCase):
         """
         script=dom+js[:js.index("  start().catch(")]+fixture+test+"})();"
         subprocess.run(["node"],input=script,text=True,check=True,timeout=10)
+
+    def test_method_links_schedule_and_coverage_follow_the_public_edition(self):
+        from engine.monitor import PUBLISHER_FEEDS
+        root = Path(guard.__file__).parent
+        guide = (root / "README.md").read_text()
+        self._run_company_ui(r"""
+            const guide="""+json.dumps(guide)+""";
+            const feeds="""+json.dumps(list(PUBLISHER_FEEDS))+r""";
+            const text=n=>all(n).map(item=>item.textContent||'').join(' ');
+            // Only one company was in scope when this historical scan ran.
+            book.XYZ={name:'Another example'};
+            data.sources=[{id:'news',publisherFeeds:{first:'checked',second:'missing'},checkedTickers:['ABC','OLD']}];
+            walkthrough();
+            const jumps=byClass(main,'method-jumps')[0].children.map(a=>a.href);
+            assert.deepEqual(jumps,Object.keys(methodSections).map(key=>'#'+key));
+            for(const hash of jumps){
+              assert.ok(guide.includes('/'+hash+')'));
+              assert.equal(all(main).filter(node=>node.id===hash.slice(1)).length,1);
+            }
+            assert.equal(byClass(main,'step').length,7);
+            assert.equal(byClass(main,'method-questions')[0].children.length,5);
+            const times=byClass(main,'method-times')[0].children.map(li=>li.children[0].dateTime);
+            assert.deepEqual(times,['04:05','12:05','17:05','20:05']);
+            assert.deepEqual(guide.split('\n').filter(x=>/^\| [0-9]{2}:[0-9]{2} /.test(x)).map(x=>x.slice(2,7)),times);
+            for(const name of feeds)assert.ok(guide.includes(name)&&text(main).includes(name));
+            const scanBox=byClass(main,'method-scan')[0];
+            assert.equal(scanBox.children[1].dateTime,asOf);
+            assert.ok(text(scanBox).includes('1 of 2 publisher feeds'));
+            assert.ok(text(scanBox).includes('1 of 2 companies'));
+            assert.ok(all(main).some(n=>n.href==='#feed-status'));
+            assert.ok(guide.includes('## Engineering setup'));
+            assert.ok(all(main).some(n=>n.href?.endsWith('/thesis-scout#engineering-setup')));
+            main.replaceChildren();delete data.sources;walkthrough();
+            assert.ok(!text(byClass(main,'method-scan')[0]).includes('of 2'));
+        """)
+
+    def test_preview_instructions_create_a_fresh_destination_before_staging(self):
+        guide=(Path(guard.__file__).parent/"README.md").read_text()
+        commands=guide.split("```sh\n")[-1].split("```")[0].splitlines()
+        self.assertEqual(commands[:5], [
+            "python3 -B guard.py source .",
+            "python3 -B -m unittest discover -p 'test_*.py'",
+            'out="$(mktemp -d)/site"',
+            'python3 -B scout.py stage "$out"',
+            'python3 -B guard.py site "$out"',
+        ])
+        self.assertTrue(commands[5].endswith('--bind ::1 --directory "$out"'))
 
     def test_forecast_context_follows_the_displayed_call_in_both_views(self):
         self._run_company_ui("""

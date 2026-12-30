@@ -750,14 +750,14 @@ class ReleaseBoundary(unittest.TestCase):
         profiles=studies["profiles"]
         expected={"UBER":("NYSE",1543151),"GPRO":("NASDAQ",1500435),
                   "HDSN":("NASDAQ",925528),"BKD":("NYSE",1332349),
-                  "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"2454.TW":("TWSE",None)}
+                  "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"SNDK":("NASDAQ",2023554),"2454.TW":("TWSE",None)}
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
         for ticker,(venue,cik) in expected.items():
             item=profiles[ticker]
             self.assertEqual((item["venue"],item.get("cik")),(venue,cik))
             self.assertIs(item["readingVerified"],True)
-            self.assertEqual(item["asOf"],"2026-12-29")
+            self.assertEqual(item["asOf"],"2026-12-30" if ticker=="SNDK" else "2026-12-29")
             self.assertNotIn(ticker,snapshot["stockCalls"])
             self.assertEqual(set(item["documents"]),{"annual","quarter_latest","quarter_previous"})
             self.assertTrue(item["role"] and item["proof"] and item["test"])
@@ -849,13 +849,15 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),70)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),71)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
                              {"2330.TW","2049.TW","2454.TW","S.TO","ANT"})
             self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),76)
+            self.assertEqual(len(rows),77)
+            self.assertEqual(rows["SNDK"],dict(sample=78,n=[2,2,1],shares=[281703,768,1900],
+                             moves=dict(new=0,up=1,down=0,gone=1),nlarge=0,restsh=[281703,768,1900]))
             self.assertEqual(studies["fundScope"]["2454.TW"],dict(first=None,gap="local",link=False))
             self.assertEqual(rows["UTI"],dict(sample=78,n=[0,0,0],shares=[0,0,0],
                              moves=dict(new=0,up=0,down=0,gone=0),nlarge=0,restsh=[0,0,0]))
@@ -868,7 +870,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),73)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),74)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):
@@ -920,7 +922,7 @@ class ReleaseBoundary(unittest.TestCase):
         first=dict(sample=80,n=[2],shares=[3050])
         rows={t:row for t in snap["fundActivity"]["rows"]}
         nxt=dict(period="2026-12-31",through="2027-02-28",selected=83,rosterDate="2026-12-29",
-                 rows=rows,splits={"CRWD":[4,1,1]})
+                 rows=rows,splits={"CRWD":[4,1,1],"SNDK":[8,8,1]})
         def validate():
             return ev.validate_fund_activity(d,studies,dict(nxt,panelRef=ev.fund_stamp(nxt)))
         with self.assertRaises(ValueError):
@@ -942,7 +944,11 @@ class ReleaseBoundary(unittest.TestCase):
                 validate()
         with patch.dict(rows,ANT=dict(first,n=[0],shares=[0])):
             validate()  # A checked zero is valid even for a new listing.
-        with patch.dict(nxt,splits={"CRWD":[4,4,1]}),self.assertRaises(ValueError):
+        for bad in ({"CRWD":[4,1,1]}, {"CRWD":[4,1,1],"SNDK":[8,1,1]},
+                    {"CRWD":[4,1,1],"SNDK":[8,8,8]}):
+            with patch.dict(nxt,splits=bad),self.assertRaises(ValueError):
+                validate()
+        with patch.dict(nxt,splits={"CRWD":[4,4,1],"SNDK":[8,8,1]}),self.assertRaises(ValueError):
             validate()
         with patch.dict(d,asOf="2027-02-27T12:00:00Z"),self.assertRaises(ValueError):
             validate()
@@ -1026,6 +1032,20 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(ev.visible_forecasts(doc,studies),{"INTU":{"ticker":"INTU"}})
         self.assertIn("decisionRef",notes["ABC"])
 
+
+    def test_sandisk_investor_deck_is_pinned_to_the_reviewed_page(self):
+        studies=scout.read(scout.ROOT/"snapshot.json").get("issuerStudies",{})
+        if not studies:
+            return
+        call=studies["stockCalls"]["SNDK"]
+        url,=[u for u in call["sources"] if u.endswith("#page=11")]
+        self.assertTrue(guard.research_link(url))
+        ev._validate_call_fields({"SNDK":call})
+        for other in (url[:-1]+"2",url+"0",url.replace("sandisk","example"),url+"?x=1"):
+            self.assertFalse(guard.research_link(other))
+            changed=dict(call,sources=[other if u==url else u for u in call["sources"]])
+            with self.assertRaises(ValueError):
+                ev._validate_call_fields({"SNDK":changed})
 
     def test_citrini_evidence_does_not_authorize_other_addresses(self):
         studies=scout.read(scout.ROOT/"snapshot.json").get("issuerStudies",{})

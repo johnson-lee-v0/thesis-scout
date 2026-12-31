@@ -204,6 +204,26 @@ Open the local address printed by the server and choose **How it works**. The pr
 These dated examples preserve earlier decisions. Open [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for the latest published view.
 
 <details>
+<summary>December 31, 2026 · Individual reviews</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [Adobe (ADBE)](https://johnson-lee-v0.github.io/thesis-scout/#review-ADBE) | Buy | Check for 386 million or fewer shares at fiscal year-end. Then test first-quarter sales of at least $7.3 billion and a 38% operating margin under GAAP. |
+| [Cigna (CI)](https://johnson-lee-v0.github.io/thesis-scout/#review-CI) | Conditional Buy | Check for at least $4.6 billion of 2026 Healthcare adjusted pretax profit and an outlook supporting 6% growth in 2027. |
+| [F5 (FFIV)](https://johnson-lee-v0.github.io/thesis-scout/#review-FFIV) | Conditional Skip | Revisit if December-quarter sales exceed $895 million, software grows at least 10% and adjusted operating margin exceeds 34%. |
+| [Mastercard (MA)](https://johnson-lee-v0.github.io/thesis-scout/#review-MA) | Watch | Check fourth-quarter transaction growth of at least 8%, organic network and service growth of 9% and 15%, and annual cash flow after equipment and software above $14.8 billion. |
+
+ADBE · The December 9 release covers fiscal 2026. The annual report in this review covers fiscal 2025. The statement comparison awaits the full fiscal 2026 filing and a check of the matched periods.
+
+Scout excluded a recognized estimate for MA and used a named valuation with independent verification.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 30, 2026 · Six individual reviews</summary>
 
 [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) includes six more US listings. Each review links the business, filings, assumptions, valuation range, downside and next decision. The comparison uses December 29. The quote widget shows its own timestamp.

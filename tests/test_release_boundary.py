@@ -830,6 +830,46 @@ class ReleaseBoundary(unittest.TestCase):
         self.assertEqual(len(studies["profiles"][t]["documents"]),3)
         self.assertEqual(studies["profiles"][t]["conditionalRating"]["priceDate"],"2026-12-29")
 
+    def test_december_31_issuer_evidence_and_listing_units(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        s=snap.get("issuerStudies")
+        if not s:
+            return
+        panel=snap["fundActivity"]["rows"]
+        expected={'ADBE': ('Buy', 'verified', '', [10, 10, 12]),
+                  'CI': ('Buy', 'conditional', '', [8, 8, 9]),
+                  'FFIV': ('Skip', 'conditional', '', [1, 2, 2]),
+                  'MA': ('Watch', 'verified', 'identified_excluded', [22, 23, 24])}
+        for t,(rating,kind,path,counts) in expected.items():
+            with self.subTest(issuer=t):
+                note=s["explanations"][t]
+                profile=s["profiles"][t]
+                decision=s["stockCalls"].get(t) or profile["conditionalRating"]
+                self.assertEqual((note["rating"],note["kind"]),(rating,kind))
+                self.assertEqual(profile.get("reviewPath",""),path)
+                self.assertEqual(decision["rating"],rating)
+                self.assertEqual(note["asOf"],"2026-12-31")
+                self.assertGreater(decision["due"],note["asOf"])
+                self.assertEqual(s["ratingReviews"][t]["priceDate"],"2026-12-30")
+                self.assertTrue(s["decisionTests"][t]["expectation"].startswith("Dec 30, 2026 · "))
+                self.assertEqual(s["decisionTests"][t]["view"],"implied")
+                self.assertEqual(s["ratingReviews"][t]["reviewRef"],ev.forecast_key(t,[note,s["briefs"][t],s["decisionTests"][t]]))
+                self.assertEqual(len(note["sources"]),2)
+                url=s["ratingReviews"][t]["observed"]["source"]
+                self.assertTrue(guard.rating_citation(url))
+                self.assertFalse(guard.rating_citation(url+"#unapproved"))
+                self.assertNotIn("entryPrice",decision)
+                self.assertNotIn("market_record",decision)
+                if snap["fundActivity"]["period"]=="2026-09-30":
+                    self.assertEqual(panel.get(t,{}).get("n"),counts)
+                if kind=="conditional":
+                    self.assertTrue(decision["independent"])
+                    self.assertNotIn(t,s["stockCalls"])
+                else:
+                    self.assertTrue(decision["checks"]["release"])
+                    self.assertEqual(decision["checks"]["anonymous"],not path)
+                    self.assertEqual(decision["currency"],"CAD" if t.endswith(".TO") else "USD")
+
     def test_individual_decisions_retain_sources_and_model_limits(self):
         snap=scout.read(scout.ROOT/"snapshot.json")
         s=snap.get("issuerStudies")
@@ -871,13 +911,18 @@ class ReleaseBoundary(unittest.TestCase):
                   "UTI":("NYSE",1261654),"QXO":("NYSE",1236275),"SNDK":("NASDAQ",2023554),"2454.TW":("TWSE",None),
                   "ANET":("NYSE",1596532),"CRDO":("NASDAQ",1807794),"LEN":("NYSE",920760),
                   "NFLX":("NASDAQ",1065280),"OLED":("NASDAQ",1005284),"TEM":("NASDAQ",1717115)}
+        december31={'ADBE': ('NASDAQ', 796343),
+                     'CI': ('NYSE', 1739940),
+                     'FFIV': ('NASDAQ', 1048695),
+                     'MA': ('NYSE', 1141391)}
+        expected.update(december31)
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
         for ticker,(venue,cik) in expected.items():
             item=profiles[ticker]
             self.assertEqual((item["venue"],item.get("cik")),(venue,cik))
             self.assertIs(item["readingVerified"],True)
-            self.assertEqual(item["asOf"],"2026-12-30" if ticker in ("SNDK","ANET","CRDO","LEN","NFLX","OLED","TEM") else "2026-12-29")
+            self.assertEqual(item["asOf"],"2026-12-31" if ticker in december31 else "2026-12-30" if ticker in ("SNDK","ANET","CRDO","LEN","NFLX","OLED","TEM") else "2026-12-29")
             self.assertNotIn(ticker,snapshot["stockCalls"])
             self.assertEqual(set(item["documents"]),{"annual","quarter_latest","quarter_previous"})
             self.assertTrue(item["role"] and item["proof"] and item["test"])
@@ -986,13 +1031,13 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),77)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),81)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {"2330.TW","2049.TW","2454.TW","S.TO","ANT"})
-            self.assertEqual(activity["splits"],{"CRWD":[4,4,1]})
+                             {'2049.TW','2330.TW','2454.TW','ANT','S.TO'})
+            self.assertEqual(activity["splits"],{'CRWD': [4, 4, 1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),83)
+            self.assertEqual(len(rows),87)
             self.assertEqual({t:rows[t]["n"] for t in ("ANET","CRDO","LEN","NFLX","OLED","TEM")}, {
                 "ANET":[1,2,2],"CRDO":[1,2,3],"LEN":[4,4,5],"NFLX":[8,11,11],"OLED":[0,0,0],"TEM":[2,2,2]})
             self.assertEqual(rows["NFLX"]["shares"],[18299675,37355486,47195773])
@@ -1011,7 +1056,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),80)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),84)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

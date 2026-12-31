@@ -846,6 +846,10 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "ADBE":r"Adobe (?:Inc|Creative Cloud|Acrobat|Photoshop|Firefly|Illustrator|software|shares|reports?|earnings|stock|raises|launches|unveils|cuts|announces|CEO)|Photoshop|(?-i:ADBE)",
+    "CI":r"Cigna|Evernorth",
+    "FFIV":r"F5(?:,? Inc| Networks| BIG-IP| NGINX| Labs| shares| software| security| stock| reports?| earnings| raises| announces| cuts| wins| acquires| unveils| launches)|(?-i:FFIV)",
+    "MA":r"Mastercard",
     "2330.TW":r"TSMC|Taiwan Semiconductor Manufacturing|台積電",
     "2454.TW":r"MediaTek|聯發科",
     "ALGN":r"Invisalign", "AMPX":r"Amprius", "BKD":r"Brookdale Senior Living",
@@ -867,7 +871,7 @@ _BRAND = {
     "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
     "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
 }
-_CONTEXTUAL = frozenset(("COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+_CONTEXTUAL = frozenset(("ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
 
 
 @lru_cache(maxsize=1024)

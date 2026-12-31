@@ -221,6 +221,23 @@ Reported manager activity uses the same selected SEC sample. It does not affect 
 </details>
 
 <details>
+<summary>December 31, 2026 · Further company reviews</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [The Hartford Insurance Group, Inc. (HIG)](https://johnson-lee-v0.github.io/thesis-scout/#review-HIG) | Watch | Check that underlying costs stay at or below 89.5 cents per commercial premium dollar and Hartford keeps at least 84% of small business policies. |
+| [Constellation Brands, Inc. (STZ)](https://johnson-lee-v0.github.io/thesis-scout/#review-STZ) | Watch | Look for rising US deliveries to retailers, shipment growth within two percentage points of that pace and at least $1.6 billion in annual free cash flow. |
+| [United Microelectronics Corporation (UMC)](https://johnson-lee-v0.github.io/thesis-scout/#review-UMC) | Skip | Check for NT$24.09 billion in December sales, then at least 1.21 million wafer shipments, 90% factory use and a 32.5% gross margin for the quarter. |
+
+UMC · US depositary shares represent five Taiwan shares each. Scout checked the SEC interim reports and the annual filing. Comparable quarterly data were unavailable in the automatic statement history.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 31, 2026 · Additional company reviews</summary>
 
 Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.

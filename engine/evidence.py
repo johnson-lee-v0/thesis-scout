@@ -1695,7 +1695,7 @@ def replay(snap, events, log):
     from engine import publish as p
     require(snap.get("generation") == GENERATION)
     extra=snap
-    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage","issuerStudies","fundActivity")}
+    snap={k:v for k,v in snap.items() if k not in ("financialMetrics","disclosureCoverage","issuerStudies","fundActivity","outlook2027")}
     keys = SNAPSHOT_FIELDS | {"result"}
     require(set(snap)-{"retrieval","stockCalls","valuationGaps"} == keys)
     d = {k:v for k,v in snap.items() if k != "result"}

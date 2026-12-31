@@ -36,6 +36,74 @@ def generation_sources(rows, prior, now, *, discovery=False):
     return dict(events=[], sources=sources)
 
 
+
+class MorningOutlook(unittest.TestCase):
+    def setUp(self):
+        self.at="2026-12-31T09:10:00Z"
+        self.prev="2026-12-30T09:13:00Z"
+        self.doc=dict(asOf=self.at, resetAt="2026-12-25T11:00:00Z",
+                      events=[dict(id="a"*24, firstSeen="2026-12-30T22:15:00Z"),
+                              dict(id="b"*24, firstSeen="2026-12-29T09:00:00Z")],
+                      reviewLoop=dict(scan=dict(previous="2026-12-30T22:15:00Z",new=[])))
+        self.inputs=dict(mix=[0,2,1,1], calls="1"*24, evidence="2"*24,
+                         versions={"a"*24:"3"*24,"b"*24:"4"*24}, feeds=4,total=5,filings=False)
+        self.old=dict(self.inputs,through=self.prev,versions={"b"*24:"4"*24})
+        self.inputs_mock=self.enterContext(patch.object(p,"outlook_inputs",return_value=self.inputs))
+
+    def test_evening_report_enters_next_morning_once(self):
+        row=p.outlook_review(self.doc,{},self.old)
+        self.assertEqual(row["added"],["a"*24])
+        self.assertFalse(row["decisionsChanged"] or row["evidenceChanged"])
+        self.assertEqual(row["since"],self.prev)
+        p.validate_outlook(self.doc,row)
+        for at in (self.at,"2026-12-31T22:14:42Z"):
+            with self.assertRaises(ValueError):
+                p.outlook_review(dict(self.doc,asOf=at),{},row)
+        later=dict(self.doc,asOf="2027-01-01T09:12:00Z")
+        self.assertFalse(p.outlook_review(later,{},row)["added"])
+        self.inputs["versions"]["b"*24]="5"*24
+        self.inputs["evidence"]="6"*24
+        self.inputs["calls"]="7"*24
+        self.inputs["mix"]=[1,2,0,1]
+        revised=p.outlook_review(later,{},dict(row,versions={"a"*24:"3"*24,"b"*24:"4"*24}))
+        self.assertEqual(revised["added"],["b"*24])
+        self.assertTrue(revised["evidenceChanged"] and revised["decisionsChanged"])
+        self.assertEqual(revised["before"],[0,2,1,1])
+
+    def test_revision_and_missing_inputs_never_inherit_a_judgment(self):
+        row=copy.deepcopy(p.outlook_review(self.doc,{},self.old))
+        pick=dict(id="a"*24, factor="orders", signal="pressure")
+        row.update(reviewed=True,selections=[pick])
+        studies=dict(ratingReviews={"ABC":{}})
+        self.assertEqual(p.outlook_view(self.doc,studies,row)["selections"],[pick])
+        self.inputs["versions"]["a"*24]="7"*24
+        with self.assertRaises(ValueError):
+            p.outlook_view(self.doc,studies,row)
+        evening=dict(self.doc,asOf="2026-12-31T22:25:00Z")
+        view=p.outlook_view(evening,studies,row)
+        self.assertEqual(view["through"],self.at)
+        self.assertEqual(view["count"],1)
+        self.assertFalse(view["selections"] or view["reports"])
+        self.inputs.update(versions={},feeds=0)
+        self.assertFalse(p.outlook_view(evening,studies,row)["selections"])
+
+    def test_no_new_stock_call_or_arbitrary_prose(self):
+        row=p.outlook_review(self.doc,{},self.old)
+        key="a"*24
+        pick=dict(id=key,factor="pricing",signal="question")
+        for invalid in [dict(comment="private"),dict(through="2027-02-01T09:00:00Z"),
+                        dict(feeds=True),dict(mix=[1,2,3]),dict(added=["d"*24]),dict(total=0),
+                        dict(calls="private"),dict(selections=[pick]),dict(versions={"raw":"0"*24})]:
+            with self.assertRaises(ValueError):
+                p.validate_outlook(self.doc,dict(row,**invalid))
+        for bad in [dict(pick,signal="Buy"),dict(pick,extra="copy"),dict(pick,id="b"*24),
+                    dict(pick,factor="Other"),dict(pick,url="unapproved")]:
+            with self.assertRaises(ValueError):
+                p.validate_outlook(self.doc,dict(row,reviewed=True,selections=[bad]))
+        with self.assertRaises(ValueError):
+            p.validate_outlook(self.doc,dict(row,reviewed=True,selections=[pick,pick]))
+        self.assertIsNone(p.edition_outlook(self.doc,{"ratingReviews":{"ABC":{}}}))
+
 class Generation(unittest.TestCase):
     def setUp(self):
         self.now = p.iso("2026-12-26T14:00:00Z")

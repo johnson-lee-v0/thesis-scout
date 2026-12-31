@@ -2,9 +2,17 @@
 
 **Would a new purchase make sense at the price Scout reviewed?** Open a company to see the decision, what its customers pay for, how the forecast becomes a valuation and what would change the answer.
 
-[Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#feed-status) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
+[Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) · [2027 Outlook](https://johnson-lee-v0.github.io/thesis-scout/#outlook) · [AI layers](https://johnson-lee-v0.github.io/thesis-scout/#ai) · [News](https://johnson-lee-v0.github.io/thesis-scout/#news) · [Sources](https://johnson-lee-v0.github.io/thesis-scout/#feed-status) · [How it works](https://johnson-lee-v0.github.io/thesis-scout/#how)
 
 [Reading a review](#reading-a-company-review) · [Daily checks](#when-scout-revisits-a-company) · [Research](#research-sequence) · [Valuation](#how-the-stock-decision-works) · [Fund activity](#how-to-read-fund-activity) · [Engineering setup](#engineering-setup) · [Release history](#selected-releases)
+
+## The 2027 investment outlook
+
+Start with [2027 Outlook](https://johnson-lee-v0.github.io/thesis-scout/#outlook) for the investment case across the companies. Scout looks for repeat orders that turn into cash per share. A premium can make sense if the buyer keeps coming back, incremental investment earns a good return and the price leaves room for a forecasting error.
+
+Choose a theme to see the evidence, what could go wrong and a company test. Expand a research group to find every decision behind its count. Each listing counts once, including conditional decisions. Prices have their own dates. These companies are a selected sample and cannot predict a market index.
+
+The morning review compares approved decisions, dated industry observations and new or revised reports against the last assessment. It identifies evidence for or against the view and questions worth following. A missing interpretation is labelled as an automatic comparison. Gaps in coverage remain visible. The evening edition keeps that morning’s assessment and hides interpretations of revised or withdrawn reports. A change to an individual investment decision still requires independent review.
 
 ## Reading a company review
 
@@ -28,7 +36,7 @@ One coordinator on the Mac mini runs [four checks a day](https://johnson-lee-v0.
 
 | Toronto | Scheduled work |
 | --- | --- |
-| 04:05 | Collect publisher news and check filings. Normally the first check after the Taiwan close. |
+| 04:05 | Collect publisher news, check filings and review the 2027 outlook. Normally the first check after the Taiwan close. |
 | 12:05 | Check material developments, review deadlines and retry outstanding gaps. |
 | 17:05 | Collect the second source edition. Normally the first check after US and Canadian markets close. |
 | 20:05 | Check late disclosures, open questions and unresolved work. |

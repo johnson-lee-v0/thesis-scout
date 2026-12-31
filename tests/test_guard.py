@@ -321,6 +321,32 @@ class PublicationTest(unittest.TestCase):
         script=dom+js[:js.index("  start().catch(")]+fixture+test+"})();"
         subprocess.run(["node"],input=script,text=True,check=True,timeout=10)
 
+    def test_outlook_counts_conditional_once_and_keeps_questions_separate(self):
+        self._run_company_ui("""
+            const rows=[{key:'buy'},{key:'watch',conditional:true},{key:'sell'},{key:'open'}];
+            assert.deepEqual(outlookMix(rows),[1,1,1,1]);
+            const score=outlookScore(rows);
+            assert.equal(byClass(score,'outlook-strip')[0].children.length,4);
+            assert.match(byClass(score,'outlook-caption')[0].textContent,/3 rated, including 1 conditional/);
+            assert.deepEqual(outlookMix([]),[0,0,0,0]);
+            reports=['one','two','three'].map(id=>({id,source:'news',publisher:'Newsroom',
+              url:'https://www.cnbc.com/2026/12/21/news-'+id+'.html',subject:'Financing',
+              kind:'business',tickers:['ABC'],published:'2026-12-21T13:00:00Z'}));
+            const comparison={reports:['one','two'],reviewed:false,selections:[]};
+            const questions=outlookHighlights(comparison);
+            assert.equal(questions.length,1);
+            assert.equal(questions[0].signal,'question');
+            const checked={...comparison,reviewed:true};
+            assert.deepEqual(outlookHighlights(checked),[]);
+            const selections=[{id:'two',factor:'use',signal:'pressure'},{id:'three',factor:'pricing',signal:'supports'}];
+            const picks=outlookHighlights({...checked,selections});
+            assert.deepEqual(picks.map(x=>[x.item.id,x.factor,x.signal]),[['two','use','pressure']]);
+            assert.deepEqual(outlookHighlights({...checked,reports:[],selections}),[]);
+        """)
+        base=Path(guard.__file__).parent
+        for path in ("web/index.html","README.md"):
+            self.assertIn("#outlook",(base/path).read_text())
+
     def test_updates_link_to_the_counted_reports_and_split_open_checks(self):
         self._run_company_ui("""
             book.XYZ={name:"Another company"};book.DEF={name:"Prior case"};

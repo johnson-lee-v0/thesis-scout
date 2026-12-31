@@ -637,6 +637,135 @@ def display_index(doc):
     return index
 
 
+
+# A compact record of the morning comparison. The coordinator may select only
+# a reviewed public event and predefined economic tests. Never ship reasoning,
+# monitoring packets, raw headlines, private tickers, quotes or new decisions.
+OUTLOOK_FACTORS = ("use", "collections", "pricing", "retention", "orders", "costs", "access")
+OUTLOOK_SIGNALS = ("supports", "pressure", "question")
+_OUTLOOK_START = "2026-12-30T22:15:57Z"
+
+
+def outlook_inputs(doc, studies):
+    """Take only the current approved decisions, evidence and direct publisher records."""
+    cases = studies.get("briefs", {})
+    forecasts = evidence.visible_forecasts(doc, studies)
+    briefs = evidence.visible_briefs(doc, studies, forecasts)
+    tests = evidence.visible_decision_tests(doc, studies, forecasts, briefs)
+    ratings = evidence.visible_rating_reviews(studies, forecasts, briefs, tests)
+    calls = {}
+    for t in sorted(cases):
+        fallback = forecasts.get(t, {}).get("rating")
+        calls[t] = ratings.get(t, {}).get("rating", fallback)
+    mix = [list(calls.values()).count(x) for x in ("Buy", "Watch", "Skip", None)]
+    check(sum(mix) == len(cases))
+    observations = {t:row.get("observed") for t,row in ratings.items()}
+    index = display_index(doc)
+    versions = {}
+    for event in doc.get("events", []):
+        k = event["id"]
+        if event["source"] != "news" or k not in index["labels"]:
+            continue
+        industry = index["labels"][k][0] == "industry"
+        if not industry and (k not in index.get("subjects", {}) or not set(event["tickers"]) & set(cases)):
+            continue
+        # Bind a selection to this publication and version, not just its URL.
+        versions[k] = evidence.digest([event["published"], event["title"], sorted(event["tickers"])])
+    feeds = index.get("publisherFeeds", {})
+    return dict(mix=mix, calls=evidence.digest(calls), evidence=evidence.digest(observations),
+                versions=versions, feeds=sum(v=="checked" for v in feeds.values()),
+                total=len(monitor.PUBLISHER_FEEDS), filings=doc.get("indexScan",{}).get("filingStatus")=="ok")
+
+
+def outlook_review(doc, studies, last=None, *, opening=False):
+    """Compare against the prior morning so a new evening report is counted exactly once."""
+    now = doc["asOf"]
+    local = iso(now).astimezone(ZoneInfo("America/Toronto"))
+    check((opening and now == _OUTLOOK_START and not last) or
+          (not opening and 4 <= local.hour < 17 and local.year <= 2027))
+    if last:
+        check(last["through"] < now and iso(last["through"]).astimezone(local.tzinfo).date() < local.date())
+    current = outlook_inputs(doc, studies)
+    scan = doc.get("reviewLoop", {}).get("scan", {})
+    since = last["through"] if last else scan.get("previous")
+    if not since and len(doc.get("runs", []))>1:
+        since = doc["runs"][1]["asOf"]
+    check(since and iso(since) < iso(now))
+    old = last["versions"] if last else {}
+    added = []
+    for e in doc["events"]:
+        k = e["id"]
+        if k not in current["versions"]:
+            continue
+        if k in old:
+            changed = old[k] != current["versions"][k]
+        else:
+            changed = e["firstSeen"] > since or k in scan.get("new", [])
+        if changed:
+            added.append(k)
+    return dict(through=now, since=since, **current, added=sorted(added),
+                before=last["mix"] if last else [],
+                decisionsChanged=bool(last and current["calls"]!=last["calls"]),
+                evidenceChanged=bool(last and current["evidence"]!=last["evidence"]),
+                reviewed=False, selections=[])
+
+
+def validate_outlook(doc, row):
+    """Strict non-prose interface, including when a later edition carries the morning unchanged."""
+    check(type(row) is dict and set(row)==set(
+        "through since mix calls evidence versions feeds total filings added before decisionsChanged evidenceChanged reviewed selections".split()))
+    end = iso(row["through"])
+    local = end.astimezone(ZoneInfo("America/Toronto"))
+    check(iso(doc["resetAt"]) <= iso(row["since"]) < end <= iso(doc["asOf"]))
+    check((4 <= local.hour < 17 and local.year <= 2027) or row["through"] == _OUTLOOK_START)
+    check(type(row["feeds"]) is int and type(row["total"]) is int and
+          0 <= row["feeds"] <= row["total"] <= 20 and row["total"] > 0)
+    check(all(type(row[k]) is bool for k in ("filings","decisionsChanged","evidenceChanged","reviewed")))
+    for k in ("mix", "before"):
+        values = row[k]
+        check(type(values) is list and (len(values)==4 or (k=="before" and not values))
+              and all(type(n) is int and 0 <= n <= 10000 for n in values))
+    check(sum(row["mix"]) > 0)
+    def key(value):
+        return type(value) is str and bool(re.fullmatch("[a-f0-9]{24}", value))
+    versions, added = row["versions"], row["added"]
+    check(key(row["calls"]) and key(row["evidence"]))
+    check(type(versions) is dict and len(versions)<=3000 and all(key(k) and key(v) for k,v in versions.items()))
+    check(type(added) is list and all(key(k) and k in versions for k in added) and added==sorted(set(added)))
+    check(type(row["selections"]) is list and len(row["selections"])<=3)
+    check(row["reviewed"] or not row["selections"])
+    seen = set()
+    for pick in row["selections"]:
+        check(type(pick) is dict and set(pick)=={"id","factor","signal"})
+        k = pick["id"]
+        check(key(k) and k in added and k not in seen and
+              pick["factor"] in OUTLOOK_FACTORS and pick["signal"] in OUTLOOK_SIGNALS)
+        seen.add(k)
+
+
+def edition_outlook(doc, studies, previous=None):
+    # The first evening release is an opening assessment, never a backdated scheduled review.
+    if previous is None and doc.get("asOf")==_OUTLOOK_START and studies.get("ratingReviews"):
+        return outlook_review(doc, studies, opening=True)
+    return previous
+
+
+def outlook_view(doc, studies, row):
+    """Hide references to revised or withdrawn stories, even during the same day."""
+    check(isinstance(studies, dict) and bool(studies.get("ratingReviews")))
+    validate_outlook(doc, row)
+    live = outlook_inputs(doc, studies)
+    if row["through"] == doc["asOf"]:
+        check(all(row[k]==v for k,v in live.items() if k in ("feeds","total","filings","versions")))
+    fresh = [k for k in row["added"] if live["versions"].get(k)==row["versions"][k]]
+    return dict(through=row["through"], since=row["since"], opening=row["through"]==_OUTLOOK_START,
+                reviewed=row["reviewed"], mix=row["mix"], before=row["before"], feeds=row["feeds"], total=row["total"],
+                filings=row["filings"], reports=fresh, count=len(row["added"]),
+                evidenceChanged=row["evidenceChanged"], decisionsChanged=row["decisionsChanged"],
+                newer=any(row[k]!=live[k] for k in ("calls","evidence")),
+                selections=[r for r in row["selections"] if r["id"] in fresh])
+
+
 def public_panels(doc, snapshot):
     """Validate optional display data without modifying the scheduled review receipt."""
     fields = {}
@@ -654,6 +783,10 @@ def public_panels(doc, snapshot):
     if "fundActivity" in snapshot:
         evidence.validate_fund_activity(doc,fields.get("issuerStudies"),snapshot["fundActivity"])
         fields["fundActivity"]=snapshot["fundActivity"]
+    if "outlook2027" in snapshot:
+        check(bool(fields.get("issuerStudies",{}).get("ratingReviews")))
+        validate_outlook(doc,snapshot["outlook2027"])
+        fields["outlook2027"]=snapshot["outlook2027"]
     return fields
 
 
@@ -665,6 +798,9 @@ def bind_program(script, doc, *, panels=None):
         check(public_panels(doc,panels)==panels)
         index.update(panels)
         studies=panels.get("issuerStudies",{})
+        morning=edition_outlook(doc,studies,panels.get("outlook2027"))
+        if morning is not None:
+            index["outlook2027"]=outlook_view(doc,studies,morning)
         if "explanations" in studies:
             visible=evidence.visible_forecasts(doc,studies)
             projected=dict(studies,explanations=visible)

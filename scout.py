@@ -1102,6 +1102,8 @@ def carry_panels(d):
         panels["issuerStudies"]=old["issuerStudies"]
         if "fundActivity" in old:
             panels["fundActivity"]=old["fundActivity"]
+        if "outlook2027" in old:
+            panels["outlook2027"]=old["outlook2027"]
     return p.public_panels(d,panels)
 
 

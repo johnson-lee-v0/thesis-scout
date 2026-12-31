@@ -650,7 +650,7 @@
   function dailyGuide(){
     const times=el('ol','method-times');
     for(const [time,name,detail] of [
-      ['04:05','Morning edition','Collect news and check filings. Normally the first check after Taiwan closes.'],
+      ['04:05','Morning edition','Collect news, check filings and review the 2027 outlook. Normally the first check after Taiwan closes.'],
       ['12:05','Midday review','Check new evidence, due reviews and unresolved questions.'],
       ['17:05','Evening edition','Collect news and check filings again. Normally the first check after US and Canadian markets close.'],
       ['20:05','Late review','Check late disclosures and follow up on gaps from earlier runs.']
@@ -666,7 +666,7 @@
       methodFold('What news is checked for each company?',
         p('CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets and SecurityWeek supply the five direct feeds. Scout groups duplicates, filters promotions and matches the last seven days of items to every approved company. A new listing joins the next scan.'),
         p('Filings, industry outlooks and economic releases give context. Scout checks claims against original sources. A feed can have no match, be unavailable or predate a listing’s inclusion. A missing item proves little on its own.'),
-        box('actions',link('See the news →','#news'),link('Check coverage →','#feed-status'))),
+        box('actions',link('See the news →','#news'),link('Check coverage →','#feed-status'),link('2027 Outlook →','#outlook'))),
       methodFold('What happens if a check fails?',
         p('The Mac logs each attempt and its evidence. The next inspection flags missing starts after 30 minutes and unfinished work after 45 minutes. Missing prices get up to two automatic attempts in separate windows. A blocked item keeps its next action and original deadline.'),
         p('Scout reuses unchanged records and checks affected questions again. A missed disclosure stays open until it can be verified. The public scan time describes the published sources. Private run logs track the remaining work.')));
@@ -2201,6 +2201,318 @@
       p('Choose a layer to see how customers spend and what to check.','layer-intro'));
     caseList(names,studies.layers);
   }
+  // Use the same visible decisions as Companies. Each listing contributes once,
+  // even when it is linked from more than one investment theme below.
+  const outlookKeys=['buy','watch','sell','open'];
+  const outlookNames=['Buy','Watch','Skip','Unrated'];
+  function outlookBook(){
+    return Object.keys(book).sort().map(t=>{
+      const review=ratingReviewFor(t),call=validCall(t),scenario=!call&&conditionalRating(t);
+      return {t,review,key:ratingKey(t)||'open',conditional:!!scenario,
+        day:review?.asOf||call?.asOf||call?.as_of||scenario?.asOf,
+        price:review?.priceDate||call?.referenceDate||scenario?.priceDate};
+    });
+  }
+  const outlookMix=rows=>outlookKeys.map(k=>rows.filter(r=>r.key===k).length);
+  function outlookSpan(values){
+    const ds=values.filter(isoDay).sort();
+    if(!ds.length)return 'unavailable';
+    return showDate(ds[0])+(ds.at(-1)!==ds[0]?' – '+showDate(ds.at(-1)):'');
+  }
+  function outlookScore(rows){
+    const mix=outlookMix(rows),rated=rows.length-mix[3],conditions=rows.filter(r=>r.conditional&&r.key!=='open').length;
+    const panel=box('outlook-score',box('line',heading('Decisions at reviewed prices',2),label(rows.length+' listings')));
+    const strip=box('outlook-strip');
+    strip.setAttribute('aria-hidden','true');
+    const keys=box('outlook-counts');
+    mix.forEach((n,i)=>{
+      for(let j=0;j<n;j++)strip.append(el('span',outlookKeys[i]));
+      keys.append(box(outlookKeys[i],el('strong','',n),el('span','',outlookNames[i])));
+    });
+    panel.append(strip,keys,p(rated+' rated, including '+conditions+' conditional decisions. Each mark represents one listing.','outlook-caption'));
+    const latest=rows.filter(r=>r.key!=='open');
+    const dates=box('outlook-dates',p('Decisions · '+outlookSpan(latest.map(r=>r.day))),
+      p('Reference prices · '+outlookSpan(latest.map(r=>r.price))));
+    panel.append(dates);
+    return panel;
+  }
+  function outlookDirectory(rows){
+    const all=rows.length,group=el('section','outlook-book');
+    group.append(heading('Where the ratings come from'),
+      p('These are selected companies in the US, Canada and Taiwan. Each listing counts once. This sample cannot predict an index return.','soft'));
+    const body=box('outlook-groups');
+    const draw=(name,subset,destination)=>{
+      const mix=outlookMix(subset);
+      const item=fold('',box('outlook-list'));
+      item.className='outlook-drill';
+      const summary=item.querySelector('summary'),list=item.querySelector('.outlook-list');
+      summary.append(el('strong','',name),...mix.map((count,i)=>{
+        const v=el('span',outlookKeys[i],count);v.setAttribute('aria-label',count+' '+outlookNames[i]);return v;
+      }));
+      item.addEventListener('toggle',()=>{
+        if(!item.open||list.childElementCount)return;
+        const cap=box('line',small(subset.length+' of '+all+' listings'));
+        if(destination)cap.append(link('Open in Companies →',destination));
+        list.append(cap);
+        for(const [i,key] of outlookKeys.entries()){
+          if(!mix[i])continue;
+          const links=box('outlook-listings');
+          for(const r of subset.filter(x=>x.key===key)){
+            const a=link(r.t+(r.conditional?' · Conditional':''),'#review-'+r.t);
+            a.title=book[r.t].name;
+            links.append(a);
+          }
+          list.append(box('outlook-subgroup',label(outlookNames[i]+' · '+mix[i]),links));
+        }
+      });
+      body.append(item);
+    };
+    body.append(box('outlook-columns',el('span','','Research group'),...outlookNames.map(k=>el('span','',k))));
+    draw('All companies',rows,'#companies');
+    const assigned=new Set();
+    for(const group of quickCategories){
+      const subset=rows.filter(r=>!assigned.has(r.t)&&matchesCategory(r.t,group));
+      subset.forEach(r=>assigned.add(r.t));
+      if(subset.length)draw(group.title,subset,group.hash);
+    }
+    const other=rows.filter(r=>!assigned.has(r.t));
+    if(other.length)draw('Individual studies',other);
+    group.append(body,small('A Watch needs more evidence or a better price. Skip means passing on a new purchase. Conditional flags an assumption that still needs testing. Unrated means the evidence is incomplete.'));
+    return group;
+  }
+
+  const outlookFactors={
+    use:['Paid usage','More customers using installed capacity would spread equipment costs over more sales.',
+      'Idle capacity would leave operators paying for servers before they earn revenue.',
+      'Are customers paying for the new capacity yet?'],
+    collections:['Customer financing','Quicker payment would free cash to fill the next order.',
+      'Longer payment terms would tie up more of the supplier’s cash.',
+      'How much cash does the supplier receive when it ships, and how much must it finance?'],
+    pricing:['Pricing power','Firm renewal prices would help protect profit as orders grow.',
+      'Discounts at renewal could absorb the gains from selling more units.',
+      'Will buyers renew at the same price once their current contracts expire?'],
+    retention:['Customer trust','More customers renewing would make recurring revenue easier to forecast.',
+      'Lost renewals or expensive safeguards could reduce the profit from each account.',
+      'Will customers change what they buy, or will the provider absorb higher security costs?'],
+    orders:['Repeat orders','Repeat purchases would make the sales forecast less dependent on a single project.',
+      'Postponed orders could leave new production lines underused.',
+      'Has a buyer committed to another paid order beyond the initial deployment?'],
+    costs:['Operating costs','Lower costs could leave more profit from each sale if the savings last.',
+      'Rising costs could consume the benefit of higher sales.',
+      'After wages, maintenance and investment, how much of each extra sale is left?'],
+    access:['Market access','Restored access could bring customers back onto existing capacity.',
+      'Restrictions could leave staff and equipment idle while the bills continue.',
+      'Can the company redirect its capacity without cutting prices or losing customers?']
+  };
+  function reportFactor(item){
+    const topic=item.subject||item.title||'';
+    if(/financing|funding|debt/i.test(topic))return 'collections';
+    if(/privacy|breach|fraud|theft|security/i.test(topic))return 'retention';
+    if(/flight|export|tariff|charges|regulatory/i.test(topic))return 'access';
+    if(/pric|memory|shortage/i.test(topic))return 'pricing';
+    if(/labor|workforce|margin/i.test(topic))return 'costs';
+    if(/capacity|data center/i.test(topic))return 'use';
+    return 'orders';
+  }
+  function outlookHighlights(row){
+    const matches=[...reports,...archive].filter(e=>row.reports.includes(e.id)&&relevant(e));
+    const picks=[],used=new Set();
+    function add(item,factor,signal){
+      if(!item||picks.length===3||used.has(item.id))return;
+      picks.push({item,factor,signal});used.add(item.id);
+    }
+    for(const pick of row.selections)add(matches.find(e=>e.id===pick.id),pick.factor,pick.signal);
+    if(!row.reviewed||row.opening){
+      // One example per economic question. A topic match alone is never directional.
+      const unique=new Set();
+      for(const item of matches){
+        const factor=reportFactor(item);
+        if(!unique.has(factor))add(item,factor,'question');
+        unique.add(factor);
+      }
+    }
+    return picks;
+  }
+
+  function outlookMorning(){
+    const row=publicationIndex?.asOf===data.asOf&&publicationIndex?.outlook2027;
+    const area=el('section','outlook-morning');
+    if(!row){
+      area.append(heading('Morning review unavailable',2),p('This edition has no completed outlook comparison. The company decisions retain their own dates.'),
+        link('Check source coverage →','#feed-status'));
+      return area;
+    }
+    const time=el('time','',scanTime(row.through));time.dateTime=row.through;
+    const headline=row.opening?'Opening assessment':row.reviewed?'Morning review':'Automatic morning comparison';
+    area.append(box('line',heading(headline,2),time));
+    const highlights=outlookHighlights(row);
+    const supporting=highlights.some(x=>x.signal==='supports'),risk=highlights.some(x=>x.signal==='pressure');
+    const drivers=signal=>[...new Set(highlights.filter(h=>h.signal===signal)
+      .map(h=>outlookFactors[h.factor][0].toLowerCase()))].join(' and ');
+    const meaning=supporting&&risk?'Mixed evidence. We see strength in '+drivers('supports')+' and risk in '+drivers('pressure')+'.':
+      supporting?'We’re more confident about '+drivers('supports')+' after this review.':
+      risk?'We’re more cautious about '+drivers('pressure')+' after this review.':row.opening?'Financing and customer trust are the first questions to follow.':
+      !row.feeds?'Publisher coverage is missing. The last view stands pending another check.':
+      row.newer?'The company research has changed since this comparison.':
+      row.decisionsChanged?'At least one company decision changed.':
+      row.evidenceChanged?'Company reviews contain new outside evidence.':
+      !row.count?'No new company or industry reports matched the available feeds.':
+      row.reviewed?'The review recorded no directional change. We’re watching for confirmation in repeat orders and payments.':
+      'New reports raise questions for the next evidence check.';
+    area.append(p(meaning,'outlook-take'));
+    const pieces=[];
+    if(row.count)pieces.push(row.count+' new or revised '+(row.count===1?'report':'reports')+' since '+scanTime(row.since)+'.');
+    if(!row.opening&&row.before.length){
+      if(row.decisionsChanged){
+        const delta=row.mix.map((n,i)=>[n-row.before[i],outlookNames[i]]).filter(([n])=>n).map(([n,k])=>k+' '+(n>0?'+':'')+n);
+        pieces.push(delta.length?'Rating counts moved · '+delta.join(' · ')+'.':'Individual decisions changed, with the same totals.');
+      }else pieces.push('The published ratings held steady.');
+      if(row.evidenceChanged)pieces.push('The underlying industry or company observations changed.');
+    }
+    if(!row.reviewed&&!row.opening)pieces.push('This is a data check. No fresh interpretation was submitted.');
+    if(pieces.length)area.append(small(pieces.join(' ')));
+    if(highlights.length){
+      const items=box('outlook-highlights');
+      for(const {item,factor,signal} of highlights){
+        const test=outlookFactors[factor],direction=signal==='supports'?'Supports':signal==='pressure'?'Risk':'Question';
+        const subject=item.subject&&item.subject!=='Company coverage'?item.subject:item.kind==='industry'?'Industry outlook':'Company report';
+        const story=box('outlook-story',label(test[0]+' · '+direction),
+          p(test[signal==='supports'?1:signal==='pressure'?2:3]));
+        const source=link(subject+' ↗',item.url,'outlook-origin');
+        const meta=small((item.tickers.join(', ')||'Industry')+' · '+item.publisher+' · '+toronto(item.published));
+        story.append(source,meta);items.append(story);
+      }
+      area.append(items);
+    }
+    const gaps=row.feeds+' of '+row.total+' feeds had current items.'+(row.filings?'':' SEC index coverage was incomplete.');
+    area.append(box('outlook-note',small(gaps),link('Review news →','#news'),link('Source coverage →','#feed-status')));
+    if(row.count>row.reports.length)area.append(small('One or more earlier stories changed or expired. Their old interpretations are hidden.'));
+    if(!row.opening&&row.newer)area.append(small('The distribution above uses the latest company decisions.'));
+    if(row.through!==data.asOf){
+      const sameDay=toronto(data.asOf)===toronto(row.through);
+      area.append(small('Latest source scan · '+scanTime(data.asOf)+'. '+(sameDay?
+        'The evening scan preserves the morning view.':'A newer morning assessment is still outstanding.')));
+    }
+    area.append(small('The 4:05 a.m. Toronto run reviews the outlook daily. A report can change what we investigate. A rating change needs an independent review.'));
+    return area;
+  }
+
+  // The industry observations come from the dated sources in the signed reviews.
+  // If a citation changes, use the updated observation instead of reusing old figures.
+  const outlookCases=[
+    {key:'NVDA',date:'2026-11-05',source:'IREN',title:'AI capacity',label:'Will new servers earn their keep?',
+      call:'We expect more AI sites to open in 2027. The best evidence for suppliers will be customers paying for the machines and using them soon after delivery.',
+      fact:'IREN’s first Horizon site began serving Microsoft. A design change and supplier timing delayed its goal for bringing more capacity online.',
+      risk:'If bills take longer to collect while inventory grows, accounting profit can rise faster than cash. That would weaken our view of equipment suppliers.',
+      tickers:['NVDA','MSFT','AVGO','2330.TW']},
+    {key:'TER',date:'2026-12-09',source:'SEMI',title:'Chip testing',label:'Who gets paid whichever chip wins?',
+      call:'More complex chips take longer to test. We see a way to benefit from that bottleneck without having to pick the winning chip designer.',
+      fact:'SEMI forecasts 33% growth in worldwide semiconductor test equipment sales in 2027. Teradyne still has to win those orders.',
+      risk:'Factories may run existing testers for more hours or buy from a rival. Repeat orders at healthy margins would make new equipment spending more convincing.',
+      tickers:['TER','NVDA','AMD','AVGO']},
+    {key:'SNDK',date:'2026-12-29',source:'TrendForce',title:'Memory',label:'What happens when contracts reset?',
+      call:'We expect storage volumes to grow, with less confidence in the price earned per gigabyte. A supplier can ship many more drives and still miss its profit target.',
+      fact:'For early 2027, TrendForce expects overall NAND flash contract prices to fall 3% to 8% from the prior quarter, while prices for enterprise drives hold steady.',
+      risk:'Stable prices on the next round of large orders would improve our view. A fall in server drive prices would put more pressure on manufacturers with large fixed costs.',
+      tickers:['SNDK','MU','SKHY']},
+    {key:'FTNT',date:'2026-12-08',source:'Dell’Oro',title:'Cybersecurity',label:'Will upgrades become renewals?',
+      call:'We expect companies to keep paying for protection. The investment case improves when customers renew support and add tools without demanding steep discounts.',
+      fact:'Dell’Oro measured a 19% rise in worldwide firewall revenue from a year earlier in the third quarter of 2026.',
+      risk:'A burst of hardware sales can flatter growth. If support renewals lag, investors may be paying for recurring profit that never arrives.',
+      tickers:['FTNT','PANW','CRWD']},
+    {key:'AVAV',date:'2026-07-24',source:'US Army',title:'Drones & robotics',label:'Will trials lead to repeat orders?',
+      call:'As more systems enter service, we expect some buyers to spend again on sensors, replacements and maintenance. Follow the component maker as well as the company selling the finished machine.',
+      fact:'A US Army unit described using AeroVironment’s Switchblade in training. That gives us a customer observation, with no guarantee of a follow-on order.',
+      risk:'A large contract ceiling can mask small purchases. We want deliveries and collections to rise together, without inventory using up the cash.',
+      tickers:['AVAV','TDY','AMBA','2049.TW']},
+    {key:'BKD',date:'2026-10-01',source:'NIC',title:'Senior housing',label:'Can existing rooms earn more?',
+      call:'We expect limited construction to help operators fill existing rooms. An occupied room can contribute more to profit when the building and core staff are already in place.',
+      fact:'In the markets NIC tracks, assisted living occupancy rose from 88.3% to 89.1% in the third quarter of 2026. These figures describe the market as a whole.',
+      risk:'Staffing, repairs and debt costs could absorb the extra fees. We would want to see higher occupancy and a better operating margin at the same properties.',
+      tickers:['BKD']}
+  ];
+
+  function outlookThemes(rows){
+    const area=el('section','outlook-themes');
+    area.append(heading('Where the outlook could change'),p('Choose a theme to see what we expect, the evidence behind it and the next test.','soft'));
+    const lookup=new Map(rows.map(r=>[r.t,r])),choices=outlookCases.filter(spec=>lookup.get(spec.key)?.review?.observed);
+    if(!choices.length)return null;
+    const picker=box('outlook-picker'),body=box('outlook-body');
+    picker.setAttribute('role','group');picker.setAttribute('aria-label','Explore the 2027 outlook');
+    body.id='outlook-view';body.setAttribute('aria-live','polite');
+    const buttons=[];
+    const draw=spec=>{
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===spec)));
+      const r=lookup.get(spec.key),evidence=r.review.observed;
+      const fact=evidence.asOf===spec.date&&evidence.publisher===spec.source?spec.fact:evidence.text;
+      const source=link(evidence.publisher+' · '+showDate(evidence.asOf)+' ↗',evidence.source,'outlook-origin');
+      const evidenceBox=box('outlook-evidence',label('What we know'),p(fact),source);
+      const cases=box('outlook-tickers');
+      for(const t of spec.tickers){
+        const member=lookup.get(t);
+        if(!member)continue;
+        const a=link('','#review-'+t,'outlook-ticker');
+        const rating=outlookNames[outlookKeys.indexOf(member.key)];
+        a.title=book[t].name;
+        a.append(el('strong','',t),el('span','',(member.conditional?'Conditional ':'')+rating+' →'));
+        cases.append(a);
+      }
+      const trigger=box('outlook-test',label('Scout’s test · '+book[spec.key].name),
+        p(r.review.entry),link('Read the company review →','#review-'+spec.key));
+      const view=box('outlook-view',heading(spec.label,3),p(spec.call),
+        box('outlook-risk',label('What could go wrong'),p(spec.risk)),cases);
+      body.replaceChildren(view,box('outlook-proof',evidenceBox,trigger));
+    };
+    for(const choice of choices){
+      const b=el('button','',choice.title);
+      b.type='button';b.setAttribute('aria-controls',body.id);
+      b.onclick=()=>draw(choice);
+      buttons.push(b);picker.append(b);
+    }
+    draw(choices[0]);
+    area.append(picker,body);return area;
+  }
+  function outlookPrinciples(){
+    const section=el('section','outlook-principles');
+    section.append(heading('How we decide what is worth owning'));
+    const items=[
+      ['Start with a paying customer','Follow a customer’s budget from the end product to the parts, equipment and services behind it. Check the story with a buyer, a rival or a filing.'],
+      ['Work out what the price assumes','Estimate the most likely cash per share after investment and dilution. Have another reviewer challenge it. Then ask how much growth the reviewed price already assumes.'],
+      ['Pay a premium only when it can last','A premium can make sense when customers keep coming back and new sales earn more than the next round of investment costs. We still need a worthwhile gain if growth comes in a little lower.']
+    ];
+    section.append(box('outlook-steps',...items.map(([title,why],i)=>box('',label('0'+(i+1)),heading(title,3),p(why)))));
+    const scenarios=fold('What would make us more optimistic or defensive?',
+      box('outlook-paths',
+        block('More optimistic','Repeat orders arrive at similar prices, customers pay on time and cash per share grows faster than investment. The case for paying up improves if the share price has not already moved ahead.'),
+        block('More defensive','New sites open late, buyers stretch payments and suppliers discount renewals. If cash per share falls as sales grow, we would reduce our estimates and retest the downside.')));
+    section.append(scenarios,box('outlook-nav',link('See how research is checked →','#how-research'),link('Explore all companies →','#companies')));
+    return section;
+  }
+  function outlook(){
+    const rows=outlookBook(),mix=outlookMix(rows);
+    const lead=box('outlook-lead',p('Thesis Scout · Investment view','kicker'),heading('2027 Outlook',1));
+    if(!studies?.ratingReviews||!rows.length){
+      lead.append(p('This edition has too little verified research for a cross-company outlook.'),link('See available companies →','#companies'));
+      main.append(lead);return;
+    }
+    lead.append(p('We expect AI spending to grow in 2027. We’re more confident in demand for chip testing than in the price of memory. Across industries, we favor businesses that collect cash before they need to spend again.','outlook-intro'));
+    const verdict=mix[0]===0?'None of the '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.':
+      mix[0]+' of '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.';
+    lead.append(p(verdict+' We would pay a premium for repeat business and reliable collections if the price still left room for error.','outlook-verdict'));
+    const themes=outlookThemes(rows),ideas=outlookPrinciples(),directory=outlookDirectory(rows);
+    const shortcuts=box('outlook-jump');
+    for(const [name,section] of [['Themes',themes],['Philosophy',ideas],['Ratings',directory]]){
+      if(!section)continue;
+      const jump=el('button','',name+' ↓');jump.type='button';
+      jump.addEventListener('click',()=>openAt(section.querySelector('h2')));
+      shortcuts.append(jump);
+    }
+    lead.append(shortcuts);
+    main.append(box('outlook-hero',lead,outlookScore(rows)),outlookMorning());
+    if(themes)main.append(themes);
+    main.append(ideas,directory);
+  }
+
   function companies(only='',recent=false){
     const all=Object.keys(book);
     if(only){
@@ -2212,6 +2524,7 @@
       const status=box('directory-status');
       if(studies)status.append(p('US, Canada and Taiwan listings · '+ratingCounts(all),'scan-dates'));
       status.append(small(desk?'Quotes open on TradingView.':'TradingView quotes may be delayed.'));
+      if(studies?.ratingReviews)status.append(link('New here? Read the 2027 outlook →','#outlook','outlook-start'));
       main.append(status);
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
@@ -2243,7 +2556,7 @@
       else{main.focus({preventScroll:true});window.scrollTo(0,0);}
       return;
     }
-    const page=hash==='ai'?'ai':['news','updates','open-checks'].includes(hash)?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
+    const page=hash==='outlook'?'outlook':hash==='ai'?'ai':['news','updates','open-checks'].includes(hash)?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
     for(const a of document.querySelectorAll('nav a')){
       if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
@@ -2253,7 +2566,8 @@
       main.append(heading('Listing unavailable',1),
         p('This listing is outside the current directory. Scout covers US, Canadian and Taiwanese listings.'),
         link('View all companies →','#companies','ai-link'));
-    }else if(page==='how')walkthrough();
+    }else if(page==='outlook')outlook();
+    else if(page==='how')walkthrough();
     else if(page==='ai')aiLayers();
     else if(page==='news')news();
     else if(page==='sources')proof(valid?t:selected);

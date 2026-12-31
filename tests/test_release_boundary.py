@@ -845,6 +845,9 @@ class ReleaseBoundary(unittest.TestCase):
                           'KGC': ('Skip', 'verified', '', [2, 2, 2]),
                           'VRT': ('Buy', 'verified', '', [2, 3, 3]),
                           'ZTS': ('Watch', 'verified', '', [4, 5, 9])})
+        expected.update({'ADTN': ('Skip', 'conditional', '', [1, 1, 0]),
+                          'BKNG': ('Watch', 'verified', '', [6, 4, 5]),
+                          'QMCO': ('Skip', 'verified', '', None)})
         for t,(rating,kind,path,counts) in expected.items():
             with self.subTest(issuer=t):
                 note=s["explanations"][t]
@@ -925,6 +928,7 @@ class ReleaseBoundary(unittest.TestCase):
                            'KGC': ('NYSE', 701818),
                            'VRT': ('NYSE', 1674101),
                            'ZTS': ('NYSE', 1555280)})
+        december31.update({'ADTN': ('NASDAQ', 926282), 'BKNG': ('NASDAQ', 1075531), 'QMCO': ('NASDAQ', 709283)})
         expected.update(december31)
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
@@ -1041,13 +1045,13 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),85)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),87)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','S.TO'})
-            self.assertEqual(activity["splits"],{'CRWD': [4, 4, 1]})
+                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','QMCO','S.TO'})
+            self.assertEqual(activity["splits"],{'BKNG': [25, 1, 1], 'CRWD': [4, 4, 1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),91)
+            self.assertEqual(len(rows),93)
             self.assertEqual({t:rows[t]["n"] for t in ("ANET","CRDO","LEN","NFLX","OLED","TEM")}, {
                 "ANET":[1,2,2],"CRDO":[1,2,3],"LEN":[4,4,5],"NFLX":[8,11,11],"OLED":[0,0,0],"TEM":[2,2,2]})
             self.assertEqual(rows["NFLX"]["shares"],[18299675,37355486,47195773])
@@ -1066,7 +1070,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),88)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),90)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

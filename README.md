@@ -204,6 +204,23 @@ Open the local address printed by the server and choose **How it works**. The pr
 These dated examples preserve earlier decisions. Open [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for the latest published view.
 
 <details>
+<summary>December 31, 2026 · Further company reviews</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [ADTRAN Holdings, Inc. (ADTN)](https://johnson-lee-v0.github.io/thesis-scout/#review-ADTN) | Conditional Skip | Check fourth-quarter revenue against $282 million and adjusted operating margin against 3%. Then look for first-half sales of $575 million or more and a 38% gross margin excluding refunds. |
+| [Booking Holdings Inc. (BKNG)](https://johnson-lee-v0.github.io/thesis-scout/#review-BKNG) | Watch | Look for at least 2% more room nights in the December quarter, growing adjusted dollar revenue, marketing at or below 5% of gross bookings and no increase beyond $1 billion in the Priceline provision. |
+| [Quantum Corporation (QMCO)](https://johnson-lee-v0.github.io/thesis-scout/#review-QMCO) | Skip | Reassess if quarterly secondary storage sales reach $65 million, product gross margin reaches 35% and cash after equipment purchases reaches $10 million without help from rising payables or customer advances. |
+
+QMCO · Scout checked the annual and quarterly SEC statements directly. The automatic comparison did not match the complete statement series.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 31, 2026 · Additional company reviews</summary>
 
 Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.

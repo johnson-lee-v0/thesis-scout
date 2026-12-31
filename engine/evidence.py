@@ -1282,7 +1282,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 71734811345706027852389129271404443775507112967824102195996764162195612875249
+STUDY_DIGEST = 48181851275504414476596515681204946082318094715073053924939606900490776217968
 
 
 def _study_filings(refs, cik, day):
@@ -1823,7 +1823,8 @@ def validate_fund_activity(d,studies,panel):
     require(depth and rows.keys()==depth.keys())
     # Sandisk's eight-for-one split was effective after the November 19, 2026 close.
     # Only periods spanning that split need adjustments to prior share counts.
-    adjustments={"2026-09-30":{"CRWD":[4,4,1]},
+    # Booking Holdings split 25 for 1 on April 2, 2026. Only March predates the split.
+    adjustments={"2026-09-30":{"CRWD":[4,4,1],"BKNG":[25,1,1]},
                  "2026-12-31":{"CRWD":[4,1,1],"SNDK":[8,8,1]},
                  "2027-03-31":{"SNDK":[8,1,1]}}.get(period,{})
     require(encode(splits)==encode({t:v for t,v in adjustments.items() if t in rows}))
@@ -1832,7 +1833,7 @@ def validate_fund_activity(d,studies,panel):
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
         # All classes independently recomputed from the SEC filing tables.
-        require(panel["panelRef"]=="38970754263019794120872558772")
+        require(panel["panelRef"]=="14413261754460513561087302510")
     _inspect_snapshot(panel)
 
 

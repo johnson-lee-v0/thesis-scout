@@ -846,6 +846,9 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "ADTN":r"Adtran",
+    "BKNG":r"Booking Holdings|Booking[.]com",
+    "QMCO":r"Quantum (?:Corporation|Corp|storage systems|tape library)|(?-i:QMCO)",
     "CVE.TO":r"Cenovus",
     "DECK":r"Deckers (?:Outdoor|Brands|reports?|shares|earnings|stock|raises|cuts|acquires|announces)|HOKA (?:sales|growth|shoes)|UGG (?:sales|boots)",
     "KGC":r"Kinross(?: Gold| reports?| shares| earnings| stock| raises| cuts| mine| production| announces| acquires)",
@@ -876,7 +879,7 @@ _BRAND = {
     "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
     "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
 }
-_CONTEXTUAL = frozenset(("ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+_CONTEXTUAL = frozenset(("QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
 
 
 @lru_cache(maxsize=1024)

@@ -306,6 +306,8 @@ _SIX_FEED_HISTORY = frozenset({
     "667ef912824a1625428e237c", "9cb3a1fdc82613f91a29c838", "060a864a288d52207118d7b9",
     "bed8253830aeb4b2e3014c5e", "388a51fc1879d008cc04173a", "7f30da151dedf0addcd38ce2",
     "746bc317d2e033d00187edfa",
+    # Same December 30 evidence, with the nine source dispositions reconciled.
+    "096b37ac08bc2acb6bb66f73",
 })
 
 
@@ -623,7 +625,12 @@ def display_index(doc):
                         publisher="Palo Alto Networks",date="2026-12-23",
                         url="https://www2.paloaltonetworks.com/company/press/2026/palo-alto-networks-to-acquire-terra-security--bringing-agentic-offensive-security-to-defenders"),
         }
-        index["priorChecks"]={t:context[t] for t in context if t in scan.get("pending",[])}
+        if scan.get("version")==3:
+            index["priorChecks"]={r["ticker"]:dict(context[r["ticker"]],event=r["event"]) for r in scan["checks"]
+                if r["ticker"] in context and r["kind"]=="news" and
+                (r["event"],r["revision"],r["seen"])==evidence.SOURCE_ARCHIVE[r["ticker"]]}
+        else:
+            index["priorChecks"]={t:context[t] for t in context if t in scan.get("pending",[])}
 
     # This read-only diagnostic postdates the frozen edition. Binding to the
     # exact published bytes prevents any later search inheriting the recovery.

@@ -110,11 +110,198 @@ def changed_reports(d, prior):
     return sorted(e["id"] for e in d["events"] if old.get(e["id"]) != body(e))
 
 
-def scan_log(d, prior):
+# A report belongs to one issuer and one published version. A later article,
+# changed filing or continuing investment test must never inherit its result.
+SOURCE_REASONS = {
+    "open": ("pending",),
+    "context": ("historical", "duplicate", "unchanged", "thirdParty", "limitedScope"),
+    "monitor": ("terms", "duration", "confirmation", "conversion", "cashTiming"),
+    "research": ("forecast", "demand", "costs", "financing", "risk"),
+    "gap": ("source", "conflict", "missing"),
+}
+SOURCE_PENDING = ("open", "gap", "research")
+SOURCE_KINDS = ("news", "correction", "filing", "document", "withdrawal", "prior")
+SOURCE_BASE = "2026-12-30T22:15:57Z"
+# These two older articles created the unresolved issuer flags at migration.
+# Bind their exact public revisions. An edited story cannot use the old finding.
+SOURCE_ARCHIVE = {
+    "FTNT": ("f9c2ddd5688db29ea0bd7135", "922a7e55434e413b243c3599", "2026-12-27T22:01:38Z"),
+    "PANW": ("28d3c77458200051da78984b", "ff18d4c6d0f5599e65168d30", "2026-12-28T01:39:35Z"),
+}
+
+
+def report_version(event):
+    return digest([event["source"],event["published"],event["title"],sorted(event["tickers"])])
+
+
+def source_key(row):
+    return digest([row[k] for k in ("ticker","kind","event","revision","seen")])
+
+
+def source_day(at):
+    return when(at).astimezone(TZ).date().isoformat()
+
+
+def source_due(row, at):
+    return row["state"]=="open" or bool(row["next"] and row["next"] <= source_day(at))
+
+
+def source_work(d, prior):
+    """Compute the exact set of checks before any interpretation. No source reads."""
+    from engine import monitor, publish
+    before=prior["reviewLoop"].get("scan",{})
+    at=d["asOf"]
+    allowed=set(d["universe"]) | set(monitor.directory(d.get("resetAt")))
+    rows={}
+    def supersede(key):
+        # A correction must not cancel an independent review already in progress.
+        old=rows.pop(key,None)
+        if old and old["state"]=="research":
+            ref=source_key(old)
+            rows[old["ticker"],"prior",ref]=dict(old,kind="prior",event=ref)
+    def add(t,kind,event,revision,seen=None):
+        if t not in allowed:
+            return
+        key=(t,kind,event)
+        if key in rows and rows[key]["revision"]==revision:
+            return
+        supersede(key)
+        rows[key]=dict(ticker=t,kind=kind,event=event,revision=revision,seen=seen or at,
+                       state="open",reason="pending",through=None,next=None)
+    for item in before.get("checks",[]):
+        t=item["ticker"]
+        if t in allowed:
+            rows[t,item["kind"],item["event"]]=item
+    if before.get("version")!=3:
+        migrated=at==SOURCE_BASE and digest(prior)=="7f30da151dedf0addcd38ce2"
+        for t in before.get("pending",[]):
+            if migrated and t in SOURCE_ARCHIVE:
+                event,revision,seen=SOURCE_ARCHIVE[t]
+                add(t,"news",event,revision,seen)
+            else:
+                # An unidentified historical source remains open for explicit review.
+                add(t,"prior",digest([t,before["basis"]]),digest(before),prior["asOf"])
+    index=publish.display_index(d)
+    changed=set(changed_reports(d,prior))
+    for e in d["events"]:
+        if e["id"] not in changed or e["source"]!="news":
+            continue
+        key=e["id"]
+        active=set(e["tickers"]) if key in index.get("labels",{}) else set()
+        previous={t for t,kind,event in rows if kind in ("news","correction") and event==key}
+        for t in previous-active:
+            supersede((t,"news",key))
+            add(t,"correction",key,report_version(e))
+        for t in active:
+            supersede((t,"correction",key))
+            add(t,"news",key,report_version(e))
+    def filings(document):
+        return {(r["tickers"][0],f["url"]):f for r in document.get("indexScan",{}).get("rows",[])
+                for f in r["filings"]}
+    old=filings(prior)
+    for (t,url),item in filings(d).items():
+        if item!=old.get((t,url)):
+            add(t,"filing",digest(url),digest(item))
+    past=prior.get("retrieval",{}).get("rows",{})
+    for t,r in d.get("retrieval",{}).get("rows",{}).items():
+        def inventory(row):
+            return {(f["kind"],f["url"]):f["fingerprint"] for f in row.get("files",[])}
+        left,right=inventory(past.get(t,{})),inventory(r)
+        for (kind,url),fp in right.items():
+            if (t in past or kind=="notice") and left.get((kind,url))!=fp:
+                event=digest([kind,url])
+                supersede((t,"withdrawal",event))
+                add(t,"document",event,digest(fp))
+        for kind,url in left.keys()-right.keys():
+            event=digest([kind,url])
+            supersede((t,"document",event))
+            add(t,"withdrawal",event,digest(left[kind,url]))
+    # Keep unresolved evidence even when its article has left the feed.
+    live={e["id"] for e in d["events"]}
+    return sorted((r for r in rows.values() if r["state"]!="context" or r["event"] in live or
+                   when(at)-when(r["through"])<=timedelta(days=30)),key=source_key)
+
+
+def validate_sources(d, rows):
+    from engine import monitor
+    require(type(rows) is list and len(rows)<=5000)
+    allowed=set(d["universe"]) | set(monitor.directory(d.get("resetAt")))
+    live={e["id"]:e for e in d["events"]}
+    keys=set()
+    for r in rows:
+        require(type(r) is dict and set(r)==set("ticker kind event revision seen state reason through next".split()))
+        require(all(type(r[k]) is str for k in ("ticker","kind","event","revision","seen","state","reason")))
+        t,kind,k=r["ticker"],r["kind"],r["event"]
+        require(t in allowed and kind in SOURCE_KINDS and (t,kind,k) not in keys)
+        keys.add((t,kind,k))
+        require(all(re.fullmatch("[a-f0-9]{24}",r[f]) for f in ("event","revision")))
+        require(when(d["resetAt"])<=when(r["seen"])<=when(d["asOf"]))
+        require(when(r["seen"]).strftime("%Y-%m-%dT%H:%M:%SZ")==r["seen"])
+        if kind in ("news","correction") and k in live:
+            require(r["revision"]==report_version(live[k]))
+            if kind=="news":
+                require(t in live[k]["tickers"])
+        state=r["state"]
+        require(state in SOURCE_REASONS and r["reason"] in SOURCE_REASONS[state])
+        if state=="open":
+            require(r["through"] is None and r["next"] is None)
+            continue
+        require(type(r["through"]) is str and when(r["seen"])<=when(r["through"])<=when(d["asOf"]))
+        if state=="context":
+            require(r["next"] is None)
+        else:
+            require(type(r["next"]) is str and valid_source_date(r["next"],r["through"],state))
+    require(rows==sorted(rows,key=source_key))
+
+
+def valid_source_date(due,through,state):
+    day=date.fromisoformat(source_day(through))
+    delta=(date.fromisoformat(due)-day).days
+    return date.fromisoformat(due).isoformat()==due and (1<=delta<=7 if state=="monitor" else delta==1)
+
+
+def reconcile_sources(d,prior,updates):
+    """Join the reviewed outcomes with the detected versions. No ticker-wide clearance."""
+    outstanding=source_work(d,prior)
+    updates={} if updates is None else updates
+    require(type(updates) is dict)
+    remaining=set(updates)
+    final=[]
+    for r in outstanding:
+        key=source_key(r)
+        if key in updates:
+            change=updates[key]
+            require(source_due(r,d["asOf"]) and type(change) is dict and set(change)=={"state","reason","next"})
+            require(type(change["state"]) is str and change["state"]!="open")
+            # A material handoff survives a coverage gap or an ordinary triage note.
+            if r["state"]=="research":
+                require(change["state"]=="research")
+            r=dict(r,through=d["asOf"],**change)
+            remaining.remove(key)
+        final.append(r)
+    require(not remaining)
+    validate_sources(d,final)
+    return final
+
+
+def source_updates(scan, cutoff):
+    return {source_key(r):{k:r[k] for k in ("state","reason","next")}
+            for r in scan.get("checks",[]) if r["through"]==cutoff}
+
+
+def scan_log(d, prior, *, outcomes=None):
     """Only disclose leads traceable to this public collection. No private routing data."""
     origin = research_basis(prior)
     changed = changed_reports(d, prior)
     roster_keys = set(roster(d))
+    if outcomes is not None or prior["reviewLoop"].get("scan",{}).get("version")==3:
+        require(d.get("indexScan",{}).get("mode")=="discovery")
+        rows=reconcile_sources(d,prior,outcomes)
+        news=next(s for s in d["sources"] if s["id"]=="news")
+        return dict(version=3,previous=prior["asOf"],parent=digest(prior),basis=digest(origin),
+                    new=changed,checks=rows,pending=sorted({r["ticker"] for r in rows if r["state"] in SOURCE_PENDING}),
+                    missing=sorted(news["missedTickers"]),receipt=dict(analyst=0,challenger=0,reconcile=0,verify=0))
+    # Signed editions from before event-level review retain their historical receipts.
     pending = set(prior["reviewLoop"].get("scan", {}).get("pending", []))
     for e in d["events"]:
         if e["id"] in changed and STORY.search(e["title"]):
@@ -140,7 +327,7 @@ def scan_log(d, prior):
                 receipt=dict(analyst=0, challenger=0, reconcile=0, verify=0))
 
 
-def incremental(d, prior, retrieval):
+def incremental(d, prior, retrieval, *, outcomes=None):
     """A collection can update sources only. An opinion requires a different release."""
     require_parent(d,prior)
     require("reviewLoop" not in d and "stockCalls" not in d and "valuationGaps" not in d)
@@ -148,7 +335,7 @@ def incremental(d, prior, retrieval):
     for key in ("stockCalls","valuationGaps"):
         if key in prior:
             result[key] = prior[key]
-    result["reviewLoop"] = dict(prior["reviewLoop"], scope="incremental", scan=scan_log(result,prior))
+    result["reviewLoop"] = dict(prior["reviewLoop"], scope="incremental", scan=scan_log(result,prior,outcomes=outcomes))
     require_parent(result,prior)
     validate_incremental(result)
     return result
@@ -157,26 +344,39 @@ def incremental(d, prior, retrieval):
 def validate_incremental(d):
     log = d["reviewLoop"]
     scan = log["scan"]
-    require(type(scan) is dict and set(scan) == {"version","previous","parent","basis","new",
-                                                 "pending","missing","receipt"})
+    require(type(scan) is dict and type(scan.get("version")) is int)
+    current=scan["version"]==3
+    fields={"version","previous","parent","basis","new","pending","missing","receipt"}
+    require(set(scan)==(fields|{"checks"} if current else fields))
     discovery = d["indexScan"].get("mode") == "discovery"
-    require(type(scan["version"]) is int and scan["version"] == (2 if discovery else 1))
+    require(scan["version"] in ((2,3) if discovery else (1,)))
+    if current:
+        validate_sources(d,scan["checks"])
+        require(scan["pending"]==sorted({r["ticker"] for r in scan["checks"] if r["state"] in SOURCE_PENDING}))
     require(encode(scan["receipt"]) == encode(dict(analyst=0,challenger=0,reconcile=0,verify=0)))
     require(isinstance(scan["parent"], str) and re.fullmatch("[a-f0-9]{24}",scan["parent"]))
     origin = research_basis(d)
     require(when(origin["asOf"]) <= when(scan["previous"]) < when(d["asOf"]))
     if scan["previous"] == origin["asOf"]:
-        require(scan["parent"] == digest(origin) and scan == scan_log(d,origin))
+        require(scan["parent"] == digest(origin) and scan == scan_log(d,origin,outcomes=source_updates(scan,d["asOf"]) if current else None))
     require(d["baselines"] == next_baselines(origin) and d["runs"] == origin["runs"])
     for field in ("universe", "notebook"):
         original = origin[field]
         expected = {t:original[t] for t in log["screened"] if t in original} if discovery else original
         require(d[field] == expected)
-    require(scan["pending"] == sorted(set(scan["pending"])) and set(scan["pending"]) <= roster(d).keys())
+    if not current:
+        require(scan["pending"] == sorted(set(scan["pending"])) and set(scan["pending"]) <= roster(d).keys())
     require(scan["new"] == sorted(set(scan["new"])) and set(scan["new"]) <= {r["id"] for r in d["events"]})
     require(scan["missing"] == sorted(next(s["missedTickers"] for s in d["sources"] if s["id"]=="news")))
-    require(all(set(e["tickers"]) & roster(d).keys() <= set(scan["pending"]) for e in d["events"]
-                if e["id"] in scan["new"] and STORY.search(e["title"])))
+    if current:
+        from engine import publish
+        labels=publish.display_index(d)["labels"]
+        refs={(r["ticker"],r["event"],r["revision"]) for r in scan["checks"] if r["kind"]=="news"}
+        require(all((t,e["id"],report_version(e)) in refs for e in d["events"]
+                    if e["source"]=="news" and e["id"] in labels and e["id"] in scan["new"] for t in e["tickers"]))
+    else:
+        require(all(set(e["tickers"]) & roster(d).keys() <= set(scan["pending"]) for e in d["events"]
+                    if e["id"] in scan["new"] and STORY.search(e["title"])))
     require(completed_run(d) is None)
     guard.review_boundary("data.json",d)
 
@@ -195,7 +395,11 @@ def require_parent(d, prior):
         log=d["reviewLoop"]
         if log.get("scope") == "incremental":
             require(encode(research_basis(d)) == encode(research_basis(prior)))
-            require(encode(log["scan"]) == encode(scan_log(d,prior)))
+            scan=log["scan"]
+            if scan.get("version")==3:
+                validate_sources(d,scan["checks"])
+            changes=source_updates(scan,d["asOf"]) if scan.get("version")==3 else None
+            require(encode(scan) == encode(scan_log(d,prior,outcomes=changes)))
             require(d["runs"] == prior["runs"])
         else:
             require(log["previous"] == prior["asOf"])

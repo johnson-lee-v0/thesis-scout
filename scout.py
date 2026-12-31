@@ -1058,7 +1058,7 @@ def finish(work, d, prior, result, *, external=False):
     print("Current checks",len(new),"| open cases",len(opened))
 
 
-def finish_incremental(work, d, prior, audit, *, panels=None):
+def finish_incremental(work, d, prior, audit, *, panels=None, outcomes=None):
     """Publish no new operating claims. Require the actual archive and Mac audit."""
     require(ev.digest(prior) == read(ROOT/"snapshot.json")["result"])
     require(prior == read(work/"previous.json") and d == read(work/"collected/data.json"))
@@ -1075,7 +1075,7 @@ def finish_incremental(work, d, prior, audit, *, panels=None):
     basis=ev.research_basis(prior)
     require(audit["basis"]==ev.digest(basis) and audit["checked"]==sorted(basis["reviewLoop"]["screened"]))
     archive={t:v["dossier"] for t,v in ids.items()}
-    out=ev.incremental(d,prior,documents.public_retrieval(archive,d["asOf"]))
+    out=ev.incremental(d,prior,documents.public_retrieval(archive,d["asOf"]),outcomes=outcomes)
     p.validate(out,datetime.now(UTC))
     if panels is None:
         panels=carry_panels(out)

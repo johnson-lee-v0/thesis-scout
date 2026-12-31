@@ -28,6 +28,92 @@ def stock_call(ticker):
                 sources=["https://www.sec.gov/Archives/one","https://www.sec.gov/Archives/two"])
 
 
+class EventAssessments(unittest.TestCase):
+    def setUp(self):
+        self.story=dict(id="a"*24,source="news",title="Earlier transaction",published="2026-12-18T14:00:00Z",
+                        tickers=["ABC","XYZ"],url="https://example.org/report")
+        self.prior=dict(asOf="2026-12-20T10:00:00Z",reviewLoop=dict(scan=dict(version=3,checks=[])),
+                        events=[],retrieval=dict(rows={"ABC":dict(files=[])}))
+        self.d=dict(asOf="2026-12-21T10:00:00Z",resetAt="2026-12-15T00:00:00Z",universe={"ABC":{},"XYZ":{}},
+                    events=[self.story])
+        mocked=patch.object(scout.p,"display_index",return_value=dict(labels={self.story["id"]:["business","Publisher"]}))
+        mocked.start()
+        self.addCleanup(mocked.stop)
+
+    def results(self,abc="context",xyz="monitor"):
+        reasons=dict(context="historical",monitor="terms",research="forecast",gap="source")
+        answers={}
+        for row in ev.source_work(self.d,self.prior):
+            state=abc if row["ticker"]=="ABC" else xyz
+            answers[ev.source_key(row)]=dict(state=state,reason=reasons[state],
+                                            next=None if state=="context" else "2026-12-22")
+        return ev.reconcile_sources(self.d,self.prior,answers)
+
+    def advance(self,rows,**kwargs):
+        self.prior=dict(self.d,reviewLoop=dict(scan=dict(version=3,checks=rows)))
+        self.d=dict(self.d,**dict({"asOf":"2026-12-21T23:00:00Z"},**kwargs))
+
+    def test_backfilled_report_is_assessed_once_and_dated_in_toronto(self):
+        rows=self.results()
+        self.assertEqual({r["ticker"]:r["state"] for r in rows},{"ABC":"context","XYZ":"monitor"})
+        self.advance(rows)
+        self.assertEqual(ev.reconcile_sources(self.d,self.prior,None),rows)
+        self.assertFalse(any(ev.source_due(r,"2026-12-22T04:59:59Z") for r in rows))
+        self.assertEqual([r["ticker"] for r in rows if ev.source_due(r,"2026-12-22T05:00:00Z")],["XYZ"])
+        self.d.update(asOf="2027-02-01T13:00:00Z",events=[])
+        self.assertEqual([r["ticker"] for r in ev.source_work(self.d,self.prior)],["XYZ"])
+
+    def test_source_changes_reopen_only_the_affected_version(self):
+        rows=self.results()
+        prior_answer=ev.source_updates(dict(checks=rows),self.d["asOf"])
+        self.advance(rows,events=[dict(self.story,title="Correction",tickers=["ABC"])])
+        reopened=ev.source_work(self.d,self.prior)
+        self.assertEqual({(r["ticker"],r["kind"],r["state"]) for r in reopened},
+                         {("ABC","news","open"),("XYZ","correction","open")})
+        with self.assertRaises(ValueError):
+            ev.reconcile_sources(self.d,self.prior,prior_answer)
+        with self.assertRaises(ValueError):
+            ev.validate_sources(self.d,rows)
+        self.advance(reopened,asOf="2026-12-22T14:00:00Z",events=[self.story])
+        self.assertEqual([r["kind"] for r in ev.source_work(self.d,self.prior)],["news","news"])
+
+    def test_material_referral_survives_correction_or_ordinary_triage(self):
+        rows=self.results("research","gap")
+        self.advance(rows,asOf="2026-12-22T14:00:00Z")
+        keys={r["ticker"]:ev.source_key(r) for r in rows}
+        close=dict(state="context",reason="unchanged",next=None)
+        with self.assertRaises(ValueError):
+            ev.reconcile_sources(self.d,self.prior,{keys["ABC"]:close})
+        self.assertEqual({r["state"] for r in ev.reconcile_sources(self.d,self.prior,{keys["XYZ"]:close})},
+                         {"research","context"})
+        self.d.update(events=[dict(self.story,title="Revised terms")])
+        work=ev.source_work(self.d,self.prior)
+        self.assertEqual(sorted(r["state"] for r in work),["open","open","research"])
+        self.assertEqual(next(r["event"] for r in work if r["state"]=="research"),keys["ABC"])
+
+    def test_changed_filings_documents_and_withdrawals_cannot_use_the_article_verdict(self):
+        files=dict(kind="quarterly",url="https://example.org/accounts",fingerprint="b"*64)
+        self.d.update(indexScan=dict(rows=[dict(tickers=["ABC"],filings=[dict(url=files["url"],form="10-Q")])]),
+                      retrieval=dict(rows={"ABC":dict(files=[files])}))
+        rows=ev.source_work(self.d,self.prior)
+        self.assertCountEqual([r["kind"] for r in rows],["news","news","filing","document"])
+        self.advance(rows,retrieval=dict(rows={"ABC":dict(files=[])}))
+        revised=ev.source_work(self.d,self.prior)
+        self.assertCountEqual([r["kind"] for r in revised],["news","news","filing","withdrawal"])
+
+    def test_private_prose_impossible_calendar_and_ambiguous_result_are_rejected(self):
+        rows=self.results()
+        row=next(r for r in rows if r["ticker"]=="XYZ")
+        for overrides in (dict(notes="draft"),dict(reason="unsupported"),dict(next="2026-12-21"),
+                          dict(state="open"),dict(next="2026-12-29"),dict(through="2026-12-22T13:00:00Z")):
+            with self.subTest(overrides=overrides),self.assertRaises(ValueError):
+                ev.validate_sources(self.d,[dict(row,**overrides)])
+        with self.assertRaises(ValueError):
+            ev.validate_sources(self.d,[row,row])
+        self.prior["reviewLoop"]["scan"]=dict(version=2,basis="previous",pending=["ABC"])
+        self.assertEqual([r["state"] for r in ev.source_work(self.d,self.prior) if r["kind"]=="prior"],["open"])
+
+
 class ReleaseBoundary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

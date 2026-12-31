@@ -1161,3 +1161,35 @@ main[data-page=outlook] h2+.soft{margin-top:9px;max-width:86ch}
  .outlook-columns{font-size:11px}.outlook-drill strong{font-size:12px;gap:4px}
  .outlook-picker button{font-size:13px}
 }
+
+.impact-brief,.impact-coverage,.impact-totals{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px}
+.impact-brief{margin:8px 0 2px}
+.impact-badge{display:inline-flex;background:#e2f1e9;color:#154f40;font-size:12px;line-height:1.4;font-weight:670;padding:4px 9px;border-radius:20px}
+.impact-badge.monitor{background:#e5eff8;color:#225172}
+.impact-badge:is(.gap,.research,.open){background:#fff0da;color:#874613}
+.impact-detail{padding:0;margin-top:5px;border:0;background:transparent}
+.impact-detail summary{color:var(--accent);font-size:13px;font-weight:600;padding:4px 0;min-height:auto}
+.impact-detail p,.assessment-row .impact-effect{font-size:14px;line-height:1.5}
+.impact-detail p+p,.assessment-row .impact-effect{color:var(--sub)}
+.impact-detail p+p{margin-top:4px}
+.impact-detail[open]{padding:0 0 6px}
+.impact-totals{gap:0;margin:20px 0 24px;border-radius:12px;border:1px solid var(--line);background:white;max-width:590px}
+.impact-totals>div{padding:13px 19px;flex:1;min-width:0}
+.impact-totals>div+div{border-left:1px solid var(--line)}
+.impact-totals strong{display:block;font-size:25px;color:var(--pine);line-height:1.3}
+.impact-coverage{margin:20px 0;font-size:14px}
+.assessment-list>h3{margin:24px 0 6px;font-size:18px}
+.follow-item.assessment-row{grid-template-columns:minmax(110px,1fr) minmax(0,4fr)}
+.assessment-row .line{gap:6px 13px}
+.assessment-row .line h3{margin:0}
+.assessment-row .follow-body>p{max-width:80ch}
+.assessment-row .source-links a{min-height:30px}
+.company-reports .assessment-row{display:block}
+.company-reports .assessment-row>.label{display:block;margin-bottom:8px}
+@media(max-width:760px){
+ .follow-item.assessment-row{display:block}
+ .assessment-row .follow-id{margin-bottom:9px}
+ .impact-totals>div{padding:11px 8px}
+ .impact-totals .small{font-size:12px}
+ .impact-totals strong{font-size:22px}
+}

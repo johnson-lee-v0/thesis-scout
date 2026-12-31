@@ -347,6 +347,26 @@ class PublicationTest(unittest.TestCase):
         for path in ("web/index.html","README.md"):
             self.assertIn("#outlook",(base/path).read_text())
 
+    def test_source_checks_preserve_unrelated_pending_work_when_news_is_fresh(self):
+        self._run_company_ui("""
+            const now='2026-12-21T13:00:00Z',next='2026-12-22';
+            reports=[{id:'one',tickers:[t],source:'news',publisher:'Newsroom',url,
+              subject:'Guidance',kind:'business',published:now,firstSeen:now}];
+            const a={ticker:t,kind:'news',through:now,seen:now,event:'one',state:'context',next:null,reason:'unchanged'};
+            scan={version:3,pending:[t],missing:[],checks:[a,{...a,event:'two',state:'monitor',next,reason:'terms'},
+              {...a,event:'three',kind:'document',state:'gap',next,reason:'missing'}]};
+            const text=node=>all(node).map(e=>e.textContent||'').join(' ');
+            assert.match(scanState(t),/1 new or revised report · Source gap/);
+            assert.equal(sourceSummary(assessed()),'3 source checks · 1 pending · 1 to monitor');
+            const view=text(sourceHistory(assessed()));
+            assert.match(view,/Monitoring/);
+            assert.match(view,/Dec 22, 2026/);
+            assert.match(view,/Source gap/);
+            assert.match(view,/No change indicated/);
+            assert.match(text(companyReports(t)),/Updated company document/);
+            assert.equal(call.rating,'Watch');
+        """)
+
     def test_updates_link_to_the_counted_reports_and_split_open_checks(self):
         self._run_company_ui("""
             book.XYZ={name:"Another company"};book.DEF={name:"Prior case"};

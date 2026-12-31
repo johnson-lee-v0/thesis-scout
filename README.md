@@ -57,7 +57,11 @@ The reader checks **CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets a
 
 Open [Latest reports](https://johnson-lee-v0.github.io/thesis-scout/#updates) from the count in Companies. Each article counts once even if it names several companies. A company can have more than one report. The topic and publisher both open the original link. Scout labels topics and shows the publisher date alongside the date it first saw the item. Neither date establishes when the underlying event happened.
 
-[Open checks](https://johnson-lee-v0.github.io/thesis-scout/#open-checks) lists outstanding questions without a fresh report. An old transaction can resurface in a recent article. Check the dated filing or announcement before treating it as new evidence. Retired feeds are excluded from current results and future requests. Earlier signed editions keep their original records for replay.
+[Source assessments](https://johnson-lee-v0.github.io/thesis-scout/#open-checks) shows what each report means for each company. A recent article can describe an old transaction. Scout checks the dated original, then records whether the evidence affects the thesis, valuation or rating. Each change gets its own check, including a correction at the same link.
+
+A verified report can leave the case unchanged or lead to a dated follow-up. Unverified claims stay pending. Evidence that could change the investment case goes to independent review. A source check cannot change a rating or target. A company’s operating milestones and feed coverage remain visible separately.
+
+Retired feeds are excluded from current results and future requests. Earlier signed editions keep their original records for replay.
 
 [Feed status](https://johnson-lee-v0.github.io/thesis-scout/#feed-status) distinguishes a checked feed with no match, an unavailable source and a company added after the scan. A successful check can still miss news. A host refusing access is left alone while other sources continue.
 
@@ -157,7 +161,7 @@ flowchart LR
 
 Routine updates change only [snapshot.json](snapshot.json), [reports.json](reports.json) and [review_log.json](review_log.json). Together they carry the approved edition, source records and review history. A release checks the expected parent revision and compares the reproduced output before publication. The document library, worker packets, draft analysis, private watchlist, restricted prices and run logs stay off GitHub.
 
-In an incremental edition, `asOf` dates the scan and `reviewLoop.scan` records changes and gaps. The original decision keeps its date. A matching `issuerStudies.ratingReviews` record can supersede that decision for display. The build binds approved panels to `app.js`. Reading `data.json` alone can miss a reassessment. A mismatch with the original decision, assumptions, explanation or five tests invalidates the link.
+In an incremental edition, `asOf` dates the scan and `reviewLoop.scan` records changes and gaps. Version 3 ties each entry in `checks` to a company, source, revision and first observation. The public record carries a status, reason and dates. A missed update leaves the question open even after the story leaves the feed. The build verifies the exact changes against the prior edition. The original decision keeps its date. A matching `issuerStudies.ratingReviews` record can supersede that decision for display. The build binds approved panels to `app.js`. Reading `data.json` alone can miss a reassessment. A mismatch with the original decision, assumptions, explanation or five tests invalidates the link.
 
 ### Offline release checks
 

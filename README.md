@@ -44,6 +44,10 @@ Try [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT). Sta
 
 Use **All themes** or select the active theme again to clear the filters. The same company keeps its decision across [AI](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=AI), [cybersecurity](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cybersecurity), [robotics and drones](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics), [Citrini](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Citrini) and [Cuba exposure](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba). A theme describes what to investigate. The rating applies to the whole company.
 
+A **primary** link identifies a product central to a theme. A **secondary** link shows a smaller or less certain exposure. Open **Evidence and next tests** for the supporting source. Search Companies for `secondary` to see the latter group or `individual` to see studies without a theme. The original study and its review schedule stay intact.
+
+[Compare three ways to power AI data centers](https://johnson-lee-v0.github.io/thesis-scout/#ai-power) walks through solid-state transformers, conventional equipment and conversions in existing buildings. Each example includes a source and a question to investigate. Only a link to a company review takes you to a Scout decision.
+
 ## When Scout revisits a company
 
 One coordinator on the Mac mini runs [four checks a day](https://johnson-lee-v0.github.io/thesis-scout/#how-daily) in **Toronto time**. All four check open questions, deadlines and unfinished work. Only two collect a source edition.

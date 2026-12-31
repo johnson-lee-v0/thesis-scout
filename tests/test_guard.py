@@ -150,6 +150,67 @@ class PublicationTest(unittest.TestCase):
             assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Citrini',2]]);
         """],check=True)
 
+    def test_theme_references_are_exact_and_preserve_existing_data_permissions(self):
+        import hashlib
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        found=set()
+        for m in guard.URL.finditer(js):
+            raw=m[0]
+            key=int.from_bytes(hashlib.sha256(raw.encode()).digest(),"big")
+            if key not in guard._THEME_REFERENCES:
+                continue
+            found.add(key)
+            guard.inspect("web/app.js",raw.encode())
+            # One issuer release already belongs to a study. Display approval
+            # cannot add a source to the existing research citation set.
+            if not guard.research_link(raw):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect("data.json",json.dumps({"item":raw}).encode())
+            for change in (raw+"-other",raw+"?ref=new",raw.replace("https:","http:")):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect("web/app.js",change.encode())
+        self.assertEqual(found,guard._THEME_REFERENCES)
+        self.assertTrue(found)
+
+    def test_approved_links_apply_to_one_verified_listing_without_altering_its_study(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        helpers=js[js.index("  let studies=null;"):js.index("  const studyFor=")]
+        subprocess.run(["node","-e",helpers+"""
+            const assert=require('node:assert/strict'),data={universe:{}};
+            assert.equal(hasPowerGuide(),false);
+            const profiles={};
+            studies={layers:['Chips','Infrastructure','Applications'].map(layer=>({layer})),profiles};
+            for(const [ticker,item] of Object.entries(themeMap)){
+              const {symbol,venue,cik}=item;
+              const original=Object.freeze({ticker,layer:'Individual',symbol,venue,cik,readingVerified:true});
+              profiles[ticker]=original;
+              assert.equal(assignment(ticker),item);
+              assert.equal(aiLayer(ticker),item.layer||'');
+              assert.deepEqual(quickCategories.filter(g=>matchesCategory(ticker,g)).map(g=>g.layer),[item.theme]);
+              assert.equal(groupLabel(ticker).includes('Secondary'),!!item.secondary);
+              assert.equal(profiles[ticker],original);
+              for(const patch of [{readingVerified:false},{symbol:'A'},{venue:'OTHER'},{ticker:'B'},{cik:0},{layer:'Cuba'}]){
+                profiles[ticker]={...original,...patch};
+                assert.equal(assignment(ticker),null);
+              }
+              profiles[ticker]=original;
+            }
+            assert.equal(hasPowerGuide(),true);
+            assert.equal(supplyChain[supplyOrder('SONY')],'Vision');
+            assert.equal(supplyChain[supplyOrder('UBER')],'Platforms');
+            studies.layers=[];
+            assert.equal(hasPowerGuide(),false);
+            assert.equal(inAI('VRT'),false);
+            assert.equal(inCybersecurity('FFIV'),true);
+            studies=null;
+            assert.equal(hasPowerGuide(),false);
+        """],check=True)
+        self.assertIn("hash==='ai-power'&&hasPowerGuide()",js)
+        guide=js.split("  function powerGuide(){",1)[1].split("  function aiLayers(){",1)[0]
+        self.assertIn("link('Vertiv study →','#review-VRT')",guide)
+        for token in ("fetch(","innerHTML","validCall(","conditionalRating(","marketQuote(","ratingBadge("):
+            self.assertNotIn(token,guide)
+
     def test_robotics_directory_uses_explicit_membership_and_chain_order(self):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
         helpers=js[js.index("  let studies=null;"):js.index("  const studyFor=")]

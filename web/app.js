@@ -126,24 +126,26 @@
       note:'Start with finished systems, then follow the components that move, power and guide them. Each rating covers the whole company.'}
   ];
   // The first part of each Robotics role identifies its step in the chain.
-  const supplyChain=['Drones','Robots','Motion','Power','Vision','Sensors','Compute'];
+  const supplyChain=['Drones','Robots','Motion','Power','Vision','Sensors','Compute','Platforms'];
   function supplyOrder(t){
-    const n=supplyChain.indexOf(profile(t)?.role?.split(' · ')[0]);
+    const n=supplyChain.indexOf(assignment(t)?.focus||profile(t)?.role?.split(' · ')[0]);
     return n<0?supplyChain.length:n;
   }
   function chainGuide(names){
-    const companies=names.filter(t=>profile(t)?.layer==='Robotics');
+    const companies=names.filter(t=>companyTheme(t)?.layer==='Robotics');
     if(!companies.length)return null;
     const steps=[
       ['Finished systems',['Drones','Robots'],'Who actually pays? Look for funded orders, accepted installations and repeat purchases. Treat a contract ceiling as a limit on possible sales.'],
       ['Motion and power',['Motion','Power'],'Motors and actuators move the machine. Guides and screws position the load. Battery cells power mobile equipment. Follow orders for parts, then check factory costs and warranty claims.'],
       ['Vision and sensing',['Vision','Sensors'],'Cameras inspect work, thermal sensors detect heat and lidar measures distance. Separate repeat shipments from trials. Check whether lower unit prices absorb the volume gains.'],
-      ['Onboard computing',['Compute'],'Processors turn sensor data into decisions on the device. Engineering fees can arrive well before production. Check whether the design leads to recurring chip sales.']
+      ['Onboard computing',['Compute'],'Processors turn sensor data into decisions on the device. Engineering fees can arrive well before production. Check whether the design leads to recurring chip sales.'],
+      ['Delivery platforms',['Platforms'],'A delivery service can match a customer with a robot. Compare the cost per trip with a human courier and check how long each robot sits idle.']
     ];
     const guide=fold('Explore the supply chain',
       p('These links group companies by what they sell. A shared application alone does not establish a customer relationship.'),
       box('cols',...steps.map(([name,roles,why])=>{
         const tickers=companies.filter(t=>roles.includes(supplyChain[supplyOrder(t)]));
+        if(!tickers.length)return null;
         const item=block(name,why);
         item.append(list(...tickers.sort().map(t=>{
           const open=link(t,'#review-'+t);
@@ -152,22 +154,94 @@
           return open;
         })));
         return item;
-      })));
+      }).filter(Boolean)));
     guide.className='chain-guide';
     return guide;
   }
-  const companyTheme=t=>companyThemes.find(item=>profile(t)?.layer===item.layer);
+  // Display links only. A study keeps its original cohort, evidence, rating and dates.
+  // Require the verified security, including its exchange and SEC identifier where available.
+  const themeMap={
+    '2454.TW':{venue:'TWSE',symbol:'2454',theme:'AI',layer:'Chips',focus:'Custom silicon',
+      why:'MediaTek supplies custom AI accelerators alongside its mobile chips. Look for repeat shipments and cash collected from data center customers.',
+      source:['MediaTek call', 'https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf#page=2']},
+    LSCC:{venue:'NASDAQ',symbol:'LSCC',cik:855658,theme:'AI',layer:'Chips',focus:'Server control',
+      why:'Lattice sells programmable chips and firmware that manage servers. Its opportunity depends on how many control chips each system uses.',
+      source:['Lattice server chips', 'https://www.latticesemi.com/Solutions/Data-Center-Solutions']},
+    SNDK:{venue:'NASDAQ',symbol:'SNDK',cik:2023554,theme:'AI',layer:'Chips',focus:'NAND flash storage',
+      why:'Sandisk sells flash memory and drives to data centers. These products also serve other workloads, so AI explains only part of demand.',
+      source:['Sandisk, p. 7', 'https://investor.sandisk.com/static-files/4ca97b6e-7da4-4d52-b4ac-0e80f462716f#page=7']},
+    ANET:{venue:'NYSE',symbol:'ANET',cik:1596532,theme:'AI',layer:'Infrastructure',focus:'Cluster networking',
+      why:'Arista switches move data between the servers that train AI models. Network upgrades can follow each new cluster of processors.',
+      source:['Arista switches', 'https://www.arista.com/company/news/press-release/24102-pr-20260609']},
+    CRDO:{venue:'NASDAQ',symbol:'CRDO',cik:1807794,theme:'AI',layer:'Infrastructure',focus:'High-speed cables',
+      why:'Credo supplies high-speed connections between processors and switches. Its work with TensorWave ties those products to a specific AI cluster.',
+      source:['TensorWave project', 'https://investors.credosemi.com/news-events/news/news-details/2026/TensorWave-Partners-with-Credo-to-Power-Next-Generation-AMD-Based-AI-Clusters/']},
+    VRT:{venue:'NYSE',symbol:'VRT',cik:1674101,theme:'AI',layer:'Infrastructure',focus:'Power conversion and distribution',
+      why:'Vertiv powers and cools data centers. It can supply both solid-state transformers and equipment that works with an existing power room.',
+      source:['Vertiv’s three designs', 'https://www.vertiv.com/en-us/about/news-and-events/corporate-news/2026/vertiv-advances-800-vdc-power-architectures-to-support-growing-ai-data-center-demands/']},
+    ADBE:{venue:'NASDAQ',symbol:'ADBE',cik:796343,theme:'AI',layer:'Applications',focus:'Creative software',
+      why:'Adobe sells AI tools to creative teams. Watch whether customers pay for those tools and renew their subscriptions.',
+      source:['Adobe results', 'https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbeex991q426.htm']},
+    FFIV:{venue:'NASDAQ',symbol:'FFIV',cik:1048695,theme:'Cybersecurity',focus:'Application and API protection',
+      why:'F5 protects websites and the interfaces that let applications exchange data. Customers also pay F5 to manage traffic and support those systems.',
+      source:['F5 protection', 'https://www.f5.com/solutions/web-app-and-api-protection']},
+    UMC:{venue:'NYSE',symbol:'UMC',cik:1033767,theme:'AI',layer:'Chips',secondary:true,focus:'Chip packaging',
+      why:'UMC and Silicon Box demonstrated a way to package AI chips. Until production scales up, wafer prices and factory use matter more to UMC.',
+      source:['UMC and Silicon Box', 'https://www.umc.com/en/News/press_release/Content/technology_related/20261216']},
+    SILC:{venue:'NASDAQ',symbol:'SILC',cik:916793,theme:'AI',layer:'Infrastructure',secondary:true,focus:'Inference hardware',
+      why:'Silicom received an initial production order for hardware that runs AI models. Check whether repeat orders lead to profitable shipments.',
+      source:['Silicom order', 'https://www.sec.gov/Archives/edgar/data/916793/000117891326003662/exhibit_99-1.htm']},
+    ADTN:{venue:'NASDAQ',symbol:'ADTN',cik:926282,theme:'AI',layer:'Infrastructure',secondary:true,focus:'Fiber networks',
+      why:'ADTRAN connects large data centers. Those links also carry other traffic, and telecom networks still drive much of the business.',
+      source:['ADTRAN filing', 'https://www.sec.gov/Archives/edgar/data/926282/000119312526444397/adtn-ex99_2.htm']},
+    QMCO:{venue:'NASDAQ',symbol:'QMCO',cik:709283,theme:'AI',layer:'Infrastructure',secondary:true,focus:'Archive storage',
+      why:'Quantum reported a large tape storage order from a cloud provider. The share of that order tied to AI remains unclear.',
+      source:['Quantum results', 'https://investors.quantum.com/financial-information/sec-filings/content/0001628280-26-072188/fy27q2ex991pressrelease.htm']},
+    TEM:{venue:'NASDAQ',symbol:'TEM',cik:1717115,theme:'AI',layer:'Applications',secondary:true,focus:'Clinical software',
+      why:'Tempus sells data and applications to healthcare customers alongside diagnostic tests. The reported software and data sales include products beyond AI.',
+      source:['Tempus results', 'https://investors.tempus.com/news/news-details/2026/Tempus-Reports-Third-Quarter-2026-Results/default.aspx']},
+    MA:{venue:'NYSE',symbol:'MA',cik:1141391,theme:'Cybersecurity',secondary:true,focus:'Threat intelligence',
+      why:'Mastercard sells threat intelligence through Recorded Future. Card spending and payment services still drive the wider business.',
+      source:['Recorded Future', 'https://www.mastercard.com/us/en/business/cybersecurity-fraud-prevention/cybersecurity/recorded-future.html']},
+    SONY:{venue:'NYSE',symbol:'SONY',cik:313838,theme:'Robotics',secondary:true,focus:'Vision',
+      why:'Sony markets its IMX900 image sensor for robotic picking and mobile robots. The business also depends on games, music and other sensor markets.',
+      source:['Sony IMX900', 'https://www.sony-semicon.com/en/products/is/industry/gs/imx900.html']},
+    UBER:{venue:'NYSE',symbol:'UBER',cik:1543151,theme:'Robotics',secondary:true,focus:'Platforms',
+      why:'Uber Eats dispatches delivery robots in selected cities. Uber provides the marketplace. Check how often each robot works and how much a delivery costs.',
+      source:['Uber Eats deliveries', 'https://www.uber.com/us/en/blog/robot-deliveries-a-new-way-to-keep-your-orders-moving/']}
+  };
   const individual=t=>profile(t)?.layer==='Individual';
-  const inAI=t=>!!profile(t)&&!individual(t)&&!companyTheme(t)&&studies.layers.some(item=>item.layer===profile(t).layer);
+  function assignment(t){
+    if(!individual(t)||!Object.hasOwn(themeMap,t))return null;
+    const r=profile(t),item=themeMap[t];
+    if(r.readingVerified!==true||r.ticker!==t||r.venue!==item.venue||
+       r.symbol!==item.symbol||r.cik!==item.cik)return null;
+    if(item.layer&&!studies.layers.some(a=>a.layer===item.layer))return null;
+    return item;
+  }
+  const companyTheme=t=>companyThemes.find(item=>(assignment(t)?.theme||profile(t)?.layer)===item.layer);
+  function aiLayer(t){
+    if(individual(t))return assignment(t)?.layer||'';
+    const key=profile(t)?.layer;
+    return key&&!companyTheme(t)&&studies.layers.some(item=>item.layer===key)?key:'';
+  }
+  const inAI=t=>!!aiLayer(t);
+  const hasPowerGuide=()=>!!assignment('VRT');
+  const powerLink=()=>link('Solid-state transformers and AI power →','#ai-power','outlook-start');
   const quickCategories=[
     {layer:'AI',title:'AI',hash:'#companies?theme=AI'},
     {layer:'Cybersecurity',title:'Cybersecurity',hash:'#companies?theme=Cybersecurity'},
     ...companyThemes
   ];
-  const inCybersecurity=t=>!individual(t)&&data?.universe?.[t]?.theme==='Cybersecurity';
+  const inCybersecurity=t=>individual(t)?assignment(t)?.theme==='Cybersecurity':data?.universe?.[t]?.theme==='Cybersecurity';
   const matchesCategory=(t,item)=>item.layer==='AI'?inAI(t):
-    item.layer==='Cybersecurity'?inCybersecurity(t):profile(t)?.layer===item.layer;
-  const groupLabel=t=>(inAI(t)?'AI · ':'')+profile(t).layer;
+    item.layer==='Cybersecurity'?inCybersecurity(t):companyTheme(t)?.layer===item.layer;
+  function groupLabel(t){
+    const item=assignment(t);
+    if(!item)return (inAI(t)?'AI · ':'')+profile(t).layer;
+    const title=item.layer?'AI · '+item.layer:companyTheme(t)?.title||item.theme;
+    return (item.secondary?'Individual · Secondary · ':'')+title;
+  }
   const studyFor=t=>latest.has(t)||desk?.ideas?.[t]?null:profile(t);
   const candidate=t=>studyFor(t)?.stage==='candidate';
   const studyDate=study=>study.asOf||studies.asOf;
@@ -199,6 +273,13 @@
     }
     const context=box('block',list(label(groupLabel(t)),small(row.role+' · As of '+showDate(studyDate(row)))),
       box('cols',proof,next),sourceList(row.sources));
+    const item=assignment(t);
+    if(item){
+      const [title,url]=item.source;
+      const connection=box('theme-explanation',label((item.secondary?'Secondary':'Primary')+' link · '+item.focus),
+        p(item.why),link(title+' ↗',url,'small'));
+      context.firstElementChild.after(connection);
+    }
     if(hasProse(periodReview,['heading','detail'])){
       context.append(note(periodReview.heading,periodReview.detail));
     }
@@ -816,6 +897,9 @@
         p(feedSummary()||'Open Sources to see which checks are available for this edition.'),link('See feed status →','#feed-status'))),
       jumps,ratingGuide(),dailyGuide());
     const research=methodSection('how-research','Scout finds market themes in the morning news. The user can also suggest ideas and chooses which companies to research. Scout checks each listing in the US, Canada or Taiwan and follows the same seven steps. Select a step to inspect the evidence.',
+      methodFold('How a company fits a theme',
+        p('A primary link means the company sells a product central to the theme. A secondary link means a smaller or less certain exposure. Open Evidence and next tests to see the source for each newly linked company.'),
+        p('Search for “secondary” to see those links or “individual” for studies without a theme. Each company keeps one rating, target and review date across views.')),
       methodFold('How fund activity can suggest an idea',
         p('Scout calculates positions from SEC filings for a selected group of managers matched to Dataroma’s Superinvestors. Reports can lag by 45 days. The company shows the comparable quarters available. A measured zero is different from a missing filing.'),
         p('After each new quarter a private shortlist can identify a reason to investigate, a risk and a deadline. The user chooses which ideas advance. Fund activity stays separate from the forecast and rating. Congressional tracking through Kadoa is paused.')));
@@ -1791,6 +1875,7 @@
     if(theme)trail.append(link(theme.title+' →',theme.hash,'small'));
     if(inCybersecurity(t))trail.append(link('Cybersecurity →','#companies?theme=Cybersecurity','small'));
     if(inAI(t))trail.append(link('Five layers of AI →','#ai','small'));
+    if(t==='VRT'&&hasPowerGuide())trail.append(powerLink());
     if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
     const name=box('review-title',heading(book[t].name,1),ratingBadge(s,t));
     const meta=list(ticker(t),small(book[t].theme));
@@ -2074,7 +2159,7 @@
         const button=el('button','ai-filter',key||'All layers');
         button.type='button';button.dataset.layer=key;
         button.setAttribute('aria-pressed',String(!key));
-        button.append(el('span','',String(names.filter(t=>!key||profile(t).layer===key).length)));
+        button.append(el('span','',String(names.filter(t=>!key||aiLayer(t)===key).length)));
         button.onclick=()=>{
           layer=key;
           for(const b of filters.children)b.setAttribute('aria-pressed',String(b===button));
@@ -2094,6 +2179,7 @@
     if(models)dataRows.className+=' with-models';
     const marketColumns=(quote,target)=>models?[target,quote]:[quote,target];
     dataRows.setAttribute('aria-label','Companies');
+    if(Object.keys(themeMap).some(assignment))dataRows.dataset.themeMap='2026-12-31';
     const input=el('input');input.type='search';
     if(layers)input.id='ai-search';
     input.placeholder='Search companies, tickers or ratings';
@@ -2128,8 +2214,8 @@
       const company=link(name,'#review-'+t,'company-name');
       const study=profile(t);
       if(study)company.append(el('span','company-layer',groupLabel(t)+' · '+showDate(studyDate(study))));
-      if(companyTheme(t))company.append(el('span','company-layer event-role',study.role));
-      if(individual(t))company.append(el('span','company-layer individual-role',study.role));
+      if(individual(t))company.append(el('span','company-layer individual-role'+(companyTheme(t)?' event-role':''),study.role));
+      else if(companyTheme(t))company.append(el('span','company-layer event-role',study.role));
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       if(review)company.append(dated('Rating · ',review.asOf,'company-layer rating-date'));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
@@ -2195,14 +2281,16 @@
         const requested=q.replace(/sell$/,'skip');
         return requested===decision?.toLowerCase()||requested===(kind+' '+decision).toLowerCase();
       }
-      return [t,book[t].name,book[t].theme,profile(t)?.layer,profile(t)?.role,kind,
+      if(q==='individual')return book[t].unthemed===true;
+      if(q==='secondary')return book[t].secondary===true;
+      return [t,book[t].name,book[t].theme,book[t].focus,profile(t)?.role,kind,
         decision,c?.basis].join(' ').toLowerCase().includes(q);
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
       const theme=themes.find(item=>item.hash===location.hash),cuba=theme?.layer==='Cuba',robotics=theme?.layer==='Robotics';
       const exact=themes.find(item=>item.layer.toLowerCase()===q||item.title.toLowerCase()===q);
-      const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!layer||profile(t)?.layer===layer)&&
+      const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!layer||aiLayer(t)===layer)&&
         (filter==='all'||entry(t)===filter)&&matches(t,q,exact));
       const counts={all:available.length,buy:0,watch:0,sell:0};
       for(const t of available)if(decisions.get(t))counts[decisions.get(t)]++;
@@ -2226,6 +2314,7 @@
           const summary=ratingCounts(matched).split(' · ').filter(part=>!part.startsWith('0 ')).join(' · ')||'No matches';
           eventTitle.replaceChildren(heading(theme.title,1),p(summary,'scan-dates'));
           if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
+          if(theme.layer==='AI'&&hasPowerGuide())eventTitle.append(powerLink());
         }
         if(eventBrief)eventBrief.hidden=!cuba;
         if(chain){
@@ -2296,6 +2385,115 @@
     if(priorLayer)priorLayer.click();
     else draw();
   }
+  function powerGuide(){
+    const guide=el('section','power-guide');
+    guide.append(
+      box('line',el('span','kicker','AI infrastructure · Dec 31, 2026'),
+        box('chips',link('Five layers of AI','#ai'),link('AI companies →','#companies?theme=AI'))),
+      heading('Power for AI data centers',1),
+      el('p','lead','The grid supplies alternating current (AC). Server chips use direct current (DC). Three designs can deliver 800 volts DC to a server rack. Only one needs a solid-state transformer (SST).')
+    );
+
+    const designs=[
+      ['sst','Solid-state','Utility supply','Medium-voltage AC','Solid-state transformer','Changes voltage and converts AC to DC',
+        'Fast electronic switches let an SST use a smaller transformer. Combining several steps can save floor space. Operators need to know how often the unit fails and how long repairs take.'],
+      ['conventional','Conventional','Utility supply','Medium-voltage AC','Transformer and rectifier','Two components share the work',
+        'A conventional transformer lowers the AC voltage. A rectifier then converts AC to DC. Operators can keep familiar equipment, but need to compare the space and energy both components use.'],
+      ['retrofit','Existing site','Existing power room','480 V AC supply','Rack-side converter','Converts AC to DC beside the servers',
+        'An operator can reuse the building’s electrical system and add converters one rack at a time. This requires spare power capacity in the building and space beside the racks.']
+    ];
+    const modes=box('power-modes'),scene=box('power-scene');
+    modes.setAttribute('role','group');
+    modes.setAttribute('aria-label','Compare three ways to deliver 800 volts');
+    scene.setAttribute('aria-live','polite');
+    scene.setAttribute('aria-atomic','true');
+    const step=(name,detail)=>box('power-step',el('strong','',name),el('span','',detail));
+    const arrow=()=>{
+      const mark=el('span','power-arrow','→');
+      mark.setAttribute('aria-hidden','true');
+      return mark;
+    };
+    const buttons=designs.map(([key,title],index)=>{
+      const button=el('button','',title);
+      button.type='button';
+      button.dataset.powerMode=key;
+      button.addEventListener('click',()=>showDesign(index));
+      return button;
+    });
+    function showDesign(index){
+      const [,,supply,input,unit,action,tradeoff]=designs[index];
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
+      scene.replaceChildren(
+        box('power-path',step(supply,input),arrow(),step(unit,action),arrow(),step('800 V DC','The rack lowers the voltage for the chips')),
+        el('p','',tradeoff));
+    }
+    modes.append(...buttons);
+    showDesign(0);
+    const math=fold('How can doubling the voltage cut heat loss in a cable by 75%?',
+      el('p','','Delivering one megawatt of DC power takes 2,500 amps at 400 volts or 1,250 amps at 800 volts. Heat loss equals current squared times resistance. With the same cable resistance, halving the current leaves a quarter of the heat loss.'),
+      el('p','','This calculation covers only that cable. All three designs can benefit from the higher voltage. Compare total energy use, installation costs and uptime at the same load.'));
+    guide.append(box('panel power-compare',modes,scene,math,
+      box('ai-sources',
+        link('US Department of Energy, PDF p. 23','https://www.energy.gov/sites/prod/files/2020/07/f76/2020%20Solid%20State%20Power%20Substation%20Technology%20Roadmap.pdf#page=23'),
+        link('NVIDIA engineering','https://developer.nvidia.com/blog/building-the-800-vdc-ecosystem-for-efficient-scalable-ai-factories/'),
+        link('AEG design, p. 3','https://documents.hammondpowersolutions.com/Documents/Product%20Info/Technical_Articles/HPSTA21-800Vdc-Power-Architecture-for-AI-Factories.pdf#page=3'),
+        link('Vertiv rack conversion','https://www.vertiv.com/en-us/about/news-and-events/corporate-news/2026/vertiv-advances-800-vdc-power-architectures-to-support-growing-ai-data-center-demands/'))));
+
+    const companies=box('power-companies');
+    function company(symbol,name,exchange,stage,date,evidence,test,...sources){
+      const row=el('article','power-company');
+      row.dataset.powerSymbol=symbol;
+      row.append(
+        box('power-name',heading(name,3),box('chips',el('span','ticker',symbol),el('span','small soft',exchange))),
+        box('power-evidence',box('chips',el('strong','',stage),el('span','small soft',date)),el('p','',evidence),box('ai-sources',...sources)),
+        box('power-test',el('strong','','What to test'),el('p','',test)));
+      companies.append(row);
+    }
+    company('2308.TW','Delta Electronics','TWSE','Operating site','Jul 2, 2026',
+      'Chindata reported commercial operation after 34 tests. Delta helped develop the system that converts 10,000 V AC to 800 V DC.',
+      'Does an operator confirm a second site with Delta’s system? How many units did customers pay for?',
+      link('Chindata site report','https://www.chindatagroup.com/media/news/533.html'));
+    company('ETN','Eaton','NYSE','Customer pilots','Dec 16, 2026',
+      'Eaton launched its 15,000 V NeoCore SST with UL certification and reported several customer pilots. A 35,000 V version was still in development.',
+      'Does a pilot customer place a repeat production order? Which voltage does the order cover?',
+      link('Eaton launch','https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-ul-certified-solid-state-transformer-launch.html'),
+      link('UL certification','https://ir.ul.com/news/news-details/2026/UL-Solutions-Certifies-First-Medium-Voltage-Solid-State-Transformer-Under-AI-Data-Center-Power-Program/default.aspx'));
+    company('VRT','Vertiv','NYSE','Two routes to 800 V','Nov 17, 2026',
+      'Vertiv described its 5-megawatt PowerNexus SST and a PowerDirect converter that works with an existing building’s 480 V AC supply.',
+      'How many customers order each design? Do SST orders add profit after accounting for other equipment they replace?',
+      link('Vertiv designs','https://www.vertiv.com/en-us/about/news-and-events/corporate-news/2026/vertiv-advances-800-vdc-power-architectures-to-support-growing-ai-data-center-demands/'),
+      link('Vertiv study →','#review-VRT'));
+    company('GEV','GE Vernova','NYSE','Award notice','Oct 28, 2026',
+      'GE Vernova said a customer selected its 6-megawatt outdoor SST and contract talks would follow. A separate signed order covered backup power.',
+      'At the January 27, 2027 results, does GE Vernova confirm a signed SST contract, completed tests and a delivery date?',
+      link('GE Vernova transcript, p. 9','https://www.gevernova.com/sites/default/files/gev_webcast_transcript_10282026.pdf#page=9'),
+      link('Results calendar','https://www.gevernova.com/investors/events'));
+    company('TSLA','Tesla','Nasdaq','Platform announcement','Nov 30, 2026',
+      'Network World reported that Tesla’s Powercore combines an SST, an inverter and circuit protection. Tesla is targeting battery storage, solar projects and data centers.',
+      'Does an independent data center order Powercore? How reliably does it operate under a sustained computing load?',
+      link('Network World on Powercore','https://www.networkworld.com/article/4254643/tesla-targets-data-center-power-market-with-powercore.html'));
+    company('ENPH','Enphase Energy','Nasdaq','Reduced-power test','Dec 10, 2026',
+      'Enphase demonstrated conversion from 34,500 V AC to 800 V DC at reduced power. It plans customer pilots in 2027 and expects commercial shipments in 2028.',
+      'Can the system sustain a full megawatt? Which customer will test it on site?',
+      link('Enphase demonstration','https://www.globenewswire.com/news-release/2026/12/10/3419032/20176/en/enphase-energy-demonstrates-iq-solid-state-transformer-technology-converting-34-5-kv-ac-to-800-vdc-for-ai-data-centers.html'),
+      link('Enphase filing','https://www.sec.gov/Archives/edgar/data/1463101/000146310126000101/a2026q3exx991pressrelease.htm'));
+    company('WOLF','Wolfspeed','NYSE','Component supplier','May 21, 2026',
+      'Wolfspeed described how Amperesand uses its 3,300 V silicon carbide modules to switch power inside an SST.',
+      'Does Amperesand order more modules? How much does Wolfspeed supply per installed megawatt?',
+      link('Wolfspeed case study','https://www.wolfspeed.com/knowledge-center/article/amperesand-case-study/'));
+    company('NVTS','Navitas Semiconductor','Nasdaq','Research prototype','May 5, 2026',
+      'Navitas reported that it and EPFL demonstrated a 250-kilowatt SST built with Navitas silicon carbide chips.',
+      'Does an equipment maker select these chips for a production model and announce a shipment schedule?',
+      link('Navitas results','https://ir.navitassemi.com/news-releases/news-release-details/navitas-semiconductor-announces-first-quarter-2026-financial'));
+    company('HPS.A','Hammond Power Solutions','TSX · Class A','Conventional design','Jun 29, 2026',
+      'Hammond acquired AEG Power Solutions. AEG pairs a conventional transformer with a rectifier to deliver 800 V DC.',
+      'Does a customer order AEG’s 800 V system? How do installation costs and uptime compare with an SST at a similar site?',
+      link('Hammond acquisition','https://asia.hammondpowersolutions.com/news/2026/june/hps-completes-acquisition-of-aeg-power-solutions'),
+      link('AEG design, p. 3','https://documents.hammondpowersolutions.com/Documents/Product%20Info/Technical_Articles/HPSTA21-800Vdc-Power-Architecture-for-AI-Factories.pdf#page=3'));
+    guide.append(heading('Nine companies behind the equipment'),
+      el('p','soft','Only Vertiv has a Scout review here. The other eight are research leads. Look for equipment that runs at full power for months and customers who order it again.'),companies);
+    main.append(guide);
+  }
   function aiLayers(){
     const names=Object.keys(book).filter(inAI);
     if(!names.length){
@@ -2305,7 +2503,8 @@
     const latestReview=names.map(t=>ratingReviewFor(t)?.asOf).filter(Boolean).sort().at(-1);
     main.append(box('case-overview',heading('Five layers of AI',1),link('All companies →','#companies','ai-link')),
       p('Research through '+showDate(asOf)+(latestReview?' · Latest rating review '+showDate(latestReview):'')+' · '+ratingCounts(names),'scan-dates'),
-      p('Choose a layer to see how customers spend and what to check.','layer-intro'));
+      p('Choose a layer to see how customers spend. Secondary means a smaller or less certain link to AI.','layer-intro'));
+    if(hasPowerGuide())main.append(powerLink());
     caseList(names,studies.layers);
   }
   // Use the same visible decisions as Companies. Each listing contributes once,
@@ -2803,6 +3002,7 @@
       if(studies)status.append(p('US, Canada and Taiwan listings · '+ratingCounts(all),'scan-dates'));
       status.append(small(desk?'Quotes open on TradingView.':'TradingView quotes may be delayed.'));
       if(studies?.ratingReviews)status.append(link('New here? Read the 2027 outlook →','#outlook','outlook-start'));
+      if(hasPowerGuide())status.append(powerLink());
       main.append(status);
     }
     const names=all.filter(t=>(!only||t===only)&&(!recent||latest.get(t)?.reviewed===loop.reviewed));
@@ -2834,7 +3034,8 @@
       else{main.focus({preventScroll:true});window.scrollTo(0,0);}
       return;
     }
-    const page=hash==='outlook'?'outlook':hash==='ai'?'ai':['news','updates','open-checks'].includes(hash)?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
+    const power=hash==='ai-power'&&hasPowerGuide();
+    const page=hash==='outlook'?'outlook':hash==='ai'||power?'ai':['news','updates','open-checks'].includes(hash)?'news':method?'how':hash==='sources'||hash==='feed-status'||hash.startsWith('evidence-')?'sources':'companies';
     for(const a of document.querySelectorAll('nav a')){
       if(a.getAttribute('href')==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
@@ -2846,6 +3047,7 @@
         link('View all companies →','#companies','ai-link'));
     }else if(page==='outlook')outlook();
     else if(page==='how')walkthrough();
+    else if(power)powerGuide();
     else if(page==='ai')aiLayers();
     else if(page==='news')news();
     else if(page==='sources')proof(valid?t:selected);
@@ -2879,7 +3081,12 @@
     if(panel&&publicationIndex.asOf===data.asOf&&panel.resetAt===data.resetAt){
       studies=panel;
       for(const [t,r] of Object.entries(studies.profiles)){
-        if(!Object.hasOwn(book,t)&&r.ticker===t)book[t]={name:r.name,theme:groupLabel(t)+' · '+r.role};
+        if(!Object.hasOwn(book,t)&&r.ticker===t){
+          const item=assignment(t);
+          const focus=(item?.focus||'')+(t==='VRT'&&item?' SST solid-state transformers solid state transformers 800 V DC':'');
+          book[t]={name:r.name,theme:groupLabel(t)+' · '+r.role,focus,
+            unthemed:individual(t)&&!item,secondary:!!item?.secondary};
+        }
       }
     }
     for(const item of qualityRows(next))(ids.has(item.id)?reports:archive).push(item);

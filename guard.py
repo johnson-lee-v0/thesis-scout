@@ -735,6 +735,31 @@ def research_link(raw):
 
 # Match the full address including the page. No host or data permissions are added.
 # Reviewed study citations are restricted to the static display.
+# Display references for theme links and power equipment. Exact static paths only.
+# The two technical PDFs contain encoded spaces, so compare before decoding.
+_THEME_REFERENCES = frozenset({
+    19285095602108777945922734186911994305330461933877227697741424019465311176069,  # asia.hammondpowersolutions.com
+    3335566422198839631220038698533120975952629027136448208926134457467784193521,  # developer.nvidia.com
+    41808129182219997499418421658851177621628145374308738224887735988950388224966,  # documents.hammondpowersolutions.com
+    96072511118705100760067326931940101691532749952343938454694666586615258764277,  # investors.credosemi.com
+    63839883107935121463774163483954396392884810509167663663019116736836813284743,  # investors.quantum.com
+    75180111015865590512904605301120335397898381324940709658228675206836822285878,  # investors.tempus.com
+    100269819879461619438802342697343114235774822915283109151781445074481687078493,  # ir.navitassemi.com
+    71589689497992286618867650893770831931949182609184955577258714334862153599570,  # ir.ul.com
+    16038663367616224749286405730792649124084151069368978786065298199927043553973,  # www.arista.com
+    8806115251554675414358742701657377315506364906224069050118509906841014653267,  # www.chindatagroup.com
+    89065690210290270582588867006504844414185223329643973635303723021996105876713,  # www.eaton.com
+    35331781972689018609343187464851967457815330419972225293914315636533907319436,  # www.energy.gov
+    3023443687729653365041615284493990768461779654918779136063720580659423480062,  # www.f5.com
+    15808580622116036831610344384076774702936238998032424918268033645363345218754,  # www.latticesemi.com
+    109495687537022183867191336348496188110648039416910672960140023022770535374347,  # www.mastercard.com
+    3370865285827647451588074856390936536621592427398154657497007993304893637482,  # www.networkworld.com
+    20185229313221285425001309324666316804898753053036909235320816808284629301277,  # www.sony-semicon.com
+    101136485477195182043401752744659179861718631235730357168543559098933773080452,  # www.umc.com
+    98850547946790070986764683038027783518710906787255067535162655891515726021105,  # www.vertiv.com
+    73115775526890195871360539731615610890651327019196233915366921199643845858738,  # www.wolfspeed.com
+})
+
 _STUDY_LINKS = frozenset({
     71170776448191152314505570110781310204826789481588965750574281446406126843927,  # buy.nsw.gov.au
     73267673147864661122871677808226674141417136355996115249305511508580282986146,  # buy.nsw.gov.au
@@ -964,7 +989,7 @@ def _urls(text, data, test=False, static=False, pages=()):
         if static and int.from_bytes(hashlib.sha256(raw.encode()).digest(),"big")==_DART_FUND:
             continue
         display = static and (raw in _DISPLAY or
-                              int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS))
+                              int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS | _THEME_REFERENCES))
         require(host in HOSTS or fixture or display or raw in pages or
                 raw == WINBOND_REPLAY or
                 (not data and not static and raw == WINBOND_AUDIO), "unapproved source")
@@ -1070,8 +1095,13 @@ def _content(raw, data, static=False, test=False, pages=()):
         if static:
             # Some issuer PDF paths include encoded spaces. Check the complete link
             # before decoding so the second pass never validates a path prefix.
-            text = URL.sub(lambda m: " " if int.from_bytes(hashlib.sha256(m[0].encode()).digest(),"big")
-                           in _COMPANY_EVIDENCE else m[0], text)
+            def static_path(match):
+                path = match[0]
+                key = int.from_bytes(hashlib.sha256(path.encode()).digest(), "big")
+                if key in _COMPANY_EVIDENCE or ("%20" in path and key in _THEME_REFERENCES):
+                    return " "
+                return path
+            text = URL.sub(static_path, text)
         if data:
             text = URL.sub(lambda m: " " if research_link(m[0]) else m[0], text)
         require(not PROVIDER_PATTERN.search(text), "credential pattern")

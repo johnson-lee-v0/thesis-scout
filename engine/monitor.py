@@ -846,6 +846,8 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "LSCC":r"Lattice Semiconductor|(?-i:LSCC)",
+    "SILC":r"Silicom",
     "HIG":r"The Hartford (?:Insurance|Financial|reports?|shares|earnings|stock|raises|announces|cuts|posts|buys)|Hartford (?:Insurance Group|Financial Services)",
     "STZ":r"Constellation Brands",
     "UMC":r"United Microelectronics|(?-i:UMC) (?:foundry|wafer|shares|reports?|earnings|stock|revenue|raises|fab|manufacturing)",

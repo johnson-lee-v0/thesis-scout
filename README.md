@@ -238,6 +238,22 @@ Reported manager activity uses the same selected SEC sample. It does not affect 
 </details>
 
 <details>
+<summary>December 31, 2026 · Further company reviews</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [Lattice Semiconductor Corporation (LSCC)](https://johnson-lee-v0.github.io/thesis-scout/#review-LSCC) | Skip | Look for $270 million in fourth-quarter chip sales, at least $55 million of operating profit, collections within 60 days and debt below $875 million. |
+| [Silicom Ltd. (SILC)](https://johnson-lee-v0.github.io/thesis-scout/#review-SILC) | Skip | Check for another paid order from the original AI customer, quarterly sales above $28 million, gross margin above 31%, expenses under $9.3 million and inventory below $75 million. |
+
+SILC · Silicom reports in US dollars. Scout checked the 20-F and two 6-K results releases. The automatic statement history lacks a comparable quarterly series for this foreign issuer.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 31, 2026 · Additional company reviews</summary>
 
 Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.

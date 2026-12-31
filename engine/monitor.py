@@ -846,6 +846,11 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "CVE.TO":r"Cenovus",
+    "DECK":r"Deckers (?:Outdoor|Brands|reports?|shares|earnings|stock|raises|cuts|acquires|announces)|HOKA (?:sales|growth|shoes)|UGG (?:sales|boots)",
+    "KGC":r"Kinross(?: Gold| reports?| shares| earnings| stock| raises| cuts| mine| production| announces| acquires)",
+    "VRT":r"Vertiv",
+    "ZTS":r"Zoetis",
     "ADBE":r"Adobe (?:Inc|Creative Cloud|Acrobat|Photoshop|Firefly|Illustrator|software|shares|reports?|earnings|stock|raises|launches|unveils|cuts|announces|CEO)|Photoshop|(?-i:ADBE)",
     "CI":r"Cigna|Evernorth",
     "FFIV":r"F5(?:,? Inc| Networks| BIG-IP| NGINX| Labs| shares| software| security| stock| reports?| earnings| raises| announces| cuts| wins| acquires| unveils| launches)|(?-i:FFIV)",

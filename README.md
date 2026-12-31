@@ -204,6 +204,27 @@ Open the local address printed by the server and choose **How it works**. The pr
 These dated examples preserve earlier decisions. Open [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for the latest published view.
 
 <details>
+<summary>December 31, 2026 · Additional company reviews</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [Cenovus Energy Inc. (CVE.TO)](https://johnson-lee-v0.github.io/thesis-scout/#review-CVE.TO) | Watch | Look for at least 800,000 barrels a day of existing heavy oil sales, about C$50 retained per barrel and a US adjusted refining margin over C$23 per barrel processed. |
+| [Deckers Outdoor Corporation (DECK)](https://johnson-lee-v0.github.io/thesis-scout/#review-DECK) | Watch | Check for December quarter sales of $2.02 billion, a 59% gross margin without tariff refunds, stable comparable direct sales and $900 million of cash after equipment purchases. |
+| [Kinross Gold Corporation (KGC)](https://johnson-lee-v0.github.io/thesis-scout/#review-KGC) | Skip | Check for at least 430,418 attributable ounces in the December quarter, group production cost at or below $1,500 per ounce sold and a 2027 capital plan within $1.6 billion. |
+| [Vertiv Holdings Co (VRT)](https://johnson-lee-v0.github.io/thesis-scout/#review-VRT) | Buy | Check for at least $4.313 billion in December quarter sales, a 22% operating margin under GAAP and $2.6 billion of full-year operating cash after equipment and software purchases. |
+| [Zoetis Inc. (ZTS)](https://johnson-lee-v0.github.io/thesis-scout/#review-ZTS) | Watch | Check for at least $2.149 billion in December quarter sales, a decline under 10% in key US skin treatments and a 2027 gross margin outlook of at least 70.6%. |
+
+CVE.TO · Cenovus reports in Canadian dollars. The model uses its SEC filings. Scout has no complete automated statement comparison for the Toronto shares.
+
+KGC · The SEC filings cover September 2026. Scout verified the figures in the statements but could not match the full automated comparison for this Canadian issuer.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 31, 2026 · Individual reviews</summary>
 
 Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.

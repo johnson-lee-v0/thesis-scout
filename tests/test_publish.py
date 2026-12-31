@@ -341,5 +341,78 @@ class Publication(unittest.TestCase):
                 p.build(out, {})
 
 
+class CitedTrends(unittest.TestCase):
+    def setUp(self):
+        self.at="2026-12-31T09:15:00Z"
+        self.earlier="2026-12-30T16:20:10Z"
+        def fact(name,path,headline,measure,**kwargs):
+            a=monitor.market_item(name,headline,"https://"+monitor.MARKET_FEEDS[name][3]+path,
+                                  self.earlier,p.iso(self.at))
+            return dict(article=a,measure=measure,**kwargs)
+        self.facts=[
+            fact("pjm","/grid-supply-update/","Grid capacity update","shortfall",
+                 value=400,period="2029/2030",effect="supports"),
+            fact("grid","/news/utility-grid-update/123456/","Grid service launched","supply",
+                 value=None,period="",effect="pressure")]
+        self.panel=dict(coverage={k:"checked" for k in monitor.MARKET_FEEDS},screened=2,fresh=2,
+                   withdrawn=0,seen={r["article"]["id"]:r["article"]["version"]for r in self.facts},
+                   ideas=[dict(topic="grid",since="2026-12-31",by="2027-01-27",facts=self.facts)])
+
+    def test_conflicting_sources_have_individual_citations_without_tracking_keys(self):
+        p.validate_market(self.panel,self.at,True)
+        view=p.market_view(self.panel)
+        self.assertNotIn("seen",view)
+        self.assertEqual(view["ideas"][0]["direction"],"mixed")
+        facts=view["ideas"][0]["facts"]
+        self.assertEqual([f["primary"]for f in facts],[True,False])
+        self.assertEqual([f["url"]for f in facts],[f["article"]["url"]for f in self.facts])
+        self.assertEqual(facts[0]["unit"],"MW")
+        self.assertNotIn("version",str(view))
+        with self.assertRaises(ValueError):p.validate_market(self.panel,self.at,False)
+        with self.assertRaises(ValueError):p.validate_market(self.panel,"2027-01-27T09:05:00Z",True)
+
+    def test_unbound_or_non_independent_evidence_fails_closed(self):
+        for patchset in (dict(id="b"*24),dict(feed="robot"),dict(url=self.facts[0]["article"]["url"]+"?x"),
+                         dict(published="2026-12-31T09:16:00Z"),dict(version="c"*24),dict(topic="consumer"),
+                         dict(published="2026-10-10T14:15:11Z"),dict(author="unapproved")):
+            bad=copy.deepcopy(self.panel)
+            bad["ideas"][0]["facts"][0]["article"].update(patchset)
+            with self.assertRaises(ValueError):p.validate_market(bad,self.at,True)
+        for edit in (dict(facts=self.facts[:1]),dict(facts=[self.facts[0]]*2),dict(topic="credit"),
+                     dict(since="2027-01-02"),dict(by="2027-01-31"),dict(notes="free form")):
+            bad=dict(self.panel,ideas=[dict(self.panel["ideas"][0],**edit)])
+            with self.assertRaises(ValueError):p.validate_market(bad,self.at,True)
+        for change in (dict(value=False),dict(value=float("inf")),dict(value=-1),dict(period="2029/2031"),
+                       dict(period="20251231"),dict(measure="policy"),dict(measure="target"),dict(effect="Buy")):
+            bad=copy.deepcopy(self.panel)
+            bad["ideas"][0]["facts"][0].update(change)
+            with self.assertRaises(ValueError):p.validate_market(bad,self.at,True)
+        bad=copy.deepcopy(self.panel)
+        lead=bad["ideas"][0]["facts"][0]
+        lead.update(measure="delay",value=None,period="")
+        for host,feed,path in [("www.utilitydive.com","grid","/news/second-article/122333/"),
+                               ("www.manufacturingdive.com","factory","/news/second-article/122333/")]:
+            a=monitor.market_item(feed,"Grid delivery delayed","https://"+host+path,self.earlier,p.iso(self.at))
+            lead["article"]=a
+            bad["seen"][a["id"]]=a["version"]
+            with self.assertRaises(ValueError):p.validate_market(bad,self.at,True)
+
+    def test_rating_changes_cannot_enter_morning_comparison(self):
+        doc=dict(asOf=self.at,resetAt="2026-12-28T20:25:00Z",events=[],sources=[],indexScan={})
+        previous=dict(through=self.earlier,versions={})
+        with patch.object(p,"display_index",return_value={"labels":{}}), \
+                patch.object(p,"outlook_inputs",side_effect=AssertionError("ratings accessed")):
+            result=[]
+            for rating in ["Buy","Skip",None]:
+                studies={"ratingReviews":{"ABC":{"rating":rating}}}
+                row=p.outlook_review(doc,studies,previous,market=True)
+                row.update(market=self.panel,reviewed=True)
+                result.append(p.outlook_view(doc,studies,row))
+            self.assertEqual(result[0],result[1])
+            self.assertEqual(result[1],result[2])
+            self.assertFalse({"before","mix","calls","decisionsChanged","evidenceChanged"}&row.keys())
+            with self.assertRaises(ValueError):p.validate_outlook(doc,dict(row,mix=[0,1,1,0]))
+
+
 if __name__ == "__main__":
     unittest.main()

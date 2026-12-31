@@ -20,6 +20,7 @@ import time
 import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
+from zoneinfo import ZoneInfo
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
 
@@ -374,9 +375,176 @@ PUBLISHER_FEEDS = {
     "Bloomberg Markets": ("Bloomberg Markets","https://www.bloomberg.com/feeds/markets/news.rss"),
     "SecurityWeek": ("SecurityWeek","https://www.securityweek.com/feed/"),
 }
+
+# A distinct market sample within the same morning reader. The fixed endpoint,
+# XML channel, article pattern and freshness limit are independent checks.
+MARKET_FEEDS={
+    "bea": ("US Bureau of Economic Analysis","U.S. Bureau of Economic Analysis","https://apps.bea.gov/rss/rss.xml",
+            "www.bea.gov",45),
+    "eia": ("US Energy Information Administration","Today in Energy","https://www.eia.gov/rss/todayinenergy.xml",
+            "www.eia.gov",21),
+    "canada": ("Statistics Canada","Statistics Canada, The Daily","https://www150.statcan.gc.ca/n1/rss/dai-quo/0-eng.atom",
+            "www.statcan.gc.ca",35),
+    "taiwan": ("Taiwan national statistics","\u4e2d\u83ef\u6c11\u570b\u7d71\u8a08\u8cc7\u8a0a\u7db2_\u82f1\u6587All News",
+            "https://eng.stat.gov.tw/OpenData.aspx?SN=F957B5714B42B4D2&isRssFeed=1",
+            "eng.stat.gov.tw",45),
+    "pjm": ("PJM Interconnection","PJM Inside Lines","https://insidelines.pjm.com/feed/",
+            "insidelines.pjm.com",30),
+    "grid": ("Utility Dive","Utility Dive - Latest News","https://www.utilitydive.com/feeds/news/",
+            "www.utilitydive.com",14),
+    "freight": ("FreightWaves","FreightWaves","https://www.freightwaves.com/feed",
+            "www.freightwaves.com",14),
+    "chips": ("DIGITIMES","DIGITIMES: News and Insight of the Global Supply Chain","https://www.digitimes.com/rss/daily.xml",
+            "www.digitimes.com",10),
+    "factory": ("Manufacturing Dive","Manufacturing Dive - Latest News","https://www.manufacturingdive.com/feeds/news/",
+            "www.manufacturingdive.com",14),
+    "robot": ("The Robot Report","The Robot Report","https://www.therobotreport.com/feed/",
+            "www.therobotreport.com",14),
+    "security": ("Cybersecurity Dive","Cybersecurity Dive - Latest News","https://www.cybersecuritydive.com/feeds/news/",
+            "www.cybersecuritydive.com",14),
+    "care": ("Healthcare Dive","Healthcare Dive - Latest News","https://www.healthcaredive.com/feeds/news/",
+            "www.healthcaredive.com",14),
+}
+MARKET_NAMES={k:v[0] for k,v in MARKET_FEEDS.items()}
+MARKET_NAMES.update(fed="Federal Reserve",boc="Bank of Canada",cnbc="CNBC",bloomberg="Bloomberg",securityweek="SecurityWeek")
+MARKET_STATES=("checked","no-current-items","access","rate-limit","unavailable","invalid-feed")
+_MARKET_CHANNELS={"www.cnbc.com":"cnbc","www.bloomberg.com":"bloomberg","www.securityweek.com":"securityweek"}
+_MARKET_RULES={
+    "grid":r"interconnect(?:ion|ions)?|grid|substation|power transformers?|electricity|power demand|power supply|capacity auction|megawatts?|transmission|switchgear|power shortage|power capacity|demand response",
+    "memory":r"nand|dram|hbm|memory pric\w*|memory chips?|server drives?|enterprise ssds?",
+    "compute":r"advanced packag\w*|wafers?|semiconductors?|chip(?:s|let|making)?|asics?|foundr(?:y|ies)|server racks?|ai servers?|data cent(?:er|re)s?|optical transceivers?|photonic\w*|substrates?",
+    "freight":r"intermodal|rail (?:traffic|volume\w*)|freight|carloads?|trucking|truckload\w*|port (?:traffic|capacity|volume\w*)|container\w*|shipping (?:rates?|costs?)|inventor(?:y|ies)|terminals?",
+    "energy":r"oil|lng|natural gas|pipeline\w*|diesel|export capacity|refiner\w*|electric power|energy storage|fuel price\w*|generation capacity|nuclear capacity",
+    "automation":r"robot\w*|warehouse automation|industrial automation|machine vision|autonomous|actuators?|drones?|uncrewed|industrial sensors?",
+    "security":r"cyber\w*|vulnerabilit\w*|security spend\w*|breach\w*|ransomware|data theft|security incidents?|network security",
+    "health":r"medicare|medicaid|assisted living|nurs\w*|hospitals?|reimburse\w*|medical cost\w*|care facilities|patient volumes?|insurer\w*|drug prices?",
+    "production":r"factory|factories|manufactur\w*|industrial|orders?|capacity utili\w*|shipments?|wholesale|exports?|imports?|trade in goods|gdp|gross domestic product|machinery|construction",
+    "consumer":r"personal income|personal consumption|retail (?:trade|sales)|consumer (?:demand|spending|price\w*)|household\w*|manpower survey|earnings statistics|price indices|labour force|employment|housing|building permits?|unemployment",
+    "credit":r"fomc|federal open market committee|mortgage\w*|delinquenc\w*|credit spread\w*|interest rates?|policy rate|monetary policy|lending standards?|corporate debt|borrowing costs?|federal funds|overnight rate",
+}
+_MARKET_PATTERNS={k:re.compile(r"\b(?:"+v+r")\b",re.I) for k,v in _MARKET_RULES.items()}
+_MARKET_SKIP=re.compile(r"\b(?:paid content|op ed|editorial|podcast|commentary|most popular|webinar|interview|sponsor\w*|"
+    r"speakers?|summit|registration|conference|roundup|opinions?|press kit|videos?|infographic|year in review|"
+    r"appointments?|announces leadership|live updates?|stock market today|shares? (?:jump|fall|soar|tank)\w*)\b",re.I)
+
+
+def market_link(feed,link):
+    """Approve a bounded article path. Never expand the network request allowlist from a story."""
+    if feed not in MARKET_NAMES or type(link) is not str or len(link)>450 or not link.isascii() or _promotional(link,"trade"):
+        return False
+    if feed in MARKET_FEEDS:
+        _,_,_,host,_=MARKET_FEEDS[feed]
+        pattern=guard.MARKET_PATHS[host]
+        prefix="https://"+host
+        return link.startswith(prefix) and bool(re.fullmatch(pattern,link[len(prefix):],re.ASCII))
+    if feed in ("fed","boc"):
+        return valid_event_url(feed,link) and (feed=="fed" or "/fad-press-release-" in link)
+    return valid_event_url("news",link) and _MARKET_CHANNELS.get(urlsplit(link).netloc)==feed
+
+
+def market_topic(title):
+    text=re.sub(r"[\W_]+"," ",unicodedata.normalize("NFKC",html.unescape(title))).strip()
+    if _promotional(text,"trade") or _MARKET_SKIP.search(text):
+        return None
+    return next((k for k,rule in _MARKET_PATTERNS.items() if rule.search(text)),None)
+
+
+def market_key(url):
+    return hashlib.sha256(("market|"+url).encode()).hexdigest()[:24]
+
+
+def market_item(feed,title,link,published,now):
+    if not feed or not market_link(feed,link) or not isinstance(title,str) or not 3<=len(title)<=360:
+        return None
+    text=" ".join(unicodedata.normalize("NFKC",html.unescape(title)).split())
+    topic=market_topic(text)
+    if not topic:
+        return None
+    cutoff=_time(published)
+    days=MARKET_FEEDS[feed][-1] if feed in MARKET_FEEDS else 30 if feed in ("boc","fed") else 7
+    if not now-timedelta(days=days)<=cutoff<=now or _reference_only(text,cutoff):
+        return None
+    version=hashlib.sha256((_stamp(cutoff)+"|"+text.casefold()).encode()).hexdigest()[:24]
+    return dict(id=market_key(link),feed=feed,topic=topic,url=link,published=_stamp(cutoff),version=version)
+
+
+def _market_rows(key,body):
+    channel=MARKET_FEEDS[key][1]
+    if key=="eia" and re.match(br'^<\?xml version="1[.]0" encoding="ISO-8859-1"\s*\?>',body,re.I):
+        body=body.decode("iso-8859-1").encode("utf-8")
+    if key!="canada":
+        yield from _rss(body,channel)
+        return
+    if b"\x00" in body or re.search(br"<!\s*(?:DOCTYPE|ENTITY)",body,re.I):
+        raise ValueError
+    doc=ET.fromstring(body.decode("utf-8-sig"))
+    atom="{http://www.w3.org/2005/Atom}"
+    if doc.tag!=atom+"feed" or doc.findtext(atom+"title")!=channel:
+        raise ValueError
+    for row in doc.findall(atom+"entry"):
+        title=row.find(atom+"title")
+        link=row.find(atom+"link")
+        if title is not None and link is not None:
+            yield "".join(title.itertext()).strip(),link.get("href"),row.findtext(atom+"updated")
+
+
+def _market_channel(key,now):
+    try:
+        raw=_fetch(MARKET_FEEDS[key][2])
+        found,active={},False
+        for i,(title,link,when) in enumerate(_market_rows(key,raw)):
+            if i>=750:
+                raise ValueError
+            try:
+                day=_time(when)
+                if not market_link(key,link) or not now-timedelta(days=MARKET_FEEDS[key][-1])<=day<=now:
+                    continue
+                active=True
+                item=market_item(key,title,link,day,now)
+            except (ValueError,TypeError,OverflowError,IndexError):
+                continue
+            if item and day>=_time(found.get(item["id"],item)["published"]):
+                found[item["id"]]=item
+        return ("checked" if active else "no-current-items"),list(found.values())
+    except HTTPError as exc:
+        return ("rate-limit" if exc.code==429 else "access" if exc.code in (401,403) else "unavailable"),[]
+    except (ET.ParseError,ValueError,UnicodeError,KeyError):
+        return "invalid-feed",[]
+    except (OSError,TypeError,IncompleteRead,OverflowError,subprocess.TimeoutExpired):
+        return "unavailable",[]
+
+
+def _market_pass(now,history,shared):
+    """Use the morning collector once. Unrelated issuers, raw titles and search terms stay out."""
+    status={}
+    items={}
+    def include(row):
+        if row:
+            items[row["id"]]=row
+    # The endpoints are fixed, each on a different host. No nested issuer requests.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs={k:pool.submit(_market_channel,k,now) for k in MARKET_FEEDS}
+        for key,job in jobs.items():
+            state,rows=job.result()
+            status[key]=state
+            for row in rows:
+                include(row)
+    for row in history:
+        if row["source"] in ("fed","boc"):
+            include(market_item(row["source"],row["title"],row["url"],row["published"],now))
+    for row in shared:
+        include(row)
+    # Count a duplicate wire story once regardless of section or syndication.
+    unique={}
+    for row in sorted(items.values(),key=lambda x:(x["published"],x["id"]),reverse=True):
+        unique.setdefault(row["version"],row)
+    return dict(through=_stamp(now),coverage=status,items=list(unique.values()))
+
+
 RSS_SOURCE=_source("Direct publisher feeds","News",PUBLISHER_FEEDS["CNBC Business"][1])
 _ALLOWED_REQUESTS = frozenset(url for _, url in _requests()).union(
-    FOCUS_BATCHES, (SECTOR_SEARCH,), REVIEWED_SEARCHES.values(), (v[1] for v in PUBLISHER_FEEDS.values()))
+    FOCUS_BATCHES, (SECTOR_SEARCH,), REVIEWED_SEARCHES.values(), (v[1] for v in PUBLISHER_FEEDS.values()),
+    (v[2] for v in MARKET_FEEDS.values()))
 
 
 def _rss(body, issuer=None, *, attribution=False):
@@ -588,7 +756,24 @@ def _tickers(key, title, companies):
 
 
 _PROMOTION = re.compile(
-    r"\b(?:motley fool|benzinga|yahoo|seeking alpha|tipranks|marketbeat|zacks|sponsored|advertorial|"
+    r"\b(?:mo+tle?y ?fools?|fool com|benzinga|yahoo|seeking alpha|tipranks|marketbeat|zacks|sponsored|advertorial|"
+    r"upgrades? (?:to )?(?:buy|hold|overweight|outperform|neutral)|downgrad(?:ed?|es|ing)|"
+    r"ratings? (?:outlook|revision\w*|adjust\w*|initiated|reaffirmed|slashed|lowered|hiked|boosted|maintained)|"
+    r"(?:raised|cut|lifted|reaffirmed|moved|upgraded|lowered) (?:\w+ ){0,5}(?:outperform|neutral|underperform|overweight|underweight|buy|sell|hold)|"
+    r"upgrades? (?:by|from)|upgrades? at (?:morgan stanley|goldman|ubs|barclays|citi|rbc|bofa)|(?:analyst|broker|stock|equity|rating)s? (?:note|call|upgrade|action|downgrade|recommendation)s?|"
+    r"(?:buy|sell|hold|outperform|overweight|underweight) (?:at|from|recommendations?)|"
+    r"(?:analysts?|brokers?|banks?|wall street|citi|citigroup|barclays|ubs|jefferies|goldman(?: sachs)?|"
+    r"jp ?morgan|morgan stanley|bofa|wells fargo|deutsche bank|rbc|td|bernstein|baird|wedbush) "
+    r"(?:upgrad\w*|downgrad\w*|reiterat\w*|initiates?|maintain\w*|rate\w*|turns? bullish|turns? bearish)|"
+    r"(?:initiat\w*|start\w*|resum\w*) (?:\w+ ){0,5}coverage (?:of|at|on|with)|"
+    r"reiterat\w* (?:\w+ ){0,4}(?:hold|sell|buy|outperform)|rating (?:on|for|from|to)|"
+    r"analyst(?:s)? (?:upgrad\w*|rais\w*|cut\w*|initiat\w*|reiterat\w*|maintain\w*|rating\w*)|"
+    r"initiates? coverage|rating(?:s)? (?:change\w*|upgrad\w*|cut\w*|rais\w*|downgrad\w*|action\w*)|"
+    r"(?:buy|hold|sell|neutral|investment|outperform|underperform|overweight|underweight|credit|stock|equity) ratings?|"
+    r"(?:upgraded|downgraded) (?:by|at|to)|upgrades? (?:[a-z0-9]+ ){1,5}(?:shares?|stock|to (?:neutral|outperform|buy|hold|overweight))|"
+    r"(?:raises?|cuts?|boosts?|lowers?|reiterates?) (?:[a-z0-9]+ ){0,5}(?:rating|target price)|"
+    r"(?:rating|ratings|analyst) (?:watch|initiations?|boost|lift|hike|moves?|drop|increase|review)|"
+    r"(?:broker|analyst)s? (?:views?|estimates?|predictions?|outlook|forecasts?|says?|sees?|expects?)|"
     r"paid post|partner content|opinion|commentary|guest column|"
     r"(?:stock|share)s? (?:picks?|to (?:buy|watch|own|sell|avoid|hold)|price predictions?)|"
     r"(?:top|best|hottest|unstoppable|undervalued|favorite) (?:\w+ ){0,3}stocks?|"
@@ -921,7 +1106,7 @@ def _link_label(tickers,category):
     return names+" · "+category
 
 
-def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
+def _reader(eligible,now,accepted,previous,*,sector=False,observe=None,market=None):
     """One RSS read per endpoint for all eligible public issuers. Never retain
     article text, descriptions or feed headlines. Publish a topic and link only.
     """
@@ -943,6 +1128,7 @@ def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
             # Commit observer matches only after the entire channel parses.
             # A broken feed cannot contribute a private link via another feed.
             observations=[]
+            shared=[]
             channel_keys=set()
             for i,(title,link,when) in enumerate(_rss(raw,channel)):
                 if i>=500:raise ValueError
@@ -953,13 +1139,16 @@ def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
                 except (TypeError,ValueError,OverflowError):continue
                 if not now-timedelta(days=7)<=published<=now:continue
                 current=True
-                if _reference_only(title,published) or _promotional(title,"trade"):continue
+                if _reference_only(title,published) or _promotional(title,"trade") or _promotional(link,"trade"):continue
                 slug=host.removeprefix("www.")
                 publisher=PUBLISHERS[slug][1]
                 matches=feed_matches(title,names)
                 category=report_topic(link,title)
                 if observe is not None:
                     observations.append((title, link, _stamp(published), publisher, category))
+                if market is not None:
+                    entry=market_item(_MARKET_CHANNELS.get(host),title,link,published,now)
+                    if entry:shared.append(entry)
                 if not matches and not (sector and _outlook(title,"industry")):continue
                 # An identical headline can occur in multiple sections.
                 key=(tuple(matches)," ".join(title.casefold().split()),published.date())
@@ -993,6 +1182,8 @@ def _reader(eligible,now,accepted,previous,*,sector=False,observe=None):
             continue
         else:
             # Fail closed if local routing breaks. Do not mark a working feed down.
+            if market is not None:
+                market.extend(shared)
             for entry in observations:
                 observe(*entry)
     return status
@@ -1096,8 +1287,11 @@ def collect(companies, previous, now=None, *, discovery=False, google=False, obs
     accepted = {key: {} for key in SOURCES}
     failures, successes = set(), set()
     feeds=None
+    local=now.astimezone(ZoneInfo("America/Toronto"))
+    morning=expanded and getattr(observe,"market_enabled",False) is True and 4<=local.hour<17 and local.year<=2027
+    shared=[] if morning else None
     if direct and eligible:
-        feeds=_reader(eligible,now,accepted["news"],events["news"],sector=sector,observe=observe)
+        feeds=_reader(eligible,now,accepted["news"],events["news"],sector=sector,observe=observe,market=shared)
         if "checked" in feeds.values():
             checked.update(eligible)
             successes.add("news")
@@ -1217,4 +1411,6 @@ def collect(companies, previous, now=None, *, discovery=False, google=False, obs
                 status = "partial"
         sources.append(dict(source, id=key, status=status, count=count, **coverage,
                             lastSuccess=_stamp(now) if status == "ok" else last.get(key)))
+    if morning:
+        observe.accept_market(_market_pass(now,history,shared))
     return {"events": sorted(history, key=order, reverse=True), "sources": sources}

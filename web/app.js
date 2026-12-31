@@ -522,7 +522,7 @@
   let selected,step=0;
   const stages=[
     ['Collector','Check the sources','What changed for a selected company?',
-     'Start with a company or theme supplied privately. Verify the listing, look for original filings and check industry reports for evidence that could change the case.',
+     'Start with a company selected after a private tip or a market theme. Verify the listing, look for original filings and check industry reports for evidence that could change the case.',
      ['News or suggestion','Issuer check','Source documents'],
      'The Mac saves public filings and releases with their source, reporting period and retrieval date. A headline is a lead. Several stories can refer to the same event.',
      'News feeds can miss events. News alone cannot add a company to your watchlist. Suggested names stay private unless a reviewed case is published.',
@@ -770,7 +770,8 @@
         block('When a price moves','Scout screens each listing once per completed session. A move of at least 5% in a day or 10% over five sessions prompts a review. Crossing below the low estimate or newly reaching 20% upside to the target also prompts a check. Scout examines splits, company news, entry conditions and downside before judging the move.')),
       methodFold('What news is checked for each company?',
         p('CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets and SecurityWeek supply the five direct feeds. Scout groups duplicates, filters promotions and matches the last seven days of items to every approved company. A new listing joins the next scan.'),
-        p('Filings, industry outlooks and economic releases give context. Scout checks claims against original sources. A feed can have no match, be unavailable or predate a listing’s inclusion. A missing item proves little on its own.'),
+        p('At 4:05 a.m. Toronto, Scout also checks 12 economic and industry feeds. It can find a change in demand, supply or financing before any company in the directory makes news. Each public theme links to at least two independent sources and has a review date.'),
+        p('Filings, industry outlooks and economic releases give context. Scout checks claims against original sources. Stock tips, rating changes and price targets cannot drive the outlook. A missed feed remains a gap.'),
         p('Scout checks each affected company against the original evidence. A report can leave the investment case unchanged, set a date to check again or prompt an independent review. Missing evidence stays visible. A correction reopens the affected check. Ratings and targets require separate verification.'),
         box('actions',link('See the news →','#news'),link('Source assessments →','#open-checks'),link('Check coverage →','#feed-status'),link('2027 Outlook →','#outlook'))),
       methodFold('What happens if a check fails?',
@@ -814,7 +815,7 @@
       box('method-scan',label('Latest published scan'),when,
         p(feedSummary()||'Open Sources to see which checks are available for this edition.'),link('See feed status →','#feed-status'))),
       jumps,ratingGuide(),dailyGuide());
-    const research=methodSection('how-research','The user chooses a company or theme. Scout checks the listing in the US, Canada or Taiwan and follows the same seven steps. Select a step to inspect the evidence.',
+    const research=methodSection('how-research','Scout finds market themes in the morning news. The user can also suggest ideas and chooses which companies to research. Scout checks each listing in the US, Canada or Taiwan and follows the same seven steps. Select a step to inspect the evidence.',
       methodFold('How fund activity can suggest an idea',
         p('Scout calculates positions from SEC filings for a selected group of managers matched to Dataroma’s Superinvestors. Reports can lag by 45 days. The company shows the comparable quarters available. A measured zero is different from a missing filing.'),
         p('After each new quarter a private shortlist can identify a reason to investigate, a risk and a deadline. The user chooses which ideas advance. Fund activity stays separate from the forecast and rating. Congressional tracking through Kadoa is paused.')));
@@ -2327,7 +2328,7 @@
   }
   function outlookScore(rows){
     const mix=outlookMix(rows),rated=rows.length-mix[3],conditions=rows.filter(r=>r.conditional&&r.key!=='open').length;
-    const panel=box('outlook-score',box('line',heading('Decisions at reviewed prices',2),label(rows.length+' listings')));
+    const panel=box('outlook-score',box('line',heading('Decisions at reviewed prices',3),label(rows.length+' listings')));
     const strip=box('outlook-strip');
     strip.setAttribute('aria-hidden','true');
     const keys=box('outlook-counts');
@@ -2440,6 +2441,188 @@
     return picks;
   }
 
+  // Each reading is a hypothesis to investigate. Company decisions and price
+  // moves never enter the choice, direction or ordering of these questions.
+  const discoveryTopics={
+    grid:['Grid access','Who can connect large customers sooner?',
+      'A large user may pay to get power sooner if it can reduce demand during busy hours. Look for equipment and controls that make those limits enforceable.',
+      'Look for repeat paid installations and check how much capacity actually came online.',
+      'Customers stay in trials, or new supply makes the service unnecessary.'],
+    freight:['Freight','Can existing terminals handle more freight?',
+      'Moving more goods through the same terminal could spread rent and equipment costs over more loads. The benefit disappears if every extra load needs another shift.',
+      'Compare several weeks of traffic with the cost per shipment at existing terminals.',
+      'Traffic reverses, inventories pile up or overtime absorbs the extra revenue.'],
+    credit:['Financing','Who can grow without borrowing again?',
+      'Examine businesses that must replace debt before customers pay. Higher interest expense could absorb the cash from otherwise profitable growth.',
+      'Compare debt due in the next year with cash on hand, customer payments and the cost of new loans.',
+      'Funding costs fall, or customers pay up front and eliminate the refinancing need.'],
+    compute:['Computing','Who earns money once a site goes live?',
+      'Follow the money from installed servers to billable hours. Testing and maintenance suppliers may earn repeat fees if equipment is in daily use.',
+      'Compare new installations with paid usage, service orders and collections.',
+      'Sites open late or idle capacity keeps service orders low.'],
+    memory:['Memory','Can suppliers hold prices after contracts expire?',
+      'Look for storage customers ordering again on comparable terms as supply changes. Backlog alone tells us little about the next selling price.',
+      'Compare renewed orders, delivered volume and unsold inventory.',
+      'Shipments rise only after discounts, or stock builds at distributors.'],
+    production:['Factories','Can existing lines take more orders?',
+      'Factories with spare capacity can spread fixed costs across more units. Look for shipments to paying customers before assuming orders will raise profits.',
+      'Compare repeat orders, production and inventories across at least two releases.',
+      'Inventory grows faster than shipments or buyers cancel orders.'],
+    energy:['Energy','Where could limited supply create a paying customer?',
+      'Trace the cost of moving fuel from production to the user. Storage and transport operators may benefit if customers book capacity for longer.',
+      'Check new transport commitments, delivered volumes and the cash required to expand.',
+      'Unused capacity rises or expansion costs exceed the fees customers will pay.'],
+    consumer:['Households','Do buyers keep coming back?',
+      'Look for repeat spending after inflation and for businesses selling more units without deeper discounts.',
+      'Compare sales volumes, discounts and collections over another reporting period.',
+      'Prices explain the sales growth or customers need more credit to keep buying.'],
+    automation:['Automation','Can a trial turn into repeat installations?',
+      'Follow the buyer’s cost per completed task. Equipment makers and sensor suppliers could win repeat business if savings survive maintenance and downtime.',
+      'Find paid orders at a second site and compare actual operating costs.',
+      'Extra technicians or downtime consume the promised savings.'],
+    health:['Healthcare','Can care providers serve more patients profitably?',
+      'Compare the amount a provider collects for a visit with the cost of staffing it. Extra demand helps only if there are people available to deliver care.',
+      'Check staffed capacity, wage growth and payment per visit at the same facilities.',
+      'Reimbursement falls or contract labour costs absorb the increase in visits.'],
+    security:['Security','Does a new risk lead to a recurring budget?',
+      'Look for customers moving from a one-time response to a paid service they renew. Spending can shift to an existing provider even when attacks rise.',
+      'Check signed renewals, paid usage and the share of accounts buying additional protection.',
+      'Protection is bundled for free or customers stop paying after the initial response.']
+  };
+  // When the next question depends on the mechanism rather than the industry,
+  // let the reviewed operating evidence choose the test and its failure condition.
+  const discoveryTests={
+    bottleneck:['Will buyers pay to shorten a delay?',
+      'Follow the supplier that can bring a project into service earlier. Its customer must save more by starting sooner than the supplier charges.',
+      'Compare promised and actual start dates, paid fees and a second installation.',
+      'The delay clears on its own, or buyers accept a longer wait instead of paying.'],
+    utilization:['Can the same assets earn more?',
+      'A company with spare capacity can spread fixed costs over more units. Look for higher volume without a matching increase in people or equipment.',
+      'Compare volume, unit costs and spending on new capacity at existing sites.',
+      'Overtime or new equipment consumes the added revenue.'],
+    renewals:['Will the next order be as profitable?',
+      'A new contract can pull demand forward. Follow customers placing repeat orders at prices that still cover service and replacement costs.',
+      'Compare renewal prices, order sizes and the cost of fulfilling them.',
+      'Customers require deep discounts or buy less after their first order.'],
+    adoption:['Does the first installation lead to a second?',
+      'A working trial can still be a poor business. Look for customers rolling out the same product at several locations and paying for support.',
+      'Verify a follow-on order, cash collected and the cost of installation.',
+      'Trials keep expanding without payment or every site needs costly custom work.'],
+    costs:['Who can pass rising costs to customers?',
+      'Check who absorbs a change in the cost of a key input. Shorter contracts can help a supplier change prices before the cost eats into profits.',
+      'Compare the next selling price with the new cost per unit and volumes sold.',
+      'Buyers switch suppliers or cancel orders after a price increase.'],
+    orders:['Are shipments reaching the final buyer?',
+      'A distributor can fill a warehouse long before customers need the product. Follow end sales and compare them with replacement orders.',
+      'Check buyer inventories, retail volume and the next round of orders.',
+      'Stock keeps building while shipments to customers slow.'],
+    cash:['Who is financing the customer?',
+      'Growth can tie up cash when a supplier needs to pay workers before the customer pays the invoice. Look for advance payments or faster collections.',
+      'Compare customer deposits and overdue invoices with new debt and cash collected.',
+      'Customers stretch payments and the supplier has to borrow more to keep growing.'],
+    regulation:['Will a new rule create recurring demand?',
+      'Identify the buyer with a real deadline and budget. A rule may support repeat spending if the customer must keep proving compliance.',
+      'Verify the effective date, signed purchase orders and whether fees recur.',
+      'The rule is delayed, customers qualify for an exemption or one purchase is enough.']
+  };
+  function discoveryReading(idea){
+    const [name,question,why,next,risk]=discoveryTopics[idea.topic];
+    if(idea.test){
+      const [question,why,next,risk]=discoveryTests[idea.test];
+      return {name,question,why:idea.direction==='mixed'?'The evidence points in different directions. '+why:why,next,risk};
+    }
+    const measures=new Set(idea.facts.map(f=>f.measure));
+    const specific=idea.direction==='mixed'?'The evidence points in different directions. '+why:
+      idea.topic==='grid'&&idea.facts.some(f=>f.measure==='shortfall'&&f.value===16313&&f.period==='2029/2030')&&idea.facts.some(f=>f.measure==='flexible'&&f.url.includes('/ppl-camus-energy-partner-on-flexible-interconnection-for-data-centers/886730/'))?
+      'Grid operator PJM sees a future reserve gap. Utility PPL plans to use Camus Energy’s controls to connect data centres sooner by limiting their power use at busy times. We would look for suppliers paid to measure and control that demand.':
+      idea.topic==='freight'&&measures.has('rail')&&measures.has('spending')&&idea.facts.every(f=>f.value>0&&['rail','spending'].includes(f.measure))&&idea.facts.some(f=>f.period==='2026-12-26')?
+      'Household spending and rail traffic both rose over different periods. A holiday week can mislead. If traffic holds, existing terminals could move more goods without buying more equipment.':
+      idea.topic==='credit'&&idea.facts.every(f=>f.measure==='policy'&&f.value>0)?
+      'The US and Canadian central banks raised rates. A business that borrows to fill orders may spend more on interest before the customer pays. We would look first for suppliers that get paid up front.':why;
+    return {name,question,why:specific,next,risk};
+  }
+  function discoveryFact(fact){
+    const panel=box('discovery-fact');
+    const support=fact.effect==='supports';
+    const wording=support?'Supporting evidence':'Pressure';
+    panel.append(label((fact.primary?'Original release':'Reporting')+' · '+wording));
+    const period=fact.period;
+    if(fact.unit==='event'){
+      panel.append(p(fact.label));
+    }else{
+      const n=fact.value,plus=n>0&&fact.unit!=='MW'&&fact.measure!=='jobs'?'+':'';
+      const unit=fact.unit==='percent'?'%':fact.unit==='bp'?' basis points':' MW';
+      const when=period.length===10?showDate(period):period.length===7&&period[5]!=='Q'?
+        new Date(period+'-01T12:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):period;
+      const detail=fact.measure==='rail'?'week ended '+when:fact.unit==='MW'?'delivery year '+when:when;
+      panel.append(el('strong','discovery-number',plus+n.toLocaleString('en-US')+unit),
+        p(fact.label+' · '+detail));
+      if(fact.measure==='shortfall')panel.append(small('This is a projected gap against a reliability requirement.'+(fact.period==='2029/2030'&&fact.value===16313?' PJM expects to meet demand under normal conditions.':'')));
+      if(fact.unit==='bp')panel.append(small('100 basis points equal one percentage point.'));
+    }
+    const a=link(fact.publisher+' · '+toronto(fact.published)+' ↗',fact.url,'outlook-origin');
+    panel.append(a);
+    return panel;
+  }
+  function discoveryPanel(row,lead){
+    const market=row?.market;
+    const ideas=(market?.ideas||[]).filter(idea=>idea.by>torontoDay());
+    const active=ideas.map(discoveryReading);
+    const panel=el('section','discovery');
+    if(!ideas.length){
+      lead.append(p('We look for customers paying to solve an expensive problem. The next step is to check whether the supplier can keep the cash after funding growth.','outlook-intro'));
+      panel.append(heading('No active market theme',2),p(market?.ideas?.length?
+        'The review dates have passed. Wait for fresh evidence before relying on these leads.':
+        'A new lead needs two independent sources, including an official release or grid operator. Check the coverage below.'));
+      return panel;
+    }
+    const credit=ideas.find(i=>i.topic==='credit');
+    const grid=ideas.find(i=>i.topic==='grid');
+    const combined=credit?.direction==='pressure'&&grid?.direction==='supports'&&
+      credit.facts.every(f=>f.measure==='policy'&&f.value>0)&&grid.facts.some(f=>f.measure==='shortfall');
+    const opening=combined?'In 2027 we favor businesses that help customers get more out of existing equipment. Power constraints make faster grid connections valuable, while higher borrowing costs make expensive expansion harder to justify.':
+      (ideas[0].direction==='pressure'?'Our first concern is ':ideas[0].direction==='mixed'?'The evidence is divided on ':'We’re looking first at ')+
+      active[0].name.toLowerCase()+'. '+active[0].next;
+    lead.append(p(opening,'outlook-intro'));
+    const picker=box('discovery-picker'),body=box('discovery-card');
+    picker.setAttribute('role','group');picker.setAttribute('aria-label','Research themes from market evidence');
+    body.id='discovery-evidence';body.setAttribute('aria-live','polite');
+    const buttons=[];
+    const draw=i=>{
+      const idea=ideas[i],reading=active[i];
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      const status={supports:'Opportunity to test',mixed:'Conflicting evidence',pressure:'Risk to test'}[idea.direction];
+      const left=box('discovery-reason',box('line',label(status),small('Since '+showDate(idea.since))),
+        heading(reading.question,2),p(reading.why,'discovery-why'),
+        block('Check by '+showDate(idea.by),reading.next),block('What would change our view',reading.risk));
+      const right=box('discovery-evidence',...idea.facts.map(discoveryFact));
+      body.replaceChildren(left,right);
+    };
+    for(const [i,reading] of active.entries()){
+      const b=el('button','',reading.name);
+      b.type='button';b.setAttribute('aria-controls',body.id);b.onclick=()=>draw(i);
+      buttons.push(b);picker.append(b);
+    }
+    draw(0);
+    panel.append(picker,body);
+    return panel;
+  }
+  function discoveryCoverage(row){
+    const m=row.market;
+    const sources=Object.entries(m.coverage),count=sources.filter(([,v])=>v==='checked').length;
+    const status={checked:'Current',access:'Access denied','rate-limit':'Rate limited','no-current-items':'No current items',
+      unavailable:'Unavailable','invalid-feed':'Invalid response'};
+    const results=box('discovery-sources');
+    for(const [k,v] of sources)results.append(box('line',p(k),small(status[v])));
+    const headline=count+' of '+sources.length+' market feeds current · '+m.screened+' eligible links';
+    const copy=row.opening?'The opening research used articles available by the edition cutoff. The feed check was separate from the scheduled run.':
+      m.fresh+' links were new, revised or awaiting review. The shortlist favors corrections and a mix of publishers. Only cited articles support the themes.';
+    const explanation='The morning scan also reuses company and central bank news. Link counts measure screening. A theme needs two independent sources, including an agency, central bank or grid operator. Stock tips, rating changes and price targets are excluded.';
+    const item=fold(headline,p(copy),p(explanation),results);
+    item.className='discovery-coverage';
+    return item;
+  }
+
   function outlookMorning(){
     const row=publicationIndex?.asOf===data.asOf&&publicationIndex?.outlook2027;
     const area=el('section','outlook-morning');
@@ -2452,31 +2635,21 @@
     const headline=row.opening?'Opening assessment':row.reviewed?'Morning review':'Automatic morning comparison';
     area.append(box('line',heading(headline,2),time));
     const highlights=outlookHighlights(row);
-    const supporting=highlights.some(x=>x.signal==='supports'),risk=highlights.some(x=>x.signal==='pressure');
-    const drivers=signal=>[...new Set(highlights.filter(h=>h.signal===signal)
-      .map(h=>outlookFactors[h.factor][0].toLowerCase()))].join(' and ');
-    const meaning=supporting&&risk?'Mixed evidence. We see strength in '+drivers('supports')+' and risk in '+drivers('pressure')+'.':
-      supporting?'We’re more confident about '+drivers('supports')+' after this review.':
-      risk?'We’re more cautious about '+drivers('pressure')+' after this review.':row.opening?'Financing and customer trust are the first questions to follow.':
-      !row.feeds?'Publisher coverage is missing. The last view stands pending another check.':
-      row.newer?'The company research has changed since this comparison.':
-      row.decisionsChanged?'At least one company decision changed.':
-      row.evidenceChanged?'Company reviews contain new outside evidence.':
-      !row.count?'No new company or industry reports matched the available feeds.':
-      row.reviewed?'The review recorded no directional change. We’re watching for confirmation in repeat orders and payments.':
-      'New reports raise questions for the next evidence check.';
-    area.append(p(meaning,'outlook-take'));
-    const pieces=[];
-    if(row.count)pieces.push(row.count+' new or revised '+(row.count===1?'report':'reports')+' since '+scanTime(row.since)+'.');
-    if(!row.opening&&row.before.length){
-      if(row.decisionsChanged){
-        const delta=row.mix.map((n,i)=>[n-row.before[i],outlookNames[i]]).filter(([n])=>n).map(([n,k])=>k+' '+(n>0?'+':'')+n);
-        pieces.push(delta.length?'Rating counts moved · '+delta.join(' · ')+'.':'Individual decisions changed, with the same totals.');
-      }else pieces.push('The published ratings held steady.');
-      if(row.evidenceChanged)pieces.push('The underlying industry or company observations changed.');
+    if(row.market){
+      const m=row.market;
+      const n=m.ideas.filter(t=>t.since===new Date(row.through).toLocaleDateString('sv-SE',{timeZone:'America/Toronto'})).length;
+      const change=!row.reviewed?'No fresh interpretation was submitted. Unreviewed leads remain open.':
+        row.opening?'Research started with '+n+' market themes.':
+        n?n+' market '+(n===1?'theme was':'themes were')+' added or revised.':
+        'No new market theme met the evidence test.';
+      const old=m.withdrawn?' '+m.withdrawn+' earlier '+(m.withdrawn===1?'idea was':'ideas were')+' withdrawn or reached the review date.':'';
+      area.append(p(change+old,'outlook-take'),discoveryCoverage(row));
     }
-    if(!row.reviewed&&!row.opening)pieces.push('This is a data check. No fresh interpretation was submitted.');
-    if(pieces.length)area.append(small(pieces.join(' ')));
+    const pieces=[];
+    if(row.count)pieces.push(row.count+' new or revised company '+(row.count===1?'report':'reports')+' since '+scanTime(row.since)+'.');
+    else pieces.push('No new company reports matched the available feeds.');
+    if(highlights.length)pieces.push('These reports guide the next company checks.');
+    area.append(small(pieces.join(' ')));
     if(highlights.length){
       const items=box('outlook-highlights');
       for(const {item,factor,signal} of highlights){
@@ -2490,10 +2663,9 @@
       }
       area.append(items);
     }
-    const gaps=row.feeds+' of '+row.total+' feeds had current items.'+(row.filings?'':' SEC index coverage was incomplete.');
+    const gaps=row.feeds+' of '+row.total+' company feeds had current items.'+(row.filings?'':' SEC index coverage was incomplete.');
     area.append(box('outlook-note',small(gaps),link('Review news →','#news'),link('Source coverage →','#feed-status')));
     if(row.count>row.reports.length)area.append(small('One or more earlier stories changed or expired. Their old interpretations are hidden.'));
-    if(!row.opening&&row.newer)area.append(small('The distribution above uses the latest company decisions.'));
     if(row.through!==data.asOf){
       const sameDay=toronto(data.asOf)===toronto(row.through);
       area.append(small('Latest source scan · '+scanTime(data.asOf)+'. '+(sameDay?
@@ -2540,7 +2712,7 @@
 
   function outlookThemes(rows){
     const area=el('section','outlook-themes');
-    area.append(heading('Where the outlook could change'),p('Choose a theme to see what we expect, the evidence behind it and the next test.','soft'));
+    area.append(heading('Company examples'),p('These dated reviews show how we test demand, costs and pricing at individual businesses. Choose one to see the original evidence.','soft'));
     const lookup=new Map(rows.map(r=>[r.t,r])),choices=outlookCases.filter(spec=>lookup.get(spec.key)?.review?.observed);
     if(!choices.length)return null;
     const picker=box('outlook-picker'),body=box('outlook-body');
@@ -2596,27 +2768,27 @@
   }
   function outlook(){
     const rows=outlookBook(),mix=outlookMix(rows);
+    const row=publicationIndex?.asOf===data.asOf&&publicationIndex?.outlook2027;
     const lead=box('outlook-lead',p('Thesis Scout · Investment view','kicker'),heading('2027 Outlook',1));
-    if(!studies?.ratingReviews||!rows.length){
-      lead.append(p('This edition has too little verified research for a cross-company outlook.'),link('See available companies →','#companies'));
-      main.append(lead);return;
-    }
-    lead.append(p('We expect AI spending to grow in 2027. We’re more confident in demand for chip testing than in the price of memory. Across industries, we favor businesses that collect cash before they need to spend again.','outlook-intro'));
-    const verdict=mix[0]===0?'None of the '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.':
-      mix[0]+' of '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.';
-    lead.append(p(verdict+' We would pay a premium for repeat business and reliable collections if the price still left room for error.','outlook-verdict'));
-    const themes=outlookThemes(rows),ideas=outlookPrinciples(),directory=outlookDirectory(rows);
+    const signals=discoveryPanel(row,lead);
+    const themes=outlookThemes(rows),ideas=outlookPrinciples(),directory=rows.length?outlookDirectory(rows):null;
     const shortcuts=box('outlook-jump');
-    for(const [name,section] of [['Themes',themes],['Philosophy',ideas],['Ratings',directory]]){
+    for(const [name,section] of [['Examples',themes],['Philosophy',ideas],['Ratings',directory]]){
       if(!section)continue;
       const jump=el('button','',name+' ↓');jump.type='button';
       jump.addEventListener('click',()=>openAt(section.querySelector('h2')));
       shortcuts.append(jump);
     }
     lead.append(shortcuts);
-    main.append(box('outlook-hero',lead,outlookScore(rows)),outlookMorning());
+    main.append(box('outlook-hero',lead),signals,outlookMorning());
     if(themes)main.append(themes);
-    main.append(ideas,directory);
+    main.append(ideas);
+    if(directory){
+      const verdict=mix[0]===0?'None of the '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.':
+        mix[0]+' of '+(rows.length-mix[3])+' rated companies cleared our Buy threshold at the prices reviewed.';
+      directory.querySelector('.outlook-groups').before(p(verdict+' Each decision comes from a separate company review.','outlook-verdict'),outlookScore(rows));
+      main.append(directory);
+    }
   }
 
   function companies(only='',recent=false){

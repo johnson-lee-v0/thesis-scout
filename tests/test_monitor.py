@@ -759,5 +759,86 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual([row["source"] for row in result["events"]], ["salt", "lmnd"])
 
 
+class MarketReading(unittest.TestCase):
+    def test_no_stock_advice_or_rating_even_without_company_match(self):
+        bad=["Motley Fool", "The Mootley Fools", "Mootly Fool", "Benzinga", "Fool.com",
+             "Morgan Stanley upgrades its recommendation","analyst raises rating","downgraded to neutral",
+             "credit ratings cut","stock upgrades","broker changes its price target","raised to outperform",
+             "initiates coverage of power supplier", "rating change","analyst estimates","investment rating",
+             "paid post", "sponsored analysis", "top stocks to buy"]
+        for term in bad:
+            with self.subTest(term=term):
+                self.assertIsNone(m.market_topic("Grid investment grows · "+term))
+        self.assertEqual(m.market_topic("Equipment upgrades at electricity substations"),"grid")
+        self.assertEqual(m.market_topic("Federal Reserve issues FOMC statement"),"credit")
+        self.assertIsNone(m.market_topic("Sponsored hospital capacity report"))
+        self.assertFalse(m.market_link("grid","https://www.utilitydive.com/news/grid-price-target/654321/"))
+        self.assertFalse(m.market_link("pjm","https://insidelines.pjm.com/grid-motley-fool/"))
+        self.assertFalse(m.market_link("freight","https://www.freightwaves.com/news/analyst-upgrades-rail-traffic"))
+        self.assertFalse(m.market_link(None,"https://www.cnbc.com/2026/12/22/friday.html"))
+
+    def test_eia_encoding_and_canada_atom_have_strict_channel_and_article(self):
+        link="https://www.eia.gov/todayinenergy/detail.php?id=78921"
+        sample=(b'<?xml version="1.0" encoding="ISO-8859-1"?>'+rss('<title>Today in Energy</title>',
+            item("Natural gas deliveries",link),item("Different host","https://www.bea.gov/news/2026/supply"),
+            item("Crude oil demand","https://www.eia.gov/todayinenergy/detail.php?id=71451","2026-12-23")))
+        sample=sample.replace(b"Natural gas",b"Natural gas \xb7")
+        url="https://www.statcan.gc.ca/daily-quotidien/261222/dq261222a-eng.htm"
+        atom=('<feed xmlns="http://www.w3.org/2005/Atom"><title>Statistics Canada, The Daily</title>'
+              '<entry><title>Retail sales</title><link href="'+url+'"/><updated>2026-12-22T10:00:00Z</updated>'
+              '</entry></feed>').encode()
+        for name,good,topic in [("eia",sample,"energy"),("canada",atom,"consumer")]:
+            with patch.object(m,"_fetch",return_value=good):
+                status,rows=m._market_channel(name,NOW)
+                self.assertEqual((status,len(rows),rows[0]["topic"]),("checked",1,topic))
+                self.assertEqual(set(rows[0]),{"id","url","feed","version","published","topic"})
+            for bad in (good.replace(b"<title>",b"<title>wrong-",1),b"<!DOCTYPE x>"+good,b"<html>"):
+                with patch.object(m,"_fetch",return_value=bad):
+                    self.assertEqual(m._market_channel(name,NOW),("invalid-feed",[]))
+        self.assertFalse(m.market_link("eia",link+"&next=invalid"))
+        self.assertFalse(m.market_link("canada",url+"?a=b"))
+        self.assertFalse(m.market_link("canada",url.replace("/daily-","/../daily-")))
+        self.assertFalse(m.market_link("canada",url.replace(".gc.ca",".gc.ca.example")))
+
+    def test_reuse_company_rss_without_ticker_and_keep_outages_separate(self):
+        name="CNBC Business"
+        channel,endpoint=m.PUBLISHER_FEEDS[name]
+        url="https://www.cnbc.com/2026/12/22/automation-factory.html"
+        body=rss("<title>"+channel+"</title>",item("Warehouse automation expands",url))
+        shared=[]
+        seen={}
+        def fixture(link):
+            if link==endpoint:return body
+            if link==m.MARKET_FEEDS["bea"][2]:raise m.HTTPError(link,429,"",{},None)
+            raise OSError
+        with patch.object(m,"_fetch",side_effect=fixture)as fetch:
+            status=m._reader({"FTNT"},NOW,seen,{},market=shared)
+            self.assertFalse(seen)
+            self.assertEqual(status[name],"checked")
+            self.assertEqual(len(shared),1)
+            data=m._market_pass(NOW,[],shared*2)
+            self.assertEqual(data["items"],shared)
+            self.assertEqual(data["coverage"]["bea"],"rate-limit")
+            self.assertEqual(len(data["coverage"]),12)
+            self.assertEqual(list(data["coverage"].values()).count("unavailable"),11)
+            self.assertEqual(fetch.call_count,len(m.PUBLISHER_FEEDS)+len(m.MARKET_FEEDS))
+            self.assertNotIn("Warehouse automation",str(data))
+            self.assertNotIn("FTNT",str(data))
+        self.assertNotIn(url,m._ALLOWED_REQUESTS)
+        self.assertTrue(all(r[2] in m._ALLOWED_REQUESTS for r in m.MARKET_FEEDS.values()))
+
+    def test_existing_url_with_a_revision_changes_version_only(self):
+        url="https://insidelines.pjm.com/grid-capacity-update/"
+        def fact(title,when=NOW):
+            return m.market_item("pjm",title,url,when,NOW)
+        first= fact("Updated grid capacity")
+        self.assertEqual(first,fact("  UPDATED  grid CAPACITY "))
+        correction=fact("Grid capacity 12% lower")
+        self.assertEqual(first["id"],correction["id"])
+        self.assertNotEqual(first["version"],correction["version"])
+        self.assertIsNone(fact("Grid capacity",NOW+timedelta(seconds=1)))
+        self.assertIsNone(fact("Grid capacity",NOW-timedelta(days=31)))
+
+
 if __name__ == "__main__":
     unittest.main()

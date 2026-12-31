@@ -716,5 +716,41 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("Publication stopped", proc.stderr)
 
 
+    def test_market_articles_use_publisher_paths_only(self):
+        from engine import monitor
+        paths=["https://www.eia.gov/todayinenergy/detail.php?id=78321",
+               "https://eng.stat.gov.tw/News_Content.aspx?n=2317&s=123456",
+               "https://www.utilitydive.com/news/checked-article/345678/"]
+        for url in paths:
+            guard.inspect("snapshot.json",json.dumps({"link":url}).encode())
+            for change in (url+"#other",url+"&action=other",url+"?q",url.replace("://","://x.")):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect("snapshot.json",json.dumps({"link":change}).encode())
+        for feed in monitor.MARKET_FEEDS.values():
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("snapshot.json",json.dumps({"link":feed[2]}).encode())
+
+    def test_research_cards_follow_facts_and_expire(self):
+        self._run_company_ui("""
+            const fact={publisher:'Newsroom',unit:'percent',value:6.3,period:'2026-12-26',label:'Weekly rail traffic',
+              measure:'rail',url:'https://www.freightwaves.com/news/rail-activity-increases',
+              published:'2026-12-28T15:00:00Z',primary:false,effect:'supports'};
+            const second={...fact,measure:'spending',period:'2026-11',value:-0.2,effect:'pressure',primary:true};
+            const idea={topic:'freight',direction:'mixed',since:'2026-12-30',by:'2099-01-01',facts:[fact,second]};
+            const lead=box('outlook-lead');
+            const panel=discoveryPanel({market:{ideas:[idea]}},lead);
+            const text=all(panel).map(x=>x.textContent||'').join(' ');
+            assert.match(text,/different directions/);
+            assert(!text.includes('both rose'));
+            assert(!text.includes('Buy threshold'));
+            assert(text.includes('+6.3%')&&text.includes('-0.2%'));
+            assert.equal(byClass(panel,'outlook-origin').length,2);
+            assert.equal(byClass(panel,'outlook-origin')[0].href,fact.url);
+            const expired=discoveryPanel({market:{ideas:[{...idea,by:'2002-01-01'}]}},box('outlook-lead'));
+            assert.equal(byClass(expired,'outlook-origin').length,0);
+            assert(all(expired).some(n=>n.textContent==='No active market theme'));
+        """)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -653,6 +653,196 @@ OUTLOOK_SIGNALS = ("supports", "pressure", "question")
 _OUTLOOK_START = "2026-12-30T22:15:57Z"
 
 
+
+# Each public interpretation is assembled from checked, dated facts. No arbitrary
+# notes, broker opinions, price series, watch entries or company calls are inputs.
+MARKET_AREAS={
+    "grid":("grid","energy","compute","credit"),
+    "compute":("compute","production","grid","memory"),
+    "memory":("memory","compute","production","consumer"),
+    "freight":("freight","production","consumer","energy"),
+    "energy":("energy","grid","production","freight"),
+    "automation":("automation","production","consumer","compute"),
+    "security":("security","compute","health","production"),
+    "health":("health","consumer","credit","security"),
+    "production":("production","freight","consumer","energy","credit"),
+    "consumer":("consumer","freight","production","credit"),
+    "credit":("credit","consumer","production","grid"),
+}
+# Label, eligible source(s), kind of value. Published data only, no vendor prices.
+MARKET_MEASURES={
+    "shortfall": ("PJM capacity shortfall",("pjm",),"MW"),
+    "flexible": ("A utility announced a plan to connect large customers on flexible terms.",("grid","pjm"),"event"),
+    "rail": ("US rail traffic versus a year earlier",("freight",),"percent"),
+    "spending": ("US household spending after inflation, monthly change",("bea",),"percent"),
+    "income": ("US disposable income after inflation, monthly change",("bea",),"percent"),
+    "growth": ("Real GDP versus a year earlier",("taiwan","canada","bea"),"percent"),
+    "policy": ("Policy rate change",("fed","boc"),"bp"),
+    "supply": ("New supply entered service.",("energy","grid","production","compute","memory"),"event"),
+    "delay": ("A planned expansion or delivery was delayed.",("grid","energy","compute","memory","production","freight"),"event"),
+    "trial": ("A customer started a trial. Repeat purchases remain unconfirmed.",("automation","security","grid","health","compute"),"event"),
+    "deployment": ("A buyer put equipment or software into service.",("automation","security","grid","health","compute","production"),"event"),
+    "repeat": ("A buyer placed a follow-on order.",("automation","security","grid","health","compute","memory","production"),"event"),
+    "cancel": ("A buyer cut or cancelled an order.",("automation","security","grid","health","compute","memory","production"),"event"),
+    "volume": ("Reported volume versus a year earlier",("energy","production","freight","memory","compute","health","consumer"),"percent"),
+    "factorySales": ("Manufacturing sales versus the previous month",("canada",),"percent"),
+    "retail": ("Retail sales versus the previous month",("canada",),"percent"),
+    "exports": ("Export volume versus a year earlier",("energy","production","freight","memory","compute"),"percent"),
+    "jobs": ("Unemployment rate",("taiwan","canada"),"percent"),
+    "costUp": ("The reported cost of providing the service rose.",("energy","health","security","grid","freight","credit"),"event"),
+    "shortage": ("Available capacity fell short of demand.",("energy","grid","health","freight","memory","compute","production"),"event"),
+    "inventory": ("Inventories rose faster than shipments.",("production","freight","memory","compute","consumer"),"event"),
+    "constraint": ("A new restriction limited what suppliers could ship.",("production","freight","memory","compute","energy"),"event"),
+    "contract": ("The parties signed a supply agreement. Delivery and payment still need testing.",("grid","compute","energy","automation","production","health","security","freight","memory"),"event"),
+    "reimbursement": ("A payer changed what it will reimburse for care.",("health",),"event"),
+    "incident": ("An operational interruption was confirmed.",("security","energy","health","freight","grid","production"),"event"),
+    "rule": ("A new compliance requirement took effect.",("security","health","grid","production","freight","energy"),"event"),
+}
+# A reviewer can select a more specific test of how the evidence reaches cash.
+# Each test needs at least one matching observation. Free text stays off the site.
+MARKET_TESTS={
+    "bottleneck":{"flexible","shortfall","shortage","delay","supply","constraint"},
+    "utilization":{"volume","rail","factorySales","exports","deployment","supply","shortage"},
+    "renewals":{"repeat","cancel","contract","reimbursement"},
+    "adoption":{"trial","deployment","repeat","cancel","contract"},
+    "costs":{"costUp","policy","shortage","supply","constraint","reimbursement"},
+    "orders":{"inventory","retail","volume","rail","factorySales","spending","exports","cancel"},
+    "cash":{"policy","income","costUp","contract","reimbursement"},
+    "regulation":{"rule","constraint","reimbursement"},
+}
+# Measurements of a particular statistical release are restricted to its
+# publisher. More general operating observations are scoped to article topics.
+_FEED_MEASURES={"shortfall","flexible","rail","spending","income","growth","policy",
+                "factorySales","retail","jobs"}
+MARKET_ORIGINALS=("bea","eia","canada","taiwan","pjm","fed","boc")
+_MARKET_GROUP={"grid":"dive","security":"dive","factory":"dive","care":"dive"}
+_MARKET_START="f238f975ab52f22b7963e85c"
+
+
+def _id24(x):
+    return type(x) is str and bool(re.fullmatch(r"[a-f0-9]{24}",x))
+
+
+def validate_market_link(item,through):
+    check(type(item) is dict and set(item)=={"id","feed","topic","url","published","version"})
+    check(all(type(v) is str for v in item.values()) and item["feed"] in monitor.MARKET_NAMES)
+    check(item["topic"] in MARKET_AREAS and monitor.market_link(item["feed"],item["url"]))
+    check(item["id"]==monitor.market_key(item["url"]) and _id24(item["version"]))
+    check(iso(through)-timedelta(days=60)<=iso(item["published"])<=iso(through))
+
+
+def _market_fact(fact,topic,through):
+    check(type(fact) is dict and set(fact)=={"article","measure","value","period","effect"})
+    source=fact["article"]
+    validate_market_link(source,through)
+    check(source["topic"] in MARKET_AREAS[topic] and fact["effect"] in ("supports","pressure"))
+    key=fact["measure"]
+    check(type(key) is str and key in MARKET_MEASURES)
+    _,scope,kind=MARKET_MEASURES[key]
+    check((source["feed"] if key in _FEED_MEASURES else source["topic"]) in scope)
+    value,period=fact["value"],fact["period"]
+    if kind=="event":
+        check(value is None and period=="")
+        return
+    check(type(value) in (int,float) and math.isfinite(value) and round(value,2)==value)
+    check(type(period) is str and bool(re.fullmatch(
+        r"20[2-3]\d(?:-(?:0[1-9]|1[0-2])(?:-\d\d)?|-Q[1-4]|/20[2-3]\d)?",period)))
+    if kind=="MW":
+        check(type(value) is int and 1<=value<=500000 and len(period)==9 and int(period[-4:])==int(period[:4])+1
+              and int(source["published"][:4])<=int(period[:4])<=int(source["published"][:4])+10)
+    else:
+        check("/" not in period and -100<=value<=1000 and (kind!="bp" or type(value) is int))
+        if key=="jobs":check(0<=value<=100)
+        if key in ("income","spending","factorySales","retail","jobs"):check(len(period)==7)
+        if key in ("rail","policy"):check(len(period)==10)
+        if len(period)==10:check(date.fromisoformat(period)<=iso(source["published"]).date())
+        month=period[:7] if "-Q" not in period else period[:4]+"-"+str(3*int(period[-1])-2).zfill(2)
+        check(month<=source["published"][:7])
+
+
+def market_day(at):
+    return iso(at).astimezone(ZoneInfo("America/Toronto")).date()
+
+
+def validate_market(panel,through,reviewed):
+    check(type(panel) is dict and set(panel)=={"coverage","seen","screened","fresh","ideas","withdrawn"})
+    counts=panel["coverage"]
+    check(type(counts) is dict and set(counts)==set(monitor.MARKET_FEEDS)
+          and all(v in monitor.MARKET_STATES for v in counts.values()))
+    tracker=panel["seen"]
+    check(type(tracker) is dict and len(tracker)<=2500 and all(_id24(k) and _id24(v) for k,v in tracker.items()))
+    check(all(type(panel[k]) is int and 0<=panel[k]<=2500 for k in ("screened","fresh","withdrawn")))
+    check(panel["fresh"]<=panel["screened"] and panel["withdrawn"]<=3)
+    check(type(panel["ideas"]) is list and len(panel["ideas"])<=3)
+    day=market_day(through)
+    topics,links,versions=set(),set(),set()
+    for idea in panel["ideas"]:
+        fields={"topic","since","by","facts"}
+        check(type(idea) is dict and set(idea) in (fields,fields|{"test"}))
+        topic=idea["topic"]
+        check(type(topic) is str and topic in MARKET_AREAS and topic not in topics)
+        topics.add(topic)
+        start,end=date.fromisoformat(idea["since"]),date.fromisoformat(idea["by"])
+        check(start.isoformat()==idea["since"] and end.isoformat()==idea["by"])
+        check(start<=day<end<=start+timedelta(days=30) and (reviewed or start<day))
+        facts=idea["facts"]
+        check(type(facts) is list and 2<=len(facts)<=3)
+        providers,subjects=set(),set()
+        for fact in facts:
+            _market_fact(fact,topic,through)
+            item=fact["article"]
+            check(item["id"] not in links and item["version"] not in versions and
+                  tracker.get(item["id"])==item["version"] and market_day(item["published"])<=start)
+            links.add(item["id"])
+            versions.add(item["version"])
+            providers.add(_MARKET_GROUP.get(item["feed"],item["feed"]))
+            subjects.add(item["topic"])
+        if "test" in idea:
+            key=idea["test"]
+            check(type(key) is str and key in MARKET_TESTS and any(f["measure"] in MARKET_TESTS[key] for f in facts))
+        check(topic in subjects and len(providers)>=2 and bool(providers.intersection(MARKET_ORIGINALS)))
+    if through==_OUTLOOK_START:
+        check(evidence.digest(panel)==_MARKET_START)
+
+
+def market_view(panel):
+    # Only selected citations and aggregate diagnostics reach the browser.
+    result={k:v for k,v in panel.items() if k not in ("seen","ideas","coverage")}
+    result["coverage"]={monitor.MARKET_NAMES[k]:v for k,v in panel["coverage"].items()}
+    result["ideas"]=[]
+    for idea in panel["ideas"]:
+        facts=[]
+        for f in idea["facts"]:
+            article=f["article"]
+            label,_,unit=MARKET_MEASURES[f["measure"]]
+            facts.append(dict(label=label,measure=f["measure"],unit=unit,value=f["value"],period=f["period"],effect=f["effect"],
+                              publisher=monitor.MARKET_NAMES[article["feed"]],url=article["url"],
+                              published=article["published"],primary=article["feed"] in MARKET_ORIGINALS))
+        effects={f["effect"] for f in facts}
+        result["ideas"].append(dict(idea,facts=facts,direction="mixed" if len(effects)>1 else next(iter(effects))))
+    return result
+
+
+def outlook_news(doc,studies):
+    """Only direct articles for approved companies. Investment decisions are display data."""
+    cases=studies.get("briefs",{})
+    index = display_index(doc)
+    versions = {}
+    for event in doc.get("events", []):
+        k = event["id"]
+        if (event["source"]!="news" or k not in index["labels"] or
+                monitor._promotional(event["title"],"trade") or monitor._promotional(event.get("url",""),"trade")):
+            continue
+        industry = index["labels"][k][0] == "industry"
+        if not industry and (k not in index.get("subjects", {}) or not set(event["tickers"]) & set(cases)):
+            continue
+        # Bind a selection to this publication and version, not just its URL.
+        versions[k] = evidence.digest([event["published"], event["title"], sorted(event["tickers"])])
+    feeds = index.get("publisherFeeds", {})
+    return dict(versions=versions, feeds=sum(v=="checked" for v in feeds.values()),
+                total=len(monitor.PUBLISHER_FEEDS), filings=doc.get("indexScan",{}).get("filingStatus")=="ok")
+
+
 def outlook_inputs(doc, studies):
     """Take only the current approved decisions, evidence and direct publisher records."""
     cases = studies.get("briefs", {})
@@ -667,24 +857,10 @@ def outlook_inputs(doc, studies):
     mix = [list(calls.values()).count(x) for x in ("Buy", "Watch", "Skip", None)]
     check(sum(mix) == len(cases))
     observations = {t:row.get("observed") for t,row in ratings.items()}
-    index = display_index(doc)
-    versions = {}
-    for event in doc.get("events", []):
-        k = event["id"]
-        if event["source"] != "news" or k not in index["labels"]:
-            continue
-        industry = index["labels"][k][0] == "industry"
-        if not industry and (k not in index.get("subjects", {}) or not set(event["tickers"]) & set(cases)):
-            continue
-        # Bind a selection to this publication and version, not just its URL.
-        versions[k] = evidence.digest([event["published"], event["title"], sorted(event["tickers"])])
-    feeds = index.get("publisherFeeds", {})
-    return dict(mix=mix, calls=evidence.digest(calls), evidence=evidence.digest(observations),
-                versions=versions, feeds=sum(v=="checked" for v in feeds.values()),
-                total=len(monitor.PUBLISHER_FEEDS), filings=doc.get("indexScan",{}).get("filingStatus")=="ok")
+    return dict(mix=mix,calls=evidence.digest(calls),evidence=evidence.digest(observations),**outlook_news(doc,studies))
 
 
-def outlook_review(doc, studies, last=None, *, opening=False):
+def outlook_review(doc, studies, last=None, *, opening=False, market=False):
     """Compare against the prior morning so a new evening report is counted exactly once."""
     now = doc["asOf"]
     local = iso(now).astimezone(ZoneInfo("America/Toronto"))
@@ -692,7 +868,7 @@ def outlook_review(doc, studies, last=None, *, opening=False):
           (not opening and 4 <= local.hour < 17 and local.year <= 2027))
     if last:
         check(last["through"] < now and iso(last["through"]).astimezone(local.tzinfo).date() < local.date())
-    current = outlook_inputs(doc, studies)
+    current = outlook_news(doc,studies) if market else outlook_inputs(doc, studies)
     scan = doc.get("reviewLoop", {}).get("scan", {})
     since = last["through"] if last else scan.get("previous")
     if not since and len(doc.get("runs", []))>1:
@@ -710,6 +886,8 @@ def outlook_review(doc, studies, last=None, *, opening=False):
             changed = e["firstSeen"] > since or k in scan.get("new", [])
         if changed:
             added.append(k)
+    if market:
+        return dict(through=now,since=since,**current,added=sorted(added),reviewed=False,selections=[])
     return dict(through=now, since=since, **current, added=sorted(added),
                 before=last["mix"] if last else [],
                 decisionsChanged=bool(last and current["calls"]!=last["calls"]),
@@ -719,24 +897,30 @@ def outlook_review(doc, studies, last=None, *, opening=False):
 
 def validate_outlook(doc, row):
     """Strict non-prose interface, including when a later edition carries the morning unchanged."""
-    check(type(row) is dict and set(row)==set(
-        "through since mix calls evidence versions feeds total filings added before decisionsChanged evidenceChanged reviewed selections".split()))
+    check(type(row) is dict)
+    market="market" in row
+    expected=set("through since versions feeds total filings added reviewed selections".split())
+    check(set(row)==expected|({"market"} if market else set("mix calls evidence before decisionsChanged evidenceChanged".split())))
     end = iso(row["through"])
     local = end.astimezone(ZoneInfo("America/Toronto"))
     check(iso(doc["resetAt"]) <= iso(row["since"]) < end <= iso(doc["asOf"]))
     check((4 <= local.hour < 17 and local.year <= 2027) or row["through"] == _OUTLOOK_START)
     check(type(row["feeds"]) is int and type(row["total"]) is int and
           0 <= row["feeds"] <= row["total"] <= 20 and row["total"] > 0)
-    check(all(type(row[k]) is bool for k in ("filings","decisionsChanged","evidenceChanged","reviewed")))
-    for k in ("mix", "before"):
+    check(type(row["filings"]) is bool and type(row["reviewed"]) is bool)
+    if market:
+        validate_market(row["market"],row["through"],row["reviewed"])
+    else:
+        check(all(type(row[k]) is bool for k in ("decisionsChanged","evidenceChanged")))
+    for k in (() if market else ("mix", "before")):
         values = row[k]
         check(type(values) is list and (len(values)==4 or (k=="before" and not values))
               and all(type(n) is int and 0 <= n <= 10000 for n in values))
-    check(sum(row["mix"]) > 0)
+    if not market:check(sum(row["mix"]) > 0)
     def key(value):
         return type(value) is str and bool(re.fullmatch("[a-f0-9]{24}", value))
     versions, added = row["versions"], row["added"]
-    check(key(row["calls"]) and key(row["evidence"]))
+    if not market:check(key(row["calls"]) and key(row["evidence"]))
     check(type(versions) is dict and len(versions)<=3000 and all(key(k) and key(v) for k,v in versions.items()))
     check(type(added) is list and all(key(k) and k in versions for k in added) and added==sorted(set(added)))
     check(type(row["selections"]) is list and len(row["selections"])<=3)
@@ -759,12 +943,17 @@ def edition_outlook(doc, studies, previous=None):
 
 def outlook_view(doc, studies, row):
     """Hide references to revised or withdrawn stories, even during the same day."""
-    check(isinstance(studies, dict) and bool(studies.get("ratingReviews")))
+    check(isinstance(studies, dict) and ("market" in row or bool(studies.get("ratingReviews"))))
     validate_outlook(doc, row)
-    live = outlook_inputs(doc, studies)
+    live = outlook_news(doc,studies) if "market" in row else outlook_inputs(doc, studies)
     if row["through"] == doc["asOf"]:
         check(all(row[k]==v for k,v in live.items() if k in ("feeds","total","filings","versions")))
     fresh = [k for k in row["added"] if live["versions"].get(k)==row["versions"][k]]
+    if "market" in row:
+        return dict(through=row["through"],since=row["since"],opening=row["through"]==_OUTLOOK_START,
+                    reviewed=row["reviewed"],feeds=row["feeds"],total=row["total"],filings=row["filings"],
+                    reports=fresh,count=len(row["added"]),market=market_view(row["market"]),
+                    selections=[r for r in row["selections"] if r["id"] in fresh])
     return dict(through=row["through"], since=row["since"], opening=row["through"]==_OUTLOOK_START,
                 reviewed=row["reviewed"], mix=row["mix"], before=row["before"], feeds=row["feeds"], total=row["total"],
                 filings=row["filings"], reports=fresh, count=len(row["added"]),

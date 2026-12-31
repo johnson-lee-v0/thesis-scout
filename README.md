@@ -8,11 +8,25 @@
 
 ## The 2027 investment outlook
 
-Start with [2027 Outlook](https://johnson-lee-v0.github.io/thesis-scout/#outlook) for the investment case across the companies. Scout looks for repeat orders that turn into cash per share. A premium can make sense if the buyer keeps coming back, incremental investment earns a good return and the price leaves room for a forecasting error.
+[2027 Outlook](https://johnson-lee-v0.github.io/thesis-scout/#outlook) starts with what is changing in the economy. Choose a theme to see who might pay to solve a problem, the articles behind the view, what would change it and when to check again. The decision counts and company examples below it describe separate, dated research. Scout looks for repeat orders that turn into cash per share. A premium can make sense if the buyer keeps coming back, new investment earns a good return and the price leaves room for error.
 
-Choose a theme to see the evidence, what could go wrong and a company test. Expand a research group to find every decision behind its count. Each listing counts once, including conditional decisions. Prices have their own dates. These companies are a selected sample and cannot predict a market index.
+### Where the ideas come from
 
-The morning review compares approved decisions, dated industry observations and new or revised reports against the last assessment. It identifies evidence for or against the view and questions worth following. A missing interpretation is labelled as an automatic comparison. Gaps in coverage remain visible. The evening edition keeps that morning’s assessment and hides interpretations of revised or withdrawn reports. A change to an individual investment decision still requires independent review.
+The **04:05 Toronto** collection can find a supply or demand change before a company in the directory makes news. It reuses the company feeds, Federal Reserve and Bank of Canada releases. It also reads 12 RSS and Atom feeds during that same collection.
+
+| Question | Additional morning sources |
+| --- | --- |
+| Are households spending more, or are prices higher? Is manufacturing expanding? | US Bureau of Economic Analysis, Statistics Canada, Taiwan national statistics |
+| Is there enough energy, and where are grid connections delayed? | US Energy Information Administration, PJM Interconnection, Utility Dive |
+| What is moving through factories and freight terminals? | Manufacturing Dive, FreightWaves |
+| Are customers ordering chips, robots and security services? | DIGITIMES, The Robot Report, Cybersecurity Dive |
+| Are prices and staffing keeping up with patient demand? | Healthcare Dive |
+
+Scout groups duplicates and offers up to 14 new, revised or previously unscreened links for review. Corrected citations take priority. The opening assessment used the December 30 edition cutoff and a separate source check. Screening counts describe links eligible for review. Open an article beside a fact to see the original evidence.
+
+A public theme needs two independent publishers, including an official release or grid operator. A single source can prompt a private question. Stock tips, Motley Fool stories, broker calls, rating changes, targets and sponsored pieces cannot support the outlook. A new development can strengthen or contradict a view. The review date is at most 30 days away. A corrected citation or elapsed deadline removes the old view until fresh evidence qualifies. Missing coverage stays visible. An automatic comparison means no fresh interpretation was submitted.
+
+The evening edition preserves the dated morning view. Only the user can select an issuer for new research. A theme never adds a company automatically. Company decisions require their own evidence, independent review and authorization. Each listing counts once, including conditional decisions. Prices have their own dates. This sample cannot predict a market index.
 
 ## Reading a company review
 
@@ -49,7 +63,7 @@ One coordinator on the Mac mini runs [four checks a day](https://johnson-lee-v0.
 
 ### What Scout follows
 
-The user selects names and themes. A listing is eligible on an exchange in the US, Canada or Taiwan. Every approved company joins publisher matching on the next edition. The original seven-company reading history describes earlier research. It does not limit news coverage. A headline cannot open a new position or add a company.
+The user chooses company names and can propose themes alongside Scout’s daily research ideas. A listing is eligible on an exchange in the US, Canada or Taiwan. Every approved company joins publisher matching on the next edition. The original seven-company reading history describes earlier research. It does not limit news coverage. A headline cannot open a new position or add a company.
 
 The reader checks **CNBC Earnings, CNBC Business, CNBC Tech, Bloomberg Markets and SecurityWeek** directly. It matches recent items from the last seven days against the directory, groups duplicates and rejects promotions and stock tips. Industry outlooks and economic releases provide context. A press release gives the issuer’s view. Check the dated original before relying on a claim. Congressional collection through Kadoa is paused. Archive counts describe past coverage only.
 

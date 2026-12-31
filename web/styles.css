@@ -1052,7 +1052,7 @@ main[data-page=outlook]{--buy:#a9eaab;--watch:#77d5c6;--sell:#efbc85;--open:#9fa
 main[data-page=outlook] h2{scroll-margin-top:24px}
 @media(max-width:380px){.outlook-jump{gap:0 13px}.outlook-jump button{font-size:13px}}
 .outlook-score{padding:clamp(22px,2.5vw,34px);background:var(--pine);color:white;border-radius:18px;overflow:hidden}
-.outlook-score h2{font-size:19px;letter-spacing:-.025em}
+.outlook-score h3{font-size:19px;letter-spacing:-.025em}
 .outlook-score .line{gap:7px}
 .outlook-score .label{color:#d5e8dd;font-size:11px}
 .outlook-strip{display:flex;gap:2px;margin:25px 0 16px}
@@ -1140,7 +1140,7 @@ main[data-page=outlook] h2+.soft{margin-top:9px;max-width:86ch}
  .outlook-hero{padding:13px 0 20px;gap:19px}.outlook-score{padding:21px}
  .outlook-lead h1{font-size:46px;margin:6px 0 11px}.outlook-intro{font-size:18px}.outlook-verdict{font-size:15px;margin-top:9px}
  .outlook-strip{margin:17px 0 12px}.outlook-strip span{min-height:18px}
- .outlook-score h2{font-size:17px}.outlook-counts{margin-bottom:12px}.outlook-counts strong{font-size:29px}
+ .outlook-score h3{font-size:17px}.outlook-counts{margin-bottom:12px}.outlook-counts strong{font-size:29px}
  .outlook-caption,.outlook-dates{font-size:12px}.outlook-dates{margin-top:12px;padding-top:11px}
  .outlook-highlights{gap:17px;margin:16px 0;padding:16px 0}
  .outlook-story+.outlook-story{border-top:1px solid var(--line);padding-top:17px}
@@ -1192,4 +1192,59 @@ main[data-page=outlook] h2+.soft{margin-top:9px;max-width:86ch}
  .impact-totals>div{padding:11px 8px}
  .impact-totals .small{font-size:12px}
  .impact-totals strong{font-size:22px}
+}
+
+/* Market evidence and the test prompted by it */
+.outlook-hero{display:block;padding-bottom:14px}
+.outlook-lead{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:24px}
+.outlook-lead .kicker,.outlook-lead .outlook-intro{grid-column:1/-1}
+.outlook-lead h1{font-size:clamp(46px,5.2vw,68px)}
+.outlook-lead .outlook-intro{max-width:87ch;line-height:1.44;letter-spacing:-.012em;font-size:clamp(18px,1.55vw,22px);margin:0 0 8px}
+.outlook-jump{grid-row:2;grid-column:2;justify-content:flex-end;margin:0}
+.discovery{margin:0 0 22px}
+.discovery-picker{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 14px}
+.discovery-picker button{font-size:15px;font-weight:580;border-radius:25px;padding:9px 18px;min-height:44px}
+.discovery-picker button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+.discovery-card{display:grid;grid-template-columns:1.16fr 1fr;gap:0;background:white;border-radius:17px;border:1px solid var(--line)}
+.discovery-reason,.discovery-evidence{padding:clamp(20px,2.6vw,35px);min-width:0}
+.discovery-reason{background:var(--pine);border-radius:16px;color:white}
+.discovery-reason .line{gap:4px 12px;justify-content:space-between}
+.discovery-reason .line .label{color:var(--lime)}
+.discovery-reason .label,.discovery-reason .small{display:block;color:#c7dfd5}
+.discovery-reason h2{font:normal clamp(29px,2.5vw,37px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:15px 0 11px}
+.discovery-reason p,.discovery-fact p{margin:4px 0 0;line-height:1.48}
+.discovery-reason>div+div,.discovery-reason>p+div{border-top:1px solid #487168;padding-top:14px;margin-top:16px}
+.discovery-reason .discovery-why{color:#e8f4eb;font-size:17px}
+.discovery-evidence{display:grid;align-content:center;gap:19px}
+.discovery-number{display:block;font-size:clamp(26px,2.5vw,37px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.2;margin-top:4px;font-weight:560}
+.discovery-fact+.discovery-fact{border-top:1px solid var(--line);padding-top:15px}
+.discovery-fact .outlook-origin{margin-top:9px;display:inline-block;text-underline-offset:3px;line-height:1.55;overflow-wrap:anywhere}
+.discovery-coverage{margin:13px 0 16px;padding:12px 15px;border-radius:10px;background:var(--paper);font-size:14px}
+.discovery-coverage summary{color:var(--accent);font-weight:620}
+.discovery-coverage>p{max-width:85ch}
+.discovery-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.discovery-sources .line{border-top:1px solid var(--line);padding:9px 0;justify-content:space-between}
+.discovery-sources p{margin:0}
+.outlook-book .outlook-score{margin:18px 0 25px}
+.outlook-book .outlook-score h3{color:white;font-size:19px;margin:0}
+.outlook-book .outlook-score .outlook-strip{max-width:880px}
+.outlook-book .outlook-verdict{max-width:87ch}
+@media(max-width:790px){
+ .outlook-lead{display:block}
+ .outlook-jump{justify-content:flex-start}
+ .discovery-card{grid-template-columns:1fr}
+ .discovery-sources{grid-template-columns:1fr}
+ .discovery-evidence{gap:14px}
+}
+@media(max-width:540px){
+ .outlook-hero{padding:3px 0 8px}
+ .outlook-lead h1{margin-bottom:10px}
+ .outlook-lead .outlook-intro{font-size:17px}
+ .discovery-picker{gap:5px}
+ .discovery-picker button{font-size:14px;padding:7px 11px}
+ .discovery-reason,.discovery-evidence{padding:18px}
+ .discovery-reason .discovery-why{font-size:16px}
+ .discovery-reason .label,.discovery-fact .label{font-size:11px}
+ .discovery-reason h2{font-size:28px}
+ .discovery-reason .line .small{margin:0;font-size:12px}
 }

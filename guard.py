@@ -863,6 +863,24 @@ def _rating_pages(obj):
                      and rating_citation(row["observed"].get("source")))
 
 
+_DIVE_ARTICLE=r"/news/[a-z0-9-]{5,235}/[0-9]{5,9}/"
+MARKET_PATHS={
+    "www.bea.gov":r"/news/20\d\d/[a-z0-9-]{4,245}",
+    "www.eia.gov":r"/todayinenergy/detail[.]php[?]id=[1-9][0-9]{3,6}",
+    "www.statcan.gc.ca":r"/daily-quotidien/[0-9]{6}/dq[0-9]{6}[a-z]-eng[.]htm",
+    "eng.stat.gov.tw":r"/News_Content[.]aspx[?]n=2317&s=[1-9][0-9]{4,8}",
+    "insidelines.pjm.com":r"/[a-z0-9-]{6,190}/",
+    "www.utilitydive.com":_DIVE_ARTICLE,
+    "www.freightwaves.com":r"/news/[a-z0-9-]{6,215}/?",
+    "www.digitimes.com":r"/news/a20[0-9]{6}[A-Z0-9]{3,10}/[a-z0-9-]{4,220}[.]html",
+    "www.manufacturingdive.com":_DIVE_ARTICLE,
+    "www.therobotreport.com":r"/[a-z0-9-]{5,225}/",
+    "www.cybersecuritydive.com":_DIVE_ARTICLE,
+    "www.healthcaredive.com":_DIVE_ARTICLE,
+}
+MARKET_HOSTS=set(MARKET_PATHS)|{"apps.bea.gov","www150.statcan.gc.ca"}
+
+
 def _urls(text, data, test=False, static=False, pages=()):
     if data:
         require(not re.search(r"(?<!:)//[a-z0-9.-]+\.[a-z]{2,}", text, re.I),
@@ -901,13 +919,23 @@ def _urls(text, data, test=False, static=False, pages=()):
                 raw == WINBOND_REPLAY or
                 (not data and not static and raw == WINBOND_AUDIO), "unapproved source")
         if data:
-            require(not url.query or issuer_notice(raw), "unapproved source")
+            # The two feed-only domains may never appear in a publication.
+            # Keep older exact approved rating sources valid on their own terms.
+            if host in MARKET_HOSTS and raw not in pages:
+                require(host in MARKET_PATHS and raw.startswith("https://"+host) and
+                        re.fullmatch(MARKET_PATHS[host],raw[len("https://"+host):],re.ASCII),
+                        "unapproved market article")
+            else:
+                require(not url.query or issuer_notice(raw), "unapproved source")
             require(url.netloc == host and not url.path.startswith("//"), "ambiguous URL")
 
 
 # Approved, exact public hosts. The publisher validates specific feeds and URLs.
 HOSTS = frozenset("""
     techcrunch.com www.securityweek.com www.cnbc.com www.bloomberg.com
+    apps.bea.gov www.bea.gov www.eia.gov www.statcan.gc.ca www150.statcan.gc.ca eng.stat.gov.tw
+    insidelines.pjm.com www.utilitydive.com www.freightwaves.com www.digitimes.com
+    www.manufacturingdive.com www.therobotreport.com www.cybersecuritydive.com www.healthcaredive.com
     ir.crowdstrike.com investors.paloaltonetworks.com investor.fortinet.com ir.rubrik.com investor.sailpoint.com
     www2.paloaltonetworks.com ir.qnityelectronics.com www.merck.com
     mopsov.twse.com.tw www.paloaltonetworks.com www.deltaww.com www.transdigm.com

@@ -846,6 +846,10 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "PGR":r"Progressive (?:Corporation|Corp|Insurance|Casualty|claims|reports?|earnings|stock|shares|raises|policyholders|premiums|announces|insurer)",
+    "RACE":r"Ferrari|Maranello (?:factory|plant|manufacturer)",
+    "SONY":r"Sony|PlayStation",
+    "TTWO":r"Take[- ]Two Interactive|Rockstar Games|Grand Theft Auto|(?-i:TTWO)|GTA (?:VI|6)",
     "LSCC":r"Lattice Semiconductor|(?-i:LSCC)",
     "SILC":r"Silicom",
     "HIG":r"The Hartford (?:Insurance|Financial|reports?|shares|earnings|stock|raises|announces|cuts|posts|buys)|Hartford (?:Insurance Group|Financial Services)",
@@ -884,7 +888,7 @@ _BRAND = {
     "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
     "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
 }
-_CONTEXTUAL = frozenset(("HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+_CONTEXTUAL = frozenset(("PGR", "RACE", "HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
 
 
 @lru_cache(maxsize=1024)

@@ -254,6 +254,30 @@ Reported manager activity uses the same selected SEC sample. It does not affect 
 </details>
 
 <details>
+<summary>December 31, 2026 · Ferrari, Take-Two, Sony and Progressive</summary>
+
+Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.
+
+| Company | December 31 assessment | What to check |
+| --- | --- | --- |
+| [Progressive (PGR)](https://johnson-lee-v0.github.io/thesis-scout/#review-PGR) | Skip | Check for earned premium growth of 3% or more, at least 5% more direct auto policies and costs below $91 per $100 of premiums without a large benefit from revising estimates for past claims. |
+| [Ferrari (RACE)](https://johnson-lee-v0.github.io/thesis-scout/#review-RACE) | Skip | Check for €7.65 billion of 2026 sales, an operating margin of at least 29.8% and more than €1.5 billion of industrial free cash flow. Look for a 2027 plan consistent with €8 billion in sales. |
+| [Sony Group (SONY)](https://johnson-lee-v0.github.io/thesis-scout/#review-SONY) | Skip | Check for 97.2 million full games sold in the December quarter, ¥210 billion in network revenue and an unchanged ¥1.6 trillion annual operating cash forecast. |
+| [Take-Two Interactive (TTWO)](https://johnson-lee-v0.github.io/thesis-scout/#review-TTWO) | Skip | Check December-quarter sales of $3.27 billion, bookings of $3.35 billion, operating profit of $430 million and repeat revenue above $1.304 billion. Look for annual operating cash above $1 billion. |
+
+PGR · Progressive reports premiums, claim costs, investment income and changes in policy reserves. Scout checked the SEC annual and interim filings and the monthly supplements through November.
+
+RACE · Ferrari reports in euros. Scout checked the annual 20-F and two interim 6-K filings. The automated statement history lacks comparable quarterly data. The US share is an ordinary share.
+
+SONY · Sony reports in yen. Scout checked the annual 20-F and two interim 6-K filings. The automatic history lacks comparable quarterly statements for this foreign issuer. One US depositary share represents one ordinary share.
+
+Scout excluded a recognized estimate for RACE and used a named valuation with independent verification.
+
+Reported manager activity uses the same selected SEC sample. It does not affect ratings. Where a matching share class is unavailable, the company page explains the gap.
+
+</details>
+
+<details>
 <summary>December 31, 2026 · Additional company reviews</summary>
 
 Each review compares a 12-month valuation with the December 30 close. The quote widget shows its own timestamp. A conditional rating uses the stated assumption and an independent check. The downside case stays separate from the target.

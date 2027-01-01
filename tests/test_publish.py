@@ -104,6 +104,200 @@ class MorningOutlook(unittest.TestCase):
             p.validate_outlook(self.doc,dict(row,reviewed=True,selections=[pick,pick]))
         self.assertIsNone(p.edition_outlook(self.doc,{"ratingReviews":{"ABC":{}}}))
 
+
+class PremiumTests(unittest.TestCase):
+    def setUp(self):
+        prefix = "USD millions, shares in millions. 2026-09-30 "
+        self.pe = dict(label="P/E", value=16, calculation=prefix +
+                       "common earnings 5 + (2) = 7 normalized. 2027-09-30 forecast 8 (change 1). "
+                       "(8 × 4) / 2 = USD 16/share at month 12. Another 30× would be speculative.")
+        self.ev = dict(label="EV/EBIT", value=1, calculation="12-month model target. " + prefix +
+                       "EBIT 7 + (1) = 8 normalized. 30 debt + 4 leases + 2 minority + 4 other claims "
+                       "- 2 cash/assets = 38 net claims. 2027-09-30 forecast 10 (change 2). "
+                       "(10 × 4 - (38)) / 2 = USD 1/share at month 12.")
+        self.call = dict(currency="USD", as_of="2026-12-01", checks=dict(p.evidence.STOCK_CHECKS),
+                         methods=[self.pe, self.ev], low=1, high=16)
+        self.shown = dict(marketNarratives={"ABC":{"story":"A current narrative"}},
+                          ratingReviews={"ABC":{"rating":"Watch"}}, explanations={"ABC":{"kind":"verified"}},
+                          stockCalls={"ABC":self.call}, profiles={})
+
+    def result(self):
+        return p._premium_tests({}, self.shown).get("ABC")
+
+    def test_verified_enterprise_claims_once_with_a_floor_per_method(self):
+        # Base equity is 32 + 2. Down is 28.8 + 0 and up is 35.2 + 6.
+        legs = [dict(label=label, multiple=4, weight=50) for label in ("P/E", "EV/EBIT")]
+        self.assertEqual(self.result(), dict(legs=legs, down=-15.29, up=21.18))
+        # Net cash dilutes the equity effect of a change in enterprise value.
+        self.ev.update(value=24, calculation=self.ev["calculation"].replace("2 cash", "48 cash")
+                       .replace("38", "-8").replace("USD 1/", "USD 24/"))
+        self.call.update(low=16, high=24)
+        self.assertEqual(self.result(), dict(legs=legs, down=-9, up=9))
+
+    def test_equity_methods_include_an_explicit_one_times_book_value(self):
+        book = self.pe["calculation"].replace("common earnings", "common book equity")
+        self.ev.update(label="P/B", value=4, calculation=book.replace("× 4", "× 1").replace("USD 16/", "USD 4/"))
+        self.call["low"] = 4
+        legs = [dict(label="P/E", multiple=4, weight=50), dict(label="P/B", multiple=1, weight=50)]
+        self.assertEqual(self.result(), dict(legs=legs, down=-10, up=10))
+
+    def test_bad_equation_or_conflicting_call_omits_the_entire_test(self):
+        equation = self.ev["calculation"]
+        for before, after in (("EBIT", "EBITDA"), ("30 debt", "31 debt"), ("(38)", "(37)"),
+                              ("7 +", "8 +"), ("change 2", "change 1"), ("(10 ×", "(11 ×"),
+                              ("× 4", "× 5"), ("× 4", "× 4.00000000001"),
+                              ("USD 1/", "USD 2/"), ("USD 1/", "CAD 1/"),
+                              ("2027-09", "2027-08"), ("2027-09", "2025-09"), ("/ 2", "/ 0")):
+            with self.subTest(before=before, after=after), patch.dict(self.ev, calculation=equation.replace(before, after)):
+                self.assertIsNone(self.result())
+        for bad in ("Comment only. " + equation, equation + " " + equation, "Compare to peers at 10×."):
+            with patch.dict(self.ev, calculation=bad):
+                self.assertIsNone(self.result())
+        # Internally consistent calculation with a different share basis.
+        different = equation.replace("/ 2 = USD 1/", "/ 4 = USD 0.5/")
+        with patch.dict(self.ev, calculation=different, value=0.5), patch.dict(self.call, low=0.5):
+            self.assertIsNone(self.result())
+        for bad in (dict(low=True), dict(low=0), dict(high=15), dict(currency="CAD"), dict(methods=[self.pe]),
+                    dict(checks=dict(self.call["checks"], release=False))):
+            with patch.dict(self.call, bad):
+                self.assertIsNone(self.result())
+        self.assertFalse(p._premium_tests({"stockCalls":{"ABC":self.call}}, self.shown))
+        for section in ("marketNarratives", "explanations", "ratingReviews", "stockCalls"):
+            with patch.dict(self.shown, {section:{}}):
+                self.assertIsNone(self.result())
+
+    def conditional(self):
+        def row(label, driver, multiple, claims):
+            return dict(label=label, driver=driver, multiple=multiple, claims=claims, shares=300)
+        model = dict(currency="USD", weight=70, low=0.02, high=0.27, target=0.19, bear=0.01,
+                     first=row("Discounted operating cash flows", 75, 1, -5),
+                     second=row("Operating income", 10, 6, 55), stress=row("Adverse earnings", 1, 3, 0),
+                     blend="Emphasize the cash flow test.", downside="Use the separate stress case.")
+        self.shown.update(explanations={"ABC":{"kind":"conditional"}}, stockCalls={},
+                          profiles={"ABC":dict(conditionalRating=dict(independent=True, valuation=model))})
+        return model
+
+    def test_conditional_uses_unrounded_blend_and_preserves_fixed_leg_and_weights(self):
+        model = self.conditional()
+        # The unrounded weighted equity is 57.5, falling to 56 or rising to 59.3.
+        second = dict(label="Operating income", multiple=6, weight=30)
+        self.assertEqual(self.result(), dict(legs=[second], down=-2.61, up=3.13))
+        model["first"].update(label="Forward earnings", driver=37.5, multiple=2)
+        first = dict(label="Forward earnings", multiple=2, weight=70)
+        self.assertEqual(self.result(), dict(legs=[first, second], down=-11.74, up=12.26))
+
+    def test_embedded_and_stress_multiples_never_create_an_explicit_leg(self):
+        model = self.conditional()
+        model["second"].update(label="Earnings and asset value at 6×", driver=60, multiple=1)
+        self.assertEqual(self.result(), dict(legs=[], down=None, up=None))
+        for data, bad in ((model["second"], dict(shares=301)), (model["second"], dict(multiple=True)),
+                          (model, dict(target=0.2)), (model, dict(weight=100)),
+                          (self.shown["profiles"]["ABC"]["conditionalRating"], dict(independent=False))):
+            with patch.dict(data, bad):
+                self.assertIsNone(self.result())
+
+    def test_legacy_projection_without_market_narratives_is_unchanged(self):
+        # Isolate the projection from the digest of the currently approved study.
+        panels = dict(issuerStudies=dict(explanations={}, profiles={}, stockCalls={}))
+        with patch.object(p, "public_panels", return_value=panels):
+            output = p.bind_program("/*publication-index*/null", {}, panels=panels)
+        self.assertEqual(json.loads(output)["issuerStudies"], panels["issuerStudies"])
+        self.assertNotIn("premiumTests", output)
+
+    def test_retained_multiples_require_comparable_normalized_drivers(self):
+        carry={}
+        p._premium_tests({},self.shown,carry=carry)
+        self.assertEqual(carry,{"ABC":{"start":"2026-09-30","end":"2027-09-30","base":[3.5,4]}})
+        # No price, implied premium, investment conclusion or source annotation in this map.
+        methods=p._verified_methods(self.call)
+        for m in [methods[0]._replace(periods=("2025-01-01","2027-09-30")),
+                  methods[0]._replace(periods=("2027-03-31","2027-09-30")),
+                  methods[0]._replace(normalized=0),methods[0]._replace(normalized=-1),
+                  methods[0]._replace(normalized=1),methods[0]._replace(normalized=20)]:
+            self.assertIsNone(p._carry_basis([m, methods[1]]))
+        self.call["methods"][0]["value"]=23
+        rejected={}
+        self.assertFalse(p._premium_tests({},self.shown,carry=rejected))
+        self.assertEqual(rejected,{})
+
+    def test_only_accepted_equations_contribute_per_share_claims(self):
+        claims={}
+        self.assertEqual(set(p._premium_tests({}, self.shown, claims=claims)),{"ABC"})
+        self.assertEqual(claims,{"ABC":[0,19]})
+        self.call["methods"][1]["value"]=2
+        rejected={}
+        self.assertFalse(p._premium_tests({}, self.shown, claims=rejected))
+        self.assertEqual(rejected,{})
+
+    def test_binding_tracks_the_visible_signed_reviews_without_changing_inputs(self):
+        snap = json.loads((p.ROOT / "snapshot.json").read_text(encoding="utf-8"))
+        if "marketNarratives" not in snap.get("issuerStudies", {}):
+            return
+        panels = {k:snap[k] for k in ("issuerStudies", "fundActivity")}
+        doc = {k:snap[k] for k in ("resetAt", "asOf", "stockCalls") if k in snap}
+        original = copy.deepcopy((panels, doc))
+
+        def display():
+            return json.loads(p.bind_program("/*publication-index*/null", doc, panels=panels))["issuerStudies"]
+
+        shown = display()
+        tests = shown["premiumTests"]
+        claims=shown["premiumClaims"]
+        self.assertLessEqual(shown["premiumCarry"].keys(),claims.keys())
+        for t, basis in shown["premiumCarry"].items():
+            self.assertEqual(set(basis),{"base","start","end"})
+            self.assertTrue(all(p.number(x) for x in basis["base"]))
+            self.assertEqual(len(basis["base"]),2)
+            self.assertTrue(340<=(p.day(basis["end"])-p.day(basis["start"])).days<=469)
+        self.assertEqual(set(claims), {t for t in tests if shown["explanations"][t]["kind"]=="verified"})
+        for t,row in claims.items():
+            self.assertEqual(len(row),2)
+            methods=(shown["stockCalls"].get(t) or doc["stockCalls"][t])["methods"]
+            for m,value in zip(methods,row):
+                if m["label"].startswith("P/"):
+                    self.assertEqual(value,0)
+        inputs=shown["premiumInputs"]
+        self.assertEqual(set(inputs),tests.keys() & doc.get("stockCalls",{}).keys())
+        for t,check in inputs.items():
+            call=doc["stockCalls"][t]
+            self.assertEqual(check[:4],[call["as_of"],call.get("revision"),call["currency"],call["rating"]])
+            self.assertEqual(check[4],[[m["value"],m["calculation"].split("/share at month 12.")[0]]
+                                      for m in call["methods"]])
+        self.assertEqual((panels, doc), original)
+        self.assertEqual(tests.keys(), shown["marketNarratives"].keys() &
+                         shown["ratingReviews"].keys() & shown["explanations"].keys())
+        for t, result in tests.items():
+            self.assertEqual(set(result), {"legs", "down", "up"})
+            if shown["explanations"][t]["kind"] == "conditional":
+                v = shown["profiles"][t]["conditionalRating"]["valuation"]
+                weights = [v["weight"], 100-v["weight"]]
+                expected = [dict(label=v[k]["label"], multiple=v[k]["multiple"], weight=w)
+                            for k,w in zip(("first", "second"), weights) if v[k]["multiple"] != 1]
+                self.assertEqual(result["legs"], expected)
+            else:
+                call = shown["stockCalls"].get(t) or doc["stockCalls"][t]
+                self.assertEqual([r["label"] for r in result["legs"]], [m["label"] for m in call["methods"]])
+                self.assertEqual([r["weight"] for r in result["legs"]], [50, 50])
+            for leg in result["legs"]:
+                self.assertEqual(set(leg), {"label", "multiple", "weight"})
+                self.assertGreater(leg["multiple"], 0)
+            if result["legs"]:
+                self.assertLessEqual(-100, result["down"])
+                self.assertLessEqual(result["down"], 0)
+                self.assertGreaterEqual(result["up"], 0)
+            else:
+                self.assertEqual((result["down"], result["up"]), (None, None))
+        for t in doc.get("stockCalls", {}):
+            if t in tests:
+                # Even a same-day edit with unchanged rating and methods retires the test.
+                with patch.dict(doc["stockCalls"][t], reason="Revised explanation."):
+                    updated = display()
+                    self.assertNotIn(t, updated["marketNarratives"])
+                    self.assertNotIn(t,updated["premiumCarry"])
+                    self.assertEqual(updated["premiumTests"], {k:v for k,v in tests.items() if k != t})
+                break
+
+
 class Generation(unittest.TestCase):
     def setUp(self):
         self.now = p.iso("2026-12-26T14:00:00Z")

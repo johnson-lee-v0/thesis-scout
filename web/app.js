@@ -1012,6 +1012,11 @@
         block('Skip','The case fell short for a new purchase. The Sell filter groups these decisions.')),
       p('A verified rating passed the full checks. A conditional rating uses an independently checked assumption and names the open issue. Unrated means there is no approved decision.','method-status'),
       comparison,
+      methodFold('When a premium is worth paying',
+        p('A multiple is the price investors pay for a unit of profit, book value or cash flow. Compare the same period and accounting basis for the company and its peers. Scarce capacity or durable renewals may justify paying more if the business can turn that advantage into cash per share.'),
+        p('First hold the operating forecast still. In each market narrative Scout tests multiples 10% lower and higher. It keeps debt, cash, shares, method weights and separately valued cash flows fixed. A 10% move in an enterprise multiple can have a larger effect on equity when debt is high.'),
+        p('Open “Test an entry price” to see which multiples would match your input or an alternative return. The calculation runs on the page when there is a separate multiple to test.'),
+        p('Then challenge the business forecast separately. A stock can need stronger earnings even at a premium. The sensitivity shows changes in model value. It makes no prediction about returns and never changes a rating. Look for an explicit analyst survey before treating a figure as consensus.')),
       methodFold('Five questions behind the decision',questions,
         note('Example · Repeat orders','A supplier can sell out this year and still face falling prices next year. Check what customers will pay when contracts renew, how much capacity rivals are adding and what happens to profit if the next order is smaller.')));
   }
@@ -1704,11 +1709,119 @@
     const alternative=(rate<0n?'−':rate>0n?'+':'')+decimal(rate<0n?-rate:rate,4)+'%';
     return {goal:decimal(goal,10),alternative,point:move(point),bear:move(bear),chance,margin};
   }
+  // User-entered comparison only. No network request, saved input or rating.
+  function premiumTerms(t,s,v){
+    const row=premiumFor(t,s);
+    if(!row||!row.legs.length)return null;
+    const claims=studies?.premiumClaims?.[t];
+    if(s&&(!Array.isArray(claims)||claims.length!==2||!claims.every(Number.isFinite)))return null;
+    const terms=row.methods.map(({weight,multiple,label},i)=>{
+      const item=s?s.methods[i]:[v.first,v.second][i];
+      const net=s?claims[i]:item.claims/item.shares;
+      const gross=s?item.value+net:item.driver*item.multiple/item.shares;
+      return {weight:weight/100,multiple,label,net,gross};
+    });
+    if(terms.some(a=>!Number.isFinite(a.net)||!Number.isFinite(a.gross)||
+      (a.multiple!==null&&a.gross<=0)||(s&&a.label.startsWith('P/')&&a.net!==0)))return null;
+    // Cross-check the two published shocks as well as the center.
+    const base=scaledValue(terms,1);
+    if(!Number.isFinite(base)||base<=0||Math.abs(base-v.target)>0.00501)return null;
+    for(const [scale,delta] of [[0.9,row.down],[1.1,row.up]]){
+      if(Math.abs(100*(scaledValue(terms,scale)/base-1)-delta)>0.00501)return null;
+    }
+    return terms;
+  }
+  function scaledValue(terms,scale){
+    return terms.reduce((price,m)=>price+m.weight*Math.max(0,m.gross*(m.multiple===null?1:scale)-m.net),0);
+  }
+  function multipleScale(terms,goal){
+    // Each leg floors at zero. Search on the monotone blended value, including
+    // a separate DCF or assets that might cover the entire amount on their own.
+    if(!terms?.some(m=>m.multiple!==null&&m.gross>0)||!Number.isFinite(goal)||goal<0)return null;
+    if(scaledValue(terms,0)>=goal)return 0;
+    let lo=0,hi=1;
+    while(hi<Number.MAX_SAFE_INTEGER&&scaledValue(terms,hi)<goal)hi*=2;
+    if(!Number.isSafeInteger(hi))return null;
+    for(let i=0;i<64;i++){
+      const mid=(lo+hi)/2;
+      if(scaledValue(terms,mid)<goal)lo=mid;else hi=mid;
+    }
+    return hi;
+  }
+  function formatFactor(n){
+    const nearUnit=n!==1&&Math.abs(n-1)<0.005;
+    const digits=nearUnit||n<0.1?6:2;
+    return (n>0&&n<0.0000005?'<0.000001':n.toLocaleString('en-US',{maximumFractionDigits:digits}))+'×';
+  }
+  function premiumResult(terms,paid,rate){
+    const cost=Number(paid)/10000,goal=cost*(1+Number(rate)/1000000);
+    const rows=[['Match entry',multipleScale(terms,cost)]];
+    if(rate!==0n)rows.push(['Match alternative',multipleScale(terms,goal)]);
+    if(rows.some(([,scale])=>scale===null))return null;
+    const box=el('span','entry-multiples'),active=terms.filter(m=>m.multiple!==null);
+    const model=active.map(x=>x.label+' '+formatFactor(x.multiple)).join(' · ');
+    box.append(el('strong','entry-need','What the price requires'),el('span','','Model · '+model));
+    for(const [name,scale] of rows){
+      const mark=el('span','entry-scale');
+      const shift=(scale-1)*100;
+      const pct=Math.abs(shift).toLocaleString('en-US',{maximumFractionDigits:1});
+      const change=Math.abs(shift)<0.05?'about unchanged':pct+'% '+(shift>0?'higher':'lower');
+      const text=scale===0?'Covered even at zero multiples':
+        active.map(x=>formatFactor(x.multiple*scale)).join(' / ')+' ('+change+')';
+      mark.append(el('strong','',name+' · '),text);
+      box.append(mark);
+    }
+    box.append(el('span','entry-explain',(active.length===1?'Only this multiple changes.':'Both multiples move by the same percentage.')+
+      ' The forecast stays fixed. This is one possible explanation of the price. Estimates use unrounded inputs.'));
+    return box;
+  }
+  function retainedValues(terms,basis,cost){
+    if(!Array.isArray(terms)||terms.length!==2||!(cost>0)||!Number.isFinite(cost)||
+      !exactFields(basis,['start','end','base'])||!isoDay(basis.start)||!isoDay(basis.end)||
+      !Array.isArray(basis.base)||basis.base.length!==2)return null;
+    const days=(Date.parse(basis.end)-Date.parse(basis.start))/86400000;
+    if(days<340||days>469)return null;
+    const multiples=[],held=[];
+    for(const [i,m] of terms.entries()){
+      const base=basis.base[i];
+      if(!Number.isFinite(base)||base<=0||!(m.multiple>0)||!Number.isFinite(m.multiple)||
+        m.weight!==.5||cost+m.net<=0)return null;
+      const driver=m.gross/m.multiple,turns=(cost+m.net)/base;
+      if(!Number.isFinite(turns)||!Number.isFinite(driver)||driver/base<.499999999||driver/base>2.000000001)return null;
+      multiples.push(turns);
+      held.push({...m,gross:driver*turns});
+    }
+    const same=scaledValue(held,1),lower=scaledValue(held,.9);
+    return Number.isFinite(same)&&Number.isFinite(lower)?{same,lower,multiples}:null;
+  }
+  function appendRetained(box,terms,basis,cost,currency){
+    if(!basis)return;
+    const result=retainedValues(terms,basis,cost);
+    if(!result)return;
+    const row=el('span','entry-multiples entry-retained');
+    row.append(el('strong','entry-need','If your entry multiples hold'));
+    row.append(el('span','',terms.map((m,i)=>m.label+' '+formatFactor(result.multiples[i])).join(' · ')));
+    const example=(label,n)=>{
+      const pct=(n/cost-1)*100;
+      const rate=(pct<-.05?'−':pct>=.05?'+':'')+Math.abs(pct).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
+      const line=el('span','entry-kept');
+      line.append(el('strong','',label+' · '),currency+' '+perShare.format(n)+' ('+rate+')');
+      row.append(line);
+    };
+    example('Unchanged',result.same);
+    example('10% lower',result.lower);
+    row.append(el('span','entry-explain','Each ratio uses your entry price and adjusted figures through '+
+      showDate(basis.start)+'. Apply those ratios to Scout’s '+showDate(basis.end)+
+      ' forecast with the same shares and claims. Small starting profits can make this look too generous. These scenarios do not measure analyst expectations.'));
+    box.append(row);
+  }
   function entryCalculator(t,v,verified){
     const deal=profile(t)?.targetBasis==='cash_and_stock';
     const unit=deal?'current share':v.currency==='TWD'?'Taiwan ordinary share':
       ['SKHY','NVO'].includes(t)?'US depositary share (ADS)':t==='SNDK'?'post-split share':'listed share';
     const point=perShare.format(v.target),bear=verified?displayedAmount(v.bear):perShare.format(v.bear);
+    const signed=verified?validCall(t):null;
+    const terms=(!verified||signed)&&marketStory(t,signed)?.status==='context'?premiumTerms(t,signed,v):null;
     const field=(key,caption,value)=>{
       const input=el('input','entry-'+key);
       input.type='text';
@@ -1749,11 +1862,19 @@
       };
       output.replaceChildren(outcome('Model point',point,result.point),outcome('Bear case',bear,result.bear),
         outcome('Alternative',result.goal,result.alternative),el('strong','entry-chance',result.chance),el('span','entry-margin',result.margin));
+      if(terms){
+        const line=premiumResult(terms,paid,rate);
+        if(line){
+          output.append(line);
+          if(signed)appendRetained(output,terms,studies.premiumCarry?.[t],Number(paid)/10000,v.currency);
+        }
+      }
     };
     price.input.addEventListener('input',show);
     alternative.input.addEventListener('input',show);
-    const inputs=box('',basis,box('entry-fields',price.label,alternative.label),small('Inputs stay on this page.'));
-    const results=box('',output,small('This hypothetical one-year test uses only the two displayed outcomes. Scout assigns no probabilities. The test excludes dividends, fees and taxes.'));
+    const inputs=box('',basis,box('entry-fields',price.label,alternative.label),
+      small((terms?'See which multiples would match your price and alternative. ':'')+'Inputs stay on this page.'));
+    const results=box('',output,small('This one-year comparison assigns no probabilities. Price changes exclude dividends, fees and taxes.'));
     const panel=fold('Test an entry price',box('entry-body',inputs,results));
     panel.className='entry-calculator';
     return panel;
@@ -1841,13 +1962,101 @@
     }catch{return null;}
     return item;
   }
-  function explainStory(t,item,review){
+  // The publisher binds the sensitivity to the released model. Check the
+  // displayed methods too, without extracting numbers from calculation prose.
+  function premiumFor(t,s){
+    const rows=studies?.premiumTests;
+    if(!rows||Array.isArray(rows)||!Object.hasOwn(rows,t))return null;
+    const test=rows[t];
+    if(!exactFields(test,['legs','down','up'])||!Array.isArray(test.legs)||test.legs.length>2)return null;
+    const {legs,down,up}=test,v=s?null:conditionalRating(t)?.valuation;
+    if(!s&&!v)return null;
+    if(s&&!Object.hasOwn(studies.stockCalls,t)){
+      const bound=studies.premiumInputs?.[t];
+      const current=[s.as_of,s.revision??null,s.currency,s.rating,
+        s.methods.map(m=>[m.value,m.calculation.split('/share at month 12.')[0]])];
+      if(!bound||JSON.stringify(bound)!==JSON.stringify(current))return null;
+    }
+    const methods=[];
+    let index=0;
+    for(const [i,method] of (s?s.methods:[v.first,v.second]).entries()){
+      const weight=s?50:i===0?v.weight:100-v.weight;
+      // A unit factor carries a fixed conditional estimate. A verified 1×
+      // multiple (for example price to book) is still a real multiple.
+      if(v&&method.multiple===1){
+        methods.push({label:method.label,multiple:null,weight});
+        continue;
+      }
+      const leg=legs[index++];
+      if(!exactFields(leg,['label','multiple','weight'])||leg.label!==method.label||leg.weight!==weight||
+         !Number.isFinite(leg.multiple)||leg.multiple<=0||(v&&leg.multiple!==method.multiple))return null;
+      methods.push(leg);
+    }
+    if(index!==legs.length)return null;
+    const change=n=>Number.isFinite(n)&&Number.isSafeInteger(Math.round(n*100))&&Number(n.toFixed(2))===n;
+    if(legs.length?(!change(down)||!change(up)||down< -100||down>0||up<0):(down!==null||up!==null))return null;
+    return {legs,down,up,methods};
+  }
+  const multipleUnits={
+    'P/E':'earnings','P/B':'book value','P/FCFE':'free cash flow to shareholders'
+  };
+  function appendPremium(section,t,s,test){
+    if(test.view==='gap'){
+      section.append(p('Scout needs the missing evidence before it can value the shares or test a premium.','premium-test premium-gap'));
+      return;
+    }
+    const row=premiumFor(t,s);
+    if(!row){
+      if(studies?.premiumTests)section.append(p('No matching multiple test is available for this valuation.','premium-test premium-unavailable'));
+      return;
+    }
+    const {legs,down,up,methods}=row,one=legs.length===1;
+    const line=p('','premium-impact'),list=el('ul','premium-methods');
+    list.setAttribute('role','list');
+    const details=fold(legs.length?'Model multiples and weights':'Methods and weights',list);
+    details.className='premium-details';
+    for(const {label,multiple,weight} of methods){
+      const fixed=multiple===null;
+      const amount=fixed?(one?'Unchanged':'No multiple'):
+        multiple.toLocaleString('en-US',multiple<0.01||Math.abs(multiple-1)<0.005?{maximumSignificantDigits:10}:{maximumFractionDigits:2})+'×';
+      const item=el('li',fixed?'premium-constant':'premium-leg');
+      item.append(el('span','',label),' ',el('strong','',amount),' ',el('span','',weight+'% weight'));
+      list.append(item);
+    }
+    if(legs.length){
+      const change=n=>(n<0?'−':n>0?'+':'')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)<0.1?2:1})+'%';
+      line.append('Scout’s equity estimate · ',el('strong','premium-down',change(down)),
+        one?' if the multiple falls 10%, ':' if multiples fall 10%, ',el('strong','premium-up',change(up)),
+        one?' if it rises 10%.':' if they rise 10%.');
+      const name=legs[0].label;
+      const definition=Object.hasOwn(multipleUnits,name)?
+        'The '+name+' multiple gives the value per unit of '+multipleUnits[name]+'.':
+        name.startsWith('EV/')?'An enterprise multiple values the operations. The model then deducts debt and other claims and adds cash to get the value for shareholders.':
+        'A multiple is the value investors assign to each unit of a measure such as earnings.';
+      const effect=up>10||down< -10?' Fixed claims can magnify the change in value left for shareholders.':'';
+      details.append(p(definition+' Faster growth or more reliable cash flow can justify a premium over peers.'),
+        p((one?'The other method stays fixed.':'Both multiples move together.')+
+          ' Scout keeps the earnings forecast, cash, debt, other claims and share count unchanged.'+effect));
+    }else{
+      line.textContent='Neither method has a separate multiple to vary. Revisit the cash flows, asset values or costs behind each estimate.';
+    }
+    const jump=el('button','premium-jump','See how Scout sets the target ↓');
+    jump.type='button';
+    jump.addEventListener('click',()=>openAt(main.querySelector('.forecast-valuation')));
+    if(legs.length&&studies.marketNarratives?.[t]?.status==='context')details.append(p(
+      'Open Test an entry price to see which multiples would match your price.'+
+      (s&&studies.premiumCarry?.[t]?' You can also see the result if investors keep paying those entry multiples.':'')));
+    details.append(jump);
+    section.append(box(legs.length?'premium-test':'premium-test premium-fixed',line,details));
+  }
+  function explainStory(t,item,review,s,test){
     const section=box('market-story');
     const origin=link(storySources[item.basis]+' · '+showDate(item.asOf)+' ↗',item.source,'story-source');
     const head=box('story-line',el('strong','',item.status==='timing'?'What changed':'The market narrative'),origin);
     const check=p('','story-test');
     check.append(el('strong','','How to test it · '),el('span','',item.hinge));
     section.append(head,p(item.story,'story-idea'),check);
+    appendPremium(section,t,s,test);
     const info=box('story-foot',el('span','','Scout’s reading of the evidence. Only a cited analyst survey measures consensus.'));
     if(inCybersecurity(t))info.append(link('See the sector trend →','#companies?theme=Cybersecurity'));
     if(t==='ETN'&&profile(t)?.cik===1551182&&review?.asOf==='2027-01-01')
@@ -1859,6 +2068,68 @@
     section.append(info);
     return section;
   }
+  // Interpret the theme as a business question, never as a stock signal.
+  // Show only examples backed by a current, linked company narrative.
+  const premiumThemes={
+    GlobalConflict:['Can orders justify a richer valuation?',
+      'Longer military orders can keep factories full. On a fixed-price job, the supplier can still pay for delays. Satellite operators also need renewals that cover replacement launches.',
+      ['LHX','Factory qualification'],['NOC','Contract margins'],['PL','Repeat bookings']],
+    defense:['What could justify a defense premium?',
+      'A qualified factory can be hard to replace. Check which orders have funding, who pays to expand the plant and how much cash remains after deliveries.',
+      ['LHX','Qualified production'],['NOC','Program costs'],['LMT','Expansion costs']],
+    satellite:['Can recurring demand cover the fleet?',
+      'Serving another customer from a satellite already in orbit can be profitable. Measure the recurring fees left after replacing the fleet and paying lenders.',
+      ['PL','Reserved capacity'],['BKSY','Fleet costs'],['MDA.TO','Profit per share']],
+    cuba:['Can a reopening turn into paid sales?',
+      'A change in access can lift demand before it lifts profit. Look for operating permits, payment terms and cash collection before paying for a recovery.',
+      ['IDT','Repeat fees'],['AAL','Fuel and fares'],['S.TO','Restart conditions']],
+    ukraine:['Which orders can outlast the conflict?',
+      'Governments may replenish stocks for years. Check funded production, profitable exports and renewal of commercial demand if emergency orders slow.',
+      ['LHX','Missile output'],['TDY','Imaging margins'],['AVAV','Cash collection']],
+    middle:['What can keep a premium in place?',
+      'A rush for equipment or imagery can be temporary. A longer production run only helps shareholders if customers renew and suppliers keep enough of each sale.',
+      ['NOC','Program margins'],['PL','Repeat demand'],['RTX','Service costs']],
+    AI:['Can customers earn enough to keep spending?',
+      'Power and chips can be scarce today. Follow the cost of a working data center through to the cash a customer pays to use it. Test the case again when supply catches up.',
+      ['ETN','Power equipment'],['NVDA','Cash collection'],['MSFT','Capacity in use']],
+    Cybersecurity:['How much is a renewal worth?',
+      'A platform can replace several tools. Measure what customers pay after discounts expire and how much cash remains per share after issuing stock to employees.',
+      ['FTNT','Service renewals'],['PANW','Integration costs'],['MA','Payment network']],
+    Robotics:['Does a design win turn into repeat orders?',
+      'A customer may test a component for years before ordering it in volume. Check production yields, repeat orders and cash earned after tooling and inventory.',
+      ['TDY','Imaging margins'],['RRX','Factory demand'],['TER','Test equipment']],
+    Citrini:['Which businesses can keep the benefits?',
+      'These are different investment ideas. Test whether customers keep paying, how defensible the price is and whether more volume brings more cash to each shareholder.',
+      ['APP','Advertiser returns'],['V','Bank incentives'],['AAOI','Customer acceptance']]
+  };
+  function premiumBrief(theme,focus,rows,counts){
+    const choice=(focus&&focus!=='all')?focus:theme.layer;
+    if(!rows.length||!Object.hasOwn(premiumThemes,choice))return null;
+    const [title,body,...examples]=premiumThemes[choice];
+    const links=box('premium-links');
+    for(const [t,topic] of examples){
+      if(rows.includes(t)&&marketStory(t,validCall(t)))links.append(link(t+' · '+topic,'#review-'+t));
+    }
+    const any=counts.buy+counts.watch+counts.sell;
+    if(!any)return null;
+    const part=fold(!counts.buy?(focus&&focus!=='all'?'Why no Buys in this group?':'Why no Buys in '+theme.title+'?'):title,p(body));
+    part.className='premium-brief';
+    if(!counts.buy){
+      // The reason belongs to the latest visible review, never to the theme.
+      const current=examples.map(([t])=>[t,rows.includes(t)&&ratingReviewFor(t,validCall(t))])
+        .filter(([t,item])=>item&&marketStory(t,validCall(t),item)?.status==='context');
+      const sample=current.find(([,item])=>item.rating==='Watch')||current[0];
+      if(sample){
+        const [t,item]=sample,line=p('','premium-example');
+        line.append(el('strong','',t+' · '+item.rating+' · '),item.reason);
+        part.append(line);
+      }else part.append(p('The reviewed prices leave too little potential gain for the risks. Open a company for the specific evidence that could change its rating.'));
+    }
+    if(links.childElementCount)part.append(links);
+    part.append(p('Open a company’s market narrative to see what could support the premium and how much its valuation depends on it.','small soft'));
+    return part;
+  }
+
   function sectorContext(){
     const story=box('sector-context',
       label('Cybersecurity · December 2026'),
@@ -1881,7 +2152,7 @@
       if(!test)return part;
       if(key==='business'&&!call)part.append(testLine(test,'evidence'));
       if(key==='thesis'){
-        if(story)part.append(explainStory(t,story,review));
+        if(story)part.append(explainStory(t,story,review,s,test));
         part.append(testLine(test,'expectation'),testLine(test,'payoff'));
       }
       if(key==='entry')part.append(testLine(test,'signal',review));
@@ -2565,6 +2836,10 @@
           eventTitle.replaceChildren(heading(theme.title,1),p(summary,'scan-dates'));
           if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
           if(theme.layer==='AI'&&hasPowerGuide())eventTitle.append(powerLink());
+          if(!q&&filter==='all'&&['all','buy'].includes(rating)){
+            const guide=premiumBrief(theme,focus,available,counts);
+            if(guide)eventTitle.append(guide);
+          }
         }
         if(conflict)conflict.mount(focus);
         if(cyber)cyber.hidden=theme?.layer!=='Cybersecurity';
@@ -2604,6 +2879,8 @@
         empty.textContent=rating==='buy'&&studies?.ratingReviews&&available.length&&
           ![...decisions.values()].includes('buy')?
           'No matches. None of the reviewed companies in this directory currently qualifies for Buy. Choose Watch to see what could change a decision.':
+          rating==='buy'&&theme&&!q&&filter==='all'&&available.length&&!counts.buy&&counts.watch?
+          'No matches. No Buy in this selection. Open a Watch to see the evidence that could change the rating.':
           rating==='buy'&&filter==='rated'?'No matches. There are no verified Buys in this selection. Choose All statuses to include conditional cases.':
           'No matches. Choose All, change the filters or clear them to start over.';
         const reset=el('button','empty-reset','Clear filters');
@@ -2617,6 +2894,8 @@
       p('A review is required by the original deadline or 90 calendar days after the model date, whichever comes first. Unrated studies require review within 30 days of the study date. A later milestone remains a separate test. Check for new publications the day after each deadline. Dates use Toronto time.'),
       p('The model target is the estimated price per share in 12 months. Cash + stock shows total value per original share, including merger cash and the estimated value of any remaining shares. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case has zero weight in the target. Its downside helps judge whether the potential gain is worth the risk.'),
       p('The market narrative explains why investors might pay a different price. Scout links a dated discussion or source and gives a way to test it. It is separate from the valuation, the fund sample and the rating.'),
+      p('Test an entry price works in your browser. Where both methods have comparable positive starting figures, it also shows what happens if the multiples implied by your entry hold or fall 10%. The two periods must be about a year apart, within 340 to 469 days. Scout omits this comparison if a forecast is less than half or more than twice its starting figure.'),
+      p('The premium test holds the business forecast fixed and moves only the valuation multiples by 10% each way. A higher result shows how sensitive the estimate is. It cannot establish that the stock merits a higher rating.'),
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
     meta.append(clear,guide,el('span','skip-hint','Sell shows Skip ratings.'));

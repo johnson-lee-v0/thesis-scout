@@ -121,6 +121,22 @@ A business can grow quickly and still disappoint a buyer who paid for faster gro
 
 A new independent assessment can change a rating without changing its model. A revised valuation needs its own evidence and approval.
 
+### When is a premium worth paying?
+
+Choose a [Companies theme](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict) and open the question above its filters. A long backlog might keep a factory busy while fixed-price losses hurt shareholders. For a cloud supplier, scarce capacity helps only while paying customers cover equipment costs. Test that distinction before assuming a company can keep its premium.
+
+**Is the disagreement about the business or its valuation?** First compare expected sales, margins and cash per share for the same period and business. Separate a dated survey of analyst estimates from management guidance and what a price would require. Next compare like-for-like valuation multiples with company history and peers. State what could justify a lasting difference and what would end it.
+
+Under **The market narrative**, Scout shows how the model value changes if its explicit multiples fall or rise 10%. The two cases hold operations, funding, share count and method weights constant. Each enterprise method deducts net claims before converting to equity, with a zero floor. Discounted cash flows and separately valued assets stay fixed. A method without a separate multiple needs its underlying assumptions revisited.
+
+**Test an entry price** works entirely in the browser. The first calculation solves for the multiples that would match your price and the alternative return you enter. A second comparison asks what happens if investors keep paying the multiples implied by your entry, or pay 10% less. It uses the same model shares and claims in both periods. This is a test of how long the premium might matter. It cannot tell you what analysts believe.
+
+The second comparison needs two positive, normalized starting figures and matching forecasts about a year later. Scout allows 340 to 469 days to accommodate reporting calendars and one extra quarter. It leaves out a forecast below half or above twice the starting value, a turnaround from losses, or a valuation without both standardized figures. Even within those limits a small earnings base, acquisition or cyclical peak can distort the result.
+
+The ±10% change shown beside the narrative measures the sensitivity of the model’s equity value. Only the entry test compares hypothetical prices. Neither test sets a target or changes the rating. The publisher derives them from matching approved methods during the normal build. A changed model retires an older comparison. Research-only price comparisons and estimates from restricted services stay off the site.
+
+**Try your own price.** The existing entry calculator can solve for the multiples that would match an entered price and a chosen one-year alternative. When both methods use a multiple, both move by the same percentage. The result is one possible explanation of the price under unchanged operating assumptions. Values entered stay on the page. A fixed-value method, a historical deal with changed terms or an unverified case gets no invented multiple.
+
 ### Which inputs are measured?
 
 - **Financial statements.** Start with SEC filings and [Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) where comparable. Match period, unit, currency and share basis. Check home-market filings and applicable depositary ratios, tax and foreign exchange for foreign shares. Price-based multiples pair the financial inputs with independently checked market prices. Forecasts and targets are Scout estimates.

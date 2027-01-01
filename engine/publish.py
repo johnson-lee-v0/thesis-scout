@@ -1,6 +1,7 @@
 """Assemble a self-contained, read-only daily research edition."""
 import argparse
 import hashlib
+from fractions import Fraction
 from functools import lru_cache
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+from typing import NamedTuple, Optional
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
@@ -986,6 +988,164 @@ def public_panels(doc, snapshot):
     return fields
 
 
+class _BaseMethod(NamedTuple):
+    label: str
+    weight: int
+    multiple: Optional[Fraction]
+    gross: Fraction
+    claims: Fraction
+    shares: Fraction
+    normalized: Optional[Fraction] = None
+    periods: Optional[tuple] = None
+
+
+# Verified calls carry a generated calculation followed by optional commentary.
+# Match only the full, leading equation. Never look for multiples in the commentary.
+_DRIVERS = {"P/E":"common earnings", "P/FCFE":"free cash flow to common equity",
+            "P/B":"common book equity", "EV/EBIT":"EBIT", "EV/EBITDA":"EBITDA"}
+_QTY = r"-?(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,13})?"
+_PERIOD = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+_EQUATION = re.compile(
+    r"(?:12-month model target\. )?(?P<currency>USD|CAD|TWD) millions, shares in millions\. "
+    rf"(?P<start>{_PERIOD}) (?P<metric>{'|'.join(_DRIVERS.values())}) "
+    rf"(?P<reported>{_QTY}) \+ \((?P<adjustment>{_QTY})\) = (?P<normal>{_QTY}) normalized\. "
+    rf"(?:(?P<debt>{_QTY}) debt \+ (?P<leases>{_QTY}) leases \+ (?P<minority>{_QTY}) minority "
+    rf"\+ (?P<other>{_QTY}) other claims - (?P<cash>{_QTY}) cash/assets = (?P<claims>{_QTY}) net claims\. )?"
+    rf"(?P<end>{_PERIOD}) forecast (?P<driver>{_QTY}) \(change (?P<change>{_QTY})\)\. "
+    rf"\((?P=driver) × (?P<multiple>{_QTY})(?(claims) - \((?P=claims)\))\) / (?P<shares>{_QTY}) "
+    rf"= (?P=currency) (?P<amount>{_QTY})/share at month 12\.(?= |$)")
+
+
+def _verified_methods(call):
+    methods = call["methods"]
+    check(len(methods) == 2 and methods[0]["label"] != methods[1]["label"])
+    check(number(call["low"]) and number(call["high"]) and
+          sorted(m["value"] for m in methods) == [call["low"], call["high"]])
+    bases, periods = [], set()
+    for method in methods:
+        label, value, calculation = (method[k] for k in ("label", "value", "calculation"))
+        eq = _EQUATION.match(calculation)
+        check(eq and calculation.count("/share at month 12.") == 1 and eq["currency"] == call["currency"])
+        check(eq["metric"] == _DRIVERS.get(label) and day(eq["start"]) <= day(call["as_of"]) < day(eq["end"]))
+        check(label.startswith("EV/") == (eq["claims"] is not None))
+        check(number(value) and eq["amount"] == format(value, ".10g"))
+
+        def quantity(k):
+            check(eq[k] == format(float(eq[k]), ".10g"))
+            return Fraction(eq[k])
+
+        # The generated text rounds operands to ten significant digits.
+        check(math.isclose(quantity("reported") + quantity("adjustment"), quantity("normal")))
+        check(math.isclose(quantity("normal") + quantity("change"), quantity("driver")))
+        claims = Fraction(0)
+        if eq["claims"] is not None:
+            debt, leases, minority, other, cash = map(quantity, ("debt", "leases", "minority", "other", "cash"))
+            check(min(debt, leases, minority, other, cash) >= 0)
+            claims = quantity("claims")
+            check(math.isclose(debt + leases + minority + other - cash, claims))
+        driver, multiple, shares = map(quantity, ("driver", "multiple", "shares"))
+        check(min(driver, multiple, shares) > 0 and math.isclose((driver * multiple - claims) / shares, value))
+        periods.add((eq["start"], eq["end"], shares))
+        # Recover enterprise value from the signed unrounded equity value.
+        bases.append(_BaseMethod(label, 50, multiple, Fraction(str(value)) * shares + claims, claims, shares,
+                                 quantity("normal"), (eq["start"],eq["end"])))
+    check(len(periods) == 1)
+    return bases
+
+
+def _conditional_methods(ticker, model):
+    evidence._conditional_valuation(ticker, model)
+    bases = []
+    for key, weight in (("first", model["weight"]), ("second", 100-model["weight"])):
+        row = model[key]
+        driver, multiple, claims = (Fraction(str(row[k])) for k in ("driver", "multiple", "claims"))
+        # A unit coefficient carries a complete estimate, even if its label mentions earnings.
+        bases.append(_BaseMethod(row["label"], weight, None if multiple == 1 else multiple,
+                                 driver * multiple, claims, Fraction(str(row['shares']))))
+    return bases
+
+
+def _premium_test(methods):
+    legs = [dict(label=m.label, multiple=float(m.multiple), weight=m.weight)
+            for m in methods if m.multiple is not None]
+    if not legs:
+        return dict(legs=[], down=None, up=None)
+
+    def equity(scale):
+        # Both base methods use the same shares, which cancel in the percentage.
+        return sum(m.weight * max(0, m.gross * (scale if m.multiple is not None else 1) - m.claims)
+                   for m in methods)
+
+    center = equity(1)
+    check(center > 0)
+
+    def change(tenths):
+        delta = 100 * (equity(Fraction(tenths, 10)) - center) / center
+        return float(round(delta, 2))
+
+    return dict(legs=legs, down=change(9), up=change(11))
+
+
+def _carry_basis(methods):
+    """Historical denominators for a local, user-entered price. Never publish a quote.
+
+    Keep periods approximately one reporting year apart, allowing one extra
+    quarter for the latest interim report. Avoid turnarounds and extreme
+    denominator changes that make the retained ratio misleading.
+    """
+    if not methods[0].periods:
+        return None
+    start, end = methods[0].periods
+    if not 340 <= (day(end)-day(start)).days <= 469:
+        return None
+    per_share = []
+    for m in methods:
+        if not m.normalized or m.normalized <= 0 or not m.multiple:
+            return None
+        ratio = m.gross / (m.multiple * m.normalized)
+        if ratio < Fraction(1,2) or ratio > 2:
+            return None
+        per_share.append(float(m.normalized / m.shares))
+    return dict(start=start, end=end, base=per_share)
+
+
+def _premium_tests(doc, projected, *, claims=None, carry=None):
+    """Use only the decisions that survived the signed forecast and narrative checks."""
+    tests = {}
+    for t in projected["marketNarratives"]:
+        note = projected["explanations"].get(t)
+        if not note or t not in projected["ratingReviews"]:
+            continue
+        scheduled = doc.get("stockCalls", {}).get(t)
+        reviewed = projected["stockCalls"].get(t)
+        conditional = projected["profiles"].get(t, {}).get("conditionalRating")
+        if sum(row is not None for row in (scheduled, reviewed, conditional)) != 1:
+            continue
+        try:
+            if conditional:
+                check(note["kind"] == "conditional" and conditional["independent"] is True)
+                methods = _conditional_methods(t, conditional["valuation"])
+            else:
+                call = scheduled or reviewed
+                check(note["kind"] == "verified" and call["checks"]["verified"] is True
+                      and call["checks"]["release"] is True)
+                methods = _verified_methods(call)
+            test = _premium_test(methods)
+            # The entry calculator uses per-share net claims already disclosed in
+            # the two public equations. Conditional legs have structured inputs.
+            if claims is not None and not conditional:
+                claims[t] = [float(m.claims / m.shares) for m in methods]
+            if carry is not None and not conditional:
+                basis = _carry_basis(methods)
+                if basis:
+                    carry[t] = basis
+            tests[t] = test
+        except (ArithmeticError, KeyError, TypeError, ValueError):
+            # An unfamiliar historical format cannot support a numerical test.
+            continue
+    return tests
+
+
 def bind_program(script, doc, *, panels=None):
     marker = "/*publication-index*/null"
     check(script.count(marker) == 1)
@@ -1010,6 +1170,16 @@ def bind_program(script, doc, *, panels=None):
             if "marketNarratives" in studies:
                 projected["marketNarratives"]=evidence.visible_market_narratives(
                     studies,projected["decisionTests"],projected["ratingReviews"])
+                projected["premiumClaims"]={}
+                projected["premiumCarry"]={}
+                projected["premiumTests"]=_premium_tests(doc,projected,claims=projected["premiumClaims"],
+                                                           carry=projected["premiumCarry"])
+                # Scheduled calls live in data.json, separately from the signed
+                # stories in app.js. Reject a mixed pair even at the same cutoff.
+                projected["premiumInputs"]={
+                    t:[call["as_of"],call.get("revision"),call["currency"],call["rating"],
+                       [[m["value"],m["calculation"].split("/share at month 12.")[0]] for m in call["methods"]]]
+                    for t,call in doc.get("stockCalls",{}).items() if t in projected["premiumTests"]}
             index["issuerStudies"]=projected
         if "fundActivity" in panels:
             index["fundActivity"]={k:v for k,v in panels["fundActivity"].items() if k!="panelRef"}

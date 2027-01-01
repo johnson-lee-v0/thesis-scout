@@ -421,6 +421,93 @@ class PublicationTest(unittest.TestCase):
         script=dom+js[:js.index("  start().catch(")]+fixture+test+"})();"
         subprocess.run(["node"],input=script,text=True,check=True,timeout=10)
 
+    def test_premium_never_uses_a_mixed_scheduled_edition_or_rounds_a_live_factor_to_one(self):
+        self._run_company_ui("""
+            call.currency='USD';call.revision='a';call.methods=[
+              {label:'P/E',value:16,calculation:'(8 × 4) / 2 = USD 16/share at month 12. Notes'},
+              {label:'EV/EBIT',value:1,calculation:'(10 × 4 - (38)) / 2 = USD 1/share at month 12.'}];
+            studies.premiumTests={ABC:{legs:call.methods.map(m=>({label:m.label,weight:50,multiple:4})),
+              down:-15.29,up:21.18}};
+            studies.premiumInputs={ABC:[asOf,'a','USD','Watch',[
+              [16,'(8 × 4) / 2 = USD 16'],[1,'(10 × 4 - (38)) / 2 = USD 1']]]};
+            const ok=premiumFor(t,call);
+            assert.equal(ok.methods.length,2);
+            assert.equal(premiumTerms(t,call,{target:8.5}),null);
+            studies.premiumClaims={ABC:[0,19]};
+            assert.equal(premiumTerms(t,call,{target:8.5}).length,2);
+            assert.equal(premiumTerms(t,call,{target:9}),null);
+            studies.premiumClaims.ABC=[0,-19];
+            assert.equal(premiumTerms(t,call,{target:8.5}),null);
+            assert.equal(premiumFor(t,{...call,revision:'b'}),null);
+            call.methods[0].calculation='(4 × 8) / 2 = USD 16/share at month 12.';
+            assert.equal(premiumFor(t,call),null);
+            call.methods[0].value=24;
+            assert.equal(premiumFor(t,call),null);
+            const root=box('sheet');
+            appendPremium(root,t,call,{view:'implied'});
+            assert.equal(byClass(root,'premium-up').length,0);
+            assert.equal(byClass(root,'premium-test premium-unavailable').length,1);
+            studies.stockCalls[t]=call;
+            studies.premiumTests[t].legs[0].multiple=1.004;
+            const scope=box('sheet');
+            appendPremium(scope,t,call,{view:'implied'});
+            assert.equal(byClass(scope,'premium-leg')[0].children[2].textContent,'1.004×');
+            studies.premiumTests[t].up=-2;
+            assert.equal(premiumFor(t,call),null);
+            const pending=box('sheet');
+            appendPremium(pending,t,null,{view:'gap'});
+            assert.equal(byClass(pending,'premium-up').length,0);
+            assert.equal(byClass(pending,'premium-test premium-gap').length,1);
+        """)
+
+    def test_entry_multiple_carry_uses_both_denominators_and_keeps_net_claims_fixed(self):
+        self._run_company_ui("""
+            const terms=[{weight:.5,gross:12,net:0,multiple:10},{weight:.5,gross:12.5,net:2.5,multiple:5}];
+            const basis={start:'2026-09-30',end:'2027-09-30',base:[1,2]};
+            const carry=retainedValues(terms,basis,10);
+            assert.deepEqual(carry.multiples,[10,6.25]);
+            assert.equal(carry.same,12.5625);
+            assert.ok(Math.abs(carry.lower-11.18125)<1e-8);
+            for(const bad of [null,{}, {...basis,start:'2025-09-30'}, {...basis,base:[1,0]},
+                              {...basis,base:[1,10]}, {...basis,base:[1,1]}]){
+              assert.equal(retainedValues(terms,bad,10),null);
+            }
+            assert.equal(retainedValues([terms[0],{...terms[1],net:-11}],basis,10),null);
+            assert.equal(retainedValues([terms[0],{...terms[1],multiple:null}],basis,10),null);
+        """)
+
+    def test_reverse_multiples_keep_claims_floors_and_fixed_values_intact(self):
+        self._run_company_ui("""
+            const one={gross:16,net:0,multiple:4,weight:.5,label:'P/E'};
+            const two={gross:20,net:19,multiple:4,weight:.5,label:'EV/EBIT'};
+            const fixed={gross:3,net:-1,multiple:null,weight:.5,label:'Discounted cash flow'};
+            const same=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+            same(multipleScale([one,two],8.5),1);
+            same(multipleScale([one,two],4),.5);
+            same(multipleScale([one,two],10.3),1.1);
+            same(multipleScale([one,fixed],2),0);
+            same(multipleScale([one,fixed],14),1.5);
+            same(multipleScale([one,{...two,net:-3}],19.5),1);
+            assert.equal(multipleScale([fixed],1),null);
+            assert.equal(multipleScale([one,two],NaN),null);
+            assert.equal(multipleScale([one,two],-1),null);
+            const sample=premiumResult([one,fixed],100000n,100000n);
+            assert.equal(byClass(sample,'entry-scale').length,2);
+            assert.equal(byClass(premiumResult([one,two],85000n,0n),'entry-scale').length,1);
+        """)
+
+    def test_premium_brief_does_not_assign_a_verdict_to_an_empty_category(self):
+        self._run_company_ui("""
+            for(const theme of quickCategories){
+              const counts={watch:2,sell:0,buy:0};
+              assert.equal(premiumBrief(theme,'',[],counts),null);
+              assert.equal(premiumBrief(theme,'',[t],{watch:0,sell:0,buy:0}),null);
+              assert.match(premiumBrief(theme,'',[t],counts).children[0].textContent,/Why no Buys/);
+              counts.buy=1;
+              assert.doesNotMatch(premiumBrief(theme,'',[t],counts).children[0].textContent,/Why no Buys/);
+            }
+        """)
+
     def test_outlook_counts_conditional_once_and_keeps_questions_separate(self):
         self._run_company_ui("""
             const rows=[{key:'buy'},{key:'watch',conditional:true},{key:'sell'},{key:'open'}];

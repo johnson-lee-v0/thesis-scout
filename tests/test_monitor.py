@@ -62,6 +62,22 @@ def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cyber
 
 
 class MonitorTests(unittest.TestCase):
+    def test_conflict_companies_match_brands_without_broad_acronyms(self):
+        names={"BKSY":"BlackSky Technology Inc.", "NOC":"Northrop Grumman Corporation",
+               "PL":"Planet Labs PBC", "VSAT":"Viasat, Inc.", "MDA.TO":"MDA Space Ltd."}
+        for title, expected in (
+                ("BlackSky and Planet Labs report sales", ["BKSY","PL"]),
+                ("Northrop Grumman and Viasat win work", ["NOC","VSAT"]),
+                ("MDA Space releases quarterly statement", ["MDA.TO"]),
+                ("TSX: MDA signs agreement with NYSE:PL", ["MDA.TO","PL"]),
+                ("$VSAT and BKSY issue statements", ["BKSY","VSAT"]),
+                ("PL match rescheduled on a distant planet", []),
+                ("VSAT terminals sold to an MDA office", []),
+                ("TSX:MDA.B issues statement", []),
+                ("Black sky over the Northrop campus", [])):
+            with self.subTest(title=title):
+                self.assertEqual(m.feed_matches(title,names),expected)
+
     def test_power_equipment_aliases_keep_the_listed_class_and_disambiguate_headlines(self):
         names={"2308.TW":"Delta Electronics, Inc.","HPS.A.TO":"Hammond Power Solutions Inc.",
                "TSLA":"Tesla, Inc.","GEV":"GE Vernova Inc.","ETN":"Eaton Corporation plc",

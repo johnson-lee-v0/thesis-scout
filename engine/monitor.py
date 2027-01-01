@@ -846,6 +846,8 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "BKSY":r"BlackSky|(?-i:BKSY)",
+    "PL":r"Planet Labs",
     "2308.TW":r"Delta Electronics",
     "HPS.A.TO":r"Hammond Power(?: Solutions)?",
     "GEV":r"GE Vernova|(?-i:GEV)",

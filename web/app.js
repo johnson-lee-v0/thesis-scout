@@ -150,10 +150,15 @@
     "danaProForma": "https://www.sec.gov/Archives/edgar/data/26780/000119312526482014/d192234dex993.htm"
 };
   const sourcesFor=rows=>sourceList(rows.map(([label,key])=>({label,url:evidenceLinks[key]})));
+  // Match venue, SEC identifier, original study layer and any local symbol.
   const conflictCases={
-    'S.TO':['TSX',null,'S'],IDT:['NYSE',1005731],SEB:['AMEX',88121],AAL:['NASDAQ',6201],CCL:['NYSE',815097],
-    LMT:['NYSE',936468],LHX:['NYSE',202058],RTX:['NYSE',101829],SPCX:['NASDAQ',1181412],
-    TDY:['NYSE',1094285],AVAV:['NASDAQ',1368622],RCAT:['NASDAQ',748268],KTOS:['NASDAQ',1069258]
+    'S.TO':['TSX',null,'Cuba','S'],IDT:['NYSE',1005731,'Cuba'],SEB:['AMEX',88121,'Cuba'],
+    AAL:['NASDAQ',6201,'Cuba'],CCL:['NYSE',815097,'Cuba'],LMT:['NYSE',936468,'Cuba'],
+    LHX:['NYSE',202058,'Cuba'],RTX:['NYSE',101829,'Cuba'],SPCX:['NASDAQ',1181412,'Models'],
+    TDY:['NYSE',1094285,'Robotics'],AVAV:['NASDAQ',1368622,'Robotics'],
+    RCAT:['NASDAQ',748268,'Robotics'],KTOS:['NASDAQ',1069258,'Robotics'],
+    'MDA.TO':['TSX',1857047,'GlobalConflict','MDA'],BKSY:['NYSE',1753539,'GlobalConflict'],
+    VSAT:['NASDAQ',797721,'GlobalConflict'],PL:['NYSE',1836833,'GlobalConflict'],NOC:['NYSE',1133421,'GlobalConflict']
   };
   const theaters={cuba:'US–Cuba',ukraine:'Russia–Ukraine',israel:'Israel–Gaza',iran:'US–Iran'};
   const focusChoices={all:'All links',cuba:'US–Cuba',ukraine:'Russia–Ukraine',middle:'Middle East',satellite:'Satellite',defense:'Defense'};
@@ -198,13 +203,29 @@
       [['Red Cat · Mar 30, 2026','rcc']],2)],
     KTOS:[association('ukraine','defense','Indirect · Germany',
       'Germany links its push to strengthen European defense to Russia’s invasion. Kratos and Airbus flew a Valkyrie test aircraft in Europe. That links the case to German procurement, with no inference of Ukrainian deployment.',
-      [['Flight · Oct 12, 2026','kt2'],['German government · Nov 23, 2026','deNato']],1)]
+      [['Flight · Oct 12, 2026','kt2'],['German government · Nov 23, 2026','deNato']],1)],
+    'MDA.TO':[association('ukraine','satellite','Radar imagery',
+      'Canada authorized radar imaging for Ukraine in 2022. MDA launched two CHORUS satellites in December. A separate multiyear data contract is with an unnamed customer in India. Watch for commercial service in 2027 and further signed contracts.',
+      [['Ukraine authorization · Mar 2022','mda'],['Launch · Dec 4, 2026','chorus'],['Indian customer · Dec 17','mdDeal']])],
+    BKSY:[association('ukraine','satellite','Contract renewal',
+      'A customer supporting Ukraine renewed monitoring service and added higher resolution images. The buyer’s name and contract value are undisclosed. Watch for another renewal and check whether service revenue grows faster than satellite costs.',
+      [['Ukraine renewal · Jul 2025','bkuk'],['September 2026 filing','bksySec']])],
+    VSAT:[association('ukraine','satellite','Network disruption',
+      'The UK attributed a 2022 attack on Viasat’s network to Russia. The US Space Force separately ordered a protected communications satellite. Check delivery costs and follow-on orders. The disruption itself can raise costs for the operator.',
+      [['UK government · May 2022','vsat'],['US Space Force order · Jun 2026','vspace']])],
+    PL:[association('iran','satellite','Access restrictions',
+      'Reuters reported that Planet withheld Iran imagery in April at US request. Across the business, existing customers reached 115% of starting contract value by October. Check if renewals hold when access is restricted.',
+      [['Reuters · Apr 4, 2026','planetReuters'],['Planet · quarter to Oct 2026','planetQ']])],
+    NOC:[association('iran','defense','Fleet support',
+      'The US used B-2 bombers against Iran in March 2026. A separate September Air Force order covers upgrades and support. By Dec 9 it had $16.1 million committed against $325.6 million in contract value. Track further funding. The award identifies no link to that mission.',
+      [['Air & Space Forces · Mar 1, 2026','irx'],['Northrop · B-2 program','b2issuer'],['US spending · Sep 2026 order','b2Delivery']])]
   };
   function exposures(t){
-    const id=conflictCases[t],r=profile(t);
-    if(!id||r?.ticker!==t||r.venue!==id[0]||r.symbol!==(id[2]||t)||(r.cik??null)!==id[1])return [];
-    const layer=t==='SPCX'?'Models':['TDY','AVAV','RCAT','KTOS'].includes(t)?'Robotics':'Cuba';
-    if(r.layer!==layer||(t!=='S.TO'&&r.readingVerified!==true))return [];
+    const r=profile(t);
+    if(!Object.hasOwn(conflictCases,t)||r?.ticker!==t)return [];
+    const [venue,cik,layer,symbol=t]=conflictCases[t];
+    if(r.venue!==venue||r.symbol!==symbol||(r.cik??null)!==cik||r.layer!==layer||
+       (t!=='S.TO'&&r.readingVerified!==true))return [];
     return conflictLedger[t]||[];
   }
   function exposureText(item){
@@ -224,25 +245,6 @@
     detail.className='exposure-detail';
     return detail;
   }
-  // Public sector examples only. No record here enters book, a new feed, a
-  // calendar, or the independent research and valuation path.
-  const sectorExamples=[
-    ['MDA.TO','MDA Space','TSX',association('ukraine','satellite','Radar imagery',
-      'Canada authorized radar imaging for Ukraine in 2022. MDA launched two CHORUS satellites in December. A separate multiyear data contract is with an unnamed customer in India. Watch for commercial service in 2027 and further signed contracts.',
-      [['Ukraine authorization · Mar 2022','mda'],['Launch · Dec 4, 2026','chorus'],['Indian customer · Dec 17','mdDeal']])],
-    ['BKSY','BlackSky','NYSE',association('ukraine','satellite','Contract renewal',
-      'A customer supporting Ukraine renewed monitoring service and added higher resolution images. The buyer’s name and contract value are undisclosed. Watch for another renewal and check whether service revenue grows faster than satellite costs.',
-      [['Ukraine renewal · Jul 2025','bkuk'],['September 2026 filing','bksySec']])],
-    ['VSAT','Viasat','Nasdaq',association('ukraine','satellite','Network disruption',
-      'The UK attributed a 2022 attack on Viasat’s network to Russia. The US Space Force separately ordered a protected communications satellite. Check delivery costs and follow-on orders. The disruption itself can raise costs for the operator.',
-      [['UK government · May 2022','vsat'],['US Space Force order · Jun 2026','vspace']])],
-    ['PL','Planet Labs','NYSE',association('iran','satellite','Access restrictions',
-      'Reuters reported that Planet withheld Iran imagery in April at US request. Across the business, existing customers reached 115% of starting contract value by October. Check if renewals hold when access is restricted.',
-      [['Reuters · Apr 4, 2026','planetReuters'],['Planet · quarter to Oct 2026','planetQ']])],
-    ['NOC','Northrop Grumman','NYSE',association('iran','defense','Fleet support',
-      'The US used B-2 bombers against Iran in March 2026. A separate September Air Force order covers upgrades and support. By Dec 9 it had $16.1 million committed against $325.6 million in contract value. Track further funding. The award identifies no link to that mission.',
-      [['Air & Space Forces · Mar 1, 2026','irx'],['Northrop · B-2 program','b2issuer'],['US spending · Sep 2026 order','b2Delivery']])]
-  ];
   function conflictPanel(tickers,oldBrief){
     const summary=box('conflict-panel');
     const controls=box('focus-choices');
@@ -264,21 +266,8 @@
       if(guide.dataset.focus===key)return;
       guide.dataset.focus=key;
       guide.replaceChildren();
-      const rows=sectorExamples.filter(([symbol,,,item])=>!Object.hasOwn(book,symbol)&&areaFor(item,key));
       if(key==='cuba')guide.append(oldBrief);
       else if(key==='all')guide.append(fold('US–Cuba · trade, travel and supply',oldBrief));
-      if(rows.length){
-        const body=box('exposure-examples');
-        for(const [t,issuer,venue,item] of rows){
-          const card=el('article','exposure-line');
-          card.append(label(exposureText(item)),heading(issuer,3),el('span','small soft',venue+' · '+t),
-            p(item.description),sourcesFor(item.refs));
-          body.append(card);
-        }
-        const more=fold(rows.length+(rows.length===1?' unrated lead':' unrated leads')+' · '+rows.map(([t])=>t).join(', '),body);
-        more.className='exposure-leads';
-        guide.append(more);
-      }
       const rowsWithContext=tickers.filter(t=>exposures(t).some(item=>areaFor(item,key)));
       const articles=box('connection-list');
       for(const t of rowsWithContext){
@@ -421,7 +410,7 @@
     exposures(t).length>0:companyTheme(t)?.layer===item.layer;
   function groupLabel(t){
     const item=assignment(t);
-    if(!item)return profile(t).layer==='Cuba'?'Global Conflict':(inAI(t)?'AI · ':'')+profile(t).layer;
+    if(!item)return companyTheme(t)?.layer==='GlobalConflict'?'Global Conflict':(inAI(t)?'AI · ':'')+profile(t).layer;
     const title=item.layer?'AI · '+item.layer:companyTheme(t)?.title||item.theme;
     return (item.secondary?'Individual · Secondary · ':'')+title;
   }

@@ -668,7 +668,7 @@ NAMES = {
 # Some market tickers also appear without exchange names in headline lists.
 UNAMBIGUOUS = frozenset("""
 AAOI ABBV AGLT AMAT AMZN ANET APLD ASTS AVAV AVGO BKNG CGNX CIEN COHR
-CPRT CRDO CRWD CRWV CSCO CTSH EOG ETN FNKO FTNT GNRC GOOGL GOOG HPE
+CPRT CRDO CRWD CRWV CSCO CTSH EOG FNKO FTNT GNRC GOOGL GOOG HPE
 ISRG KLAC KTOS LHX LITE LLY LMND LMT LRCX MRVL MSFT MTSI NOC NOVT
 NFLX NTAP NTES NVDA NXPI ORCL PANW PRCT PWR QCOM RCAT RKLB SMWB SNDK SPCX
 STX TRU UNH VRSK VRT WDC WMT XOM
@@ -698,8 +698,8 @@ def _patterns(ticker, name):
     if ticker == "GOOGL":
         aliases.append(r"\bGOOG")
     if "." in ticker and not ticker.endswith(".B"):
-        exchange = _VENUES[ticker.split(".")[1]]
-        aliases.append(r"\b" + exchange + r":\s*" + ticker.split(".")[0])
+        exchange = _VENUES[ticker.rpartition(".")[2]]
+        aliases.append(r"\b" + exchange + r":\s*" + re.escape(ticker.rsplit(".",1)[0]))
         if exchange not in ("TSXV","TSX"):
             aliases.append(r"\b" + symbol)
     return company, re.compile("(?:" + "|".join(aliases) + r")\b")
@@ -846,6 +846,14 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "2308.TW":r"Delta Electronics",
+    "HPS.A.TO":r"Hammond Power(?: Solutions)?",
+    "GEV":r"GE Vernova|(?-i:GEV)",
+    "ETN":r"Eaton (?:Corporation|Corp|plc|Electric|reports?|announces|posts|raises|cuts|earnings|shares|stock|wins|expands|acquires|launches|introduces|opens|signs|invests|to acquire|data cent(?:er|re)|power management)",
+    "TSLA":r"Tesla|(?-i:TSLA)",
+    "NVTS":r"Navitas Semiconductor|(?-i:NVTS)",
+    "WOLF":r"Wolfspeed",
+    "ENPH":r"Enphase|(?-i:ENPH)",
     "PGR":r"Progressive (?:Corporation|Corp|Insurance|Casualty|claims|reports?|earnings|stock|shares|raises|policyholders|premiums|announces|insurer)",
     "RACE":r"Ferrari|Maranello (?:factory|plant|manufacturer)",
     "SONY":r"Sony|PlayStation",
@@ -888,7 +896,7 @@ _BRAND = {
     "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
     "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
 }
-_CONTEXTUAL = frozenset(("PGR", "RACE", "HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+_CONTEXTUAL = frozenset(("ETN", "PGR", "RACE", "HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
 
 
 @lru_cache(maxsize=1024)
@@ -898,10 +906,10 @@ def feed_patterns(t, name):
         raise ValueError("Missing news identity")
     simple = re.sub(r"(?:,?\s+(?:Inc|Corporation|Corp|Ltd|plc|Limited)\.?)+$", "", name, flags=re.I).strip()
     exact = t.replace(".", r"\.").replace("-", r"\-")
-    venue = {"TW": "TWSE", "TWO": "TPEX", "TO": "TSX", "V": "TSXV"}.get(t.partition(".")[2])
+    venue = {"TW": "TWSE", "TWO": "TPEX", "TO": "TSX", "V": "TSXV"}.get(t.rpartition(".")[2])
     tag = r"(?:\$|\(|\b(?:NASDAQ|NYSE|AMEX|TSX|TSXV|TWSE|TPEX):\s*)" + exact
     if venue:
-        tag += r"|\b"+venue+r":\s*"+re.escape(t.split(".")[0])
+        tag += r"|\b"+venue+r":\s*"+re.escape(t.rsplit(".",1)[0])+r"(?![.][A-Z])"
     if t in UNAMBIGUOUS or venue in ("TWSE", "TPEX"):
         tag += r"|\b"+exact
     tags = re.compile("(?:"+tag+r")\b")
@@ -919,6 +927,10 @@ def feed_patterns(t, name):
         phrases.remove(re.escape(name))
         phrases.append("(?-i:"+re.escape(name)+")")
     company = re.compile(r"(?<!\w)(?:"+"|".join(phrases)+r")(?!\w)", re.I)
+    # Local issuer names also appear in Chinese headlines without word separators.
+    local = {"2308.TW":"台達電|臺達電","2330.TW":"台積電|臺積電","2454.TW":"聯發科"}.get(t)
+    if local:
+        company = re.compile(company.pattern+"|"+local, re.I)
     return company, tags
 
 

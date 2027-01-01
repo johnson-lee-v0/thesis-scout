@@ -122,21 +122,32 @@ class PublicationTest(unittest.TestCase):
         subprocess.run(["node","-e",helpers+"""
             const assert=require("node:assert/strict");
             const data={universe:{}};
-            const names=['A','B','C','D','E'];
+            const names=['A','IDT','C','D','E'];
             const links=()=>directoryThemes(names).map(t=>[t.hash,t.count]);
             assert.deepEqual(links(),[]);
             studies={layers:[{layer:'Compute'}],profiles:{
-              A:{layer:'Compute',role:'Citrini'},B:{layer:'Cuba'},
+              A:{layer:'Compute',role:'Citrini'},IDT:{layer:'Cuba'},
             }};
             const aiLink=['#companies?theme=AI',1],cyberLink=['#companies?theme=Cybersecurity',1];
-            assert.deepEqual(links(),[aiLink,['#companies?theme=Cuba',1]]);
+            assert.deepEqual(links(),[aiLink]);
+            const globalLink=['#companies?theme=GlobalConflict',1];
+            const idt={layer:'Cuba',ticker:'IDT',venue:'NYSE',symbol:'IDT',cik:1005731,readingVerified:true};
+            studies.profiles.IDT=idt;
+            assert.deepEqual(links(),[aiLink,globalLink]);
+            for(const patch of [{layer:'Individual'},{ticker:'OTHER'},{venue:'OTHER'},{symbol:'IDTX'},{cik:1},{readingVerified:false}]){
+              studies.profiles.IDT={...idt,...patch};
+              assert.deepEqual(links(),[aiLink]);
+            }
+            studies.profiles.IDT=idt;
             data.universe={E:{theme:'Cybersecurity'},D:{theme:'Security'},F:{theme:'Cybersecurity'}};
             Object.assign(studies.profiles,{C:{layer:'Citrini'},D:{layer:'Citrini'}});
-            assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Cuba',1],['#companies?theme=Citrini',2]]);
+            assert.deepEqual(links(),[aiLink,cyberLink,globalLink,['#companies?theme=Citrini',2]]);
             const [ai,cyber,cuba,citrini]=directoryThemes(names);
             assert.deepEqual(names.filter(t=>matches(t,'ai',ai)),['A']);
             assert.deepEqual(names.filter(t=>matches(t,'cybersecurity',cyber)),['E']);
-            assert.deepEqual(names.filter(t=>matches(t,'cuba',cuba)),['B']);
+            assert.deepEqual(names.filter(t=>matches(t,'global conflict',cuba)),['IDT']);
+            assert.equal(groupLabel('IDT'),'Global Conflict');
+            assert.equal(exposures('IDT')[0].area,'cuba');
             assert.deepEqual(names.filter(t=>matches(t,'citrini',citrini)),['C','D']);
             assert.equal(groupLabel('C'),'Citrini');
             assert.equal(groupLabel('A'),'AI · Compute');
@@ -146,9 +157,23 @@ class PublicationTest(unittest.TestCase):
             assert.equal(groupLabel('F'),'Individual');
             assert.equal(companyTheme('F'),undefined);
             assert.deepEqual(names.filter(inAI),['A']);
-            delete studies.profiles.B;
+            delete studies.profiles.IDT;
             assert.deepEqual(links(),[aiLink,cyberLink,['#companies?theme=Citrini',2]]);
         """],check=True)
+
+    def test_conflict_source_keys_and_links_are_bound_even_on_existing_hosts(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        raw=js.split("const evidenceLinks=",1)[1].split(";",1)[0]
+        links=json.loads(raw)
+        self.assertEqual(len(links),27)
+        self.assertEqual(len(set(links.values())),len(links))
+        self.assertTrue(links["bksySec"].startswith("https://www.sec.gov/"))
+        guard._context_links(js)
+        for edit in (js.replace(raw,"{}"),js.replace("const evidenceLinks=",""),
+                     js.replace(links["bksySec"],links["planetQ"]),js+js,
+                     js.replace(links["star"],links["star"]+"?other")):
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("web/app.js",edit.encode())
 
     def test_theme_references_are_exact_and_preserve_existing_data_permissions(self):
         import hashlib
@@ -241,13 +266,15 @@ class PublicationTest(unittest.TestCase):
 
     def test_all_themes_and_active_shortcut_both_clear_combined_filters(self):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
-        helpers=js[js.index("  function themeLinks("):js.index("  let updateDirectory=")]
+        helpers=js[js.index("  const conflictHash="):js.index("  const association=")]
+        helpers+=js[js.index("  function themeLinks("):js.index("  let updateDirectory=")]
         helpers+=js[js.index("    function clearFilters("):js.index("    function matches(")]
         subprocess.run(["node","-e",helpers+"""
             const assert=require("node:assert/strict");
             const link=(label,href,cls)=>({label,href,cls,getAttribute:key=>key==='href'?href:null});
-            const themes=[{hash:'#companies?theme=AI',title:'AI',count:1}];
-            const [all,ai]=themeLinks(themes,clearFilters),location={};
+            const themes=[{hash:'#companies?theme=AI',title:'AI',count:1},
+                          {hash:conflictHash,title:'Global Conflict',count:13}];
+            const [all,ai,global]=themeLinks(themes,clearFilters),location={};
             const input={},stage={},sort={},layer='';
             let rating,filter,order,draws=0;
             const draw=()=>draws++;
@@ -258,7 +285,7 @@ class PublicationTest(unittest.TestCase):
             };
             assert.deepEqual([all.label,all.href,all.cls],['All themes','#companies','all-themes']);
             assert.deepEqual(themeLinks([],clearFilters),[]);
-            for(const [target,hash] of [[all,ai.href],[ai,ai.href],[all,'#companies']]){
+            for(const [target,hash] of [[all,ai.href],[ai,ai.href],[all,'#companies'],[global,linkToConflict('satellite')],[all,linkToConflict('cuba')]]){
               location.hash=hash;
               rating='buy';stage.value=filter='conditional';sort.value=order='alpha';input.value='example';
               assert.equal(click(target,{metaKey:true}),false);

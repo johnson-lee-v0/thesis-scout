@@ -40,13 +40,19 @@ Try [Microsoft](https://johnson-lee-v0.github.io/thesis-scout/#review-MSFT). Sta
 | **Verified** or **Conditional** | Verified means the full checks passed. Conditional means an independent reviewer checked the stated scenario and a specific issue remains open. Either can accompany a rating. |
 | **Unrated** | There is no approved decision. Check the missing evidence and the next review date. |
 
+**The market narrative** describes what investors might be paying for and gives one way to test that idea. Follow the date to the investor questions, filing or outside evidence. Scout interprets those sources. An analyst question can tell you what is being debated. Only a cited survey gives a consensus figure.
+
+In [cybersecurity](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cybersecurity), fund inflows show investor interest. A customer signing a larger renewal shows demand. At [Fortinet](https://johnson-lee-v0.github.io/thesis-scout/#review-FTNT), the question is whether new hardware leads to years of paid service. At [Palo Alto Networks](https://johnson-lee-v0.github.io/thesis-scout/#review-PANW), check what customers spend after introductory credits expire. Compare that evidence with the profit the reviewed share price requires. A popular story alone leaves the decision unchanged.
+
 **Check the dates.** The source scan shows when Scout checked the published sources. The review date belongs to the stock decision, which can use an earlier, explicitly dated close. The quote has its own timestamp. TradingView can be delayed or unavailable. Taiwan listings link to the local share. A fresh quote or headline leaves the decision unchanged.
 
-Use **All themes** or select the active theme again to clear the filters. The same company keeps its decision across [AI](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=AI), [cybersecurity](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cybersecurity), [robotics and drones](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics), [Citrini](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Citrini) and [Cuba exposure](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cuba). A theme describes what to investigate. The rating applies to the whole company.
+Use **All themes** or select the active theme again to clear the filters. The same company keeps its decision across [AI](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=AI), [cybersecurity](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Cybersecurity), [robotics and drones](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics), [Citrini](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Citrini) and [Global Conflict](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict). A theme describes what to investigate. The rating applies to the whole company.
 
 A **primary** link identifies a product central to a theme. A **secondary** link shows a smaller or less certain exposure. Open **Evidence and next tests** for the supporting source. Search Companies for `secondary` to see the latter group or `individual` to see studies without a theme. The original study and its review schedule stay intact.
 
-[Compare three ways to power AI data centers](https://johnson-lee-v0.github.io/thesis-scout/#ai-power) walks through solid-state transformers, conventional equipment and conversions in existing buildings. Each example includes a source and a question to investigate. Only a link to a company review takes you to a Scout decision.
+[Compare three ways to power AI data centers](https://johnson-lee-v0.github.io/thesis-scout/#ai-power) walks through solid-state transformers, conventional equipment and conversions in existing buildings. Follow the nine links to the company reviews. Separate a design demonstration from equipment that a customer pays to operate. The estimates cover all the businesses that belong to shareholders.
+
+[Global Conflict](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict) groups the original [US–Cuba](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=cuba) cases with evidence on [Russia–Ukraine](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=ukraine) and [Middle East conflicts](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=middle). Open [Satellite](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=satellite) or [Defense](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=defense) to see who uses the product, which event is relevant and what could turn demand into cash. A network disruption can hurt a supplier. An existing order may take years to convert to profit. Five research leads appear separately from reviewed companies and carry no rating or target.
 
 ## When Scout revisits a company
 
@@ -95,7 +101,7 @@ Scout compares source identities and content with the last accepted edition. It 
 4. **Challenge the idea.** A fresh reviewer receives the narrow claim and builds an independent explanation. Check competing products, lost sales, capacity and evidence that could overturn the forecast.
 5. **Reconcile the accounts.** Count each disclosed amount once. Match segments plus signed adjustments to the reported total using the same period, unit, currency and accounting basis. Trace incremental sales through costs, reinvestment and dilution to cash per share.
 6. **Test the opportunity.** Both operating outcomes, Pass and Pursue, proceed to valuation when the evidence supports it. An unproven order can stay out of the base case. Independent checks cover the business, the valuation and the proposed conclusion.
-7. **Publish and revisit.** Only approved fields and source links reach the public edition. Preserve the dated prediction, the opposing evidence, what would justify entry, what would invalidate it and the next check.
+7. **Publish and revisit.** Add the market narrative after the independent decision. Cite a dated source and name a result that would challenge the story. Only approved fields and source links reach the public edition. Preserve the dated prediction, the opposing evidence, what would justify entry, what would invalidate it and the next check.
 
 ## How the stock decision works
 
@@ -181,6 +187,8 @@ Routine updates change only [snapshot.json](snapshot.json), [reports.json](repor
 
 In an incremental edition, `asOf` dates the scan and `reviewLoop.scan` records changes and gaps. Version 3 ties each entry in `checks` to a company, source, revision and first observation. The public record carries a status, reason and dates. A missed update leaves the question open even after the story leaves the feed. The build verifies the exact changes against the prior edition. The original decision keeps its date. A matching `issuerStudies.ratingReviews` record can supersede that decision for display. The build binds approved panels to `app.js`. Reading `data.json` alone can miss a reassessment. A mismatch with the original decision, assumptions, explanation or five tests invalidates the link.
 
+Each current company has a dated entry in `issuerStudies.marketNarratives`. Validation checks the source, permitted fields and a reference to the matching brief, decision tests and rating review when present. If the underlying decision changes, the old narrative cannot follow it without review. The conflict links also check the listing and the original company record. Switching themes reuses the same rating.
+
 ### Offline release checks
 
 Use a shell with Python 3.12 as `python3` and Node.js 24 as `node`. These are the versions tested on the Mac. Node runs the JavaScript checks. There are no packages to install for this preview. Start with a clean checkout and keep generated files outside it. If you already have a copy, skip the Git clone step. Only cloning needs a network connection.
@@ -206,6 +214,26 @@ Open the local address printed by the server and choose **How it works**. The pr
 ## Selected releases
 
 These dated examples preserve earlier decisions. Open [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for the latest published view.
+
+<details>
+<summary>January 1, 2027 · AI infrastructure and power conversion</summary>
+
+The eight new reviews use the December 31, 2026 comparison. The range covers two valuation methods applied to the most likely case. Open a company for its downside scenario, operating assumptions and dated evidence. The next check can precede a business milestone. Scout checks again on the following calendar day.
+
+| Company | Decision | 12-month target | Range | Next check |
+| --- | --- | ---: | ---: | --- |
+| [Eaton Corporation plc (ETN)](https://johnson-lee-v0.github.io/thesis-scout/#review-ETN) | Conditional Buy | USD 424.58 | 422.46–428.51 | Apr 1, 2027 |
+| [Delta Electronics, Inc. (2308.TW)](https://johnson-lee-v0.github.io/thesis-scout/#review-2308.TW) | Conditional Watch | TWD 1,298.87 | 1,263.48–1,364.59 | Jan 12, 2027 |
+| [GE Vernova Inc. (GEV)](https://johnson-lee-v0.github.io/thesis-scout/#review-GEV) | Conditional Watch | USD 955.13 | 861.86–995.10 | Jan 27, 2027 |
+| [Hammond Power Solutions Inc. (HPS.A.TO)](https://johnson-lee-v0.github.io/thesis-scout/#review-HPS.A.TO) | Conditional Watch | CAD 183.60 | 170.82–190.48 | Apr 1, 2027 |
+| [Tesla, Inc. (TSLA)](https://johnson-lee-v0.github.io/thesis-scout/#review-TSLA) | Verified Skip | USD 39.33 | 38.85–39.82 | Jan 8, 2027 |
+| [Enphase Energy, Inc. (ENPH)](https://johnson-lee-v0.github.io/thesis-scout/#review-ENPH) | Verified Skip | USD 11.78 | 10.67–12.89 | Mar 1, 2027 |
+| [Navitas Semiconductor Corporation (NVTS)](https://johnson-lee-v0.github.io/thesis-scout/#review-NVTS) | Conditional Skip | USD 1.15 | 1.02–1.40 | Mar 15, 2027 |
+| [Wolfspeed, Inc. (WOLF)](https://johnson-lee-v0.github.io/thesis-scout/#review-WOLF) | Conditional Skip | USD 9.19 | 8.30–9.67 | Feb 28, 2027 |
+
+Delta uses its Taiwan ordinary share. Hammond uses its Toronto class A share. Their statements come from the original reporting jurisdictions. The SEC ownership panel explains where these local shares lack a comparable history.
+
+</details>
 
 <details>
 <summary>December 31, 2026 · Further company reviews</summary>

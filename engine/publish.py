@@ -1007,6 +1007,9 @@ def bind_program(script, doc, *, panels=None):
             if "ratingReviews" in studies:
                 projected["ratingReviews"]=evidence.visible_rating_reviews(
                     studies,visible,projected["briefs"],projected["decisionTests"])
+            if "marketNarratives" in studies:
+                projected["marketNarratives"]=evidence.visible_market_narratives(
+                    studies,projected["decisionTests"],projected["ratingReviews"])
             index["issuerStudies"]=projected
         if "fundActivity" in panels:
             index["fundActivity"]={k:v for k,v in panels["fundActivity"].items() if k!="panelRef"}

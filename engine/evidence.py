@@ -1282,7 +1282,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 86707205449256946658936651696881431090284949693209914248914560738520462639608
+STUDY_DIGEST = 15976313476730921962560227502118701464598434310360999271489147133911839299161
 
 
 def _study_filings(refs, cik, day):
@@ -1500,6 +1500,75 @@ def _taiwan_forecast(t, profile, decision, cited):
                 and period<=ref.get("date","")<=decision["priceDate"] and link_ok(url))
 
 
+# Additional home listings. Each valuation is tied to the two approved reports.
+# Check the previous interim as well so a later release cannot change the series.
+_REGIONAL_STUDIES = {
+    "2308.TW": {
+        "documents": {
+            "annual": [
+                "2025-12-31",
+                "2026-02-25",
+                94952847113192483611707555333045183679804070856484000159692048123998571598528
+            ],
+            "quarter_latest": [
+                "2026-09-30",
+                "2026-10-29",
+                84262648222929800718021336078078754259370870875569617023635572798782191670653
+            ],
+            "quarter_previous": [
+                "2026-06-30",
+                "2026-07-29",
+                17665909741599019131787173060109102017784595239051134428508355743721399455720
+            ]
+        },
+        "venue": "TWSE",
+        "symbol": "2308",
+        "currency": "TWD"
+    },
+    "HPS.A.TO": {
+        "documents": {
+            "annual": [
+                "2025-12-31",
+                "2026-03-20",
+                38252549716403120764098363170315246555172910623706935173911066849599029322601
+            ],
+            "quarter_latest": [
+                "2026-09-26",
+                "2026-10-29",
+                31199544892236090523533886464893142464730136551607995756817666324543576934240
+            ],
+            "quarter_previous": [
+                "2026-06-27",
+                "2026-07-30",
+                59780346405517506655889173011293238657592886593619955550614630811856461380749
+            ]
+        },
+        "venue": "TSX",
+        "symbol": "HPS.A",
+        "currency": "CAD"
+    }
+}
+
+
+def _regional_forecast(t,profile,decision,cited):
+    item=_REGIONAL_STUDIES[t]
+    require(profile.get("ticker")==t and profile.get("symbol")==item["symbol"]
+            and profile.get("venue")==item["venue"] and "cik" not in profile
+            and profile.get("readingVerified") is True and profile.get("stage")=="pending"
+            and decision and decision==profile.get("conditionalRating")
+            and decision.get("independent") is True and decision.get("basis")=="Most likely"
+            and decision.get("valuation",{}).get("currency")==item["currency"])
+    refs=item["documents"]
+    require(len(cited)==2 and {int.from_bytes(hashlib.sha256(u.encode()).digest(),"big") for u in cited}==
+            {refs[k][2] for k in ("annual","quarter_latest")})
+    for key,(period,day,pin) in refs.items():
+        row=profile["documents"].get(key,{})
+        url=row.get("url","")
+        require(int.from_bytes(hashlib.sha256(url.encode()).digest(),"big")==pin and row.get("status")=="cited" and row.get("period")==period
+                and row.get("date")==day and row.get("url")==url and row.get("locator","").strip()
+                and period<=day<=decision["priceDate"] and url.startswith("https://") and guard.research_link(url))
+
+
 def _forecast_explanations(d, studies):
     """Allow only curated, issuer-specific explanations of released decisions."""
     notes=studies["explanations"]
@@ -1533,7 +1602,7 @@ def _forecast_explanations(d, studies):
             _conditional_prose(item["label"],valuation=True,label=True)
             url=item["url"]
             require(type(url) is str)
-            if t in _TAIWAN_FORECASTS:
+            if t in _TAIWAN_FORECASTS or t in _REGIONAL_STUDIES:
                 continue  # The complete pair is checked below.
             root="https://www.sec.gov/Archives/edgar/data/"
             require(url.startswith(root) and link_ok(url) and re.fullmatch(
@@ -1542,13 +1611,15 @@ def _forecast_explanations(d, studies):
         require(len(cited)==len(sources))
         if t in _TAIWAN_FORECASTS:
             _taiwan_forecast(t,profiles.get(t,{}),pending.get(t),cited)
+        if t in _REGIONAL_STUDIES:
+            _regional_forecast(t,profiles.get(t,{}),pending.get(t),cited)
         if t in profiles:
             profile=profiles[t]
             decision=calls.get(t) or pending.get(t)
             require(decision and note["decisionRef"]==forecast_key(t,decision))
             approved={item["url"] for item in profile["documents"].values()}
             approved.update(item["url"] for item in profile.get("sources",[]))
-            if t in _TAIWAN_FORECASTS:
+            if t in _TAIWAN_FORECASTS or t in _REGIONAL_STUDIES:
                 cik=None
             else:
                 require("cik" in profile)
@@ -1748,6 +1819,55 @@ def visible_rating_reviews(studies,forecasts,briefs,tests):
             if t in forecasts and t in briefs and t in tests and _rating_review_matches(t,row,studies)}
 
 
+_STORY_FIELDS={"basisRef","basis","asOf","source","story","hinge","status"}
+
+
+def _story_matches(t,row,studies):
+    if type(row) is not dict or set(row)!=_STORY_FIELDS:
+        return False
+    basis=[studies["briefs"].get(t),studies["decisionTests"].get(t),studies["ratingReviews"].get(t)]
+    link=[row[k] for k in ("asOf","source","basis","status","story","hinge")]
+    return bool(basis[0] and basis[1] and row["basisRef"]==forecast_key(t,[*basis,link]))
+
+
+def _market_narratives(studies):
+    """Context for the reader only. Bind it to the original test and any independent decision."""
+    rows=studies["marketNarratives"]
+    require(type(rows) is dict and rows.keys()==studies["briefs"].keys())
+    last=_statement_day(studies["asOf"])
+    seen=set()
+    for t,row in rows.items():
+        require(_story_matches(t,row,studies))
+        day=_statement_day(row["asOf"])
+        require(day<=last and row["basis"] in ("call","filing","issuer","outside"))
+        require(guard.narrative_citation(row["source"]))
+        require(row["status"] in ("context","timing"))
+        if row["status"]=="timing":
+            require(row["basis"]=="filing" and t in studies["ratingReviews"]
+                    and _statement_day(studies["ratingReviews"][t]["asOf"])<day)
+        for k in ("story","hinge"):
+            text=_decision_prose(row[k],240)
+            key=" ".join(text.casefold().split())
+            require(len(key)>=45 and key not in seen)
+            seen.add(key)
+
+
+def visible_market_narratives(studies,tests,reviews):
+    """A replacement decision, even with the same rating, retires the old interpretation."""
+    def current(t):
+        for section,ref,visible in (("decisionTests","basisRef",tests),("ratingReviews","reviewRef",reviews)):
+            prior=studies[section].get(t)
+            if prior is None:
+                if t in visible or section=="decisionTests":
+                    return False
+            elif visible.get(t)!={k:v for k,v in prior.items() if k!=ref}:
+                return False
+        return True
+    return {t:{k:v for k,v in row.items() if k!="basisRef"}
+            for t,row in studies.get("marketNarratives",{}).items()
+            if current(t) and _story_matches(t,row,studies)}
+
+
 def _fund_quarter(day):
     period=_statement_day(day)
     require((period.month,period.day) in ((3,31),(6,30),(9,30),(12,31)))
@@ -1833,7 +1953,7 @@ def validate_fund_activity(d,studies,panel):
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
         # All classes independently recomputed from the SEC filing tables.
-        require(panel["panelRef"]=="16691209940217073564638638082")
+        require(panel["panelRef"]=="50631501677524202092750528575")
     _inspect_snapshot(panel)
 
 
@@ -1844,7 +1964,8 @@ def validate_issuer_studies(d, studies):
     fields={"resetAt","asOf","layers","profiles","stockCalls","financialMetrics"}
     guide=fields|{"explanations","briefs","fundScope"}
     require(type(studies) is dict and set(studies) in (fields,fields|{"explanations"},
-            guide,guide|{"decisionTests"},guide|{"decisionTests","ratingReviews"}))
+            guide,guide|{"decisionTests"},guide|{"decisionTests","ratingReviews"},
+            guide|{"decisionTests","ratingReviews","marketNarratives"}))
     require(int.from_bytes(hashlib.sha256(encode(studies)).digest(), "big")==STUDY_DIGEST)
     first=when(d["resetAt"]).astimezone(TZ).date()
     last=_statement_day(studies["asOf"])
@@ -1892,6 +2013,8 @@ def validate_issuer_studies(d, studies):
         _decision_tests(studies)
     if "ratingReviews" in studies:
         _rating_reviews(studies)
+    if "marketNarratives" in studies:
+        _market_narratives(studies)
     _inspect_snapshot(studies)
 
 

@@ -62,6 +62,23 @@ def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cyber
 
 
 class MonitorTests(unittest.TestCase):
+    def test_power_equipment_aliases_keep_the_listed_class_and_disambiguate_headlines(self):
+        names={"2308.TW":"Delta Electronics, Inc.","HPS.A.TO":"Hammond Power Solutions Inc.",
+               "TSLA":"Tesla, Inc.","GEV":"GE Vernova Inc.","ETN":"Eaton Corporation plc",
+               "ENPH":"Enphase Energy, Inc.","NVTS":"Navitas Semiconductor Corporation","WOLF":"Wolfspeed, Inc."}
+        for title,expected in (
+                ("Eaton reports a new agreement with GE Vernova",["ETN","GEV"]),
+                ("NYSE:ETN to supply Tesla",["ETN","TSLA"]),
+                ("Wolfspeed and Navitas Semiconductor report",["NVTS","WOLF"]),
+                ("New product at Enphase",["ENPH"]),
+                ("Delta Electronics lifts sales",["2308.TW"]),("本月台達電營收",["2308.TW"]),
+                ("TSX: HPS.A signs contract",["HPS.A.TO"]),("Hammond Power Solutions reports",["HPS.A.TO"]),
+                ("New ETN linked to energy prices",[]),("Crews respond to Eaton fire",[]),
+                ("A lone wolf near Delta",[]),("TSX: HPS.B results",[]),("TSX: HPS releases results",[]),
+                ("Hammond organ maker to expand",[]),("Navitas education division",[])):
+            with self.subTest(title=title):
+                self.assertEqual(m.feed_matches(title,names),expected)
+
     def test_company_directory_reaches_the_feeds_without_widening_search_terms(self):
         from engine import publish
         reset,names=m._directory()

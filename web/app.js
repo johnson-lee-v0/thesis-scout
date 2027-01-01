@@ -118,8 +118,188 @@
   // A layer is a filter over the company directory, never a source of ratings.
   let studies=null;
   const profile=t=>studies&&Object.hasOwn(studies.profiles,t)?studies.profiles[t]:null;
+  // An exposure is a relationship. It cannot create a review or change a rating.
+  const conflictHash='#companies?theme=GlobalConflict';
+  const evidenceLinks={
+    "star": "https://mod.gov.ua/en/news/starlink-and-starshield-speed-restored-in-ukraine",
+    "lmc": "https://mod.gov.ua/en/news/ukraine-f-16-and-pac-3-talks-with-lockheed-martin",
+    "pat": "https://www.rtx.com/news/news-center/2026/04/14/rtxs-raytheon-to-deliver-patriot-interceptors-to-ukraine",
+    "lhc": "https://www.l3harris.com/newsroom/press-release/2023/12/l3harris-vampire-system-helps-us-navy-fill-ukraines-counter-uas-gap",
+    "avc": "https://www.avinc.com/2024/04/12/switchblades-success-in-ukraine/",
+    "tdc": "https://www.teledyne.com/en-us/news/Pages/teledyne-flir-to-supply-canadian-government-more-than-800-drones-worth-cad95-million-for-ukraine.aspx",
+    "kt2": "https://www.kratosdefense.com/newsroom/airbus-u740-valkyrie-uncrewed-combat-aircraft-takes-off-for-first-european-test-flight",
+    "rcc": "https://ir.redcatholdings.com/news-events/press-releases/detail/215/red-cat-announces-strategic-partnership-with-ukraines-spetstechnoexport-to-advance-multi-domain-uncrewed-systems-collaboration",
+    "mda": "https://mda.space/article/mda-to-provide-satellite-imagery-for-international-efforts-ukraine",
+    "iron": "https://www.rtx.com/news/news-center/2026/10/09/r2s-delivers-first-us-produced-tamir-interceptors",
+    "iron2": "https://www.rtx.com/news/news-center/2025/11/21/r2s-receives-1-25-billion-tamir-production-contract-for-facility-in-camden-arka",
+    "vsat": "https://www.gov.uk/government/news/russia-behind-cyber-attack-with-europe-wide-impact-an-hour-before-ukraine-invasion",
+    "iso": "https://missilethreat.csis.org/defsys/iron-dome/",
+    "irx": "https://www.airandspaceforces.com/3-americans-killed-operation-epic-fury-iran-us-b-2-bombers/",
+    "b2issuer": "https://www.northropgrumman.com/what-we-do/aircraft/b-2-stealth-bomber",
+    "bkuk": "https://blacksky.com/press-releases/blacksky-signs-gen-3-early-access-agreement-with-current-gen-2-customer-in-support-of-ukraine/",
+    "planetReuters": "https://www.investing.com/news/world-news/satellite-firm-planet-labs-to-indefinitely-withhold-iran-war-images-4597571",
+    "cflow2": "https://www.etfcentral.com/news/cybersecurity-etfs-ride-the-dark-side-of-the-ai-boom",
+    "gur": "https://www.gartner.com/en/newsroom/press-releases/2026-08-26-gartner-forecasts-the-market-for-securing-ai-will-reach-almost-5-billion-in-2027",
+    "deNato": "https://www.bundesregierung.de/breg-en/news/chancellor-welcomes-rutte-2462370",
+    "chorus": "https://mda.space/article/mda-space-successfully-launches-satellites-for-mda-chorus-constellation",
+    "bksySec": "https://www.sec.gov/Archives/edgar/data/1753539/000175353926000161/bksy-20260930.htm",
+    "mdDeal": "https://mda.space/article/mda-space-secures-international-multi-year-contract-for-mda-chorus-data",
+    "vspace": "https://investors.viasat.com/news-releases/news-release-details/viasat-selected-us-space-force-deliver-dual-band-satellite",
+    "planetQ": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526493236/pl-20261031.htm",
+    "b2Delivery": "https://www.usaspending.gov/award/CONT_AWD_FA861626FB008_9700_FA861624DB001_9700",
+    "danaProForma": "https://www.sec.gov/Archives/edgar/data/26780/000119312526482014/d192234dex993.htm"
+};
+  const sourcesFor=rows=>sourceList(rows.map(([label,key])=>({label,url:evidenceLinks[key]})));
+  const conflictCases={
+    'S.TO':['TSX',null,'S'],IDT:['NYSE',1005731],SEB:['AMEX',88121],AAL:['NASDAQ',6201],CCL:['NYSE',815097],
+    LMT:['NYSE',936468],LHX:['NYSE',202058],RTX:['NYSE',101829],SPCX:['NASDAQ',1181412],
+    TDY:['NYSE',1094285],AVAV:['NASDAQ',1368622],RCAT:['NASDAQ',748268],KTOS:['NASDAQ',1069258]
+  };
+  const theaters={cuba:'US–Cuba',ukraine:'Russia–Ukraine',israel:'Israel–Gaza',iran:'US–Iran'};
+  const focusChoices={all:'All links',cuba:'US–Cuba',ukraine:'Russia–Ukraine',middle:'Middle East',satellite:'Satellite',defense:'Defense'};
+  const areaFor=(item,focus)=>focus==='all'||item.area===focus||item.sector===focus||
+    (focus==='middle'&&['israel','iran'].includes(item.area));
+  const linkToConflict=focus=>conflictHash+(focus&&focus!=='all'?'&focus='+focus:'');
+  const selectedFocus=()=>Object.keys(focusChoices).find(k=>location.hash===linkToConflict(k))||'';
+  const directoryHash=()=>selectedFocus()?conflictHash:location.hash;
+  const association=(area,sector,type,description,refs,priority=2)=>({area,sector,type,description,refs,priority});
+  const throughCuba=(type,detail,index,priority=2)=>association('cuba','civil',type,detail,index,priority);
+  const defenseRead=association('cuba','defense','Indirect demand',
+    'The US strike suggests a question about replenishment. No incremental order for Cuba is built into this case.',0,1);
+  const conflictLedger={
+    IDT:[throughCuba('Existing service','Families overseas can pay for Cuban mobile credit. Check completed top-ups and service availability. IDT does not report Cuban sales separately.',0,4)],
+    SEB:[throughCuba('Shipping route','Mariel appears in the port service guide. A route needs paying shippers, working refrigeration and a viable return trip.',1,4)],
+    'S.TO':[throughCuba('Operating assets','The Moa mine and Cuban power operations face direct disruption. Look for funded restarts and collections before assuming that metal prices help shareholders.',0,4)],
+    AAL:[throughCuba('Flight access','Restrictions can displace passenger flights. Follow tickets actually sold and the profit on replacement routes. Regional sales cover far more than Cuba.',1)],
+    CCL:[throughCuba('Caribbean alternatives','Caribbean bookings can move between ports. Look at cancellations and net fares. Carnival’s regional capacity is much larger than any single itinerary.',0)],
+    SPCX:[association('ukraine','satellite','Service in use',
+      'Ukraine’s defense ministry reported Starlink and Starshield service speeds recovering. That confirms reliance on the network. The value to SpaceX depends on who pays for uninterrupted service and on what terms.',
+      [['Ukraine MoD · Oct 24, 2026','star']],4)],
+    LMT:[association('ukraine','defense','Customer confirmation',
+      'Ukraine confirmed use of F-16 aircraft, HIMARS and PAC-3 missiles. Talks about future supply leave quantities open. Watch funded deliveries, repair work and customer advances.',
+      [['Ukraine MoD · Oct 21, 2026','lmc']],4),defenseRead],
+    RTX:[association('ukraine','defense','Signed supply contract',
+      'Raytheon announced a $3.7 billion Patriot GEM-T interceptor contract for Ukraine. Profit depends on delivery dates and manufacturing costs. The headline covers the whole contract.',
+      [['RTX · Apr 14, 2026','pat']],5),
+      association('israel','defense','Replenishment',
+      'Israel has used Iron Dome against rockets from Gaza. The Raytheon–Rafael venture secured a Tamir supply contract for Israel and began US deliveries. The venture serves several threats. Individual shipments cannot be traced to one front.',
+      [['CSIS · Jul 2021','iso'],['Contract · Nov 2025','iron2'],['First US production · Oct 2026','iron']],4),defenseRead],
+    LHX:[association('ukraine','defense','Counter-drone deliveries',
+      'L3Harris reported VAMPIRE systems in Ukrainian use. The evidence is historical. Check for funded replacements, deliveries and payment terms before projecting another order.',
+      [['L3Harris · Dec 11, 2023','lhc']],3),defenseRead],
+    AVAV:[association('ukraine','defense','Manufacturer report',
+      'AeroVironment reported Switchblade use in Ukraine. Future demand depends on system performance, funded reorders and the cost of manufacturing at scale.',
+      [['AeroVironment · Apr 12, 2024','avc']],3)],
+    TDY:[association('ukraine','defense','Drones and sensors',
+      'Teledyne described Black Hornet use in Ukraine and Canada’s SkyRanger program. Look for follow-on sensor and service sales. Donations do not establish recurring orders.',
+      [['Teledyne FLIR · Feb 20, 2024','tdc']],3)],
+    RCAT:[association('ukraine','defense','Cooperation agreement',
+      'Red Cat signed a memorandum with Ukraine’s Spetstechnoexport. This agreement establishes cooperation. Check for an awarded quantity, accepted units and a payment schedule.',
+      [['Red Cat · Mar 30, 2026','rcc']],2)],
+    KTOS:[association('ukraine','defense','Indirect · Germany',
+      'Germany links its push to strengthen European defense to Russia’s invasion. Kratos and Airbus flew a Valkyrie test aircraft in Europe. That links the case to German procurement, with no inference of Ukrainian deployment.',
+      [['Flight · Oct 12, 2026','kt2'],['German government · Nov 23, 2026','deNato']],1)]
+  };
+  function exposures(t){
+    const id=conflictCases[t],r=profile(t);
+    if(!id||r?.ticker!==t||r.venue!==id[0]||r.symbol!==(id[2]||t)||(r.cik??null)!==id[1])return [];
+    const layer=t==='SPCX'?'Models':['TDY','AVAV','RCAT','KTOS'].includes(t)?'Robotics':'Cuba';
+    if(r.layer!==layer||(t!=='S.TO'&&r.readingVerified!==true))return [];
+    return conflictLedger[t]||[];
+  }
+  function exposureText(item){
+    return theaters[item.area]+' · '+item.type;
+  }
+  function exposureSources(t,item){
+    if(Array.isArray(item.refs))return sourcesFor(item.refs);
+    const source=profile(t)?.sources?.[item.refs];
+    return source?sourceList([source]):box('');
+  }
+  function exposureDetail(t){
+    const rows=exposures(t);
+    if(!rows.length)return null;
+    const items=rows.map(item=>box('exposure-line',link(exposureText(item),linkToConflict(areaFor(item,'middle')?'middle':item.area)),
+      p(item.description),exposureSources(t,item)));
+    const detail=fold('Global Conflict · '+rows.map(x=>theaters[x.area]).join(' / '),...items);
+    detail.className='exposure-detail';
+    return detail;
+  }
+  // Public sector examples only. No record here enters book, a new feed, a
+  // calendar, or the independent research and valuation path.
+  const sectorExamples=[
+    ['MDA.TO','MDA Space','TSX',association('ukraine','satellite','Radar imagery',
+      'Canada authorized radar imaging for Ukraine in 2022. MDA launched two CHORUS satellites in December. A separate multiyear data contract is with an unnamed customer in India. Watch for commercial service in 2027 and further signed contracts.',
+      [['Ukraine authorization · Mar 2022','mda'],['Launch · Dec 4, 2026','chorus'],['Indian customer · Dec 17','mdDeal']])],
+    ['BKSY','BlackSky','NYSE',association('ukraine','satellite','Contract renewal',
+      'A customer supporting Ukraine renewed monitoring service and added higher resolution images. The buyer’s name and contract value are undisclosed. Watch for another renewal and check whether service revenue grows faster than satellite costs.',
+      [['Ukraine renewal · Jul 2025','bkuk'],['September 2026 filing','bksySec']])],
+    ['VSAT','Viasat','Nasdaq',association('ukraine','satellite','Network disruption',
+      'The UK attributed a 2022 attack on Viasat’s network to Russia. The US Space Force separately ordered a protected communications satellite. Check delivery costs and follow-on orders. The disruption itself can raise costs for the operator.',
+      [['UK government · May 2022','vsat'],['US Space Force order · Jun 2026','vspace']])],
+    ['PL','Planet Labs','NYSE',association('iran','satellite','Access restrictions',
+      'Reuters reported that Planet withheld Iran imagery in April at US request. Across the business, existing customers reached 115% of starting contract value by October. Check if renewals hold when access is restricted.',
+      [['Reuters · Apr 4, 2026','planetReuters'],['Planet · quarter to Oct 2026','planetQ']])],
+    ['NOC','Northrop Grumman','NYSE',association('iran','defense','Fleet support',
+      'The US used B-2 bombers against Iran in March 2026. A separate September Air Force order covers upgrades and support. By Dec 9 it had $16.1 million committed against $325.6 million in contract value. Track further funding. The award identifies no link to that mission.',
+      [['Air & Space Forces · Mar 1, 2026','irx'],['Northrop · B-2 program','b2issuer'],['US spending · Sep 2026 order','b2Delivery']])]
+  ];
+  function conflictPanel(tickers,oldBrief){
+    const summary=box('conflict-panel');
+    const controls=box('focus-choices');
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label','Filter by conflict or industry');
+    for(const [key,name] of Object.entries(focusChoices)){
+      const a=link(name,linkToConflict(key),'conflict-choice');
+      controls.append(a);
+    }
+    const guide=box('conflict-guide');
+    summary.append(controls,guide);
+    const mount=key=>{
+      if(!key){summary.hidden=true;return;}
+      summary.hidden=false;
+      for(const item of controls.children){
+        if(item.getAttribute('href')===linkToConflict(key))item.setAttribute('aria-current','true');
+        else item.removeAttribute('aria-current');
+      }
+      if(guide.dataset.focus===key)return;
+      guide.dataset.focus=key;
+      guide.replaceChildren();
+      const rows=sectorExamples.filter(([symbol,,,item])=>!Object.hasOwn(book,symbol)&&areaFor(item,key));
+      if(key==='cuba')guide.append(oldBrief);
+      else if(key==='all')guide.append(fold('US–Cuba · trade, travel and supply',oldBrief));
+      if(rows.length){
+        const body=box('exposure-examples');
+        for(const [t,issuer,venue,item] of rows){
+          const card=el('article','exposure-line');
+          card.append(label(exposureText(item)),heading(issuer,3),el('span','small soft',venue+' · '+t),
+            p(item.description),sourcesFor(item.refs));
+          body.append(card);
+        }
+        const more=fold(rows.length+(rows.length===1?' unrated lead':' unrated leads')+' · '+rows.map(([t])=>t).join(', '),body);
+        more.className='exposure-leads';
+        guide.append(more);
+      }
+      const rowsWithContext=tickers.filter(t=>exposures(t).some(item=>areaFor(item,key)));
+      const articles=box('connection-list');
+      for(const t of rowsWithContext){
+        for(const item of exposures(t).filter(v=>areaFor(v,key))){
+          articles.append(box('exposure-line',link(t+' · '+exposureText(item),'#review-'+t),p(item.description),
+            exposureSources(t,item)));
+        }
+      }
+      if(articles.childElementCount){
+        const areas=[...new Set(rowsWithContext.flatMap(t=>exposures(t).filter(v=>areaFor(v,key)).map(v=>theaters[v.area])))];
+        const note=fold('Evidence for reviewed companies'+(key==='all'?'':' · '+areas.join(' / ')),articles);
+        guide.prepend(note);
+      }
+    };
+    return {summary,mount};
+  }
+
+
   const companyThemes=[
-    {layer:'Cuba',title:'Cuba exposure',hash:'#companies?theme=Cuba'},
+    {layer:'GlobalConflict',title:'Global Conflict',hash:conflictHash,
+      note:'Follow the evidence from an event to a paying customer. A service in use, a contract and a possible order have different implications. Each rating covers the whole business.'},
     {layer:'Citrini',title:'Citrini themes',hash:'#companies?theme=Citrini',short:'Citrini',
       note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'},
     {layer:'Robotics',title:'Robotics & drones',hash:'#companies?theme=Robotics',
@@ -219,13 +399,15 @@
     if(item.layer&&!studies.layers.some(a=>a.layer===item.layer))return null;
     return item;
   }
-  const companyTheme=t=>companyThemes.find(item=>(assignment(t)?.theme||profile(t)?.layer)===item.layer);
+  const companyTheme=t=>companyThemes.find(item=>(profile(t)?.layer==='Cuba'?'GlobalConflict':
+    assignment(t)?.theme||profile(t)?.layer)===item.layer);
   function aiLayer(t){
     if(individual(t))return assignment(t)?.layer||'';
     const key=profile(t)?.layer;
     return key&&!companyTheme(t)&&studies.layers.some(item=>item.layer===key)?key:'';
   }
   const inAI=t=>!!aiLayer(t);
+  const powerNames=['2308.TW','ETN','VRT','GEV','TSLA','ENPH','WOLF','NVTS','HPS.A.TO'];
   const hasPowerGuide=()=>!!assignment('VRT');
   const powerLink=()=>link('Solid-state transformers and AI power →','#ai-power','outlook-start');
   const quickCategories=[
@@ -235,10 +417,11 @@
   ];
   const inCybersecurity=t=>individual(t)?assignment(t)?.theme==='Cybersecurity':data?.universe?.[t]?.theme==='Cybersecurity';
   const matchesCategory=(t,item)=>item.layer==='AI'?inAI(t):
-    item.layer==='Cybersecurity'?inCybersecurity(t):companyTheme(t)?.layer===item.layer;
+    item.layer==='Cybersecurity'?inCybersecurity(t):item.layer==='GlobalConflict'?
+    exposures(t).length>0:companyTheme(t)?.layer===item.layer;
   function groupLabel(t){
     const item=assignment(t);
-    if(!item)return (inAI(t)?'AI · ':'')+profile(t).layer;
+    if(!item)return profile(t).layer==='Cuba'?'Global Conflict':(inAI(t)?'AI · ':'')+profile(t).layer;
     const title=item.layer?'AI · '+item.layer:companyTheme(t)?.title||item.theme;
     return (item.secondary?'Individual · Secondary · ':'')+title;
   }
@@ -325,7 +508,17 @@
   }
   // The operating archive also includes the previous interim. A forecast
   // uses the specific annual and latest interim approved for its own listing.
-  const twReports={
+  const regionalReports={
+    "2308.TW": {
+      "annual": "https://filecenter.deltaww.com/ir/download/financial_report/Q4%202025_chi_%20Consolidated%20Financial%20Report.pdf",
+      "quarter_latest": "https://filecenter.deltaww.com/ir/download/financial_report/Q32026_chi_Consolidated%20Financial%20Report.pdf",
+      "quarter_previous": "https://filecenter.deltaww.com/ir/download/financial_report/Q22026_chi_Consolidated%20Financial%20Report.pdf"
+    },
+    "HPS.A.TO": {
+      "annual": "https://www.hammondpowersolutions.com/-/media/Project/HPS/shared/Investor-Relations/2025-Annual-Report-and-Q4-2024-PR/2025-HPS-Annual-Report-031926-FP.pdf",
+      "quarter_latest": "https://americas.hammondpowersolutions.com/-/media/Project/HPS/shared/Investor-Relations/2026-YEAR-ITEMS/HPS-Q3-2026-Report.pdf",
+      "quarter_previous": "https://americas.hammondpowersolutions.com/-/media/Project/HPS/shared/Investor-Relations/2026-YEAR-ITEMS/Q2-2026/2026-HPS-Q2-Report_FINAL.pdf"
+    },
     "2049.TW": {
       "annual": "https://www.hiwin.tw/uploadfiles/file/finance_report/202504_2049_A02_cht.pdf",
       "quarter_latest": "https://www.hiwin.tw/uploadfiles/file/finance_report/202603_2049_A02_cht.pdf",
@@ -349,9 +542,9 @@
           const host=new URL(f.url).hostname;
           const sec=host==='www.sec.gov'&&new URL(f.url).pathname.startsWith('/Archives/');
           const portal=issuerPortals[t];
-          const taiwan=Object.hasOwn(twReports,t)&&twReports[t][slot]===f.url;
+          const approvedLocal=Object.hasOwn(regionalReports,t)&&regionalReports[t][slot]===f.url;
           if(sec&&study&&(!study.cik||!f.url.startsWith('https://www.sec.gov/Archives/edgar/data/'+study.cik+'/')))continue;
-          if(!sec&&!taiwan&&!(portal&&new URL(portal).hostname===host))continue;
+          if(!sec&&!approvedLocal&&!(portal&&new URL(portal).hostname===host))continue;
           const name=slot==='annual'?'Annual report':'Quarterly results';
           const row=files.get(f.url)||{title:book[t].name+' · '+name+(f.period?' · Period ended '+showDate(f.period):''),
             day:f.date,url:f.url,publisher:sec?'SEC EDGAR':host,kind:sec?'SEC filing':'Investor relations',tickers:[]};
@@ -1228,12 +1421,12 @@
     const driver=d=>exactFields(d,['label','start','end','why'])&&
       [d.label,d.start,d.end].every(caption)&&modelProse(d.why);
     const root='https://www.sec.gov/Archives/edgar/data/';
-    const taiwan=Object.hasOwn(twReports,t);
-    const reports=taiwan?[twReports[t].annual,twReports[t].quarter_latest]:null;
-    if(taiwan&&(s||profile(t)?.venue!=='TWSE'||profile(t)?.symbol!==t.split('.')[0]||
-       row.sources?.length!==reports.length))return null;
+    const local=Object.hasOwn(regionalReports,t);
+    const reports=local?[regionalReports[t].annual,regionalReports[t].quarter_latest]:null;
+    if(local&&(s||profile(t)?.venue!==(t==='HPS.A.TO'?'TSX':'TWSE')||
+       profile(t)?.symbol!==t.replace(/\.(?:TW|TO)$/,'')||row.sources?.length!==reports.length))return null;
     const source=r=>exactFields(r,['label','url'])&&caption(r.label)&&typeof r.url==='string'&&
-      (taiwan?reports.includes(r.url):r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length)));
+      (local?reports.includes(r.url):r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length)));
     if(!validList(row.drivers,driver,d=>d.label.trim().toLowerCase())||
        !validList(row.sources,source,r=>r.url))return null;
     return row;
@@ -1405,7 +1598,7 @@
     if(!exactFields(test,['view','driver',...keys])||!briefFor(t,s,forecast))return null;
     if(!decisionCopy(keys.map(k=>test[k]),240))return null;
     const study=studyFor(t);
-    if(study&&(study.ticker!==t||study.symbol!==t.split('.')[0]||!isoDay(studyDate(study))||
+    if(study&&(study.ticker!==t||study.symbol!==t.replace(/\.(?:TW|TWO|TO|V)$/,'')||!isoDay(studyDate(study))||
        studyDate(study)>studies.asOf||Object.hasOwn(data.stockCalls||{},t)||desk?.stockCalls?.[t]))return null;
     if(test.view==='gap')return !s&&study?.stage==='pending'&&!study.conditionalRating&&
       !Object.hasOwn(studies.stockCalls,t)&&hasProse(study,['proof','test','holdReason'])&&
@@ -1640,22 +1833,73 @@
     if(schedule)parent.append(reviewDates(schedule),
       p('Late evidence keeps the case open until it is checked. Material new evidence prompts an earlier independent review. A price move or a deadline never changes a rating automatically.','review-policy'));
   }
+  // Narrative follows the released case. It never enters the valuation or the rating.
+  const storySources={call:'Investor Q&A',filing:'Filing',issuer:'Company disclosure',outside:'Outside evidence'};
+  function marketStory(t,s,review=ratingReviewFor(t,s)){
+    const rows=studies?.marketNarratives;
+    if(!rows||Array.isArray(rows)||!Object.hasOwn(rows,t))return null;
+    const item=rows[t],test=decisionFor(t,s);
+    if(!test||(test.view!=='gap'&&!review)||
+       !exactFields(item,['asOf','source','basis','story','hinge','status'])||
+       !isoDay(item.asOf)||item.asOf>studies.asOf||!Object.hasOwn(storySources,item.basis)||
+       !['context','timing'].includes(item.status)||
+       (item.status==='timing'&&(!review||item.asOf<=review.asOf||item.basis!=='filing'))||
+       !decisionCopy([item.story,item.hinge],240)||typeof item.source!=='string'||item.source.length>360)return null;
+    try{
+      const url=new URL(item.source);
+      if(url.protocol!=='https:'||url.username||url.password||url.port||url.search||url.hash||
+         url.pathname.startsWith('//')||url.href!==item.source)return null;
+    }catch{return null;}
+    return item;
+  }
+  function explainStory(t,item,review){
+    const section=box('market-story');
+    const origin=link(storySources[item.basis]+' · '+showDate(item.asOf)+' ↗',item.source,'story-source');
+    const head=box('story-line',el('strong','',item.status==='timing'?'What changed':'The market narrative'),origin);
+    const check=p('','story-test');
+    check.append(el('strong','','How to test it · '),el('span','',item.hinge));
+    section.append(head,p(item.story,'story-idea'),check);
+    const info=box('story-foot',el('span','','Scout’s reading of the evidence. Only a cited analyst survey measures consensus.'));
+    if(inCybersecurity(t))info.append(link('See the sector trend →','#companies?theme=Cybersecurity'));
+    if(t==='ETN'&&profile(t)?.cik===1551182&&review?.asOf==='2027-01-01')
+      info.append(link('Mobility transaction · Dana filing, note 3 ↗',evidenceLinks.danaProForma,'story-source'));
+    if(t==='TSLA'&&profile(t)?.cik===1318605&&review?.asOf==='2027-01-01'){
+      const survey=studies.stockCalls[t]?.sources?.find(x=>x==='https://ir.tesla.com/press-release/delivery-consensus-fourth-quarter-2026');
+      if(survey)info.append(link('Tesla’s analyst survey · Dec 29, 2026 ↗',survey,'story-source'));
+    }
+    section.append(info);
+    return section;
+  }
+  function sectorContext(){
+    const story=box('sector-context',
+      label('Cybersecurity · December 2026'),
+      heading('Why the sector can rally while Scout waits',2),
+      p('Trackinsight recorded $6.83 billion flowing into cybersecurity funds since July. Gartner forecasts almost $4.8 billion of spending specifically to secure AI in 2027. The first measures investor interest. The second forecasts customer demand.'),
+      p('If companies replace several tools with one platform, the winner could grow quickly. Look for larger paid renewals after free credits expire and cash growth per share. Several suppliers can be competing for the same budget.'),
+      sourcesFor([['Fund flows · ETF Central, Dec 24','cflow2'],['AI security forecast · Gartner, Aug 26','gur']]));
+    return story;
+  }
+
+
   function readerGuide(t,s,b,review=ratingReviewFor(t,s)){
     const call=s||conditionalRating(t),role=review?.rating||call?.rating;
     const test=decisionFor(t,s);
     const lead=el('section','reader-guide');
     lead.setAttribute('aria-label','Investment case in brief');
-    const guidance=review||b;
+    const guidance=review||b,story=marketStory(t,s,review);
     const piece=(title,copy,key)=>{
       const part=box('reader-part reader-'+key,heading(title,2),p(copy));
       if(!test)return part;
       if(key==='business'&&!call)part.append(testLine(test,'evidence'));
-      if(key==='thesis')part.append(testLine(test,'expectation'),testLine(test,'payoff'));
+      if(key==='thesis'){
+        if(story)part.append(explainStory(t,story,review));
+        part.append(testLine(test,'expectation'),testLine(test,'payoff'));
+      }
       if(key==='entry')part.append(testLine(test,'signal',review));
       if(key==='risk')part.append(testLine(test,'limit'));
       return part;
     };
-    const action=box('reader-action',piece(entryHeading(role),guidance.entry,'entry'),
+    const action=box('reader-action',piece(story?.status==='timing'?'Original entry conditions':entryHeading(role),guidance.entry,'entry'),
       piece('What could go wrong',guidance.risk,'risk'));
     appendReviewPlan(action,t,s);
     lead.append(box('reader-overview',
@@ -1875,7 +2119,8 @@
     if(theme)trail.append(link(theme.title+' →',theme.hash,'small'));
     if(inCybersecurity(t))trail.append(link('Cybersecurity →','#companies?theme=Cybersecurity','small'));
     if(inAI(t))trail.append(link('Five layers of AI →','#ai','small'));
-    if(t==='VRT'&&hasPowerGuide())trail.append(powerLink());
+    if(exposures(t).length&&theme?.layer!=='GlobalConflict')trail.append(link('Global Conflict →',conflictHash,'small'));
+    if(powerNames.includes(t)&&inAI(t)&&hasPowerGuide())trail.append(powerLink());
     if(state)trail.append(link(state+' →','#evidence-'+t,'status-link issue'));
     const name=box('review-title',heading(book[t].name,1),ratingBadge(s,t));
     const meta=list(ticker(t),small(book[t].theme));
@@ -1891,10 +2136,16 @@
     const quote=marketQuote(t);
     marketHeader(t,s,quote,review);
     appendReviewNotes(main,t,s);
+    const story=marketStory(t,s,review);
+    if(story?.status==='timing')main.append(box('timing-update',
+      el('strong','','Timing changed · '),el('span','','The target uses an earlier timetable. Treat it as historical pending a fresh review. '),
+      link('New filing · '+showDate(story.asOf)+' ↗',story.source)));
     if(scan?.missing.includes(t))main.append(p(recovered(t)?'News search recovered at '+scanTime(retry().checked)+'. The last rating stands.':searchReason(),'search-context'));
     const b=briefFor(t,s);
     if(b)main.append(readerGuide(t,s,b,review));
     else appendReviewPlan(main,t,s);
+    const tie=exposureDetail(t);
+    if(tie)main.append(tie);
     const related=companyReports(t);
     if(related)main.append(related);
   }
@@ -2111,7 +2362,7 @@
     // Keep the original href for sharing and modified clicks. Activating the current theme clears it.
     for(const a of links)a.onclick=event=>{
       if(event.defaultPrevented||event.button>0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
-         (a!==all&&a.getAttribute('href')!==location.hash))return;
+         (a!==all&&a.getAttribute('href')!==directoryHash()))return;
       event.preventDefault();
       clearFilters();
     };
@@ -2192,18 +2443,20 @@
     const directoryIntro=themes.length?Array.from(main.children||[]):[];
     const eventTitle=themes.length?box('event-title'):null;
     const chain=themes.length?chainGuide(names):null;
-    const eventBrief=themes.some(theme=>theme.layer==='Cuba')?box('event-brief',
+    const eventBrief=themes.some(theme=>theme.layer==='GlobalConflict')?box('event-brief',
       label('Cuba · December 28, 2026'),
       heading('Who could get paid first?',2),
-      p('The US announced a strike on Cuba after the last US close used here. Ratings cover the whole business and assume no new sales from the strike.'),
+      p('The US announced a strike on Cuba on December 28. The original eight cases assume no new sales from the strike.'),
       p('Relatives abroad can already pay for phone credit. Food orders need financing. A mine restart takes capital and permits. Companies with direct ties appear first.'),
       fold('How resources and demand could change',
-        p('The review predates the first US close after the announcement. A stock’s reaction could change the case for buying. The base case assumes existing trade restrictions continue.'),
+        p('The original Cuba review predates the first US close after the announcement. A stock’s reaction could change the case for buying. The base case assumes existing trade restrictions continue.'),
         box('cols',
           block('Phone credit and food','A working network lets relatives abroad pay for service. At an assumed $0.75 contribution per recharge, IDT needs about 165,300 extra purchases a month to equal 1% of quarterly group operating income. Seaboard needs paid cargo, working cold storage and enough margin to cover the return trip.'),
           block('Energy and agriculture','Cuba produces oil yet imports much of its energy. Fuel shortages can increase demand for food imports while making delivery harder. Reliable power could help sugar mills displace imports before exports grow.')),
         block('Nickel and cobalt','Moa was already disrupted. A funded restart would add supply, potentially weighing on metal prices. Sherritt estimates a restart needs over C$500 million. How much ownership would current shareholders keep?'),
         sourceList([{label:'Initial report',url:'https://apnews.com/article/31f06da8fbbb543007301cf1b18bf8d1'},{label:'US restrictions',url:'https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions'},{label:'US trade data',url:'https://www.census.gov/foreign-trade/balance/c2390.html'},{label:'IDT segment results',url:'https://www.sec.gov/Archives/edgar/data/1005731/000143774926039359/idt20261031_10q.htm'},{label:'Cuba energy balance',url:'https://www.olacde.org/wp-content/uploads/2026/12/Panorama-2025-2026_final.pdf'},{label:'Sugar imports',url:'https://wits.worldbank.org/trade/comtrade/en/country/All/year/2025/tradeflow/Exports/partner/CUB/product/170199'},{label:'Moa financing',url:'https://sherritt.com/sherritt-completes-interim-financing-with-ad-hoc-group-of-sherritt-noteholders-and-provides-updates-on-operations-and-financial-position/'}]))):null;
+    const conflict=eventBrief?conflictPanel(names,eventBrief):null;
+    const cyber=themes.some(theme=>theme.layer==='Cybersecurity')?sectorContext():null;
     let order=saved?.order||'priority';
     const sort=chooser('Sort companies',[['priority',layers?'Verified first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
     const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Verified'],['conditional','Conditional'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
@@ -2218,6 +2471,9 @@
       else if(companyTheme(t))company.append(el('span','company-layer event-role',study.role));
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       if(review)company.append(dated('Rating · ',review.asOf,'company-layer rating-date'));
+      const ties=exposures(t);
+      if(ties.length)company.append(el('span','company-layer conflict-label',ties.map(exposureText).join(' / ')));
+      if(marketStory(t,s,review)?.status==='timing')company.append(el('span','company-layer timing-label','Timing changed · Recheck target'));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
         !c&&study?.holdReason?.includes('domestic trucking, rail and affiliate baking')?'Check how trucking, rail and bakery investments affect earnings':
@@ -2283,14 +2539,19 @@
       }
       if(q==='individual')return book[t].unthemed===true;
       if(q==='secondary')return book[t].secondary===true;
-      return [t,book[t].name,book[t].theme,book[t].focus,profile(t)?.role,kind,
+      const more=exposures(t).map(item=>[exposureText(item),item.sector,areaFor(item,'middle')?'Middle East':''].join(' '));
+      if(more.length)more.push('Global Conflict');
+      if(powerNames.includes(t)&&inAI(t))more.push('solid-state transformers solid state transformers SST power conversion 800 V');
+      return [t,book[t].name,book[t].theme,book[t].focus,profile(t)?.role,kind,...more,
         decision,c?.basis].join(' ').toLowerCase().includes(q);
     }
     function draw(){
       const q=input.value.toLowerCase().trim();
-      const theme=themes.find(item=>item.hash===location.hash),cuba=theme?.layer==='Cuba',robotics=theme?.layer==='Robotics';
+      const theme=themes.find(item=>item.hash===directoryHash()),robotics=theme?.layer==='Robotics';
+      const focus=theme?.layer==='GlobalConflict'?selectedFocus():'';
+      const relevant=t=>exposures(t).filter(item=>areaFor(item,focus));
       const exact=themes.find(item=>item.layer.toLowerCase()===q||item.title.toLowerCase()===q);
-      const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!layer||aiLayer(t)===layer)&&
+      const available=names.filter(t=>(!theme||matchesCategory(t,theme))&&(!focus||relevant(t).length)&&(!layer||aiLayer(t)===layer)&&
         (filter==='all'||entry(t)===filter)&&matches(t,q,exact));
       const counts={all:available.length,buy:0,watch:0,sell:0};
       for(const t of available)if(decisions.get(t))counts[decisions.get(t)]++;
@@ -2316,20 +2577,20 @@
           if(theme.note)eventTitle.append(p(theme.note,'theme-note small soft'));
           if(theme.layer==='AI'&&hasPowerGuide())eventTitle.append(powerLink());
         }
-        if(eventBrief)eventBrief.hidden=!cuba;
+        if(conflict)conflict.mount(focus);
+        if(cyber)cyber.hidden=theme?.layer!=='Cybersecurity';
         if(chain){
           chain.hidden=!robotics||!!q||filter!=='all'||rating!=='all';
           if(chain.hidden)chain.open=false;
         }
-        sort.options[0].textContent=cuba?'Direct links first':robotics?'Supply chain':'Pending first';
+        sort.options[0].textContent=focus?'Direct links first':robotics?'Supply chain':'Pending first';
         for(const link of shortcuts){
           if(link.getAttribute('href')===(theme?.hash||'#companies'))link.setAttribute('aria-current','true');
           else link.removeAttribute('aria-current');
         }
       }
       // Surface operating links before broader read-throughs on this filter only.
-      const exposure=['IDT','SEB','S.TO','AAL','CCL','LMT','RTX','LHX'];
-      const priority=t=>cuba&&exposure.includes(t)?20-exposure.indexOf(t):
+      const priority=t=>focus?Math.max(0,...relevant(t).map(item=>item.priority)):
         layers&&validCall(t)?3:scan?.pending.includes(t)?2:conditionalRating(t)?1:candidate(t)?-1:0;
       matched.sort((a,b)=>order==='alpha'?book[a].name.localeCompare(book[b].name):
         order==='due'?byDate(a,b):robotics?supplyOrder(a)-supplyOrder(b)||byDate(a,b):
@@ -2366,6 +2627,7 @@
       p('Verified means the valuation passed the full review. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open. A later rating review can change the entry decision using the same dated model and price comparison.'),
       p('A review is required by the original deadline or 90 calendar days after the model date, whichever comes first. Unrated studies require review within 30 days of the study date. A later milestone remains a separate test. Check for new publications the day after each deadline. Dates use Toronto time.'),
       p('The model target is the estimated price per share in 12 months. Cash + stock shows total value per original share, including merger cash and the estimated value of any remaining shares. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case has zero weight in the target. Its downside helps judge whether the potential gain is worth the risk.'),
+      p('The market narrative explains why investors might pay a different price. Scout links a dated discussion or source and gives a way to test it. It is separate from the valuation, the fund sample and the rating.'),
       p('Unrated means there is too little verified evidence for either decision. Open the company to see what is missing. Candidates are research leads. New evidence means a source update needs review. The last dated rating still stands.'));
     guide.className='rating-guide';
     meta.append(clear,guide,el('span','skip-hint','Sell shows Skip ratings.'));
@@ -2377,7 +2639,8 @@
     tools.append(box('case-filters',ratings,box('search-tools',input,stage,sort)),sellNote,meta);
     if(eventTitle)main.append(eventTitle);
     main.append(tools);
-    if(eventBrief)main.append(eventBrief);
+    if(conflict)main.append(conflict.summary);
+    if(cyber)main.append(cyber);
     if(chain)main.append(chain);
     main.append(dataRows);
     const priorLayer=layers&&saved?.layer&&Array.from(main.querySelectorAll('.ai-filter'))
@@ -2447,6 +2710,10 @@
         box('power-name',heading(name,3),box('chips',el('span','ticker',symbol),el('span','small soft',exchange))),
         box('power-evidence',box('chips',el('strong','',stage),el('span','small soft',date)),el('p','',evidence),box('ai-sources',...sources)),
         box('power-test',el('strong','','What to test'),el('p','',test)));
+      const t=symbol==='HPS.A'?'HPS.A.TO':symbol;
+      if(t!=='VRT'&&profile(t)?.readingVerified===true&&inAI(t)){
+        row.firstElementChild.append(link('Open '+symbol+' study →','#review-'+t,'study-jump'));
+      }
       companies.append(row);
     }
     company('2308.TW','Delta Electronics','TWSE','Operating site','Jul 2, 2026',
@@ -2490,8 +2757,10 @@
       'Does a customer order AEG’s 800 V system? How do installation costs and uptime compare with an SST at a similar site?',
       link('Hammond acquisition','https://asia.hammondpowersolutions.com/news/2026/june/hps-completes-acquisition-of-aeg-power-solutions'),
       link('AEG design, p. 3','https://documents.hammondpowersolutions.com/Documents/Product%20Info/Technical_Articles/HPSTA21-800Vdc-Power-Architecture-for-AI-Factories.pdf#page=3'));
+    const count=powerNames.filter(t=>profile(t)?.readingVerified===true&&inAI(t)).length;
     guide.append(heading('Nine companies behind the equipment'),
-      el('p','soft','Only Vertiv has a Scout review here. The other eight are research leads. Look for equipment that runs at full power for months and customers who order it again.'),companies);
+      el('p','soft',(count===9?'All nine have a company study. ':count+' of nine have a company study. ')+
+        'Each rating covers the whole business. A prototype, a part and a conventional alternative have different exposure. Look for repeat orders after months at full power.'),companies);
     main.append(guide);
   }
   function aiLayers(){
@@ -3018,8 +3287,11 @@
     else caseList(names,null,themes);
   }
   function route(){
+    // Keep older links to the original eight studies useful.
+    if(location.hash==='#companies?theme=Cuba')history.replaceState(history.state,'',linkToConflict('cuba'));
+    if(location.hash==='#companies?theme=Global%20Conflict')history.replaceState(history.state,'',conflictHash);
     // Reuse matching rows and their quote frames on shortcut, clear and Back.
-    if(updateDirectory&&(['','#companies'].includes(location.hash)||quickCategories.some(theme=>theme.hash===location.hash))){
+    if(updateDirectory&&(['','#companies'].includes(location.hash)||quickCategories.some(theme=>theme.hash===directoryHash()))){
       updateDirectory();
       return;
     }

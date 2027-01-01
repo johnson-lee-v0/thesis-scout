@@ -1018,6 +1018,68 @@ class ReleaseBoundary(unittest.TestCase):
         with patch.dict(studies["fundScope"]["S.TO"],first="2026-03-31",gap=""),self.assertRaises(ValueError):
             ev._reading_guide(studies)
 
+    def test_market_story_is_bound_to_its_source_date_and_underlying_review(self):
+        snap=scout.read(scout.ROOT/"snapshot.json")
+        studies=snap.get("issuerStudies",{})
+        if "marketNarratives" not in studies:
+            return
+        rows=studies["marketNarratives"]
+        self.assertTrue(rows)
+        self.assertEqual(rows.keys(),studies["briefs"].keys())
+        ev._market_narratives(studies)
+        t=next(iter(studies["ratingReviews"]))
+        review=studies["ratingReviews"][t]
+        original=deepcopy(review)
+        def project(key,ref):
+            return {n:{k:v for k,v in r.items() if k!=ref} for n,r in studies[key].items()}
+        current=project("decisionTests","basisRef")
+        shown=project("ratingReviews","reviewRef")
+        def visible():
+            return ev.visible_market_narratives(studies,current,shown)
+        self.assertEqual(visible().keys(),rows.keys())
+        self.assertNotIn("basisRef",visible()[t])
+        self.assertNotIn(t,ev.visible_market_narratives(studies,{},shown))
+        self.assertNotIn(t,ev.visible_market_narratives(studies,current,{}))
+        for data,field in ((current[t],"signal"),(shown[t],"reason"),(rows[t],"story"),(rows[t],"hinge")):
+            with self.subTest(field=field),patch.dict(data,{field:data[field]+" Changed."}):
+                self.assertNotIn(t,visible())
+        for gap in set(rows)-set(shown):
+            with patch.dict(shown,{gap:shown[t]}):
+                self.assertNotIn(gap,visible())
+        for which in ("briefs","decisionTests","ratingReviews"):
+            with self.subTest(which=which),patch.dict(studies[which][t],{"replacement":True}):
+                self.assertNotIn(t,visible())
+                with self.assertRaises(ValueError):
+                    ev._market_narratives(studies)
+        other=next(u for u in rows if rows[u]["source"]!=rows[t]["source"])
+        for field,value in (("source",rows[other]["source"]),("asOf","2099-01-01"),
+                            ("basis","other"),("status","confirmed"),
+                            ("story",rows[other]["story"]),("hinge","")):
+            with self.subTest(field=field),patch.dict(rows[t],{field:value}),self.assertRaises(ValueError):
+                ev._market_narratives(studies)
+        with self.assertRaises(ValueError):
+            ev._market_narratives(dict(studies,marketNarratives={}))
+        self.assertEqual(review,original)
+        self.assertEqual(snap.get("stockCalls",{}),scout.read(scout.ROOT/"snapshot.json").get("stockCalls",{}))
+
+    def test_home_filings_bind_price_currency_class_and_exact_report_pair(self):
+        studies=scout.read(scout.ROOT/"snapshot.json")["issuerStudies"]
+        for t in ("HPS.A.TO","2308.TW"):
+            p=studies["profiles"][t]
+            call=p["conditionalRating"]
+            proof={p["documents"][k]["url"] for k in ("annual","quarter_latest")}
+            ev._regional_forecast(t,p,call,proof)
+            with self.assertRaises(ValueError):
+                ev._regional_forecast(t,p,call,{p["documents"]["annual"]["url"]})
+            with self.assertRaises(ValueError):
+                ev._regional_forecast(t,p,call,proof|{p["documents"]["quarter_previous"]["url"]})
+            for obj,key,value in ((call["valuation"],"currency","USD"),(p,"cik",1),
+                                  (p,"symbol","HPS"),(p,"venue","NASDAQ"),(p,"readingVerified",False),
+                                  (p["documents"]["annual"],"date","2025-01-01"),
+                                  (p["documents"]["quarter_previous"],"url",p["documents"]["quarter_latest"]["url"])):
+                with self.subTest(t=t,key=key),patch.dict(obj,{key:value}),self.assertRaises(ValueError):
+                    ev._regional_forecast(t,p,call,proof)
+
     def test_reported_positions_are_a_separate_presentation_layer(self):
         snap,events,log=(scout.read(scout.ROOT/k) for k in scout.PUBLIC)
         studies=snap.get("issuerStudies",{})
@@ -1059,13 +1121,15 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),95)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),101)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','QMCO','S.TO'})
+                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','HPS.A.TO','2308.TW','QMCO','S.TO'})
             self.assertEqual(activity["splits"],{'BKNG': [25, 1, 1], 'CRWD': [4, 4, 1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),102)
+            self.assertEqual(len(rows),108)
+            self.assertEqual({t:rows[t]["n"] for t in ("ETN","GEV","TSLA","WOLF","NVTS","ENPH")},
+                             {"ETN":[1,1,1],"GEV":[5,10,8],"TSLA":[6,6,5],"WOLF":[0,2,2],"NVTS":[0,0,0],"ENPH":[0,0,0]})
             self.assertEqual({t:rows[t]["n"] for t in ("ANET","CRDO","LEN","NFLX","OLED","TEM")}, {
                 "ANET":[1,2,2],"CRDO":[1,2,3],"LEN":[4,4,5],"NFLX":[8,11,11],"OLED":[0,0,0],"TEM":[2,2,2]})
             self.assertEqual(rows["NFLX"]["shares"],[18299675,37355486,47195773])
@@ -1084,7 +1148,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),99)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),105)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

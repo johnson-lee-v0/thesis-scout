@@ -2043,9 +2043,18 @@
     const jump=el('button','premium-jump','See how Scout sets the target ↓');
     jump.type='button';
     jump.addEventListener('click',()=>openAt(main.querySelector('.forecast-valuation')));
-    if(legs.length&&studies.marketNarratives?.[t]?.status==='context')details.append(p(
-      'Open Test an entry price to see which multiples would match your price.'+
-      (s&&studies.premiumCarry?.[t]?' You can also see the result if investors keep paying those entry multiples.':'')));
+    if(legs.length&&studies.marketNarratives?.[t]?.status==='context'){
+      const entry=el('button','premium-jump premium-entry','Test an entry price');
+      entry.type='button';
+      entry.addEventListener('click',()=>{
+        const panel=main.querySelector('.entry-calculator');
+        if(panel)openAt(panel);
+      });
+      const action=p();
+      action.append(entry,' to see the multiples your price requires.'+
+        (s&&studies.premiumCarry?.[t]?' You can also see what happens if those entry multiples hold.':''));
+      details.append(action);
+    }
     details.append(jump);
     section.append(box(legs.length?'premium-test':'premium-test premium-fixed',line,details));
   }
@@ -2121,7 +2130,8 @@
       const sample=current.find(([,item])=>item.rating==='Watch')||current[0];
       if(sample){
         const [t,item]=sample,line=p('','premium-example');
-        line.append(el('strong','',t+' · '+item.rating+' · '),item.reason);
+        const decision=(conditionalRating(t)?'Conditional ':'')+item.rating;
+        line.append(el('strong','',t+' · '+decision+' · '),item.reason);
         part.append(line);
       }else part.append(p('The reviewed prices leave too little potential gain for the risks. Open a company for the specific evidence that could change its rating.'));
     }

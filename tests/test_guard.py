@@ -496,6 +496,22 @@ class PublicationTest(unittest.TestCase):
             assert.equal(byClass(premiumResult([one,two],85000n,0n),'entry-scale').length,1);
         """)
 
+    def test_theme_examples_keep_the_qualification_of_the_selected_decision(self):
+        self._run_company_ui("""
+            const rows=['ABC'],theme={layer:'Sample',title:'Sample'};
+            premiumThemes.Sample=['Question','Evidence',[t,'Evidence']];
+            const current={rating:'Watch',reason:'A specific trigger remains open.'};
+            ratingReviewFor=()=>current;
+            marketStory=()=>({status:'context'});
+            const example=()=>byClass(premiumBrief(theme,'',rows,{watch:1,sell:0,buy:0}),'premium-example')[0];
+            conditionalRating=()=>conditional;
+            assert.equal(example().children[0].textContent,'ABC · Conditional Watch · ');
+            current.rating='Skip';
+            assert.equal(example().children[0].textContent,'ABC · Conditional Skip · ');
+            conditionalRating=()=>null;
+            assert.equal(example().children[0].textContent,'ABC · Skip · ');
+        """)
+
     def test_premium_brief_does_not_assign_a_verdict_to_an_empty_category(self):
         self._run_company_ui("""
             for(const theme of quickCategories){

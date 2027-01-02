@@ -62,6 +62,36 @@ def discover(feeds, names=("CRWD", "FTNT"), previous=None, now=NOW, theme="Cyber
 
 
 class MonitorTests(unittest.TestCase):
+    def test_component_suppliers_keep_issuer_and_share_class_separate(self):
+        names={
+            "NOVT": "Novanta Inc.",
+            "MP": "MP Materials Corp.",
+            "CW": "Curtiss-Wright Corporation",
+            "USAR": "USA Rare Earth, Inc.",
+            "MOG.A": "Moog Inc.",
+            "NEO.TO": "Neo Performance Materials Inc.",
+            "2049.TW": "HIWIN Technologies",
+        }
+        for title,expected in (
+                ("ATI Industrial Automation introduces a force sensor", ["NOVT"]),
+                ("Exlar and Moog Inc. expand US factories", ["CW", "MOG.A"]),
+                ("MP Materials signs with USA Rare Earth", ["MP", "USAR"]),
+                ("Moog Aerospace makes gear for pilots", ["MOG.A"]),
+                ("The MP has a vote on the CW network", []),
+                ("Moog Muse synthesizer returns to the market", []),
+                ("NYSE:MOG.A and TSX:NEO issue statements", ["MOG.A", "NEO.TO"]),
+                ("NYSE:MOG.B and TSX:NEO.A issue statements", []),
+                ("Magnet shipments at Magnequench", ["NEO.TO"]),
+                ("Neo Performance Materials updates its outlook", ["NEO.TO"]),
+                ("Neo Financial launches new account", []),
+                ("How to usar a service for USAR deployments", []),
+                ("NYSE:CW and NASDAQ:USAR to host meetings", ["CW", "USAR"]),
+                ("HIWIN launches new systems", ["2049.TW"]),
+                ("上銀科技單月營收增加", ["2049.TW"]),
+                ("HIWIN Mikrosystem issues a report", [])):
+            with self.subTest(title=title):
+                self.assertEqual(m.feed_matches(title,names),expected)
+
     def test_conflict_companies_match_brands_without_broad_acronyms(self):
         names={"BKSY":"BlackSky Technology Inc.", "NOC":"Northrop Grumman Corporation",
                "PL":"Planet Labs PBC", "VSAT":"Viasat, Inc.", "MDA.TO":"MDA Space Ltd."}

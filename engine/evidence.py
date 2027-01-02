@@ -1282,7 +1282,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 8318304161851316282288864092265575197338856448615448986664000612677648908442
+STUDY_DIGEST = 115237258013073104134157910831715017641089184803764808761165976319163980956215
 
 
 def _study_filings(refs, cik, day):
@@ -1503,6 +1503,28 @@ def _taiwan_forecast(t, profile, decision, cited):
 # Additional home listings. Each valuation is tied to the two approved reports.
 # Check the previous interim as well so a later release cannot change the series.
 _REGIONAL_STUDIES = {
+    "NEO.TO": {
+        "documents": {
+            "annual": [
+                "2025-12-31",
+                "2026-03-19",
+                42334072901827609578572327835935475572083933959681119662874335299355514356976
+            ],
+            "quarter_latest": [
+                "2026-09-30",
+                "2026-11-09",
+                101126829970586453358531437108298844689581683180951163839750782768822440866597
+            ],
+            "quarter_previous": [
+                "2026-06-30",
+                "2026-08-11",
+                4325977478388919634885161193655198505120996348141419397588560151457373149228
+            ]
+        },
+        "venue": "TSX",
+        "symbol": "NEO",
+        "currency": "CAD"
+    },
     "2308.TW": {
         "documents": {
             "annual": [
@@ -1953,7 +1975,7 @@ def validate_fund_activity(d,studies,panel):
     require(panel["panelRef"]==fund_stamp(panel))
     if period=="2026-09-30":
         # All classes independently recomputed from the SEC filing tables.
-        require(panel["panelRef"]=="36374492439236459891578105820")
+        require(panel["panelRef"]=="36237868704979860922936278680")
     _inspect_snapshot(panel)
 
 

@@ -58,6 +58,8 @@ A **primary** link identifies a product central to a theme. A **secondary** link
 
 [Global Conflict](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict) groups the original [US–Cuba](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=cuba) cases with evidence on [Russia–Ukraine](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=ukraine) and [Middle East conflicts](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=middle). Open [Satellite](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=satellite) or [Defense](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict&focus=defense) to see who uses the product, which event is relevant and what could turn demand into cash. A network disruption can hurt a supplier. An existing order may take years to convert to profit. The satellite and defense companies now have full reviews in Companies. Each review separates the documented event from what Scout assumes about future orders and profit.
 
+Open [Robotics & drones](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics) and expand **Inside a humanoid robot** to follow one part from its job in a joint to the companies that sell it. Search by part, such as *harmonic reducer* or *six-axis force sensor*. The same company can supply several parts and has one rating. A catalog entry, a demonstration and an accepted production order support different conclusions.
+
 ## When Scout revisits a company
 
 One coordinator on the Mac mini runs [four checks a day](https://johnson-lee-v0.github.io/thesis-scout/#how-daily) in **Toronto time**. All four check open questions, deadlines and unfinished work. Only two collect a source edition.
@@ -236,6 +238,24 @@ Open the local address printed by the server and choose **How it works**. The pr
 These dated examples preserve earlier decisions. Open [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for the latest published view.
 
 <details open>
+<summary>January 1, 2027 · Humanoid robot components</summary>
+
+The [parts guide](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics) also links the earlier studies of [Regal Rexnord](https://johnson-lee-v0.github.io/thesis-scout/#review-RRX), [HIWIN Technologies](https://johnson-lee-v0.github.io/thesis-scout/#review-2049.TW) and [Delta Electronics](https://johnson-lee-v0.github.io/thesis-scout/#review-2308.TW). The ratings cover the whole business. Each review asks what the company earns today and what a future robot order could change.
+
+| Company | Component | Rating | 12-month model target | Model range | What to check |
+| --- | --- | --- | ---: | ---: | --- |
+| [Moog Class A (MOG.A)](https://johnson-lee-v0.github.io/thesis-scout/#review-MOG.A) | Planetary roller screws | **Skip** | USD 253.09 | 251.48–254.70 | Can aerospace margins absorb the higher cost of building and testing more equipment? |
+| [Curtiss-Wright (CW)](https://johnson-lee-v0.github.io/thesis-scout/#review-CW) | Industrial roller screw designs | **Watch** | USD 480.38 | 476.90–483.86 | Does the cash collected on long industrial and defense contracts keep pace with reported profit? |
+| [Novanta (NOVT)](https://johnson-lee-v0.github.io/thesis-scout/#review-NOVT) | Frameless motors and six-axis sensors | **Skip** | USD 98.68 | 91.24–106.11 | Can medical sales cover the cost of financing the Riverpoint acquisition? |
+| [MP Materials (MP)](https://johnson-lee-v0.github.io/thesis-scout/#review-MP) | Neodymium magnets | **Skip** | USD 2.15 | 2.11–2.19 | Can deliveries grow without a matching rise in capital needs? |
+| [Neo Performance Materials (NEO.TO)](https://johnson-lee-v0.github.io/thesis-scout/#review-NEO.TO) | Magnetic powders and sintered magnets | **Conditional Skip** | CAD 21.51 | 19.98–25.08 | Can repeat orders cover the cost of running the new European production line? |
+| [USA Rare Earth (USAR)](https://johnson-lee-v0.github.io/thesis-scout/#review-USAR) | Sintered magnet blocks | **Conditional Skip** | USD 0.87 | 0.75–1.21 | Will sales of blocks turn into repeat purchases of finished magnets? |
+
+Each target combines two methods for the most likely case. The range shows the two method values. The company page gives the separate stress test. The local listings use consolidated statements and values in the trading currency. Neo reports in US dollars and trades in Canadian dollars. USA Rare Earth had too little operating history for a numerical estimate from the anonymous inputs. Scout used a named forecast with independent review.
+
+</details>
+
+<details>
 <summary>January 1, 2027 · Global Conflict · Satellite and defense reviews</summary>
 
 The [Global Conflict](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=GlobalConflict) filter includes all five alongside the earlier cases. The conflict link explains why Scout examined each company. No benefit from escalation is assumed. The January 1 reviews use the December 31, 2026 close. Each 12-month model target is the midpoint of two estimates for the same operating case. The range is in the currency shown for the target. Each company page gives the downside case separately.

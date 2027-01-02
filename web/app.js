@@ -147,7 +147,21 @@
     "vspace": "https://investors.viasat.com/news-releases/news-release-details/viasat-selected-us-space-force-deliver-dual-band-satellite",
     "planetQ": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526493236/pl-20261031.htm",
     "b2Delivery": "https://www.usaspending.gov/award/CONT_AWD_FA861626FB008_9700_FA861624DB001_9700",
-    "danaProForma": "https://www.sec.gov/Archives/edgar/data/26780/000119312526482014/d192234dex993.htm"
+    "danaProForma": "https://www.sec.gov/Archives/edgar/data/26780/000119312526482014/d192234dex993.htm",
+    "rrxs": "https://www.thomsonlinear.com/downloads/screws/Precision_Screw_Assemblies_cten.pdf#page=146",
+    "rrxm": "https://www.kollmorgen.com/en-us/products/motors/direct-drive/tbm2g-series-frameless",
+    "hwt": "https://www.hiwin.tw/news_content.aspx?newsID=25598",
+    "delta": "https://www.deltaww.com/en-US/landing/delta-logistics-solutions",
+    "novs": "https://ati.novanta.com/product/varo-force-torque-sensor/",
+    "novm": "https://novanta.com/robotics-automation/application/humanoid/",
+    "mp": "https://mpmaterials.com/product/ndfeb-magnets",
+    "mog": "https://www.moog.com/products/screws/planetary-roller-screws.html",
+    "cw": "https://actuation.curtisswright.com/en-gb/products/integrated-motor-actuators/gsx-series-integrated-motor-actuator",
+    "usar": "https://www.usare.com/operations/",
+    "neo": "https://www.neomaterials.com/neo-performance-materials-reports-third-quarter-2026-results/",
+    "cwpl": "https://actuation.curtisswright.com/sites/default/files/Industrial-Exlar/Exlar-Products/Exlar-Legacy-Product-Support/I-Series/27667_I-Series-Manual-Rev-V.pdf#page=5",
+    "neoNd": "https://www.neomaterials.com/wp-content/uploads/2026/03/NPM-Q425-MDA.pdf#page=6",
+    "usarQ": "https://www.sec.gov/Archives/edgar/data/1970622/000197062226000066/exhibit991-earningsrelease.htm"
 };
   const sourcesFor=rows=>sourceList(rows.map(([label,key])=>({label,url:evidenceLinks[key]})));
   // Match venue, SEC identifier, original study layer and any local symbol.
@@ -294,8 +308,95 @@
     {layer:'Robotics',title:'Robotics & drones',hash:'#companies?theme=Robotics',
       note:'Start with finished systems, then follow the components that move, power and guide them. Each rating covers the whole company.'}
   ];
+  // Material and product links never confer a stock call or name a buyer.
+  const componentListings={
+    "RRX":["NYSE", "RRX", 82811, "Robotics"],
+    "2049.TW":["TWSE", "2049", null, "Robotics"],
+    "2308.TW":["TWSE", "2308", null, "Infrastructure"],
+    "NOVT":["NASDAQ", "NOVT", 1076930, "Robotics"],
+    "MP":["NYSE", "MP", 1801368, "Robotics"],
+    "CW":["NYSE", "CW", 26324, "Robotics"],
+    "USAR":["NASDAQ", "USAR", 1970622, "Robotics"],
+    "MOG.A":["NYSE", "MOG.A", 67887, "Robotics"],
+    "NEO.TO":["TSX", "NEO", null, "Robotics"]
+  };
+  const robotParts=[
+    ['Planetary roller screw','Converts rotation into a straight push. A leg can use it to carry a load.','linear actuation planetary roller screws linear motion',[
+      ['2049.TW','Robot demonstration','HIWIN built planetary roller screws into its own humanoid. Check whether other builders place repeat orders.','hwt'],
+      ['RRX','Catalog product','Regal’s Thomson business sells the NRS planetary roller screw. Check whether robot builders choose it over a ball screw or a rotary joint.','rrxs'],
+      ['MOG.A','Catalog product','Moog makes planetary roller screws for demanding applications. A lower-cost robot design may use a different mechanism.','mog'],
+      ['CW','Related design','Exlar documented a planetary screw in its older I Series. The GSX uses an inverted roller screw. Count these as industrial experience.','cwpl','cw']
+    ]],
+    ['Frameless torque motor','Turns a joint without a separate motor housing. Building the motor into the joint saves space.','frameless torque motors frameless motors rotor stator robot joints',[
+      ['NOVT','Humanoid product','Novanta offers the Omni+ motor for humanoid joints. Look for repeat production orders, then check how much profit each motor adds.','novm'],
+      ['RRX','Catalog product','Regal’s Kollmorgen business offers TBM2G motors for compact joints. A design win still needs production volume.','rrxm'],
+      ['2308.TW','Related supplier · AI','Delta offers a frameless torque motor for automation. Its main Scout coverage remains AI infrastructure.','delta']
+    ]],
+    ['Harmonic reducer','This compact gear slows a fast motor and increases turning force, helping a joint move precisely.','harmonic reducers strain wave gears strain-wave gearing gearbox',[
+      ['2049.TW','Robot demonstration','HIWIN integrated harmonic reducers into its own humanoid. Look for sales to other robot builders and the profit on each unit.','hwt']
+    ]],
+    ['Six-axis force sensor','Measures pushes and twists in three directions each. A hand can use that feedback to adjust its grip.','six axis force sensor six-axis force sensors six-axis force torque sensing force-torque sensors 6 axis 6-axis',[
+      ['NOVT','Catalog product','ATI’s Varo measures force and torque on six axes. Check whether builders pay for a separate sensor or use motor signals to estimate loads.','novs']
+    ]],
+    ['Neodymium magnet','A motor can deliver the same turning force in less space. Different designs use different amounts of magnet material.','ndfeb neodymium magnets rare earth magnets magnetic materials',[
+      ['MP','Magnet manufacturer','MP Materials makes neodymium-iron-boron magnets. Track shipments customers accept and the cost of producing each tonne.','mp'],
+      ['USAR','Magnet facility','Stillwater sold sintered magnet blocks in the third quarter of 2026. Watch for repeat orders for finished magnets.','usar','usarQ'],
+      ['NEO.TO','Automotive shipments','Neo shipped sintered magnets to an electric vehicle motor customer. A robotics customer would require separate evidence.','neo','neoNd']
+    ]]
+  ];
+  function componentListing(t){
+    const r=profile(t);
+    if(!Object.hasOwn(componentListings,t)||!r||r.ticker!==t||r.readingVerified!==true)return false;
+    const [venue,symbol,cik,layer]=componentListings[t];
+    return r.venue===venue&&r.symbol===symbol&&(r.cik??null)===cik&&r.layer===layer;
+  }
+  function partTerms(t){
+    if(!componentListing(t))return '';
+    return robotParts.filter(row=>row[3].some(a=>a[0]===t)).map(
+      ([part,,terms])=>['humanoid robots',part,terms].join(' ')).join(' ');
+  }
+  function robotPartMap(t=null){
+    if(t&&!componentListing(t))return null;
+    const rows=[];
+    for(const [part,description,,firms] of robotParts){
+      const group=box('part-makers');
+      for(const [ticker,what,meaning,source,extra] of firms){
+        if((t&&t!==ticker)||!componentListing(ticker))continue;
+        const line=box('part-evidence');
+        if(!t){
+          const current=conditionalRating(ticker,'current'),call=current||validCall(ticker,'current');
+          const name=link(profile(ticker).name,'#review-'+ticker);
+          const symbol=el('span','part-symbol',ticker);
+          const state=el('span','part-state',call?(current?'Conditional ':'')+call.rating:'Unrated');
+          if(call)state.classList.add('is-'+call.rating.toLowerCase());
+          name.append(symbol,state);
+          if(call){
+            const day=call.asOf||call.as_of;
+            const date=el('time','small soft',showDate(day));
+            date.dateTime=day;
+            name.append(date);
+          }
+          line.append(name);
+        }
+        const proof=link(what,evidenceLinks[source]);
+        const refs=box('part-refs',proof);
+        proof.setAttribute('aria-label',ticker+' · '+part+' · '+what+' source');
+        if(extra)refs.append(link(ticker==='CW'?'GSX product':ticker==='NEO.TO'?'Magnet materials':ticker==='USAR'?'Q3 sales':'Motor range',evidenceLinks[extra]));
+        line.append(refs);
+        group.append(box('part-supplier',line,p(meaning)));
+      }
+      if(group.childElementCount)rows.push(box('part-group',box('part-function',heading(part,3),p(description)),group));
+    }
+    if(!rows.length)return null;
+    const map=fold(t?'Where the business fits in a humanoid robot':'Inside a humanoid robot · Parts and suppliers',
+      p('Each rating covers the whole company. A demonstration or product listing cannot tell us who won a production order, how many parts a robot uses or what the supplier earns.'),
+      ...rows);
+    map.className='part-map';
+    return map;
+  }
+
   // The first part of each Robotics role identifies its step in the chain.
-  const supplyChain=['Drones','Robots','Motion','Power','Vision','Sensors','Compute','Platforms'];
+  const supplyChain=['Drones','Robots','Motion','Power','Materials','Vision','Sensors','Compute','Platforms'];
   function supplyOrder(t){
     const n=supplyChain.indexOf(assignment(t)?.focus||profile(t)?.role?.split(' · ')[0]);
     return n<0?supplyChain.length:n;
@@ -305,7 +406,7 @@
     if(!companies.length)return null;
     const steps=[
       ['Finished systems',['Drones','Robots'],'Who actually pays? Look for funded orders, accepted installations and repeat purchases. Treat a contract ceiling as a limit on possible sales.'],
-      ['Motion and power',['Motion','Power'],'Motors and actuators move the machine. Guides and screws position the load. Battery cells power mobile equipment. Follow orders for parts, then check factory costs and warranty claims.'],
+      ['Motion and power',['Motion','Power','Materials'],'Motors and screws move the machine. Magnets help drive the motors. Batteries power mobile equipment. Check whether orders cover factory costs and warranty claims.'],
       ['Vision and sensing',['Vision','Sensors'],'Cameras inspect work, thermal sensors detect heat and lidar measures distance. Separate repeat shipments from trials. Check whether lower unit prices absorb the volume gains.'],
       ['Onboard computing',['Compute'],'Processors turn sensor data into decisions on the device. Engineering fees can arrive well before production. Check whether the design leads to recurring chip sales.'],
       ['Delivery platforms',['Platforms'],'A delivery service can match a customer with a robot. Compare the cost per trip with a human courier and check how long each robot sits idle.']
@@ -498,6 +599,11 @@
   // The operating archive also includes the previous interim. A forecast
   // uses the specific annual and latest interim approved for its own listing.
   const regionalReports={
+    "NEO.TO": {
+      "annual": "https://www.neomaterials.com/wp-content/uploads/2026/03/NPM-2025YE-FS.pdf",
+      "quarter_latest": "https://www.neomaterials.com/wp-content/uploads/2026/11/Q326-FS-11-09-vF.pdf",
+      "quarter_previous": "https://www.neomaterials.com/wp-content/uploads/2026/08/NPM-Q226-MDA-Final.pdf"
+    },
     "2308.TW": {
       "annual": "https://filecenter.deltaww.com/ir/download/financial_report/Q4%202025_chi_%20Consolidated%20Financial%20Report.pdf",
       "quarter_latest": "https://filecenter.deltaww.com/ir/download/financial_report/Q32026_chi_Consolidated%20Financial%20Report.pdf",
@@ -1417,7 +1523,7 @@
     const root='https://www.sec.gov/Archives/edgar/data/';
     const local=Object.hasOwn(regionalReports,t);
     const reports=local?[regionalReports[t].annual,regionalReports[t].quarter_latest]:null;
-    if(local&&(s||profile(t)?.venue!==(t==='HPS.A.TO'?'TSX':'TWSE')||
+    if(local&&(s||profile(t)?.venue!==(t.endsWith('.TO')?'TSX':'TWSE')||
        profile(t)?.symbol!==t.replace(/\.(?:TW|TO)$/,'')||row.sources?.length!==reports.length))return null;
     const source=r=>exactFields(r,['label','url'])&&caption(r.label)&&typeof r.url==='string'&&
       (local?reports.includes(r.url):r.url.startsWith(root)&&/^\d+\/\d+\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/.test(r.url.slice(root.length)));
@@ -2414,6 +2520,8 @@
     const b=briefFor(t,s);
     if(b)main.append(readerGuide(t,s,b,review));
     else appendReviewPlan(main,t,s);
+    const robot=robotPartMap(t);
+    if(robot)main.append(robot);
     const tie=exposureDetail(t);
     if(tie)main.append(tie);
     const related=companyReports(t);
@@ -2713,6 +2821,7 @@
     const directoryIntro=themes.length?Array.from(main.children||[]):[];
     const eventTitle=themes.length?box('event-title'):null;
     const chain=themes.length?chainGuide(names):null;
+    const parts=chain?robotPartMap():null;
     const eventBrief=themes.some(theme=>theme.layer==='GlobalConflict')?box('event-brief',
       label('Cuba · December 28, 2026'),
       heading('Who could get paid first?',2),
@@ -2812,6 +2921,7 @@
       const more=exposures(t).map(item=>[exposureText(item),item.sector,areaFor(item,'middle')?'Middle East':''].join(' '));
       if(more.length)more.push('Global Conflict');
       if(powerNames.includes(t)&&inAI(t))more.push('solid-state transformers solid state transformers SST power conversion 800 V');
+      more.push(partTerms(t));
       return [t,book[t].name,book[t].theme,book[t].focus,profile(t)?.role,kind,...more,
         decision,c?.basis].join(' ').toLowerCase().includes(q);
     }
@@ -2856,6 +2966,10 @@
         if(chain){
           chain.hidden=!robotics||!!q||filter!=='all'||rating!=='all';
           if(chain.hidden)chain.open=false;
+          if(parts){
+            parts.hidden=chain.hidden;
+            if(parts.hidden)parts.open=false;
+          }
         }
         sort.options[0].textContent=focus?'Direct links first':robotics?'Supply chain':'Pending first';
         for(const link of shortcuts){
@@ -2919,6 +3033,7 @@
     main.append(tools);
     if(conflict)main.append(conflict.summary);
     if(cyber)main.append(cyber);
+    if(parts)main.append(parts);
     if(chain)main.append(chain);
     main.append(dataRows);
     const priorLayer=layers&&saved?.layer&&Array.from(main.querySelectorAll('.ai-filter'))

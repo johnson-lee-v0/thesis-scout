@@ -628,7 +628,7 @@ def _pulse(body, now):
 # common words to financial or brand contexts. A bare CAT, ICE, NOW, IA, LOW,
 # PL, BE, ANT, HAS or COST would otherwise catch many unrelated stories.
 NAMES = {
-    "2049.TW": r"HIWIN|上銀科技",
+    "2049.TW": r"HIWIN(?![ -]+(?:MIKRO|MICRO))|上銀科技",
     "2317.TW": r"Hon Hai(?: Precision)?",
     "2303.TW": r"UMC (?:foundry|shares|reports|revenue)",
     "2357.TW": r"ASUS",
@@ -846,6 +846,12 @@ def directory(reset):
 # Exact security tags are always allowed. Require business context for
 # ambiguous words such as a travel visa, a coherent argument or a cargo bill.
 _BRAND = {
+    "NOVT":r"Novanta(?: Motion)?|ATI Industrial Automation",
+    "MP":r"MP Materials",
+    "CW":r"Curtiss[-– ]Wright|Exlar(?: Actuators| Automation)?",
+    "USAR":r"USA Rare Earth",
+    "MOG.A":r"Moog(?:,? Inc\.?| (?:Aerospace|Aviation|Defense|Industrial|Space|Aircraft|Class A|Flight|Motion Control))",
+    "NEO.TO":r"Neo Performance Materials|Magnequench",
     "BKSY":r"BlackSky|(?-i:BKSY)",
     "PL":r"Planet Labs",
     "2308.TW":r"Delta Electronics",
@@ -898,7 +904,7 @@ _BRAND = {
     "SKHY":r"SK[- ]?hynix", "TDY":r"Teledyne", "UBER":r"Uber",
     "V":r"Visa(?:,? Inc| cards?| payments?| stock| shares| earnings| reports?| raises| cuts| wins?| launches| and Mastercard)|Mastercard and Visa",
 }
-_CONTEXTUAL = frozenset(("ETN", "PGR", "RACE", "HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
+_CONTEXTUAL = frozenset(("MOG.A", "ETN", "PGR", "RACE", "HIG", "QMCO", "ADBE", "FFIV", "COHR", "GLW", "HPQ", "OUST", "RTX", "SBGI", "SEB", "V"))
 
 
 @lru_cache(maxsize=1024)
@@ -930,7 +936,7 @@ def feed_patterns(t, name):
         phrases.append("(?-i:"+re.escape(name)+")")
     company = re.compile(r"(?<!\w)(?:"+"|".join(phrases)+r")(?!\w)", re.I)
     # Local issuer names also appear in Chinese headlines without word separators.
-    local = {"2308.TW":"台達電|臺達電","2330.TW":"台積電|臺積電","2454.TW":"聯發科"}.get(t)
+    local = {"2049.TW":"上銀科技","2308.TW":"台達電|臺達電","2330.TW":"台積電|臺積電","2454.TW":"聯發科"}.get(t)
     if local:
         company = re.compile(company.pattern+"|"+local, re.I)
     return company, tags

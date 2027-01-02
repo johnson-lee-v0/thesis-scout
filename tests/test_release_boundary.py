@@ -757,18 +757,24 @@ class ReleaseBoundary(unittest.TestCase):
             return
         studies=snapshot["issuerStudies"]
         self.assertNotIn("Robotics",{item["layer"] for item in studies["layers"]})
-        roles={"Drones":{"AVAV","RCAT","KTOS"},"Robots":{"SYM","TER"},
-               "Motion":{"RRX","2049.TW"},"Power":{"AMPX"},"Vision":{"CGNX"},
-               "Sensors":{"TDY","OUST"},"Compute":{"AMBA"}}
+        roles={"Drones":{"AVAV","RCAT","KTOS"},
+               "Robots":{"SYM","TER"},
+               "Motion":{"RRX","2049.TW","CW","MOG.A"},
+               "Power":{"AMPX"},
+               "Vision":{"CGNX"},
+               "Sensors":{"TDY","OUST","NOVT"},
+               "Compute":{"AMBA"},
+               "Materials":{"MP","USAR","NEO.TO"}}
         group={t:p for t,p in studies["profiles"].items() if p["layer"]=="Robotics"}
         self.assertEqual(group.keys(),set().union(*roles.values()))
         self.assertFalse(set(group)&snapshot["stockCalls"].keys())
         for role,names in roles.items():
             self.assertEqual({t for t,p in group.items() if p["role"].startswith(role+" · ")},names)
         for ticker,p in group.items():
-            venue=("TWSE" if ticker=="2049.TW" else
-                   "NYSE" if ticker in {"AMPX","RRX","TDY"} else "NASDAQ")
-            self.assertEqual((p["venue"],p["symbol"]),(venue,ticker.split(".")[0]))
+            venue=("TWSE" if ticker.endswith(".TW") else "TSX" if ticker.endswith(".TO") else
+                   "NYSE" if ticker in {"AMPX","RRX","TDY","MP","CW","MOG.A"} else "NASDAQ")
+            symbol=ticker.rsplit(".",1)[0] if venue in ("TSX","TWSE") else ticker
+            self.assertEqual((p["venue"],p["symbol"]),(venue,symbol))
             self.assertTrue(p["proof"] and p["test"] and p["sources"] and all(p["scenario"].values()))
             regular=studies["stockCalls"].get(ticker)
             case=p.get("conditionalRating")
@@ -795,6 +801,10 @@ class ReleaseBoundary(unittest.TestCase):
                 self.assertEqual({v["url"] for v in note["sources"]},
                                  {url for period,url in ev._HIWIN_REPORTS.values()})
                 self.assertEqual(case["valuation"]["currency"],"TWD")
+            elif ticker in ev._REGIONAL_STUDIES:
+                approved=ev._REGIONAL_STUDIES[ticker]
+                self.assertEqual(case["valuation"]["currency"],approved["currency"])
+                ev._regional_forecast(ticker,p,case,{v["url"] for v in note["sources"]})
             else:
                 self.assertTrue(all(item["url"].startswith("https://www.sec.gov/Archives/edgar/data/")
                                     for item in note["sources"]))
@@ -1018,6 +1028,48 @@ class ReleaseBoundary(unittest.TestCase):
         with patch.dict(studies["fundScope"]["S.TO"],first="2026-03-31",gap=""),self.assertRaises(ValueError):
             ev._reading_guide(studies)
 
+    def test_component_reviews_have_one_governing_listing_and_forecast_each(self):
+        snapshot=scout.read(scout.ROOT/"snapshot.json")
+        if "issuerStudies" not in snapshot:
+            return
+        studies=snapshot["issuerStudies"]
+        expected={
+            'NOVT': ('NASDAQ', 'NOVT', 1076930, 'Skip', 'USD', False),
+            'MP': ('NYSE', 'MP', 1801368, 'Skip', 'USD', False),
+            'CW': ('NYSE', 'CW', 26324, 'Watch', 'USD', False),
+            'USAR': ('NASDAQ', 'USAR', 1970622, 'Skip', 'USD', True),
+            'MOG.A': ('NYSE', 'MOG.A', 67887, 'Skip', 'USD', False),
+            'NEO.TO': ('TSX', 'NEO', None, 'Skip', 'CAD', True)}
+        for t,line in expected.items():
+            with self.subTest(t=t):
+                p=studies["profiles"][t]
+                c=studies["stockCalls"].get(t) or p["conditionalRating"]
+                self.assertEqual((p["venue"],p["symbol"],p.get("cik"),c["rating"],
+                                  c.get("valuation",c)["currency"],"conditionalRating" in p),line)
+                self.assertTrue(p["readingVerified"])
+                self.assertEqual(p["layer"],"Robotics")
+                self.assertEqual(studies["ratingReviews"][t]["rating"],c["rating"])
+                self.assertEqual(studies["explanations"][t]["decisionRef"],ev.forecast_key(t,c))
+                self.assertIn(t,studies["marketNarratives"])
+                # The evidence belongs with the relevant business line, even when it is not the first row.
+                rows=studies["explanations"][t]["drivers"]
+                support=studies["decisionTests"][t]
+                linked={"CW":"Naval and power","NOVT":"Medical sales","MP":"New magnet plant",
+                        "MOG.A":"Commercial aircraft","NEO.TO":"Rare metals","USAR":"Brazilian mine"}
+                if t in linked:
+                    self.assertEqual(rows[support["driver"]]["label"],linked[t])
+                self.assertEqual(len({row["url"] for row in p["documents"].values()}),3)
+                if t in ev._REGIONAL_STUDIES:
+                    cited={row["url"] for row in p["sources"]}
+                    for change in ({"symbol":"OTHER"},{"venue":"NYSE"},{"ticker":"OTHER"}):
+                        with self.assertRaises(ValueError):
+                            ev._regional_forecast(t,dict(p,**change),c,cited)
+                if t=="MOG.A":
+                    a=p["documents"]["annual"]
+                    q=p["documents"]["quarter_latest"]
+                    self.assertEqual(a["period"],q["period"])
+                    self.assertNotEqual(a["url"],q["url"])
+
     def test_conflict_cases_keep_the_approved_pair_and_listing_currency(self):
         studies=scout.read(scout.ROOT/"snapshot.json")["issuerStudies"]
         approved={"NOC":("NYSE",1133421,"Watch","USD",572.63,594.67,616.71),
@@ -1144,13 +1196,16 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),105)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),109)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
-                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','HPS.A.TO','2308.TW','MDA.TO','QMCO','S.TO'})
+                             {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','HPS.A.TO','2308.TW','MDA.TO','NEO.TO','QMCO','S.TO'})
             self.assertEqual(activity["splits"],{'BKNG': [25, 1, 1], 'CRWD': [4, 4, 1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),112)
+            self.assertEqual(len(rows),117)
+            motion={'CW': [2, 2, 2], 'MOG.A': [0, 0, 0], 'MP': [1, 1, 1], 'NOVT': [0, 2, 1], 'USAR': [0, 0, 0]}
+            self.assertEqual({t:rows[t]["n"] for t in motion},motion)
+            self.assertEqual(studies["fundScope"]["MOG.A"],dict(first="2026-03-31",link=False,gap=""))
             self.assertEqual({t:rows[t]["n"] for t in ("BKSY","PL","NOC","VSAT")},
                              {"BKSY":[1,0,0],"PL":[1,1,0],"NOC":[3,3,4],"VSAT":[1,1,1]})
             self.assertEqual(studies["fundScope"]["MDA.TO"], dict(first=None,gap="local",link=False))
@@ -1174,7 +1229,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),109)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),114)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

@@ -11,6 +11,22 @@ import guard
 
 
 class PublicationTest(unittest.TestCase):
+    def test_component_guide_links_are_exact_and_display_only(self):
+        path=Path(guard.__file__).parent/"web"/"app.js"
+        js=path.read_bytes()
+        guard.inspect("web/app.js",js)
+        for part in (b"Planetary roller screw",b"Frameless torque motor",
+                     b"Harmonic reducer",b"Six-axis force sensor",b"Neodymium magnet"):
+            self.assertIn(part,js)
+        ref=b"https://www.hiwin.tw/news_content.aspx?newsID=25598"
+        self.assertIn(ref,js)
+        for other in (ref[:-1]+b"4",ref+b"&extra=1",ref.replace(b"hiwin.tw",b"example.org")):
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("web/app.js",js.replace(ref,other))
+        self.assertFalse(guard.research_link(ref.decode()))
+        with self.assertRaises(guard.Blocked):
+            guard.inspect("snapshot.json",b'["'+ref+b'"]')
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -177,7 +193,12 @@ class PublicationTest(unittest.TestCase):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
         raw=js.split("const evidenceLinks=",1)[1].split(";",1)[0]
         links=json.loads(raw)
-        self.assertEqual(len(links),27)
+        parts=set('rrxs rrxm hwt delta novs novm mp mog cw usar neo cwpl neoNd usarQ'.split())
+        self.assertTrue(parts<=links.keys())
+        self.assertEqual(len(links.keys()-parts),27)
+        for key in parts:
+            with self.assertRaises(guard.Blocked):
+                guard.inspect("web/app.js",js.replace(links[key],links[key]+"-other").encode())
         self.assertEqual(len(set(links.values())),len(links))
         self.assertTrue(links["bksySec"].startswith("https://www.sec.gov/"))
         guard._context_links(js)

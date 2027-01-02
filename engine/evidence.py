@@ -1282,7 +1282,7 @@ def validate_financial_metrics(d, metrics):
     _inspect_snapshot(metrics)
 
 
-STUDY_DIGEST = 71349050222941493341163564324413484884128058786095195314143961675166187550376
+STUDY_DIGEST = 73623752168892910729149637617393452654603485686656114119739795627917275919382
 
 
 def _study_filings(refs, cik, day):
@@ -1804,7 +1804,7 @@ def _rating_review_matches(t,row,studies):
     note=studies["explanations"].get(t)
     brief=studies["briefs"].get(t)
     tests=studies["decisionTests"].get(t)
-    return (type(row) is dict and set(row) in (_REVIEW_FIELDS,_REVIEW_FIELDS|{"observed"}) and note and brief and tests
+    return (type(row) is dict and _REVIEW_FIELDS <= row.keys() <= _REVIEW_FIELDS | {"observed","earlierReview"} and note and brief and tests
             and note["ticker"]==t and row["previous"]==note["rating"]
             and row["rating"] in ("Buy","Watch","Skip")
             and row["reviewRef"]==forecast_key(t,[note,brief,tests]))
@@ -1822,6 +1822,10 @@ def _rating_reviews(studies):
         profile=studies["profiles"].get(t,{})
         original=studies["stockCalls"].get(t) or profile.get("conditionalRating") or {}
         require(original.get("priceDate",original.get("referenceDate",row["priceDate"]))==row["priceDate"])
+        if "earlierReview" in row:
+            require(t in studies["stockCalls"])
+            earlier=_statement_day(row["earlierReview"])
+            require(model_day < earlier < min(_statement_day(original["due"]),model_day+timedelta(days=90)))
         for k in _REVIEW_TEXT:
             _decision_prose(row[k],220)
         if "observed" in row:

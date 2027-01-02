@@ -1800,6 +1800,8 @@
     if(!rows||Array.isArray(rows)||!Object.hasOwn(rows,t))return null;
     const review=rows[t],keys=['reason','entry','risk'];
     const more=review&&Object.hasOwn(review,'observed')?['observed']:[];
+    const earlier=review&&Object.hasOwn(review,'earlierReview');
+    if(earlier)more.push('earlierReview');
     if(!exactFields(review,['asOf','priceDate','previous','rating',...keys,...more])||
        !isoDay(studies.asOf)||!isoDay(review.asOf)||review.asOf>studies.asOf||
        !['Buy','Watch','Skip'].includes(review.rating))return null;
@@ -1812,7 +1814,12 @@
     if(!model||review.previous!==model.rating||review.asOf<model.asOf||
        !isoDay(review.priceDate)||review.priceDate>model.asOf||(datedClose&&datedClose!==review.priceDate)||
        !decisionFor(t,s,model)||!decisionCopy(keys.map(k=>review[k]),220))return null;
-    if(more.length){
+    if(earlier){
+      const limit=s?.due;
+      if(!s||!isoDay(limit)||!isoDay(review.earlierReview)||review.earlierReview<=s.as_of||
+         review.earlierReview>=limit||review.earlierReview>=daysAfter(s.as_of,90))return null;
+    }
+    if(Object.hasOwn(review,'observed')){
       const item=review.observed;
       if(!exactFields(item,['asOf','source','text','publisher'])||!isoDay(item.asOf)||item.asOf>model.asOf||
          typeof item.publisher!=='string'||!/^[A-Za-z0-9][A-Za-z .&'’0-9-]{1,39}$/.test(item.publisher)||
@@ -2085,7 +2092,8 @@
     if(!s&&!c&&(study?.stage!=='pending'||study.conditionalRating||studies.stockCalls[t]))return null;
     const start=s?s.as_of:c?c.asOf:study.asOf,original=(s||c)?.due;
     if(!isoDay(start)||(original!==undefined&&!isoDay(original)))return null;
-    const limit=daysAfter(start,s||c?90:30);
+    const earlier=s&&studies?.ratingReviews?.[t]?.earlierReview?ratingReviewFor(t,s)?.earlierReview:null;
+    const limit=earlier||daysAfter(start,s||c?90:30);
     return {due:original&&original<limit?original:limit,milestone:original>limit?original:null};
   }
   function nextCheck(due,cls='review-deadline',today=torontoDay()){
@@ -3116,7 +3124,7 @@
     const guide=fold('Rating guide',
       p('Buy means the reviewed price justified entry. Watch means a specific change could make the stock attractive. Skip means the case fell short at that price. The Sell filter groups Skip decisions. These assess new purchases only.'),
       p('Verified means the valuation passed the full review. Conditional means an independent reviewer checked a specific scenario while a requirement for the full rating remains open. A later rating review can change the entry decision using the same dated model and price comparison.'),
-      p('A review is required by the original deadline or 90 calendar days after the model date, whichever comes first. Unrated studies require review within 30 days of the study date. A later milestone remains a separate test. Check for new publications the day after each deadline. Dates use Toronto time.'),
+      p('A review is required by the original deadline or 90 calendar days after the model date, whichever comes first. If a study already promised an earlier check, that date stays in place when its rating is published. Unrated studies require review within 30 days of the study date. A later milestone remains a separate test. Check for new publications the day after each deadline. Dates use Toronto time.'),
       p('The model target is the estimated price per share in 12 months. Cash + stock shows total value per original share, including merger cash and the estimated value of any remaining shares. Two estimates set the range. Verified targets use the midpoint. Conditional targets use a weighted average of two estimates for the most likely outcome. The bear case has zero weight in the target. Its downside helps judge whether the potential gain is worth the risk.'),
       p('The market narrative explains why investors might pay a different price. Scout links a dated discussion or source and gives a way to test it. It is separate from the valuation, the fund sample and the rating.'),
       p('Test an entry price works in your browser. Where both methods have comparable positive starting figures, it also shows what happens if the multiples implied by your entry hold or fall 10%. The two periods must be about a year apart, within 340 to 469 days. Scout omits this comparison if a forecast is less than half or more than twice its starting figure.'),

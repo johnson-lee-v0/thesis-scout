@@ -970,18 +970,27 @@ class ReleaseBoundary(unittest.TestCase):
             regular=studies["stockCalls"].get(ticker)
             conditional=item.get("conditionalRating")
             if ticker in january2:
-                self.assertIsNone(regular)
                 self.assertIsNone(conditional)
-                self.assertEqual((item["stage"],item["blocker"]),("pending","publication"))
-                self.assertIn("no published rating",item["holdReason"].lower())
-                self.assertFalse({"reviewPath","workingCase","priceReference","targetBasis"} & item.keys())
-                for field in ("financialMetrics","explanations","ratingReviews"):
-                    self.assertNotIn(ticker,studies[field])
-                self.assertEqual(studies["decisionTests"][ticker]["view"],"gap")
+                self.assertEqual(item["stage"],"reviewed")
+                self.assertFalse({"blocker","holdReason","priceReference"} & item.keys())
+                self.assertTrue(regular and regular["checks"]["verified"] and regular["checks"]["release"])
+                self.assertEqual((regular["rating"],regular["currency"]),("Watch","USD"))
+                self.assertEqual(round((regular["low"]+regular["high"])/2,2),
+                                 {"CF":96.00,"CME":308.03,"ORLY":88.99}[ticker])
+                self.assertEqual(studies["ratingReviews"][ticker]["rating"],regular["rating"])
+                self.assertEqual(studies["ratingReviews"][ticker]["priceDate"],"2026-12-31")
+                row=studies["ratingReviews"][ticker]
+                self.assertEqual(row.get("earlierReview"),None if ticker=="CME" else "2027-02-01")
+                for invalid in ("2027-01-02",regular["due"],"2027-04-05"):
+                    altered=dict(studies,ratingReviews=dict(studies["ratingReviews"]))
+                    altered["ratingReviews"][ticker]=dict(row,earlierReview=invalid)
+                    with self.assertRaises(ValueError):
+                        ev._rating_reviews(altered)
+                self.assertIn(ticker,studies["financialMetrics"])
+                self.assertEqual(studies["decisionTests"][ticker]["view"],"implied")
                 self.assertEqual(studies["marketNarratives"][ticker]["source"],item["documents"]["quarter_latest"]["url"])
-                self.assertEqual(studies["briefs"][ticker]["caseRef"],ev.forecast_key(ticker,item))
+                self.assertEqual(studies["briefs"][ticker]["caseRef"],ev.forecast_key(ticker,studies["explanations"][ticker]))
                 self.assertTrue(all(row["url"].startswith(f"https://www.sec.gov/Archives/edgar/data/{cik}/") for row in item["documents"].values()))
-                continue
             self.assertNotEqual(bool(regular),bool(conditional))
             self.assertEqual(item["stage"],"reviewed" if regular else "pending")
             decision=regular or conditional

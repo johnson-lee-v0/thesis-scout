@@ -765,7 +765,16 @@ def research_link(raw):
 # Reviewed study citations are restricted to the static display.
 # Display references for theme links and power equipment. Exact static paths only.
 # The two technical PDFs contain encoded spaces, so compare before decoding.
+_THEME_NOTICES = frozenset({
+    20679103730382997288613085605088831836195255646316734684393057848004796917135,
+    68596480906450288353639296182901641144511488306471493378602837728279988596362,
+})
 _THEME_REFERENCES = frozenset({
+    20679103730382997288613085605088831836195255646316734684393057848004796917135,
+    68596480906450288353639296182901641144511488306471493378602837728279988596362,
+    78569472451575114304369552979764031709380457586991713042434990254689040227433,
+    51041811878947182458853090686922624010161997279561037845704101567735976375397,
+
     # US–Iran sources. Restrict each exception to the reviewed URL.
     26868368799455251491071449724542832138879898904564419611642715714850311550777,
     113037118026720173207065461305551054783449023150553617361231077102003889821871,
@@ -1012,6 +1021,9 @@ _RATING_LINKS = frozenset({
 
 # Exact dated links used only in the company narrative and its rendered copy.
 _NARRATIVE_LINKS = frozenset({
+    110111330939763153719420837001800788698902341456086450443370175632409202951871,  # www.sec.gov
+    94292936418416736111433475015665304290621384581347078940631815834691004317006,  # www.sec.gov
+    32589282043345889581200486766347242806175114514978509683439064564003596342053,  # www.sec.gov
     101126829970586453358531437108298844689581683180951163839750782768822440866597,  # www.neomaterials.com
     39218954341791468116149227676103831505823866273912862031523477649251106080131,  # www.sec.gov
     62468808207107358278261475766015124162653841941149372793830983937478462083775,  # www.sec.gov
@@ -1219,8 +1231,10 @@ def _urls(text, data, test=False, static=False, pages=()):
         fixture = test and (host in {"example.com", "example.org"} or host.endswith((".invalid", ".example")))
         # The filing identifier is a query parameter. Match the whole reviewed
         # citation, including the exact path and query, in the rendered page.
-        if static and int.from_bytes(hashlib.sha256(raw.encode()).digest(),"big")==_DART_FUND:
-            continue
+        if static:
+            citation = int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big")
+            if citation == _DART_FUND or citation in _THEME_NOTICES:
+                continue
         display = static and (raw in _DISPLAY or
                               int.from_bytes(hashlib.sha256(raw.encode()).digest(), "big") in (_TRANSCRIPTS | _STUDY_LINKS | _THEME_REFERENCES))
         require(host in HOSTS or fixture or display or raw in pages or
@@ -1332,7 +1346,7 @@ def _content(raw, data, static=False, test=False, pages=()):
                 path = match[0]
                 key = int.from_bytes(hashlib.sha256(path.encode()).digest(), "big")
                 article = re.search(r"//apnews\.com/article/[0-9a-f]{32}$",path)
-                if key in _COMPANY_EVIDENCE or (("%20" in path or "?newsID=" in path or article) and key in _THEME_REFERENCES):
+                if key in _COMPANY_EVIDENCE or key in _THEME_NOTICES or (("%20" in path or "?newsID=" in path or article) and key in _THEME_REFERENCES):
                     return " "
                 return path
             text = URL.sub(static_path, text)
@@ -1411,7 +1425,7 @@ def review_boundary(name, obj):
 
 # Bind the public study links to their exact purpose. A generic domain
 # permission, e.g. the SEC host, cannot authorize a different conflict citation.
-_CONTEXT_LINKS = 4522475226973726515231788215825716668126755973396672883842834257307223091127
+_CONTEXT_LINKS = 20523687968313051508576451236209207407118468263822859637351300292597800347099
 
 
 def _context_links(text):

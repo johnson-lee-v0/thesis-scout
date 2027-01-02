@@ -953,6 +953,8 @@ class ReleaseBoundary(unittest.TestCase):
                            'RACE': ('NYSE', 1648416),
                            'SONY': ('NYSE', 313838),
                            'TTWO': ('NASDAQ', 946581)})
+        january2={"CF":("NYSE",1324404),"CME":("NASDAQ",1156375),"ORLY":("NASDAQ",898173)}
+        expected.update(january2)
         expected.update(december31)
         self.assertEqual({t for t,p in profiles.items() if p["layer"]=="Individual"},expected.keys())
         self.assertNotIn("Individual",{layer["layer"] for layer in studies["layers"]})
@@ -960,13 +962,26 @@ class ReleaseBoundary(unittest.TestCase):
             item=profiles[ticker]
             self.assertEqual((item["venue"],item.get("cik")),(venue,cik))
             self.assertIs(item["readingVerified"],True)
-            self.assertEqual(item["asOf"],"2026-12-31" if ticker in december31 else "2026-12-30" if ticker in ("SNDK","ANET","CRDO","LEN","NFLX","OLED","TEM") else "2026-12-29")
+            self.assertEqual(item["asOf"],"2027-01-02" if ticker in january2 else "2026-12-31" if ticker in december31 else "2026-12-30" if ticker in ("SNDK","ANET","CRDO","LEN","NFLX","OLED","TEM") else "2026-12-29")
             self.assertNotIn(ticker,snapshot["stockCalls"])
             self.assertEqual(set(item["documents"]),{"annual","quarter_latest","quarter_previous"})
             self.assertTrue(item["role"] and item["proof"] and item["test"])
             self.assertTrue(all(item["scenario"].values()))
             regular=studies["stockCalls"].get(ticker)
             conditional=item.get("conditionalRating")
+            if ticker in january2:
+                self.assertIsNone(regular)
+                self.assertIsNone(conditional)
+                self.assertEqual((item["stage"],item["blocker"]),("pending","publication"))
+                self.assertIn("no published rating",item["holdReason"].lower())
+                self.assertFalse({"reviewPath","workingCase","priceReference","targetBasis"} & item.keys())
+                for field in ("financialMetrics","explanations","ratingReviews"):
+                    self.assertNotIn(ticker,studies[field])
+                self.assertEqual(studies["decisionTests"][ticker]["view"],"gap")
+                self.assertEqual(studies["marketNarratives"][ticker]["source"],item["documents"]["quarter_latest"]["url"])
+                self.assertEqual(studies["briefs"][ticker]["caseRef"],ev.forecast_key(ticker,item))
+                self.assertTrue(all(row["url"].startswith(f"https://www.sec.gov/Archives/edgar/data/{cik}/") for row in item["documents"].values()))
+                continue
             self.assertNotEqual(bool(regular),bool(conditional))
             self.assertEqual(item["stage"],"reviewed" if regular else "pending")
             decision=regular or conditional
@@ -1196,13 +1211,17 @@ class ReleaseBoundary(unittest.TestCase):
         if activity["period"]=="2026-09-30":
             self.assertEqual(activity["through"],"2026-11-30")
             self.assertEqual((activity["selected"],activity["rosterDate"]),(83,"2026-12-29"))
-            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),109)
+            self.assertEqual(sum(item["link"] for item in studies["fundScope"].values()),112)
             self.assertEqual(set(studies["fundScope"])-set(activity["rows"]),
                              {'2049.TW','2330.TW','2454.TW','ANT','CVE.TO','HPS.A.TO','2308.TW','MDA.TO','NEO.TO','QMCO','S.TO'})
             self.assertEqual(activity["splits"],{'BKNG': [25, 1, 1], 'CRWD': [4, 4, 1]})
             self.assertEqual([activity["rows"][t]["nlarge"] for t in ("HDSN","BKD","MSFT","CRWD")],[0,0,2,0])
             rows=activity["rows"]
-            self.assertEqual(len(rows),117)
+            self.assertEqual(len(rows),120)
+            for t,history in {"CF":[0,0,1],"CME":[5,7,7],"ORLY":[3,3,4]}.items():
+                self.assertEqual(rows[t]["n"],history)
+                self.assertEqual(rows[t]["sample"],78)
+                self.assertEqual(studies["fundScope"][t],dict(first="2026-03-31",link=True,gap=""))
             motion={'CW': [2, 2, 2], 'MOG.A': [0, 0, 0], 'MP': [1, 1, 1], 'NOVT': [0, 2, 1], 'USAR': [0, 0, 0]}
             self.assertEqual({t:rows[t]["n"] for t in motion},motion)
             self.assertEqual(studies["fundScope"]["MOG.A"],dict(first="2026-03-31",link=False,gap=""))
@@ -1229,7 +1248,7 @@ class ReleaseBoundary(unittest.TestCase):
             self.assertEqual(rows["CCL"]["n"],[2,2])
             self.assertEqual(rows["SKHY"],dict(sample=80,n=[3],shares=[1366019]))
             self.assertEqual(studies["fundScope"]["ANT"]["first"],"2026-12-31")
-            self.assertEqual(sum("nlarge" in row for row in rows.values()),114)
+            self.assertEqual(sum("nlarge" in row for row in rows.values()),117)
             self.assertNotIn("managers",activity)
 
     def test_invalid_aggregate_cannot_be_approved_by_recomputing_a_stamp(self):

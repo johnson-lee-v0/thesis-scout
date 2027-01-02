@@ -204,12 +204,18 @@ class PublicationTest(unittest.TestCase):
               studies.profiles[ticker]={ticker,venue,cik,layer,symbol,readingVerified:true};
             }
             const names=key=>Object.keys(studies.profiles).filter(t=>exposures(t).some(x=>areaFor(x,key))).sort();
-            const expected='2330.TW AAL AVAV CCL CVE.TO LHX LMT NOC PL RTX SPCX'.split(' ');
+            const expected='2330.TW AAL AVAV CCL CF CME CVE.TO LHX LMT NOC PL RTX SPCX'.split(' ');
             assert.deepEqual(names('iran'),expected);
             assert.deepEqual(names('cuba'),'AAL CCL IDT LHX LMT RTX S.TO SEB'.split(' '));
             assert.deepEqual(names('israel'),['RTX']);
             assert.deepEqual(names('middle'),expected);
-            assert.equal(names('all').length,20);
+            assert.equal(names('all').length,22);
+            assert.deepEqual(exposures('ORLY'),[]);
+            for(const t of ['CF','CME']){
+              assert.equal(studies.profiles[t].layer,'Individual');
+              assert.equal(exposures(t)[0].sector,'civil');
+              assert.equal(exposures(t)[0].refs[0][1],'iran'+t);
+            }
             for(const t of expected){
               const row=studies.profiles[t];
               const links=exposures(t).filter(x=>x.area==='iran');
@@ -233,8 +239,19 @@ class PublicationTest(unittest.TestCase):
         links=json.loads(raw)
         parts=set('rrxs rrxm hwt delta novs novm mp mog cw usar neo cwpl neoNd usarQ'.split())
         gulf=set(('iranNews iranFlow iranRoute iranStocks iranMotor iranGulf iranOrder iranLaser '
-                  'iranCost iranAir iranSea iranPrice iranWafer iranGrid iranNetwork iranAccess').split())
+                  'iranCost iranAir iranSea iranPrice iranWafer iranGrid iranNetwork iranAccess iranCF iranCME iranCF2 iranCME2 iranSafety iranInventory iranFuel iranFertilizer iranContracts').split())
         self.assertTrue((parts|gulf)<=links.keys())
+        import hashlib
+        rows=[links[k] for k in ('iranSafety','iranInventory')]
+        self.assertEqual({int.from_bytes(hashlib.sha256(x.encode()).digest(),'big') for x in rows}, guard._THEME_NOTICES)
+        self.assertLess(guard._THEME_NOTICES,guard._THEME_REFERENCES)
+        for notice in rows:
+            guard.inspect('web/app.js',notice.encode())
+            with self.assertRaises(guard.Blocked):
+                guard.inspect('data.json',json.dumps({'item':notice}).encode())
+            for altered in (notice.split('?')[0],notice.split('=')[0]+'=3',notice+'-other',notice+'&v=1'):
+                with self.assertRaises(guard.Blocked):
+                    guard.inspect('web/app.js',altered.encode())
         self.assertEqual(len(links.keys()-parts-gulf),27)
         for key in parts|gulf:
             with self.assertRaises(guard.Blocked):

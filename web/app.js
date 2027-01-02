@@ -177,11 +177,21 @@
     "iranWafer": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-04/3cef85204275f94fd111485cfdf4adb3c0263c45/TSMC%201Q26%20Transcript.pdf",
     "iranGrid": "https://focustaiwan.tw/business/202609180019",
     "iranNetwork": "https://www.investing.com/news/world-news/exclusiveus-has-for-years-asked-musk-to-alter-starlink-service-in-ukraine-middle-east-sources-say-4970529",
-    "iranAccess": "https://apnews.com/article/9c153cf164959ddd99e4d0f0d4ebd544"
+    "iranAccess": "https://apnews.com/article/9c153cf164959ddd99e4d0f0d4ebd544",
+    "iranCF": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000025/cf-20260930.htm",
+    "iranCME": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000068/cme-20260930.htm",
+    "iranCF2": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000019/cf-20260630.htm",
+    "iranCME2": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000047/cme-20260630.htm",
+    "iranSafety": "https://www.ukmto.org/-/media/ukmto/products/20270102-ukmto_advisory_1-003_27.pdf?rev=71b4e0d574a64f0b9e7d06acbb3c5759#page=1",
+    "iranFuel": "https://www.cna.com.tw/news/ahel/202612310250.aspx",
+    "iranInventory": "https://www.moea.gov.tw/Mns/populace/news/News.aspx?kind=1&menu_id=40&news_id=124672",
+    "iranFertilizer": "https://blogs.worldbank.org/en/opendata/fertilizer-prices-retreat-as-urea-supplies-recover--but-phosphat",
+    "iranContracts": "https://www.cmegroup.com/media-room/press-releases/2026/12/02/cme-group-hits-recordnovemberadvof395millioncontractsup19yearove"
 };
   const sourcesFor=rows=>sourceList(rows.map(([label,key])=>({label,url:evidenceLinks[key]})));
   // Match venue, SEC identifier, original study layer and any local symbol.
   const conflictCases={
+    CF:['NYSE',1324404,'Individual'],CME:['NASDAQ',1156375,'Individual'],
     'CVE.TO':['TSX',1475260,'Individual','CVE'],'2330.TW':['TWSE',1046179,'Chips','2330'],
     'S.TO':['TSX',null,'Cuba','S'],IDT:['NYSE',1005731,'Cuba'],SEB:['AMEX',88121,'Cuba'],
     AAL:['NASDAQ',6201,'Cuba'],CCL:['NYSE',815097,'Cuba'],LMT:['NYSE',936468,'Cuba'],
@@ -203,9 +213,15 @@
   const defenseRead=association('cuba','defense','Indirect demand',
     'The US strike suggests a question about replenishment. No incremental order for Cuba is built into this case.',0,1);
   const conflictLedger={
+    CF:[association('iran','civil','Fertilizer exports',
+      'CF estimates that the Middle East supplies 35–40% of the urea traded worldwide. CF received $593 per ton of granular urea in Q2 and $423 in Q3. The World Bank expected 2027 urea prices to fall 16% before the renewed strikes. Check export arrivals and profit per ton after gas costs.',
+      [['CF Industries · Q3 2026','iranCF'],['CF Industries · Q2 2026','iranCF2'],['World Bank · Dec 9, 2026','iranFertilizer']],3)],
+    CME:[association('iran','civil','Demand for hedging',
+      'CME earns fees as companies hedge swings in either direction. Daily WTI trading rose 32% from a year earlier in Q3, yet fell from 1.465 million contracts in Q2 to 1.338 million. In November overall volume grew 19% year over year and energy volume rose 1%. Check what each trade pays.',
+      [['CME Group · Q3 2026','iranCME'],['CME Group · Q2 2026','iranCME2'],['CME Group · Nov volume','iranContracts']],3)],
     '2330.TW':[association('iran','civil','Power and materials',
-      'TSMC flagged higher prices for some chemicals and gases in April. Multiple suppliers and safety stocks help. Taiwan held October electricity rates steady despite higher fuel costs. Check the next tariff decision and factory margins before assuming lost production.',
-      [['TSMC · Apr 16, 2026','iranWafer'],['Taiwan electricity · Sep 18, 2026','iranGrid']],2)],
+      'TSMC flagged higher prices for some chemicals and gases in April. Multiple suppliers and safety stocks help. Taiwan held October electricity rates steady. Before the new strikes, supplier CPC expected enough oil and gas through Lunar New Year and kept January industrial gas prices flat. Check deliveries and factory margins.',
+      [['TSMC · Apr 16, 2026','iranWafer'],['Taiwan electricity · Sep 18, 2026','iranGrid'],['CPC · Nov 24, 2026','iranInventory'],['CNA · Dec 31, 2026','iranFuel']],2)],
     'CVE.TO':[association('iran','civil','Crude prices',
       'When Gulf shipments fall, Canadian oil can fetch more. Cenovus also refines crude. A wider discount on heavy oil or weak returns from refining can erase the advantage. Check what it earns per barrel after transport.',
       [['Cenovus · Q3 2026','iranPrice'],['IEA · Dec 2026','iranFlow']],4)],
@@ -312,10 +328,10 @@
       block('Delays persist','If deliveries hold up but freight stays costly, compare jet fuel and diesel prices with crude. A refinery and an airline can experience the same shock very differently.'),
       block('Supply falls','If fewer barrels arrive for two weeks and inventories fall, revisit fuel costs, Taiwan power bills and the cost of borrowing. Check actual order funding before raising defense sales.'));
     const details=fold('Three paths and what to check',
-      p('In November, the IEA measured 11.8 million barrels a day through Hormuz and 6 million on routes around it. Both were already in use. Tankers changed transfer locations in December. Ship counts alone can miss cargo that still reaches its buyer.'),
+      p('In November, the IEA measured 11.8 million barrels a day through Hormuz and 6 million on routes around it. Both were already in use. Tankers changed transfer locations in December. On January 2, UK Maritime Trade Operations warned that interference could disrupt vessel tracking. Missing signals alone cannot establish a drop in deliveries.'),
       paths,
       p('First check · Jan 4–8. Compare delivered volumes, war insurance, freight and fuel prices with the week before the strikes. Revisit the assessment if conditions change.','small soft'),
-      sourcesFor([['AP · renewed strikes','iranNews'],['IEA · November flows','iranFlow'],['Bloomberg · December shipping','iranRoute'],['CSIS · interceptor supply','iranStocks']]));
+      sourcesFor([['AP · renewed strikes','iranNews'],['IEA · November flows','iranFlow'],['Bloomberg · December shipping','iranRoute'],['UKMTO · Jan 2 advisory','iranSafety'],['CSIS · interceptor supply','iranStocks']]));
     return box('iran-brief',label('Scout scenario · Jan 2, 2027'),
       el('h2','','How much oil still reaches buyers?'),
       p('The US and Israel renewed strikes on Iran. Iran responded with missiles. Over the next one to four weeks, we expect intermittent delays and higher shipping costs as carriers adapt. A sustained halt through the Strait of Hormuz remains a risk.'),
@@ -584,6 +600,7 @@
   const candidate=t=>studyFor(t)?.stage==='candidate';
   const studyDate=study=>study.asOf||studies.asOf;
   const holds=new Map([
+    ['publication',['Research only','This study covers the business. No rating or valuation has been published.']],
     ['documents',['Check documents','The independent document check is incomplete.']],
     ['shares',['Check shares','The fully diluted share count needs verification before a per-share estimate is possible.']],
     ['history',['Check periods','Both annual comparison periods need support from the filed statements.']],
@@ -592,6 +609,8 @@
     ['thesis',['Check assumptions','The review needs to separate the existing business from assumptions about future demand.']],
     ['evidence',['Check evidence','The evidence needed for a rating is incomplete.']]
   ]);
+  const businessOnly=study=>study?.stage==='pending'&&study.blocker==='publication'&&
+    study.readingVerified===true&&!study.conditionalRating;
   function studyHold(study){
     if(study.stage==='candidate')return ['Research lead',study.holdReason||'This company is a lead for further research.'];
     const cause=study.blocker||(study.gap==='dilution'?'shares':study.readingVerified===false?'documents':'evidence');
@@ -606,8 +625,8 @@
     const proof=block(row.readingVerified===true?'Evidence':'What the sources say',row.proof);
     const next=block('Next test',row.test);
     if(openTest){
-      proof.append(testLine(openTest,'evidence'),testLine(openTest,'expectation'));
-      next.append(testLine(openTest,'signal'),testLine(openTest,'limit'),testLine(openTest,'payoff'));
+      proof.append(testLine(openTest,'evidence',null,businessOnly(row)),testLine(openTest,'expectation'));
+      next.append(testLine(openTest,'signal'),testLine(openTest,'limit'),testLine(openTest,'payoff',null,businessOnly(row)));
     }
     const context=box('block',list(label(groupLabel(t)),small(row.role+' · As of '+showDate(studyDate(row)))),
       box('cols',proof,next),sourceList(row.sources));
@@ -1181,7 +1200,7 @@
         block('Buy','The potential gain justified the risk at that price.'),
         block('Watch','Wait for a stated piece of evidence or a better price.'),
         block('Skip','The case fell short for a new purchase. The Sell filter groups these decisions.')),
-      p('A verified rating passed the full checks. A conditional rating uses an independently checked assumption and names the open issue. Unrated means there is no approved decision.','method-status'),
+      p('A verified rating passed the full checks. A conditional rating uses an independently checked assumption and names the open issue. Unrated means there is no approved public decision. A study marked Research only covers the business without a published rating or valuation.','method-status'),
       comparison,
       methodFold('When a premium is worth paying',
         p('A multiple is the price investors pay for a unit of profit, book value or cash flow. Compare the same period and accounting basis for the company and its peers. Scarce capacity or durable renewals may justify paying more if the business can turn that advantage into cash per share.'),
@@ -1828,12 +1847,12 @@
   function reviewConditions(review){
     return box('cols',block(entryHeading(review.rating),review.entry),block('What could go wrong',review.risk));
   }
-  function testLine(test,key,review){
+  function testLine(test,key,review,operating=false){
     const open=test.view==='gap';
     const titles={
       expectation:open?'Open question':test.view==='implied'?'At the reviewed price':'Scout’s model only',
-      evidence:open?'What to verify':'What supports it',
-      signal:'Early sign to check',limit:open?'When to reassess':'Room for error',payoff:open?'Why wait':'Risk and reward'
+      evidence:operating?'Reported results':open?'What to verify':'What supports it',
+      signal:'Early sign to check',limit:open?'When to reassess':'Room for error',payoff:operating?'What is at stake':open?'Why wait':'Risk and reward'
     };
     const item=box('decision-line',el('strong','',titles[key]+' · '),el('span','decision-'+key,test[key]));
     if(key==='signal'&&review?.observed){
@@ -2173,6 +2192,10 @@
   };
   function appendPremium(section,t,s,test){
     if(test.view==='gap'){
+      if(businessOnly(studyFor(t))){
+        section.append(p('A premium test needs a published valuation. Compare the operating results with the conditions above.','premium-test premium-gap'));
+        return;
+      }
       section.append(p('Scout needs the missing evidence before it can value the shares or test a premium.','premium-test premium-gap'));
       return;
     }
@@ -2267,8 +2290,8 @@
       'Governments may replenish stocks for years. Check funded production, profitable exports and renewal of commercial demand if emergency orders slow.',
       ['LHX','Missile output'],['TDY','Imaging margins'],['AVAV','Cash collection']],
     iran:['Whose cash flow changes first?',
-      'Fuel bills can change faster than ticket prices or military contracts. Check the price Cenovus receives after transport costs. A missile producer needs funding and delivery capacity before new demand can turn into cash.',
-      ['CVE.TO','Oil margins'],['AAL','Fuel and fares'],['LHX','Motor orders']],
+      'An oil shock can change fuel bills and hedging demand within days. Fertilizer producers need to capture higher prices on shipments. Defense suppliers need funding, spare capacity and time to deliver.',
+      ['CVE.TO','Oil margins'],['CF','Fertilizer prices'],['CME','Trading fees']],
     middle:['What can keep a premium in place?',
       'A rush for equipment or imagery can be temporary. A longer production run only helps shareholders if customers renew and suppliers keep enough of each sale.',
       ['NOC','Program margins'],['PL','Repeat demand'],['RTX','Service costs']],
@@ -2330,20 +2353,20 @@
     const test=decisionFor(t,s);
     const lead=el('section','reader-guide');
     lead.setAttribute('aria-label','Investment case in brief');
-    const guidance=review||b,story=marketStory(t,s,review);
+    const guidance=review||b,story=marketStory(t,s,review),operating=!call&&businessOnly(studyFor(t));
     const piece=(title,copy,key)=>{
       const part=box('reader-part reader-'+key,heading(title,2),p(copy));
       if(!test)return part;
-      if(key==='business'&&!call)part.append(testLine(test,'evidence'));
+      if(key==='business'&&!call)part.append(testLine(test,'evidence',null,operating));
       if(key==='thesis'){
         if(story)part.append(explainStory(t,story,review,s,test));
-        part.append(testLine(test,'expectation'),testLine(test,'payoff'));
+        part.append(testLine(test,'expectation'),testLine(test,'payoff',null,operating));
       }
       if(key==='entry')part.append(testLine(test,'signal',review));
       if(key==='risk')part.append(testLine(test,'limit'));
       return part;
     };
-    const action=box('reader-action',piece(story?.status==='timing'?'Original entry conditions':entryHeading(role),guidance.entry,'entry'),
+    const action=box('reader-action',piece(operating?'What to check next':story?.status==='timing'?'Original entry conditions':entryHeading(role),guidance.entry,'entry'),
       piece('What could go wrong',guidance.risk,'risk'));
     appendReviewPlan(action,t,s);
     lead.append(box('reader-overview',
@@ -2907,7 +2930,7 @@
     let order=saved?.order||'priority';
     const sort=chooser('Sort companies',[['priority',layers?'Verified first':'Pending first'],['due','Earliest deadline'],['alpha','Company A–Z']],order,v=>{order=v;draw();});
     const stage=chooser('Filter companies by status',[['all','All statuses'],['rated','Verified'],['conditional','Conditional'],['unrated','Unrated'],['candidate','Candidates']],filter,v=>{filter=v;draw();});
-    const status=t=>scanState(t)||(studyFor(t)?(validCall(t)?'Verified':studyHold(studyFor(t))[0]):publisherFeeds()?'Feeds scanned':scan?'Checked':'Reviewed');
+    const status=t=>scanState(t)||(studyFor(t)?(validCall(t)?'Verified':businessOnly(studyFor(t))?'Filings checked':studyHold(studyFor(t))[0]):publisherFeeds()?'Feeds scanned':scan?'Checked':'Reviewed');
     const row=t=>{
       const s=validCall(t),c=conditionalRating(t),review=ratingReviewFor(t,s),name=book[t].name;
       const cell=(cls,label,value)=>box(cls,el('span','cell-label',label),value);
@@ -2929,7 +2952,7 @@
       const schedule=schedules.get(t),date=due(t);
       const deadline=schedule?reviewDates(schedule,true):
         box('due',date?dated('Operating test · ',date):el('span','','—'));
-      const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||c||entry(t)==='unrated'?' issue':''));
+      const state=link(status(t),'#evidence-'+t,'status-link'+(scanState(t)||c||(entry(t)==='unrated'&&!businessOnly(study))?' issue':''));
       const evidence=cell('status','Evidence',state);
       if(s?.reason.startsWith('The 12-month range assumes conversion into CrowdStrike shares.'))
         evidence.append(el('span','company-layer','Assumes the CrowdStrike deal closes'));

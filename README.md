@@ -62,6 +62,16 @@ The [US–Iran view](https://johnson-lee-v0.github.io/thesis-scout/#companies?th
 
 A business can appear here through its exposure to costs. For example, a fuel shock can affect a Taiwanese chip factory as well as a Canadian oil producer. These links reuse the original listings and preserve their other filters.
 
+**Three ways to test the oil shock · January 2, 2027**
+
+| Business | What could change | What to check in the next report |
+|---|---|---|
+| [CF Industries](https://johnson-lee-v0.github.io/thesis-scout/#review-CF) | A delay to Gulf fertilizer exports can lift selling prices elsewhere. | Compare realized prices, gas costs and gross profit per ton. Higher sales volume alone can mask a weaker margin. |
+| [CME Group](https://johnson-lee-v0.github.io/thesis-scout/#review-CME) | Customers may use more futures contracts to protect against price swings in either direction. | Compare clearing and trading fees with volumes and fees per contract after the initial surge. |
+| [O’Reilly Automotive](https://johnson-lee-v0.github.io/thesis-scout/#review-ORLY) | Motorists may keep older vehicles longer. Expensive gasoline can also reduce mileage. | Check repair shop orders, customer visits and profitability after removing tariff refunds. |
+
+Search [Companies](https://johnson-lee-v0.github.io/thesis-scout/#companies) for **individual** to see these three studies. CF and CME also appear under US–Iran. O’Reilly provides a comparison with ordinary household demand. These studies cover operating evidence only. An unrated study carries no recommendation.
+
 Open [Robotics & drones](https://johnson-lee-v0.github.io/thesis-scout/#companies?theme=Robotics) and expand **Inside a humanoid robot** to follow one part from its job in a joint to the companies that sell it. Search by part, such as *harmonic reducer* or *six-axis force sensor*. The same company can supply several parts and has one rating. A catalog entry, a demonstration and an accepted production order support different conclusions.
 
 ## When Scout revisits a company

@@ -189,14 +189,54 @@ class PublicationTest(unittest.TestCase):
         self.assertIn(first+" <strong>"+warning+"</strong>",banner)
         self.assertLess(html.index(banner),html.index("<main "))
 
+    def test_iran_filter_checks_the_specific_listing_and_keeps_other_conflicts(self):
+        js=(Path(guard.__file__).parent/"web/app.js").read_text()
+        code=js[js.index("  let studies=null;"):js.index("  function exposureSources(")]
+        subprocess.run(["node","-e",code+"""
+            const assert=require('node:assert/strict');
+            const location={hash:'#companies?theme=GlobalConflict&focus=iran'};
+            assert.equal(selectedFocus(),'iran');
+            assert.equal(directoryHash(),conflictHash);
+            location.hash+='-other';
+            assert.equal(selectedFocus(),'');
+            studies={profiles:{}};
+            for(const [ticker,[venue,cik,layer,symbol=ticker]] of Object.entries(conflictCases)){
+              studies.profiles[ticker]={ticker,venue,cik,layer,symbol,readingVerified:true};
+            }
+            const names=key=>Object.keys(studies.profiles).filter(t=>exposures(t).some(x=>areaFor(x,key))).sort();
+            const expected='2330.TW AAL AVAV CCL CVE.TO LHX LMT NOC PL RTX SPCX'.split(' ');
+            assert.deepEqual(names('iran'),expected);
+            assert.deepEqual(names('cuba'),'AAL CCL IDT LHX LMT RTX S.TO SEB'.split(' '));
+            assert.deepEqual(names('israel'),['RTX']);
+            assert.deepEqual(names('middle'),expected);
+            assert.equal(names('all').length,20);
+            for(const t of expected){
+              const row=studies.profiles[t];
+              const links=exposures(t).filter(x=>x.area==='iran');
+              assert.equal(links.length,1);
+              assert.ok(links[0].refs.length>0);
+              for(const [label,key] of links[0].refs)assert.ok(label&&Object.hasOwn(evidenceLinks,key));
+              for(const change of [{cik:0},{symbol:'ADR'},{venue:'INVALID'},{ticker:'OTHER'},
+                  {layer:'OTHER'},{readingVerified:false},{readingVerified:1}]){
+                studies.profiles[t]={...row,...change};
+                assert.deepEqual(exposures(t),[]);
+              }
+              studies.profiles[t]=row;
+            }
+            assert.deepEqual(exposures('TSM'),[]);
+            assert.deepEqual(exposures('CVE'),[]);
+        """],check=True)
+
     def test_conflict_source_keys_and_links_are_bound_even_on_existing_hosts(self):
         js=(Path(guard.__file__).parent/"web/app.js").read_text()
         raw=js.split("const evidenceLinks=",1)[1].split(";",1)[0]
         links=json.loads(raw)
         parts=set('rrxs rrxm hwt delta novs novm mp mog cw usar neo cwpl neoNd usarQ'.split())
-        self.assertTrue(parts<=links.keys())
-        self.assertEqual(len(links.keys()-parts),27)
-        for key in parts:
+        gulf=set(('iranNews iranFlow iranRoute iranStocks iranMotor iranGulf iranOrder iranLaser '
+                  'iranCost iranAir iranSea iranPrice iranWafer iranGrid iranNetwork iranAccess').split())
+        self.assertTrue((parts|gulf)<=links.keys())
+        self.assertEqual(len(links.keys()-parts-gulf),27)
+        for key in parts|gulf:
             with self.assertRaises(guard.Blocked):
                 guard.inspect("web/app.js",js.replace(links[key],links[key]+"-other").encode())
         self.assertEqual(len(set(links.values())),len(links))

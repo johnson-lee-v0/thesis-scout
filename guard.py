@@ -766,6 +766,17 @@ def research_link(raw):
 # Display references for theme links and power equipment. Exact static paths only.
 # The two technical PDFs contain encoded spaces, so compare before decoding.
 _THEME_REFERENCES = frozenset({
+    # US–Iran sources. Restrict each exception to the reviewed URL.
+    26868368799455251491071449724542832138879898904564419611642715714850311550777,
+    113037118026720173207065461305551054783449023150553617361231077102003889821871,
+    48811586426027226246553014179888417888588559976136373917868155125002195793374,
+    103904184988913816813555245236854489291657039224540686131094758433885285895075,
+    93767421524541123834009160251722651040768620207642760436276230593920734395664,
+    26840153720456704946230225535383605058137812962742339413309616134044891001159,
+    61912385700400330358046560785300739360036082781415338618086000479814735133619,
+    14651078435551783395953001645790403088050874986340680039423270733423422579338,
+    45851001008618680823466497351084680576313412907932492944812007775667310868133,
+    44490473986908249509306456568926274348457925404243569041258181250466913812486,
     # Product and application evidence in the humanoid component guide.
     54416678850517238621541044220671098182034683402843577302018248886634776636044,
     8352007817030249631427143840099888462300851583576455954593351031551381011711,
@@ -1315,12 +1326,13 @@ def _content(raw, data, static=False, test=False, pages=()):
         require(not any(unicodedata.category(c) in ("Cc","Cf","Cs") and c not in "\t\r\n"
                         for c in text), "invalid character")
         if static:
-            # Some display links use encoded spaces or a news identifier. Check the complete link
+            # Some display links include encoded spaces or opaque article IDs. Check the complete link
             # before decoding so the second pass never validates a path prefix.
             def static_path(match):
                 path = match[0]
                 key = int.from_bytes(hashlib.sha256(path.encode()).digest(), "big")
-                if key in _COMPANY_EVIDENCE or (("%20" in path or "?newsID=" in path) and key in _THEME_REFERENCES):
+                article = re.search(r"//apnews\.com/article/[0-9a-f]{32}$",path)
+                if key in _COMPANY_EVIDENCE or (("%20" in path or "?newsID=" in path or article) and key in _THEME_REFERENCES):
                     return " "
                 return path
             text = URL.sub(static_path, text)
@@ -1399,7 +1411,7 @@ def review_boundary(name, obj):
 
 # Bind the public study links to their exact purpose. A generic domain
 # permission, e.g. the SEC host, cannot authorize a different conflict citation.
-_CONTEXT_LINKS = 55181885284383475073400653214769957061458059835996410154894523699019172714452
+_CONTEXT_LINKS = 4522475226973726515231788215825716668126755973396672883842834257307223091127
 
 
 def _context_links(text):

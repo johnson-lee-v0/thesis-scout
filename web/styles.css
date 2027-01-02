@@ -1353,6 +1353,17 @@ main[data-page=outlook] h2+.soft{margin-top:9px;max-width:86ch}
 .conflict-guide{display:flex;flex-wrap:wrap;gap:8px}
 .conflict-guide>details{flex:1 1 232px}
 .conflict-guide>details[open]{flex-basis:100%}
+.iran-jump,.iran-brief{flex:1 1 100%;min-width:0;background:#f0f6f2;border-left:3px solid var(--pine);border-radius:0 10px 10px 0;color:var(--ink);overflow-wrap:anywhere}
+.iran-jump{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:12px 15px;font-size:15px}
+.iran-jump a,.iran-brief summary{color:var(--accent);font-weight:600}
+.iran-brief{padding:15px 18px 11px;font-size:15px;line-height:1.48}
+.iran-brief h2{font-size:clamp(18px,2vw,22px);line-height:1.22;margin:5px 0}
+.iran-brief p{margin:5px 0;max-width:92ch}
+.iran-brief details{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:10px 0 0}
+.iran-brief summary{cursor:pointer;padding:10px 0 4px;font-size:15px}
+.iran-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px;margin:13px 0}
+.iran-paths>div{padding:12px 14px 8px;background:var(--white);border-radius:8px}
+.iran-brief .ai-sources{margin:10px 0 3px}
 .conflict-guide .event-brief{flex:1 1 100%;margin:0}
 .conflict-guide details>.event-brief{margin:0 13px}
 .focus-choices{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px}

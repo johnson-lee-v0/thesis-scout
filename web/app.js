@@ -161,11 +161,28 @@
     "neo": "https://www.neomaterials.com/neo-performance-materials-reports-third-quarter-2026-results/",
     "cwpl": "https://actuation.curtisswright.com/sites/default/files/Industrial-Exlar/Exlar-Products/Exlar-Legacy-Product-Support/I-Series/27667_I-Series-Manual-Rev-V.pdf#page=5",
     "neoNd": "https://www.neomaterials.com/wp-content/uploads/2026/03/NPM-Q425-MDA.pdf#page=6",
-    "usarQ": "https://www.sec.gov/Archives/edgar/data/1970622/000197062226000066/exhibit991-earningsrelease.htm"
+    "usarQ": "https://www.sec.gov/Archives/edgar/data/1970622/000197062226000066/exhibit991-earningsrelease.htm",
+    "iranNews": "https://apnews.com/article/3a8d6e7932bd765ac519cd7775c17223",
+    "iranFlow": "https://www.iea.org/reports/oil-market-report-december-2026",
+    "iranRoute": "https://www.ttnews.com/articles/gulf-oil-transfers-shifts",
+    "iranStocks": "https://www.csis.org/analysis/munition-inventories-update-amid-renewed-war-risk",
+    "iranMotor": "https://www.l3harris.com/newsroom/press-release/2026/09/l3harris-receives-pac-3-mse-propulsion-arsenal-of-freedom",
+    "iranGulf": "https://www.rtx.com/who-we-are/global-presence/uae",
+    "iranOrder": "https://www.sec.gov/Archives/edgar/data/936468/000162828026066780/ex991q32026.htm",
+    "iranLaser": "https://www.army.mil/article/295045/army_awards_production_contract_for_enduring_high_energy_laser_system",
+    "iranCost": "https://breakingdefense.com/2026/09/army-awards-first-ever-laser-production-contract-to-av-with-465m-value/",
+    "iranAir": "https://www.sec.gov/Archives/edgar/data/6201/000000620126000065/aal-20260930.htm",
+    "iranSea": "https://www.sec.gov/Archives/edgar/data/815097/000081509726000121/a20264qearningsrelease8-k.htm",
+    "iranPrice": "https://www.sec.gov/Archives/edgar/data/1475260/000147526026000041/q32026managementsdiscussio.htm",
+    "iranWafer": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-04/3cef85204275f94fd111485cfdf4adb3c0263c45/TSMC%201Q26%20Transcript.pdf",
+    "iranGrid": "https://focustaiwan.tw/business/202609180019",
+    "iranNetwork": "https://www.investing.com/news/world-news/exclusiveus-has-for-years-asked-musk-to-alter-starlink-service-in-ukraine-middle-east-sources-say-4970529",
+    "iranAccess": "https://apnews.com/article/9c153cf164959ddd99e4d0f0d4ebd544"
 };
   const sourcesFor=rows=>sourceList(rows.map(([label,key])=>({label,url:evidenceLinks[key]})));
   // Match venue, SEC identifier, original study layer and any local symbol.
   const conflictCases={
+    'CVE.TO':['TSX',1475260,'Individual','CVE'],'2330.TW':['TWSE',1046179,'Chips','2330'],
     'S.TO':['TSX',null,'Cuba','S'],IDT:['NYSE',1005731,'Cuba'],SEB:['AMEX',88121,'Cuba'],
     AAL:['NASDAQ',6201,'Cuba'],CCL:['NYSE',815097,'Cuba'],LMT:['NYSE',936468,'Cuba'],
     LHX:['NYSE',202058,'Cuba'],RTX:['NYSE',101829,'Cuba'],SPCX:['NASDAQ',1181412,'Models'],
@@ -175,7 +192,7 @@
     VSAT:['NASDAQ',797721,'GlobalConflict'],PL:['NYSE',1836833,'GlobalConflict'],NOC:['NYSE',1133421,'GlobalConflict']
   };
   const theaters={cuba:'US–Cuba',ukraine:'Russia–Ukraine',israel:'Israel–Gaza',iran:'US–Iran'};
-  const focusChoices={all:'All links',cuba:'US–Cuba',ukraine:'Russia–Ukraine',middle:'Middle East',satellite:'Satellite',defense:'Defense'};
+  const focusChoices={all:'All links',iran:'US–Iran',cuba:'US–Cuba',ukraine:'Russia–Ukraine',middle:'Middle East',satellite:'Satellite',defense:'Defense'};
   const areaFor=(item,focus)=>focus==='all'||item.area===focus||item.sector===focus||
     (focus==='middle'&&['israel','iran'].includes(item.area));
   const linkToConflict=focus=>conflictHash+(focus&&focus!=='all'?'&focus='+focus:'');
@@ -186,29 +203,56 @@
   const defenseRead=association('cuba','defense','Indirect demand',
     'The US strike suggests a question about replenishment. No incremental order for Cuba is built into this case.',0,1);
   const conflictLedger={
+    '2330.TW':[association('iran','civil','Power and materials',
+      'TSMC flagged higher prices for some chemicals and gases in April. Multiple suppliers and safety stocks help. Taiwan held October electricity rates steady despite higher fuel costs. Check the next tariff decision and factory margins before assuming lost production.',
+      [['TSMC · Apr 16, 2026','iranWafer'],['Taiwan electricity · Sep 18, 2026','iranGrid']],2)],
+    'CVE.TO':[association('iran','civil','Crude prices',
+      'When Gulf shipments fall, Canadian oil can fetch more. Cenovus also refines crude. A wider discount on heavy oil or weak returns from refining can erase the advantage. Check what it earns per barrel after transport.',
+      [['Cenovus · Q3 2026','iranPrice'],['IEA · Dec 2026','iranFlow']],4)],
     IDT:[throughCuba('Existing service','Families overseas can pay for Cuban mobile credit. Check completed top-ups and service availability. IDT does not report Cuban sales separately.',0,4)],
     SEB:[throughCuba('Shipping route','Mariel appears in the port service guide. A route needs paying shippers, working refrigeration and a viable return trip.',1,4)],
     'S.TO':[throughCuba('Operating assets','The Moa mine and Cuban power operations face direct disruption. Look for funded restarts and collections before assuming that metal prices help shareholders.',0,4)],
-    AAL:[throughCuba('Flight access','Restrictions can displace passenger flights. Follow tickets actually sold and the profit on replacement routes. Regional sales cover far more than Cuba.',1)],
-    CCL:[throughCuba('Caribbean alternatives','Caribbean bookings can move between ports. Look at cancellations and net fares. Carnival’s regional capacity is much larger than any single itinerary.',0)],
+    AAL:[throughCuba('Flight access','Restrictions can displace passenger flights. Follow tickets actually sold and the profit on replacement routes. Regional sales cover far more than Cuba.',1),
+      association('iran','civil','Jet fuel costs',
+      'American Airlines put the yearly cost of an extra cent per gallon at about $45 million at its forecast 2026 fuel use. Recheck volumes, hedges and fare increases before applying that figure to 2027.',
+      [['American · Q3 2026','iranAir'],['Gulf shipping · Dec 2026','iranRoute']],4)],
+    CCL:[throughCuba('Caribbean alternatives','Caribbean bookings can move between ports. Look at cancellations and net fares. Carnival’s regional capacity is much larger than any single itinerary.',0),
+      association('iran','civil','Marine fuel costs',
+      'Carnival estimates that a 10% rise in fuel cost per tonne, excluding emissions allowances, would cut 2027 adjusted net income by $206 million if other assumptions hold. Higher fares could absorb some of the cost.',
+      [['Carnival · Dec 2026','iranSea'],['Gulf shipping · Dec 2026','iranRoute']],4)],
     SPCX:[association('ukraine','satellite','Service in use',
       'Ukraine’s defense ministry reported Starlink and Starshield service speeds recovering. That confirms reliance on the network. The value to SpaceX depends on who pays for uninterrupted service and on what terms.',
-      [['Ukraine MoD · Oct 24, 2026','star']],4)],
+      [['Ukraine MoD · Oct 24, 2026','star']],4),
+      association('iran','satellite','Internet access',
+      'Reuters reported US requests for Starlink access in Iran. Some users got free service in January 2026. A surge in use may cost SpaceX money unless a government or subscriber pays. Check who funds service and equipment.',
+      [['Reuters · Oct 2026','iranNetwork'],['AP · Jan 2026','iranAccess']],2)],
     LMT:[association('ukraine','defense','Customer confirmation',
       'Ukraine confirmed use of F-16 aircraft, HIMARS and PAC-3 missiles. Talks about future supply leave quantities open. Watch funded deliveries, repair work and customer advances.',
-      [['Ukraine MoD · Oct 21, 2026','lmc']],4),defenseRead],
+      [['Ukraine MoD · Oct 21, 2026','lmc']],4),defenseRead,
+      association('iran','defense','Interceptor orders',
+      'Missile use can create a need for replacements. Lockheed Martin already counted $52.5 billion for PAC-3 interceptors in its September backlog. Watch for additional funded orders and cash from deliveries. Counting the same award again would overstate demand.',
+      [['Lockheed Martin · Q3 2026','iranOrder'],['CSIS inventory estimates · Nov 2026','iranStocks']],3)],
     RTX:[association('ukraine','defense','Signed supply contract',
       'Raytheon announced a $3.7 billion Patriot GEM-T interceptor contract for Ukraine. Profit depends on delivery dates and manufacturing costs. The headline covers the whole contract.',
       [['RTX · Apr 14, 2026','pat']],5),
       association('israel','defense','Replenishment',
       'Israel has used Iron Dome against rockets from Gaza. The Raytheon–Rafael venture secured a Tamir supply contract for Israel and began US deliveries. The venture serves several threats. Individual shipments cannot be traced to one front.',
-      [['CSIS · Jul 2021','iso'],['Contract · Nov 2025','iron2'],['First US production · Oct 2026','iron']],4),defenseRead],
+      [['CSIS · Jul 2021','iso'],['Contract · Nov 2025','iron2'],['First US production · Oct 2026','iron']],4),defenseRead,
+      association('iran','defense','Gulf air defense',
+      'RTX maintains and upgrades Patriot systems in the United Arab Emirates. More use could bring more service work. Look for funded parts and repair orders before assuming a profit increase from the latest attacks.',
+      [['RTX · UAE business','iranGulf'],['CSIS inventory estimates · Nov 2026','iranStocks']],3)],
     LHX:[association('ukraine','defense','Counter-drone deliveries',
       'L3Harris reported VAMPIRE systems in Ukrainian use. The evidence is historical. Check for funded replacements, deliveries and payment terms before projecting another order.',
-      [['L3Harris · Dec 11, 2023','lhc']],3),defenseRead],
+      [['L3Harris · Dec 11, 2023','lhc']],3),defenseRead,
+      association('iran','defense','Rocket motors',
+      'L3Harris supplies the motors for Lockheed Martin’s PAC-3 interceptor. Its seven-year, $4.7 billion award still had open terms when announced in September. The two companies share one supply chain. Look for better terms or additional paid volume.',
+      [['L3Harris · Sep 8, 2026','iranMotor'],['CSIS inventory estimates · Nov 2026','iranStocks']],3)],
     AVAV:[association('ukraine','defense','Manufacturer report',
       'AeroVironment reported Switchblade use in Ukraine. Future demand depends on system performance, funded reorders and the cost of manufacturing at scale.',
-      [['AeroVironment · Apr 12, 2024','avc']],3)],
+      [['AeroVironment · Apr 12, 2024','avc']],3),
+      association('iran','defense','Counter-drone costs',
+      'Frequent drone attacks make cheaper defenses more attractive. The US Army agreed to produce a laser system with AeroVironment in September. Its use against Iran is unconfirmed. Watch for field acceptance and paid repeat orders.',
+      [['US Army · Sep 2026','iranLaser'],['Breaking Defense · Sep 2026','iranCost']],1)],
     TDY:[association('ukraine','defense','Drones and sensors',
       'Teledyne described Black Hornet use in Ukraine and Canada’s SkyRanger program. Look for follow-on sensor and service sales. Donations do not establish recurring orders.',
       [['Teledyne FLIR · Feb 20, 2024','tdc']],3)],
@@ -253,11 +297,29 @@
   function exposureDetail(t){
     const rows=exposures(t);
     if(!rows.length)return null;
-    const items=rows.map(item=>box('exposure-line',link(exposureText(item),linkToConflict(areaFor(item,'middle')?'middle':item.area)),
+    const items=rows.map(item=>box('exposure-line',link(exposureText(item),linkToConflict(item.area==='israel'?'middle':item.area)),
       p(item.description),exposureSources(t,item)));
     const detail=fold('Global Conflict · '+rows.map(x=>theaters[x.area]).join(' / '),...items);
     detail.className='exposure-detail';
     return detail;
+  }
+  function iranBrief(key){
+    if(key!=='iran'){
+      return box('iran-jump',label('Jan 2, 2027'),link('US–Iran · Follow the oil, fuel and defense effects →',linkToConflict('iran')));
+    }
+    const paths=box('iran-paths',
+      block('Cargoes recover','If more oil reaches buyers and insurance costs fall, fuel pressure should ease. Recheck airline fares and cruise bookings before expecting profits to recover.'),
+      block('Delays persist','If deliveries hold up but freight stays costly, compare jet fuel and diesel prices with crude. A refinery and an airline can experience the same shock very differently.'),
+      block('Supply falls','If fewer barrels arrive for two weeks and inventories fall, revisit fuel costs, Taiwan power bills and the cost of borrowing. Check actual order funding before raising defense sales.'));
+    const details=fold('Three paths and what to check',
+      p('In November, the IEA measured 11.8 million barrels a day through Hormuz and 6 million on routes around it. Both were already in use. Tankers changed transfer locations in December. Ship counts alone can miss cargo that still reaches its buyer.'),
+      paths,
+      p('First check · Jan 4–8. Compare delivered volumes, war insurance, freight and fuel prices with the week before the strikes. Revisit the assessment if conditions change.','small soft'),
+      sourcesFor([['AP · renewed strikes','iranNews'],['IEA · November flows','iranFlow'],['Bloomberg · December shipping','iranRoute'],['CSIS · interceptor supply','iranStocks']]));
+    return box('iran-brief',label('Scout scenario · Jan 2, 2027'),
+      el('h2','','How much oil still reaches buyers?'),
+      p('The US and Israel renewed strikes on Iran. Iran responded with missiles. Over the next one to four weeks, we expect intermittent delays and higher shipping costs as carriers adapt. A sustained halt through the Strait of Hormuz remains a risk.'),
+      details);
   }
   function conflictPanel(tickers,oldBrief){
     const summary=box('conflict-panel');
@@ -294,6 +356,9 @@
         const areas=[...new Set(rowsWithContext.flatMap(t=>exposures(t).filter(v=>areaFor(v,key)).map(v=>theaters[v.area])))];
         const note=fold('Evidence for reviewed companies'+(key==='all'?'':' · '+areas.join(' / ')),articles);
         guide.prepend(note);
+        if(['iran','all','middle'].includes(key)&&rowsWithContext.some(t=>exposures(t).some(v=>v.area==='iran'))){
+          guide.prepend(iranBrief(key));
+        }
       }
     };
     return {summary,mount};
@@ -302,7 +367,7 @@
 
   const companyThemes=[
     {layer:'GlobalConflict',title:'Global Conflict',hash:conflictHash,
-      note:'Follow the evidence from an event to a paying customer. A service in use, a contract and a possible order have different implications. Each rating covers the whole business.'},
+      note:'An event can raise costs or create demand. Check who pays, how much and when. Each rating covers the whole business.'},
     {layer:'Citrini',title:'Citrini themes',hash:'#companies?theme=Citrini',short:'Citrini',
       note:'Scout independently reviewed companies linked to themes associated with Citrini. All ratings and targets are Scout’s own.'},
     {layer:'Robotics',title:'Robotics & drones',hash:'#companies?theme=Robotics',
@@ -2201,6 +2266,9 @@
     ukraine:['Which orders can outlast the conflict?',
       'Governments may replenish stocks for years. Check funded production, profitable exports and renewal of commercial demand if emergency orders slow.',
       ['LHX','Missile output'],['TDY','Imaging margins'],['AVAV','Cash collection']],
+    iran:['Whose cash flow changes first?',
+      'Fuel bills can change faster than ticket prices or military contracts. Check the price Cenovus receives after transport costs. A missile producer needs funding and delivery capacity before new demand can turn into cash.',
+      ['CVE.TO','Oil margins'],['AAL','Fuel and fares'],['LHX','Motor orders']],
     middle:['What can keep a premium in place?',
       'A rush for equipment or imagery can be temporary. A longer production run only helps shareholders if customers renew and suppliers keep enough of each sale.',
       ['NOC','Program margins'],['PL','Repeat demand'],['RTX','Service costs']],
@@ -2851,7 +2919,7 @@
       if(c)company.append(el('span','company-layer',c.basis+(study.priceReference?'':' · Price '+showDate(c.priceDate))));
       if(review)company.append(dated('Rating · ',review.asOf,'company-layer rating-date'));
       const ties=exposures(t);
-      if(ties.length)company.append(el('span','company-layer conflict-label',ties.map(exposureText).join(' / ')));
+      if(ties.length)company.append(el('span','company-layer conflict-label'));
       if(marketStory(t,s,review)?.status==='timing')company.append(el('span','company-layer timing-label','Timing changed · Recheck target'));
       const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
       const span=s?s.currency+' '+money(s.low)+' – '+money(s.high):candidate(t)?'Not valued':
@@ -2918,8 +2986,13 @@
       }
       if(q==='individual')return book[t].unthemed===true;
       if(q==='secondary')return book[t].secondary===true;
-      const more=exposures(t).map(item=>[exposureText(item),item.sector,areaFor(item,'middle')?'Middle East':''].join(' '));
+      const ties=exposures(t);
+      const more=ties.map(item=>[exposureText(item),item.sector,areaFor(item,'middle')?'Middle East':''].join(' '));
       if(more.length)more.push('Global Conflict');
+      if(ties.some(item=>item.area==='iran')){
+        more.push('US Iran US-Iran');
+        if(ties.some(item=>item.area==='iran'&&item.sector==='civil'))more.push('Strait of Hormuz');
+      }
       if(powerNames.includes(t)&&inAI(t))more.push('solid-state transformers solid state transformers SST power conversion 800 V');
       more.push(partTerms(t));
       return [t,book[t].name,book[t].theme,book[t].focus,profile(t)?.role,kind,...more,
@@ -2993,6 +3066,11 @@
       for(const t of matched){
         if(!visible.has(t))visible.set(t,row(t));
         const node=visible.get(t), before=previous.nextSibling;
+        const context=node.querySelector('.conflict-label');
+        if(context&&context.dataset.focus!==(focus||'all')){
+          context.dataset.focus=focus||'all';
+          context.textContent=(focus?relevant(t):exposures(t)).map(exposureText).join(' / ');
+        }
         if(node!==before){
           if(node.parentNode===dataRows&&dataRows.moveBefore)dataRows.moveBefore(node,before);
           else dataRows.insertBefore(node,before);
